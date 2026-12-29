@@ -5,14 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#11191f">
   <title>Le balcon d’Odilon</title>
-  <meta name="description" content="À la fenêtre d’un appartement de Belleville, observez une corneille noire qui va et vient sur les toits de Paris au fil des heures.">
+  <meta name="description" content="À la fenêtre d’un appartement du boulevard des Italiens, observez une corneille noire qui va et vient sur les toits de Paris au fil des heures.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://berenif.github.io/odilon/">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="Le balcon d’Odilon">
-  <meta property="og:description" content="Une corneille noire, un balcon parisien et le temps de regarder.">
-  <meta property="og:image" content="https://berenif.github.io/odilon/belleville.jpg">
-  <meta property="og:image:alt" content="Odilon sur le rebord de pierre, devant les toits de Belleville au soleil couchant.">
+  <meta property="og:description" content="Une corneille noire, une fenêtre ouverte sur Paris et le temps de regarder.">
+  <meta property="og:image" content="https://berenif.github.io/odilon/montmartre.jpg">
+  <meta property="og:image:alt" content="Odilon se repose face au Sacré-Cœur illuminé.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="presence.css">
@@ -22,6 +21,10 @@
 </head>
 <body>
   <div hidden>
+    <img id="ruejour" src="odilon-rue.webp" alt="">
+    <img id="lanternes" src="odilon-lanternes.webp" alt="">
+    <img id="proche" src="odilon-proche.webp" alt="">
+    <img id="lointain" src="odilon-lointain.webp" alt="">
     <img id="jour" src="odilon-jour.webp" alt="">
     <img id="soleil" src="odilon-soleil.webp" alt="">
     <img id="aurore" src="odilon-aurore.webp" alt="">
@@ -36,10 +39,10 @@
     <audio id="bruits" preload="none" src="odilon.mp3"></audio>
   </div>
   <main aria-label="Le balcon d’Odilon">
-    <canvas id="presence" tabindex="-1" aria-keyshortcuts="G P S F Space" role="img" aria-label="Le balcon d’Odilon à Belleville" aria-describedby="description">
-      Une corneille noire sur un balcon de Paris vu de la fenêtre.
+    <canvas id="presence" tabindex="-1" aria-keyshortcuts="G P S F Space" role="img" aria-label="Odilon à la fenêtre face au Sacré-Cœur" aria-describedby="description">
+      Une corneille noire sur un appui de fenêtre à Paris.
     </canvas>
-    <p id="description" class="sr">Depuis la fenêtre, on aperçoit le rebord en pierre, la rampe et les toits de Paris. Odilon va et vient librement. G ouvre les réglages, P suspend l’observation et S commande le son.</p>
+    <p id="description" class="sr">Depuis la fenêtre, on aperçoit le rebord en pierre et les toits de Paris. Des passants traversent la rue devant les vitrines. Les voitures ralentissent et les laissent passer. Odilon va et vient librement. G ouvre les réglages, P suspend l’observation et S commande le son.</p>
     <p id="annonce" class="sr" role="status" aria-atomic="true"></p>
     <button id="fixture" aria-label="Réglages" aria-controls="reglages" aria-haspopup="dialog" aria-keyshortcuts="G" disabled>
       <canvas id="button-face" width="160" height="160" aria-hidden="true"></canvas>
@@ -60,7 +63,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
       </button>
       <h1 id="titre">Le balcon d’Odilon</h1>
-      <p>Belleville, Paris</p>
+      <p>Rue Laffitte, Paris</p>
     </header>
     <div class="actions">
       <button id="pause" aria-keyshortcuts="P Space">
@@ -95,13 +98,15 @@
         <kbd>S</kbd> Son · <kbd>F</kbd> Plein écran</p>
     </details>
     <details id="souvenirs">
-      <summary>Vie du balcon</summary>
+      <summary>Vie à la fenêtre</summary>
       <p>Odilon est une corneille noire. Il peut remarquer votre arrivée à la fenêtre. Il sort en journée et passe la plupart de ses nuits ici.</p>
       <p>La lumière suit l’heure de votre appareil. La pluie est simulée sur place, sans géolocalisation.</p>
+      <p>Vue vers Montmartre depuis le boulevard des Italiens, Paris 2ᵉ. La rue animée au premier plan est une création en 3D. Photographie de la rue Laffitte par Tangopaso, domaine public, Wikimedia Commons. Relief et bâti © IGN, BD TOPO®, RGE ALTI® et LiDAR HD, décembre 2026 (Licence Ouverte 2.0).</p>
+      <p>La vue de nuit associe <a href="https://commons.wikimedia.org/wiki/File:Paris_by_night_-_Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre.jpg" target="_blank" rel="noopener noreferrer">Paris by night, de Luc Viatour</a>, et <a href="https://commons.wikimedia.org/wiki/File:Basilica_of_the_Sacred_Heart_of_Paris,_11_January_2020.jpg" target="_blank" rel="noopener noreferrer">Montmartre à l’heure bleue, de Pierre Blaché</a> (CC0). Recadrage, assemblage et étalonnage des vues de nuit et d’heure bleue sous <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a>.</p>
       <p id="memoire">Ce navigateur conserve vos visites, les trouvailles d’Odilon et vos réglages. L’Atelier est indépendant.</p>
-      <button id="forget">Effacer les souvenirs du balcon…</button>
+      <button id="forget">Effacer les souvenirs d’Odilon…</button>
       <div id="confirm" hidden>
-        <p>Oublier les visites, les trouvailles et les réglages du balcon ?</p>
+        <p>Oublier les visites, les trouvailles et les réglages ?</p>
         <button id="cancel">Annuler</button>
         <button id="erase">Effacer</button>
       </div>

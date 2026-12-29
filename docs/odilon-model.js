@@ -2,7 +2,7 @@
 // Les cotes du profil servent de gabarit pour les sections du corps.
 // Toutes les pièces sont des volumes projetés par les deux moteurs.
 import {Group,Mesh,Vector3} from './vendor/three.module.min.js';
-import {ankleDepth,clamp,mix} from './odilon-stage.js';
+import {ankleDepth,clamp,mix,smooth} from './odilon-stage.js';
 import {Plumage,point,unit,V,chest,curve,contour,cover,vane,randomSource,
   DOWN,FLIGHT,HORN,SKIN,GLASS,MATTE,FLASH} from './odilon-feathers.js';
 
@@ -11,6 +11,7 @@ export const spreadExtent=Object.freeze({top:752,w:1176,h:1216});
 const tau=Math.PI*2;
 const up=V(0,1,0),pelvis=point(904,687),skull=point(1195,143),gape=point(1291,155);
 const billPoint=point(1513,185).sub(skull),hock=V(0,0,0);
+const topLip=point(1502,179).sub(skull),lowerLip=point(1502,181).sub(gape);
 const shift=(p,o)=>p.clone().sub(o);
 const collar=point(1094,388),neckAxis=shift(skull,collar).normalize();
 function pivot(parent,at=V()){
@@ -24,16 +25,37 @@ function piece(parent,material,build){
   const skin=new Plumage(parent.userData.compact);
   build(skin);
   const mesh=new Mesh(skin.build(),material);
+  if(skin.flex)mesh.geometry.userData.flex=new Float32Array(skin.flex);
   mesh.frustumCulled=false;
   parent.add(mesh);
   return mesh;
 }
+// Seule la partie libre de la plume se soulève. Conserver les positions
+// au repos avec la géométrie, même quand on passe au maillage allégé.
+function vaneTip(g,id,p,n,lift){
+  (g.flex??=[]).push(id*3,p.x,p.y,p.z,n.x*lift,n.y*lift,n.z*lift);
+}
+function ruffle(mesh,amount){
+  const {attributes:{position},userData}=mesh.geometry;
+  if(userData.bend===amount)return;
+  userData.bend=amount;
+  const f=userData.flex,p=position.array;
+  for(let i=0;i<f.length;i+=7){
+    const j=f[i];
+    p[j]=f[i+1]+amount*f[i+4];
+    p[j+1]=f[i+2]+amount*f[i+5];
+    p[j+2]=f[i+3]+amount*f[i+6];
+  }
+  position.clearUpdateRanges();
+  position.addUpdateRange(f[0],f[f.length-7]+3-f[0]);
+  position.needsUpdate=true;
+}
 function body(g,rng){
   const shape=contour([
-    [387,691,718,0,18],[485,610,753,0,78],[625,493,769,0,134],
-    [790,397,778,0,184],[942,289,796,0,198],[1032,220,770,0,196],
-    [1108,239,708,0,177],[1200,274,612,0,154],[1285,271,505,0,119],
-    [1317,301,399,0,57],[1324,349,351,0,1]
+    [387,691,718,0,18,0],[485,609,735,0,78,0],[625,493,760,0,134,0],
+    [790,397,796,0,193,-15],[942,282,816,0,208,-51],[1032,218,790,0,208,-56],
+    [1108,224,735,0,192,-42],[1200,256,641,0,164,-17],[1285,271,517,0,119,0],
+    [1317,301,405,0,57,0],[1324,349,351,0,1,0]
   ],true);
   cover(g,shape,{origin:pelvis,count:1690,rng,length:12,span:1.75,sections:36,sides:34,starts:.06,ends:.989,
     // Déplier le bas du ventre dans le sens des couvertures. Les UV
@@ -43,6 +65,62 @@ function body(g,rng){
     shade:({x,y},t,c)=>1.03-.22*c-.15*clamp((870-x)/260)-.31*clamp((460-y)/195),
     move:({x},t,c)=>V(-.72,-.74+.16*c+.46*clamp((955-x)/240),0),
     trim:({x,y},t,c)=>x>1090||y>594||c<-.51});
+  mantle(g,shape);
+  // Quelques barbes inégales frangent le bas-ventre, là où le duvet
+  // recouvre la naissance des deux cuisses.
+  const down=randomSource(712);
+  for(let i=0;i<286;i++){
+    const t=.275+.259*down(),a=(down()-.5)*1.98;
+    const q=shape(t,Math.cos(a),Math.sin(a));
+    const l=2+down()**2*8.5,w=.58+1.6*down();
+    const n=V(t-.29,-Math.cos(a),Math.sin(a)).normalize();
+    const p=q.p.sub(pelvis).addScaledVector(n,-1);
+    const tip=p.clone().add(V(-l*(.25+.56*down()),-l,l*(down()-.5)*.63));
+    const k=.74+.25*down();
+    if(g.compact&&i%3)continue;
+    const j=g.vertex(p.clone().add(V(w,0,w)),0x211e22,DOWN,k,null,n);
+    g.vertex(p.add(V(-w,0,-w)),0x29272b,DOWN,k,null,n);
+    g.vertex(tip,0x1b1a1d,DOWN,k,null,n);
+    g.indices.push(j,j+1,j+2);
+  }
+}
+// Entre les omoplates on voit le manteau, surtout quand l'oiseau regarde
+// au loin. Les lignes de plumes descendent le long du rachis. Chaque
+// extrémité chevauche le rang suivant et les bases rentrent dans le duvet.
+function mantle(g,shape){
+  const rng=randomSource(7193);
+  const skin=(t,a)=>shape(t,-Math.cos(a),Math.sin(a)).p;
+  const rows=[.27,.365,.442,.508,.569,.62,.666,.706];
+  for(const [row,t] of rows.entries()){
+    const count=5+row;
+    for(let i=0;i<count;i++){
+      const start=t+.027*(rng()-.5);
+      const span=(.212-.015*row)*(.87+.26*rng());
+      const a=((i+.5+.31*(rng()-.5))/count-.5)*2.22;
+      const u0=903+176*rng(),v0=359+72*rng();
+      const gain=.74+.17*rng(),drift=.33*(rng()-.5)-a*.25;
+      const steps=g.compact?4:7;
+      for(let j=0;j<=steps;j++){
+        const u=j/steps,l=1-(1-u)**1.56;
+        const width=(.27+.79*Math.sin(Math.PI*l)**.27)*1.68/count;
+        for(const k of [-1,0,1]){
+          const b=a+drift*l+width*k;
+          const h=start-span*l+span*.17*k*k*l**4;
+          const o=skin(h,b);
+          const along=skin(h+.001,b).sub(o);
+          const side=skin(h,b+.012).sub(o);
+          const n=side.clone().cross(along).normalize();
+          const lift=-4+9.83*l+4.4*Math.sin(l*Math.PI)-1.76*k*k;
+          const p=o.sub(pelvis).addScaledVector(n,lift);
+          n.addScaledVector(side.normalize(),k*.164).normalize();
+          const id=g.vertex(p,null,FLIGHT,gain*(1-.21*k*k-.22*l),
+            [u0-134*l+k*17,v0+104*l+k*22],n);
+          if(j)vaneTip(g,id,p,n,l*l*(4.4+.88*Math.cos(row+2*i)));
+          if(j&&k>-1)g.quad(id-4,id-1,id,id-3);
+        }
+      }
+    }
+  }
 }
 function head(g,rng){
   const shape=contour([
@@ -78,7 +156,8 @@ function head(g,rng){
     const l=(8.5+5.6*Math.sin(i*1.72))*(.36+.64*Math.abs(s));
     const first=g.vertex(p.clone().addScaledVector(across,-w),null,DOWN,.71,[x-4,y],n);
     g.vertex(p.clone().addScaledVector(across,w),null,DOWN,.75,[x+4,y],n);
-    g.vertex(p.addScaledVector(down,l),null,DOWN,.73,[x-11,y+39],n);
+    const end=g.vertex(p.addScaledVector(down,l),null,DOWN,.73,[x-11,y+39],n);
+    vaneTip(g,end,p,n,l*.32);
     g.indices.push(first,first+1,first+2);
   }
   // Soies des narines, inclinées vers la pointe.
@@ -135,7 +214,7 @@ function mandible(g,lower){
     // l'entaille lorsque le bec se referme sur un fond de ciel clair.
     g.rings(12,21,(t,c,s)=>{
       const [x,y,,d]=curve(rows,t);
-      const h=y+1.6+c*(4.4-1.6*t);
+      const h=y-.21+c*(6.3-2.1*t);
       g.vertex(point(x,h,d*.62*s).sub(gape),0x150f11,MATTE);
     });
     g.oval(V(14,.29,0),21,.71,9.1,0x2b1618,MATTE,14,7,-.053);
@@ -152,8 +231,8 @@ const armAt=side=>point(1080,357,side*129);
 function wing(g,side,rng){
   const origin=armAt(side);
   const shape=contour([[360,738,742,31,2],[454,626,734,60,18],[571,539,706,105,34],
-    [734,422,660,128,56],[870,317,615,143,69],[988,241,568,157,71],
-    [1083,249,526,161,67],[1160,299,461,145,58],[1200,336,399,149,25],
+    [734,422,660,128,56],[870,335,615,133,77],[988,265,568,138,84],
+    [1083,269,526,144,74],[1160,306,461,144,58],[1200,336,399,149,25],
     [1205,364,366,146,1]],true);
   const surface=(t,c,s)=>{
     const q=shape(t,c,s);
@@ -168,7 +247,7 @@ function wing(g,side,rng){
     [900,496,207,441,704,104,14.4],[922,488,212,475,679,116,16.7],
     [923,470,219,480,623,122,15.2],[951,460,216,521,592,123,14.8],
     [1013,464,232,671,635,145,16.5],[1087,440,221,769,655,158,15.7],
-    [1134,404,217,808,617,161,14.3],[1183,374,207,919,597,169,16.1]
+    [1126,405,203,808,617,161,14.3],[1140,381,187,919,597,169,15.2]
   ];
   for(const [x,y,z,X,Y,Z,r] of feathers){
     const a=point(x,y,side*z).sub(origin);
@@ -178,9 +257,9 @@ function wing(g,side,rng){
         clamp(985-(p.y+origin.y)/unit,360,760)]});
   }
   for(let i=0;i<9;i++){
-    const x=949+i*26,y=337+13*Math.sin(.51*i)+i*4;
+    const x=949+i*26,y=337+13*Math.sin(.51*i)+i*4+21*Math.max(0,1-i*.5);
     const X=x-168-i*4,Y=514+i*4.3;
-    const a=point(x,y,side*(227-i*2.7)).sub(origin);
+    const a=point(x,y,side*(213-i*2.7-22*Math.max(0,1-i*.5))).sub(origin);
     const end=point(X,Y,side*(172+18*Math.sin(i/3))).sub(origin);
     vane(g,a,end,10.4,V(.04,.04,side),{rng,gain:.88+.19*rng(),arch:3.2,camber:1.1,
       source:(t,k,p)=>[(p.x+origin.x)/unit+900,985-(p.y+origin.y)/unit]});
@@ -216,19 +295,19 @@ function tail(g,rng){
     g.vertex(q,null,DOWN,.64+.10*c,[mix(547,87,t)+s*22,mix(663,846,t)-c*14+s*41]);
   });
   for(let i=-5;i<=5;i++){
-    const a=V(14,3,i*4.8),tip=V(-162+i*i*.77,-48-i*i*.28,i*8.15);
-    vane(g,a,tip,14.6,V(0,1,.086*i),{arch:4.7,camber:1.35,skew:.06*i,
+    const a=V(14,3,i*4.8),tip=V(-162+i*i*.89+3.46*Math.cos(4.29*i+.7),-48-i*i*.11,i*8.15);
+    vane(g,a,tip,13.2,V(0,1,.086*i),{rounded:.79,arch:4.7,camber:1.35,skew:.06*i,
       gain:.60+.21*rng(),rng,source:(t,k)=>[mix(560,83,t),mix(649,836,t)+k*19]});
   }
   for(let i=-5;i<=5;i++){
-    const a=V(8,-13,i*4.8),end=V(-159+.86*i*i,-54+.17*i*i,i*7.2);
-    vane(g,a,end,10.6,V(0,-1,i*.056),{arch:4.7,camber:.92,gain:.51+.14*rng(),rng,
+    const a=V(8,-13,i*4.8),end=V(-158+1.01*i*i+2.7*Math.sin(5.1*i),-54+.26*i*i,i*7.2);
+    vane(g,a,end,10.6,V(0,-1,i*.056),{rounded:.67,arch:4.7,camber:.92,gain:.51+.14*rng(),rng,
       source:(t,k)=>[mix(554,81,t)-k*20,mix(662,849,t)+k*16+i*2]});
   }
   for(const s of [-1,1]){
     for(let i=0;i<3;i++){
       const a=V(11,2-i*8,20*s),end=V(-157+6*i,-47-i*3,(28+i*2)*s);
-      vane(g,a,end,9.3,V(0,.35,s),{arch:9,camber:.91,rng,gain:.81-.09*i,
+      vane(g,a,end,9.3,V(0,.35,s),{rounded:.62,arch:9,camber:.91,rng,gain:.81-.09*i,
         source:(t,k)=>[mix(549,74,t),mix(643,856,t)+k*16+i*7]});
     }
   }
@@ -305,14 +384,15 @@ function flightRig(torso,material,side,rng){
   piece(wrist,material,g=>fingers(g,side,rng));
   return {arm,wrist};
 }
-function sweep(rig,side,opening,stroke,folded,flex){
+function sweep(rig,side,opening,stroke,folded,flex,recovery){
   const {arm,wrist}=rig;
   arm.visible=opening>.011;
   if(!arm.visible)return;
   // Un bras replié part de la même embase que la couverture de repos.
   const arc=opening*opening*(3-2*opening);
-  const reach=.26+arc*.74;
-  arm.scale.set(.46+.54*arc,.59+.41*arc,reach);
+  const unfolding=smooth(.008,.37,opening);
+  const reach=.26*unfolding+arc*.74;
+  arm.scale.set(.46*unfolding+.54*arc,.59*unfolding+.41*arc,reach);
   arm.position.y=armAt(side).y-pelvis.y-28*folded;
   arm.rotation.set(-side*(stroke*1.14*arc-.47*folded),
     -side*(.91*folded+.163*arc),.14*arc*stroke+.33*folded,'XZY');
@@ -320,8 +400,8 @@ function sweep(rig,side,opening,stroke,folded,flex){
   // portante se resserre. Elles se redéploient pendant la poussée.
   const trail=arc*flex,back=Math.max(0,trail);
   wrist.rotation.set(side*(.19*stroke+.3*folded+.54*trail),
-    -side*(.11+.48*folded+.5*back),-.12*stroke+.23*trail,'YZX');
-  wrist.scale.z=1-.12*back;
+    -side*(.11+.48*folded+.5*back+.29*recovery),-.12*stroke+.23*trail,'YZX');
+  wrist.scale.z=1-.12*back-.1*recovery;
 }
 
 function eyeRig(head,side,material){
@@ -340,9 +420,7 @@ function eyeRig(head,side,material){
     g.oval(V(0,.35,1.58),4.34,4.63,2.1,0x060507,GLASS,20,12);
   });
   const catchlight=piece(socket,material,g=>{
-    g.oval(V(-1.72,2.81,3.35),.73,.63,.21,0xf6f7fa,FLASH,10,5);
-    g.oval(V(.29,2.99,3.18),.4,.4,.18,0xaccee4,FLASH,7,5);
-    g.oval(V(2.84,-2.62,2.9),.43,.34,.15,0xd18c52,FLASH,6,5);
+    g.oval(V(-1.72,2.81,3.35),1.01,.81,.25,0xe4e5e8,FLASH,10,5);
   });
   // Voile nictitant. Il passe du canthus interne vers l'arrière puis
   // se retire. Le globe reste sphérique pendant ce clignement bref.
@@ -387,8 +465,8 @@ function legRig(torso,material,side,rng){
   const joint=piece(torso,material,g=>g.oval(V(),6.17,7.29,5.09,0x2a2527,SKIN));
   const foot=piece(torso,material,g=>{
     g.oval(V(0,6,0),7.2,5.75,6.1,0x484145,SKIN,12,8);
-    for(const [x,z] of [[-24,5],[29,-16],[39,1],[26,18]]){
-      const toe=t=>V(x*t,3.37+.48*Math.cos(t*12)+4.76*(1-t)**3,z*t*side);
+    for(const [x,z] of [[-28,3],[24,-25],[39,1],[23,26]]){
+      const toe=t=>V(x*t,3.37+.55*Math.cos(t*12)+4.76*(1-t)**3+1.54*Math.sin(t*Math.PI),z*t*side);
       const tip=toe(1);
       const along=V(x,0,z*side).normalize(),across=up.clone().cross(along);
       const tint=.72+.13*rng();
@@ -405,39 +483,40 @@ function legRig(torso,material,side,rng){
         g.oval(dome,1.02,.67,r,rng()>.48?0x635958:0x403a40,SKIN,6,3);
       }
       const dx=x>0?1:-1;
-      const claw=(u,y)=>tip.clone().add(V(dx*u,y,z*side*u/32));
+      const claw=(u,y)=>tip.clone().add(V(dx*u,y,z*side*u/24));
       g.tube([[claw(-1,1.3),2.72],[claw(2,2.61),2.24],[claw(5,2.67),1.91],
         [claw(8,1.39),1.24],[claw(10,-.4),.84],[claw(11.57,-3.66),.13]],0x383239,HORN,7);
     }
   });
+  foot.name=side===1?'doigts droits':'doigts gauches';
   return {thigh,shin,joint,foot,side};
 }
-// Le même pied peut se poser à plat, ou refermer ses doigts autour du
-// fer. Le fléchissement suit la distance de chaque phalange à l'axe du
-// tube, même lorsque l'oiseau pivote sur place.
+// Au posé, les doigts prennent appui sur la face plane du calcaire.
+// La première phalange s'abaisse davantage que les extrémités, sans
+// déplacer les pointes des griffes ni les faire traverser la pierre.
 const soles=new WeakMap();
-function grasp(foot,turn,grip){
-  const pos=foot.geometry.attributes.position;
+function grasp(foot,grip){
+  const {position:pos,normal}=foot.geometry.attributes;
   let base=soles.get(pos);
   if(!base&&!grip)return;
   if(!base){
-    base={original:pos.array.slice()};
+    const p=pos.array,press=new Float32Array(pos.count);
+    for(let i=0;i<press.length;i++){
+      const r=Math.hypot(p[3*i],p[3*i+2]);
+      press[i]=.235*smooth(4,17,r)*(1-smooth(24,38,r));
+    }
+    base={original:p.slice(),normals:normal.array.slice(),press};
     soles.set(pos,base);
   }
-  if(base.grip===grip&&(!grip||base.turn===turn))return;
-  base.grip=grip;base.turn=turn;
-  const c=Math.cos(turn),s=Math.sin(turn),p=base.original;
-  const r=18.8;
-  for(let i=0;i<p.length;i+=3){
-    const along=c*p[i]-s*p[i+2],z=s*p[i]+c*p[i+2];
-    const a=clamp(z/r,-1.62,1.62);
-    const curled=mix(z,r*Math.sin(a),grip);
-    const drop=r*(1-Math.cos(a))+Math.max(0,Math.abs(z)-r*1.62);
-    pos.array[i]=c*along+s*curled;
-    pos.array[i+1]=p[i+1]-drop*grip;
-    pos.array[i+2]=c*curled-s*along;
+  if(base.grip===grip)return;
+  base.grip=grip;
+  const {original,normals,press}=base;
+  for(let i=0,j=1;i<press.length;i++,j+=3){
+    const compression=1-grip*press[i];
+    pos.array[j]=original[j]*compression;
+    normal.array[j]=normals[j]/compression;
   }
-  pos.needsUpdate=true;
+  pos.needsUpdate=normal.needsUpdate=true;
 }
 
 function link(mesh,a,b){
@@ -452,11 +531,11 @@ export function createCrow(material,{compact=false}={}){
   const root=new Group();
   root.userData.compact=compact;
   const torso=pivot(root),headJoint=pivot(root),wings=[],legs=[],eyes=[];
-  piece(torso,material,g=>body(g,rng));
+  const coat=piece(torso,material,g=>body(g,rng));
   const throat=pivot(root);
   piece(throat,material,g=>neck(g,rng));
-  piece(headJoint,material,g=>head(g,rng));
-  const tailJoint=pivot(torso,point(584,690).sub(pelvis));
+  const crown=piece(headJoint,material,g=>head(g,rng));
+  const tailJoint=pivot(torso,point(584,636).sub(pelvis));
   tailJoint.name='queue';
   piece(tailJoint,material,g=>tail(g,rng));
   const upper=pivot(headJoint,shift(gape,skull));
@@ -476,7 +555,8 @@ export function createCrow(material,{compact=false}={}){
     eyes.push(eyeRig(headJoint,side,material));
   }
   const position=(part,pt=hock)=>pt.clone().applyMatrix4(part.matrixWorld);
-  const tip=()=>position(headJoint,billPoint);
+  const bite=billPoint.clone();
+  const tip=()=>position(headJoint,bite);
   let spread=false;
   function pose(a){
     const {turn,lean,crouch,hop,stride,step,wing,flap,reach}=a;
@@ -484,36 +564,48 @@ export function createCrow(material,{compact=false}={}){
     const tuck=a.tuck??0,puff=a.puff??0,fold=a.fold??0,scratch=a.scratch??0;
     const flying=a.legs??0,stretch=a.stretch??0,fan=a.fan??0;
     const near=a.near??(Math.cos(turn)<0?-1:1);
+    const gust=a.gust??0,settle=a.settle??0;
+    const draft=Math.abs(gust);
+    ruffle(coat,draft+.47*settle);
+    ruffle(crown,.88*draft+.31*settle);
     spread=(a.flight??0)>.011||stretch>.013;
-    const lift=hop+bob-14*tuck;
+    const perched=(a.perch??0)*(1-flying);
+    const weight=a.weight??0;
+    const lift=hop+bob-14*tuck-6*perched;
     const hipY=pelvis.y+lift-crouch*24;
     const phase=Math.sin(step);
     const balance=near*(fold-stretch-scratch);
-    const angle=-lean*.87-stride*.023*Math.cos(step*2);
+    const angle=-lean*.87-stride*.023*Math.cos(step*2)+.133*perched;
     root.rotation.y=-turn;
     torso.rotation.set(.086*balance+.023*stride*phase,0,angle,'ZXY');
-    torso.position.set(pelvis.x+5*lean,hipY+breath*.8,1.65*stride*phase+10*balance);
-    torso.scale.set(1+.002*breath+.037*puff,1+.005*breath+.065*puff,1+.008*breath+.03*crouch+.093*puff);
+    torso.position.set(pelvis.x+5*lean,hipY+breath*(.8+.56*tuck),1.65*stride*phase+10*balance+5.9*weight);
+    torso.scale.set(1+.005*breath+.037*puff,1+.009*breath+.065*puff,1+.014*breath+.03*crouch+.093*puff);
     // Le croupion bascule avec le corps. Avant qu'une rectrice ne touche
     // la pierre, relever la queue autour de ce point et non autour du bassin.
     const tailHeight=hipY+tailJoint.position.x*Math.sin(angle)+tailJoint.position.y*Math.cos(angle);
-    const room=clamp((tailHeight-9)/171,-.91,.99);
+    const room=clamp((tailHeight-9+5.6*perched)/170,-.91,.99);
     const limit=Math.asin(room)-.358-angle;
-    const tail=a.tail-.041-.23*lean-.041*stride*Math.cos(step*2-.5);
+    const tail=a.tail+.062-.23*lean-.041*stride*Math.cos(step*2-.5)-.027*perched;
     tailJoint.rotation.z=Math.min(limit,tail);
-    tailJoint.rotation.y=.057*stride*phase+.019*breath;
-    tailJoint.scale.z=1+1.86*fan;
+    tailJoint.rotation.y=.057*stride*phase+.019*breath+.028*gust;
+    tailJoint.scale.z=1+1.86*fan+.073*draft;
     for(const {arm,side,wrist} of wings){
       const spread=clamp(wing+.42*flap,0,1.02);
       const out=spread*clamp(spread*1.23);
-      arm.rotation.set(-side*(1.21*out+.014*breath),side*(.74*out+.03*spread),
-        -.02*spread-.39*out-.013*side*stride*phase,'YZX');
-      wrist.rotation.set(0,side*(.12*out-.019*spread),-.055*out);
+      // L'aile du côté du bec se soulève, le poignet se range après
+      // l'épaule. L'autre aile reste serrée contre le flanc.
+      const shoulder=side===near?settle:.16*settle;
+      const flex=side===near?a.wrist??0:0;
+      arm.rotation.set(-side*(1.21*out+.014*breath+.06*shoulder),side*(.74*out+.03*spread),
+        -.02*spread-.39*out-.013*side*stride*phase-.038*shoulder,'YZX');
+      wrist.rotation.set(0,side*(.12*out-.019*spread+.014*gust),-.055*out-.025*flex-.011*draft);
       wrist.scale.set(1-.09*out,1+.06*out,1+.80*out);
       const extension=side===near?stretch:0;
-      const opening=clamp((a.flight??0)+extension*.79);
+      const foldPhase=(a.folding??0)*side;
+      const opening=clamp((a.flight??0)*(1+.082*foldPhase)+extension*.79);
       const folded=1-opening;
-      sweep(extended[side>0?1:0],side,opening,(a.beat??0)-extension*.18,folded,a.flex??0);
+      sweep(extended[side>0?1:0],side,opening,(a.beat??0)-extension*.18+.062*foldPhase,
+        folded,a.flex??0,Math.abs(foldPhase));
       // Les couvertures de repos rentrent dans le manteau pendant que
       // l'humérus emporte celles de la surface déployée.
       arm.position.z=side*129*unit*(1-.71*opening);
@@ -529,7 +621,7 @@ export function createCrow(material,{compact=false}={}){
       const grooming=side===near?scratch:0,back=side===near?stretch:0;
       const folded=side===-near?fold:0;
       const flick=(a.scratchBeat??.5)*grooming;
-      const hip=V(12+7*lean+9*grooming,hipY+5,side*(24+24*grooming));
+      const hip=V(12+7*lean+9*grooming,hipY+5,side*(24+24*grooming)+5.9*weight);
       ankle.x+=59*grooming-104*back-84*flying+7*folded;
       ankle.y+=153*grooming+12*flick+65*back+77*flying+69*folded;
       ankle.z+=side*(63*grooming+12*back-11*flying);
@@ -537,28 +629,40 @@ export function createCrow(material,{compact=false}={}){
       const d=hip.distanceTo(ankle);
       const heel=hip.clone().lerp(ankle,.47);
       heel.x-=Math.sqrt(Math.max(124,56**2-(d/2)**2))*.89*(1-1.6*grooming);
-      heel.z+=side*36*grooming;
+      heel.z+=side*36*grooming-11*perched*(1-grooming)*clamp(Math.cos(turn)/.52,-1,1);
       joint.position.copy(heel);
       foot.position.copy(ankle);
       foot.rotation.z=-.011*raise-.0024*hop+.93*grooming-2.27*back-2.44*flying-.89*folded;
       foot.rotation.x=-side*.78*grooming;
-      foot.rotation.y=-side*(.095+raise*.001);
-      const grip=(a.perch??0)*clamp(1-raise/12-grooming-folded-back-flying);
-      grasp(foot,turn-foot.rotation.y,grip);
+      const grip=(a.grip??a.perch??0)*clamp(1-raise/12-grooming-folded-back-flying);
+      // Les pattes s'orientent avant le contact avec le bord. Le transfert
+      // du poids ne doit pas faire pivoter le pied déjà posé.
+      const yaw=motion?.yaw??0;
+      const splay=clamp(Math.cos(turn-yaw)/.52,-1,1)*clamp(-Math.sin(turn-yaw)*1.3);
+      foot.rotation.y=yaw-side*(.095+raise*.001)-.27*perched*splay;
+      grasp(foot,grip);
       link(thigh,hip,heel);
       link(shin,heel,ankle.clone().add(V(0,5,0)));
     }
     const preen=a.preen??0;
     const rest=shift(skull,pelvis);
-    rest.y+=breath*.95-21*crouch-31*preen-.65*bob-24*scratch+14*tuck;
+    rest.y+=breath*(.95+.85*tuck)-21*crouch-31*preen-.65*bob-24*scratch+14*tuck-4*perched;
     rest.x+=(a.surge??0)+6*preen-14*scratch-39*tuck;
-    rest.z+=(preen*59+22*tuck+27*scratch)*(turn>Math.PI/2?-1:1);
+    const dir=Math.cos(turn)<0?-1:1;
+    rest.z+=(preen*59+22*tuck+27*scratch)*dir;
     headJoint.position.copy(rest).applyQuaternion(torso.quaternion).add(torso.position);
-    const dir=turn>Math.PI/2?-1:1;
     headJoint.rotation.set(a.roll+dir*.16*tuck,-a.look-dir*2.63*tuck,-a.nod-.51*tuck,'YXZ');
-    headJoint.scale.set(1+.024*puff,1+.043*puff,1+.058*puff);
+    headJoint.scale.set(.93+.024*puff,.952+.043*puff,.956+.058*puff);
+    // Le même point pilote la portée du cou et la prise. Entre les lèvres
+    // il suit la demi-ouverture du bec, puis revient à la pointe pour taper.
+    jaw.rotation.z=-a.open;
+    const closing=smooth(.004,.07,a.open)*(1-smooth(.118,.23,a.open));
+    if(closing){
+      bite.copy(lowerLip).applyQuaternion(jaw.quaternion).add(jaw.position)
+        .lerp(topLip,.5).lerp(billPoint,1-closing);
+    }else bite.copy(billPoint);
     if(reach){
-      const offset=billPoint.clone().multiply(headJoint.scale).applyQuaternion(headJoint.quaternion);
+      const offset=bite.clone().multiply(headJoint.scale).applyQuaternion(headJoint.quaternion);
       headJoint.position.lerp(V(reach.x,reach.y,reach.z).sub(offset),reach.amount);
     }
     // La gorge suit la ligne du cou même en préhension. Le volume se
@@ -570,7 +674,6 @@ export function createCrow(material,{compact=false}={}){
     const voice=a.open*.23;
     throat.scale.set(.97+Math.min(.08,a.crest*.2)+voice+.045*puff,clamp(axis.length()/79,.54,1.48),
       .975+preen*.06+.049*puff+voice+breath*.017);
-    jaw.rotation.z=-a.open;
     for(const {side,rim,eye,catchlight,lid,veil} of eyes){
       const open=clamp(a.eyes+.016*side*a.squint,.012,1.03);
       rim.scale.y=open;

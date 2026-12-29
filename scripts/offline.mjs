@@ -25,7 +25,7 @@ const css=text('presence.css').replace('vendor/inter.woff2',data('font/woff2',fi
 const license=['three','inter'].map(name=>text('vendor/'+name+'-LICENSE.txt')).join('\n\n');
 const html=text('index.html')
   .replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'">')
-  .replace(/^\s*<(?:meta property="og:[^>]+|meta name="twitter:[^>]+|link rel="modulepreload"[^>]+)>\n/gm,'')
+  .replace(/^\s*<(?:meta property="og:[^>]+|meta name="twitter:[^>]+|link rel="modulepreload"[^>]+)>\r?\n/gm,'')
   .replace('<link rel="stylesheet" href="presence.css">',()=>'<style>'+css+'</style>')
   .replace('href="mark.svg"','href="'+data('image/svg+xml',file('mark.svg'))+'"')
   .replace(/src="(odilon(?:-[a-z]+)?\.(webp|mp3))"/g,(_,name,ext)=>

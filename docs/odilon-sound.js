@@ -3,11 +3,13 @@
 export const masterLevel=.94;
 const cues={
   caw:[[.045,.56,.42,.90],[.044,.54,.39,.855]],
-  rustle:[[.885,.82,.39,1],[2.12,.93,.49,.95],[3.22,.84,.48,1.05]],
-  flutter:[[6.626,1.21,.58,1.06]],
-  step:[[1.86,.19,.25,.81],[5.458,.18,.36,.91],[6.006,.17,.22,.85]],
-  iron:[[1.859,.18,.32,1.09],[6.018,.19,.35,1.22]],
-  beak:[[1.853,.17,.43,.89],[6.019,.18,.52,.86]],
+  rustle:[[.885,.82,.25,1],[2.12,.93,.32,.95],[3.22,.84,.29,1.05]],
+  preen:[[2.24,.31,.29,1],[3.47,.24,.21,1.08],[2.65,.29,.26,.92]],
+  leaf:[[4.41,.46,.39,.87],[4.69,.42,.33,.98]],
+  // Passages isolés du son de la rue. Leur source est sous la fenêtre.
+  street:[[32.45,1.57,.54,.97],[.3,1.74,.61,1.02],[17.31,2.24,.44,.95],[26.24,2.85,.35,.92]],
+  step:[[1.914,.13,.16,.81],[5.505,.16,.26,.91],[6.054,.16,.19,.85]],
+  beak:[[1.917,.13,.32,.89],[6.056,.16,.35,.86]],
   scratch:[[4.41,.78,.61,1.08],[5.36,.63,.58,.98]],
   in:[[6.92,1.54,.80,1.11]],
   out:[[6.61,2.77,.88,1.09]]
@@ -35,7 +37,7 @@ export class Foley {
   // Les deux plans sonores ont des durées et des phases distinctes.
   // Une visite commencée dans le silence n'ouvre aucun contexte audio.
   outside({street,rain,wind}){
-    const levels=[.285*street,.54*rain*(.92+.08*Math.abs(wind))];
+    const levels=[.19*street,.46*rain*(.92+.08*Math.abs(wind))];
     for(const [i,track] of this.room.entries()){
       if(Math.abs(levels[i]-track.volume)<.003)continue;
       track.volume=levels[i];
@@ -47,8 +49,19 @@ export class Foley {
     if(!track.src)return;
     try{
       const data=await read(track.src);
-      track.buffer=await c.decodeAudioData(data);
-      track.offset=Math.random()*track.buffer.duration;
+      const buffer=track.buffer=await c.decodeAudioData(data);
+      // Fondre la fin de chaque ambiance dans son amorce avant de la
+      // boucler. La lecture suivante reprend juste après le fondu.
+      const n=Math.min(Math.round(buffer.sampleRate*.24),Math.floor(buffer.length/3));
+      for(let channel=0;channel<buffer.numberOfChannels;channel++){
+        const samples=buffer.getChannelData(channel),start=buffer.length-n;
+        for(let i=0;i<n;i++){
+          const a=Math.PI*.5*i/n;
+          samples[start+i]=samples[start+i]*Math.cos(a)+samples[i]*Math.sin(a);
+        }
+      }
+      track.seam=n/buffer.sampleRate;
+      track.offset=track.seam+Math.random()*(buffer.duration-track.seam);
       this.listen(track);
     }catch{track.unavailable=true}
   }
@@ -59,11 +72,17 @@ export class Foley {
     source.buffer=track.buffer;
     source.playbackRate.value=track.rate;
     source.loop=true;
+    source.loopStart=track.seam;
     track.start=c.currentTime;
     node.gain.value=0;
     node.gain.setTargetAtTime(track.volume,track.start,.58);
-    source.connect(node).connect(this.master);
-    source.onended=()=>{source.disconnect();node.disconnect()};
+    // La pièce étouffe les aigus du trafic, moins ceux des gouttes
+    // proches. Les bruits ponctuels passent au premier plan du fond.
+    const air=c.createBiquadFilter();
+    air.type='lowpass';air.Q.value=-.8;
+    air.frequency.value=track===this.room[0]?1560:6700;
+    source.connect(air).connect(node).connect(this.master);
+    source.onended=()=>{source.disconnect();air.disconnect();node.disconnect()};
     source.start(track.start,track.offset);
   }
   async unlock(){
@@ -94,7 +113,8 @@ export class Foley {
       for(const track of this.room){
         if(!track.voice)continue;
         const now=this.ctx.currentTime;
-        track.offset=(track.offset+(now-track.start)*track.rate)%track.buffer.duration;
+        track.offset=track.seam+(track.offset-track.seam+(now-track.start)*track.rate)%
+          (track.buffer.duration-track.seam);
         track.volumeNode.gain.cancelScheduledValues(now);
         track.volumeNode.gain.setTargetAtTime(0,now,.012);
         track.voice.stop(now+.063);
@@ -121,9 +141,11 @@ export class Foley {
     }
     if(this.last[cue]!=null&&c.currentTime-this.last[cue]<.085)return;
     this.last[cue]=c.currentTime;
+    const clip=cue==='street'?this.room[0].buffer:this.buffer;
+    if(!clip)return;
     const [start,duration,volume,rate]=list[Math.floor(Math.random()*list.length)];
     const voice=c.createBufferSource(),amp=c.createGain(),pan=c.createStereoPanner();
-    voice.buffer=this.buffer;
+    voice.buffer=clip;
     const speed=rate*(.92+Math.random()*.15);
     voice.playbackRate.value=speed;
     const at=c.currentTime,end=at+duration/speed;
@@ -133,7 +155,17 @@ export class Foley {
     // du départ à mesure que l'oiseau rejoint les toits.
     const arrival=cue==='in',leaving=cue==='out';
     let send=voice;
-    if(arrival||leaving){
+    if(cue==='street'){
+      const filter=c.createBiquadFilter();
+      filter.type='lowpass';filter.Q.value=-1;
+      filter.frequency.value=3100;
+      send=voice.connect(filter);
+      pan.pan.setValueAtTime(side*.64,at);
+      pan.pan.linearRampToValueAtTime(side*.23,end);
+      amp.gain.setValueAtTime(0,at);
+      amp.gain.linearRampToValueAtTime(level,at+.18);
+      amp.gain.exponentialRampToValueAtTime(Math.max(.0001,level*.06),end-.05);
+    }else if(arrival||leaving){
       const edge=Math.sign(x)*.87;
       const start=arrival?edge:side*.39,finish=arrival?side*.47:edge;
       const land=arrival?Math.min(end-.11,at+1.23):at+.16;
@@ -149,12 +181,18 @@ export class Foley {
       amp.gain.exponentialRampToValueAtTime(level*(arrival?.52:.046),end-.03);
     }else{
       pan.pan.value=side;
-      amp.gain.setValueAtTime(level,at);
-      amp.gain.setValueAtTime(level,end-.03);
+      amp.gain.setValueAtTime(0,at);
+      amp.gain.linearRampToValueAtTime(level,at+.005);
+      amp.gain.setValueAtTime(level,end-(cue==='preen'||cue==='leaf'?.09:.03));
     }
     amp.gain.linearRampToValueAtTime(0,end);
     send.connect(amp).connect(pan).connect(this.master);
-    voice.onended=()=>this.active.delete(voice);
+    voice.onended=()=>{
+      this.active.delete(voice);
+      voice.disconnect();
+      if(send!==voice)send.disconnect();
+      amp.disconnect();pan.disconnect();
+    };
     this.active.add(voice);
     voice.start(at,start,duration);
   }

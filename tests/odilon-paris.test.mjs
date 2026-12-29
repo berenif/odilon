@@ -34,18 +34,45 @@ test('Les vues du même quartier se raccordent selon la saison et l’heure loca
   }
   assert(wet>0&&dry>0);
   assert(timeOutside(+new Date(2026,6,17,19)).night<timeOutside(+new Date(2026,0,17,19)).night);
-  for(const [w,h] of [[320,720],[568,320],[412,915],[768,1024],[1366,800],[2560,1080]]){
+});
+
+test('Le bord extérieur et le milieu de l’appui de fenêtre restent sur la pierre à toute échelle',()=>{
+  for(const [w,h] of [[320,720],[568,320],[390,844],[412,915],[768,1024],[1366,800],[1600,900],[2560,1080]]){
     const f=frameOf(w,h);
+    const scale=Math.min(h/1190,w/675);
     assert(f.x0<=0&&f.X(1536)>=w-.01&&f.y0<=0&&f.Y(1024)>=h-.01);
+    assert(Math.abs(f.Y(0)-f.y0)<1e-7);
     assert(Math.abs(f.Y(735)-f.seam)<1e-7);
+    assert(Math.abs(f.Y(955)-h)<1e-7);
+    assert(Math.abs(f.scaleAtCenter-scale)<1e-8);
+    assert(Math.abs(f.mid/h-.981)<1e-7);
+    assert(f.seam<f.mid&&f.mid<f.apron&&f.apron<=h);
     for(const x of [-.9,-.13,0,.4,.87]){
-      for(const z of [-1,-.38,.2,1]){
-        const ground=f.at({x,z,site:'pierre'}),iron=f.at({x,z,site:'fer'});
-        assert(iron.s<ground.s&&iron.x===ground.x&&iron.y<ground.y);
-        assert(Math.abs(iron.y-f.Y(500))<5*f.sy);
-        assert(ground.y>=f.seam&&ground.y<=f.apron);
+      for(const z of [-1,-.38,0,.2,1]){
+        // Les visites sauvegardées identifient encore le bord extérieur par « fer ».
+        const ground=f.at({x,z,site:'pierre'}),lip=f.at({x,z,site:'fer'});
+        assert(lip.s<ground.s&&lip.x===ground.x&&lip.y<ground.y);
+        assert(Math.abs(lip.s-scale*.91)<1e-8);
+        assert(Math.abs(f.barY(lip.x)-f.seam-.003*h)<1e-7);
+        assert(Math.abs(lip.y-f.barY(lip.x)-3.6*f.sy)<1e-7);
+        assert(lip.y>f.seam&&ground.y<=f.apron);
+        if(z===0){
+          assert(Math.abs(ground.y-f.mid)<1e-7);
+          assert.equal(ground.s,scale);
+        }
         const p=f.ground(ground);
         assert(Math.abs(p.x-x)<1e-8&&Math.abs(p.z-z)<1e-8);
+      }
+    }
+    // Même aux extrémités, le bec et la queue tiennent entre les montants.
+    for(const site of ['pierre','fer'])for(const x of [-1,1]){
+      for(const face of [-1,1])for(const z of [-1,0,1]){
+        const safe=f.safe({site,x,z,face},face);
+        const q=f.at(safe);
+        const left=(q.x-f.left)/q.s,right=(f.right-q.x)/q.s;
+        assert((face>0?right:left)>=219-1e-6);
+        assert((face>0?left:right)>=(site==='fer'?226:282)-1e-6);
+        assert(Math.abs(safe.x)<=.92&&safe.z===z&&safe.site===site);
       }
     }
   }
@@ -145,32 +172,29 @@ test('Les rémiges, la queue et le bec restent dans le tampon des deux moteurs',
   assert(extended>84&&compact>750);
 });
 
-test('Une griffe recourbée sur le fer retrouve sa forme à plat sans dérive',()=>{
+test('La pression des doigts au bord de la pierre se relâche sans déformer les griffes',()=>{
+  const toes=['doigts gauches','doigts droits'].map(name=>lite.root.getObjectByName(name));
   function points(){
-    const out=[];
-    lite.root.traverseVisible(m=>{
-      if(!m.geometry)return;
-      const v=m.geometry.attributes.position.array;
-      const e=m.matrixWorld.elements;
-      for(let j=0;j<v.length;j+=3){
-        const y=e[1]*v[j]+e[5]*v[j+1]+e[9]*v[j+2]+e[13];
-        if(y<5)out.push(y);
-      }
-    });
-    return out;
+    return toes.map(mesh=>mesh.geometry.attributes.position.array.slice());
   }
   const life=new Odilon(createWorld(now()),frame,{now,random:randomSource(37)});
-  life.sample(lite);
+  assert.equal(life.sample(lite).a.grip,0);
   const first=points();
   life.w.bird.site='fer';
-  life.sample(lite);
-  const iron=points();
-  assert(Math.min(...iron)<Math.min(...first)-4);
+  assert.equal(life.sample(lite).a.grip,1);
+  const pressed=points();
+  for(const [k,vertices] of pressed.entries()){
+    assert(vertices.some((v,i)=>Math.abs(v-first[k][i])>.01));
+    const y=vertices.filter((_,i)=>i%3===1);
+    assert(Math.abs(Math.min(...y))<=1);
+  }
   for(let i=0;i<20;i++){
     life.w.bird.site='fer';life.sample(lite);
     life.w.bird.site='pierre';life.sample(lite);
   }
   const last=points();
-  assert.equal(first.length,last.length);
-  assert(first.every((v,i)=>Math.abs(v-last[i])<.0001));
+  for(const [k,vertices] of first.entries()){
+    assert.equal(vertices.length,last[k].length);
+    assert(vertices.every((v,i)=>Math.abs(v-last[k][i])<.0001));
+  }
 });

@@ -4,7 +4,7 @@ import {
   BalconyMemory,absence,arrive,createWorld,firstKey,formerKey,notice,readTask,readWorld,
   settle,whereabouts,worldKey
 } from '../docs/odilon-world.js';
-import {objects,place} from '../docs/odilon-stage.js';
+import {frameOf,objects,place} from '../docs/odilon-stage.js';
 import {intention} from '../docs/odilon-intentions.js';
 import {sun} from '../docs/odilon-paris.js';
 
@@ -26,6 +26,18 @@ const checkPlaces=w=>{
 const roundTrip=w=>readWorld(JSON.stringify(w),now);
 
 test('La première fenêtre de jour est habitée, même après une première nuit',()=>{
+  const db=storage(),memory=new BalconyMemory(now,()=>db);
+  assert.equal(memory.world.bird.site,'fer');
+  // La même clé de position désigne le bord extérieur dans les anciens carnets.
+  memory.world.bird={site:'fer',x:.21,z:0,face:-1};
+  assert(memory.save(now));
+  const restored=new BalconyMemory(now+1300,()=>db).world;
+  assert.deepEqual(restored.bird,memory.world.bird);
+  for(const frame of [frameOf(390,844),frameOf(1600,900)]){
+    const edge=frame.at(restored.bird);
+    assert(edge.y>frame.seam&&edge.y<frame.mid);
+    assert(Math.abs(edge.y-frame.barY(edge.x)-3.6*frame.sy)<1e-7);
+  }
   let empty=0;
   for(let i=0;i<130;i++){
     const morning=at(2+i,11);

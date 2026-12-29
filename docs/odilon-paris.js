@@ -1,4 +1,4 @@
-// Saison et temps civil locaux. Paris est imaginaire, sans GPS ni requête.
+// Saison et temps civil locaux. Vue fixe sur Montmartre, sans GPS ni requête.
 import {clamp,ease,mix,smooth} from './odilon-stage.js';
 
 export const hash=n=>{
@@ -7,6 +7,16 @@ export const hash=n=>{
 };
 const fraction=x=>x-Math.floor(x);
 const noise=t=>mix(hash(Math.floor(t)),hash(Math.floor(t)+1),ease(fraction(t)));
+
+// Le front d’air progresse le long de la façade. Les objets souples
+// échantillonnent ce même signal avec leur propre inertie.
+export function gustAt(t,wind=0){
+  const slow=noise(.243*t+.64);
+  const surge=smooth(.14,.79,noise(t*.355+11.17));
+  const swirl=2*noise(.91*t+4.94)-1;
+  return clamp(.4*wind+.74*(slow-.48)+(.22+.39*surge)*swirl+
+    .13*Math.sin(2.07*t+.8*Math.cos(.58*t))+.074*Math.sin(5.4*t+slow*4),-1,1);
+}
 
 export function sun(now){
   const d=new Date(now),m=d.getMonth(),day=d.getDate();
@@ -17,6 +27,9 @@ export function sun(now){
   const phase=h<dawn-.46||h>=dusk+.75?'nuit':h<12?'matin':h<dusk-1.72?'après-midi':'soir';
   return {d,season,h,dawn,dusk,phase,yearDay:d.getFullYear()*372+m*31+day};
 }
+// Une brève histoire du front de pluie, en heure civile. L'eau ne
+// s'évapore pas à l'arrêt des gouttes, même après fermeture de la page.
+const humidity=m=>noise(m/68+.265)*.7+noise(m/31)*.3;
 export function timeOutside(now){
   const {h,season,dawn,dusk,phase}=sun(now);
   const high=Math.min(h-dawn,dusk-h);
@@ -25,68 +38,140 @@ export function timeOutside(now){
   const soleil=smooth(-.32,.48,high)*(1-day);
   const blue=clamp(1-night-soleil-day);
   const minute=now/60000;
-  const wet=noise(minute/68+.265)*.7+noise(minute/31)*.3;
-  const rain=smooth(.53,.81,wet+.06*blue-.045*day);
+  const rain=smooth(.53,.81,humidity(minute)+.06*blue-.045*day);
+  let wet=rain;
+  for(let i=1;i<=16;i++){
+    const m=minute-i*3;
+    wet=Math.max(wet,smooth(.53,.81,humidity(m)+.06*blue-.045*day)*Math.exp(-i*(.087+.049*day)));
+  }
   const wind=noise(minute/8.2+86)*2-1;
   const clouds=clamp(.17+.51*noise(minute/18)+rain*.45);
-  const sky=(1.03*day+.91*soleil+.74*blue+.24*night)*(1-.09*rain);
+  const sky=(1.03*day+.82*soleil+.54*blue+.32*night)*(1-.13*rain);
   const sunlit=(.63*day+soleil+.07*blue)*(1-rain)*(1-.26*clouds);
-  const warm=soleil*.92+blue*.31+.83*night;
+  const warm=soleil*.81+blue*.12+.09*night;
   const street=.42+.64*day+.53*soleil+.51*blue;
-  const wetDay=(day+.89*soleil+.26*blue)*rain;
-  const key=[day,soleil,night,wetDay,rain].map(x=>Math.round(x*120)).join('/');
-  return {h,dawn,dusk,season,phase,day,night,soleil,blue,sky,sunlit,warm,rain,wetDay,wind,clouds,street,key};
+  const wetDay=(day+.43*soleil+.045*blue)*rain;
+  const key=[day,soleil,night,wetDay,rain,wet].map(x=>Math.round(x*255)).join('/');
+  return {h,dawn,dusk,season,phase,day,night,soleil,blue,sky,sunlit,warm,rain,wet,wetDay,wind,clouds,street,key};
+}
+
+// Même occultation pour les reflets du ciel, les ombres et le plumage.
+// L'horloge de l'action se fige pendant la pause, donc le nuage aussi.
+export function illumination(light,t){
+  const drift=noise(.034*t+1.61)+.5*noise(.073*t+11.15);
+  const shade=smooth(.21,1.31,drift)*light.clouds*(1-light.night);
+  return {...light,shade,sky:light.sky*(1-.12*shade),sunlit:light.sunlit*(1-.72*shade),
+    warm:light.warm*(1-.43*shade)};
 }
 
 // Tous les instants de vol sont communs au regard de la corneille et au
 // ciel. Une volée s'estompe dans la brume avant le passage de la suivante.
 export function passage(t){
-  const cycle=Math.floor((t+27)/71),sign=cycle%2?1:-1;
-  const at=(t+27-71*cycle-36-14*hash(cycle))/(6.5+3*hash(cycle+10));
+  const cycle=Math.floor((t+32)/71),sign=cycle%2?1:-1;
+  const at=(t+32-71*cycle-36-14*hash(cycle))/(6.5+3*hash(cycle+10));
   return {at,cycle,sign,x:sign>0?at:1-at,visible:at>0&&at<1.17};
 }
 
 
-export function photograph(c,f,images,light){
-  const {sx,sy,x0,y0}=f;
-  c.save();
-  c.translate(x0,y0);c.scale(sx,sy);
-  let weight=0;
-  // La dernière exposition, mouillée, ne modifie que le plein jour et
-  // une part du crépuscule. La nuit garde la lumière des appartements.
-  for(const [name,k] of [['jour',light.day],['soleil',light.soleil],
-    ['aurore',light.blue],['nuit',light.night],['pluie',light.wetDay]]){
-    if(k<=0)continue;
-    weight+=k;
-    c.globalAlpha=name==='pluie'?k:k/weight;
-    c.drawImage(images[name],0,0,1536,1024);
+// Les cinq rendus Cycles partagent la même caméra et la même géométrie.
+// Mélanger lumière et brume avant le recadrage de la fenêtre.
+const exposures=new WeakMap();
+// Le grain du calcaire et les petites plages qui retiennent l'eau
+// restent au même endroit à chaque visite, même après redimensionnement.
+function limestone(){
+  const surface=document.createElement('canvas');
+  surface.width=1672;surface.height=38;
+  const g=surface.getContext('2d'),texture=g.createImageData(1672,38);
+  const p=texture.data;
+  for(let y=0;y<38;y++)for(let x=0;x<1672;x++){
+    const i=1672*y+x;
+    const grain=(hash(i)-.5)*.49+(hash(i+1)-.5)*.23+(noise(x/3.3+y*93)-.5)*.26;
+    const pit=hash(Math.floor(x*.5)+y*2308)>.974;
+    const value=grain>0&&!pit?238:26;
+    p[4*i]=value;p[4*i+1]=value-1;p[4*i+2]=value-3;
+    p[4*i+3]=255*smooth(4,17,y)*(Math.abs(grain)*.56+(pit?.3:0));
   }
-  // Le ciel se réfléchit sur la pierre mouillée. Au crépuscule
-  // conserver l'éclat des fenêtres malgré le passage des nuages.
-  c.globalAlpha=light.rain*(light.blue*.21+light.soleil*.083+light.night*.095);
-  if(c.globalAlpha>.001){
-    const fog=c.createLinearGradient(0,0,0,1024);
-    fog.addColorStop(0,'#1c344b');
-    fog.addColorStop(.68,'#13253a');
-    fog.addColorStop(.93,'#18232b');
-    c.fillStyle=fog;
-    c.fillRect(0,0,1536,1024);
+  g.putImageData(texture,0,0);
+  return surface;
+}
+
+export function photograph(c,f,images,light){
+  const {unit:u,x0,y0,left,right,seam,w,h}=f;
+  let cache=exposures.get(images);
+  if(!cache){
+    const sheet=document.createElement('canvas');
+    sheet.width=1672;sheet.height=941;
+    cache={sheet,b:sheet.getContext('2d',{alpha:false}),grit:limestone()};
+    exposures.set(images,cache);
+  }
+  const {sheet,b}=cache;
+  if(cache.key!==light.key){
+    let weight=0;
+    // Réduire la superposition des deux perspectives au moment où les
+    // éclairages de la butte prennent le relais de la lumière du jour.
+    const transition=light.soleil>0&&light.blue>0;
+    const lamps=transition?(light.soleil+light.blue)*smooth(.045,.51,light.blue):light.blue;
+    const sunset=transition?light.soleil+light.blue-lamps:light.soleil;
+    for(const [name,k] of [['jour',light.day],['soleil',sunset],
+      ['aurore',lamps],['nuit',light.night],['pluie',light.wetDay]]){
+      if(k<=0)continue;
+      weight+=k;
+      b.globalAlpha=name==='pluie'?k:k/weight;
+      b.drawImage(images[name],0,0,1672,941);
+    }
+    b.globalAlpha=1;
+    cache.key=light.key;
+  }
+  c.save();
+  // Recadrer la ville sans la comprimer sur les écrans très larges.
+  // Seul le calcaire au bas de la fenêtre garde une hauteur proportionnelle.
+  const sourceHeight=Math.min(904,(seam-y0)/u);
+  c.drawImage(sheet,0,0,1672,sourceHeight,x0,y0,1672*u,seam-y0+.5);
+  c.drawImage(sheet,0,904,1672,37,x0,seam,1672*u,h-seam+.5);
+  c.globalAlpha=.26*light.sky;
+  c.drawImage(cache.grit,x0,seam,1672*u,h-seam);
+  c.globalAlpha=1;
+  // Le montant reste au premier plan quand le recadrage coupe la pièce.
+  c.drawImage(sheet,0,0,196,941,left-196*u,y0,196*u,941*u);
+  c.drawImage(sheet,1599,0,73,941,right,y0,73*u,941*u);
+  // Le contre-jour laisse les boiseries et le lin en retrait.
+  c.fillStyle='rgba(12,10,9,.17)';
+  c.fillRect(0,0,left,h);
+  c.fillRect(right,0,w-right,h);
+  c.beginPath();c.rect(left,0,right-left,h);c.clip();
+  if(light.rain>.001){
+    const fog=c.createLinearGradient(0,0,0,h);
+    fog.addColorStop(0,'#1c2a43');fog.addColorStop(.52,'#556775');
+    fog.addColorStop(.76,'#17202b');fog.addColorStop(1,'#17232d');
+    c.globalAlpha=light.rain*(.16-.09*light.night);
+    c.fillStyle=fog;c.fillRect(0,0,w,h);
+  }
+  if(light.wet>.001){
+    // L'humidité assombrit les creux même lorsque le ciel se dégage.
+    c.globalAlpha=.23*light.wet;
+    c.fillStyle='#18212c';c.fillRect(0,seam,w,h-seam);
+    c.fillStyle='#d2dbe4';
+    for(let i=0;i<380;i++){
+      const x=f.px(197+1396*hash(i+211)),y=mix(seam+3,h,hash(i+643));
+      const sky=light.sky*light.wet;
+      c.globalAlpha=sky*.29*hash(i+451);
+      c.fillRect(x,y,(1+hash(i+844)**3*13)*u,1.19*u);
+    }
   }
   c.restore();
 }
 
-// Loin derrière la ferronnerie. La volée traverse le ciel au-dessus de
+// Loin derrière la fenêtre. La volée traverse le ciel au-dessus de
 // la ligne des cheminées. Une trajectoire commune, des battues décalées.
 function flock(c,f,light,t){
   const {cycle,at,x,sign,visible}=passage(t);
   if(!visible||light.night>.7)return;
   c.save();
-  c.translate(f.w*x,f.Y(47+hash(72+cycle)*41+27*Math.sin(5.62*at)));
-  c.scale(sign*f.sy,f.sy);
+  c.translate(f.w*x,f.h*(.22+hash(72+cycle)*.13+.037*Math.sin(5.62*at)));
+  c.scale(sign*f.sy*.91,f.sy*.91);
   c.fillStyle='#192532';
-  c.globalAlpha=.72*(1-light.night)*(.98-.4*light.rain);
-  if('filter' in c)c.filter='blur(.7px)';
-  const count=1+Math.floor(hash(107+cycle)*5);
+  c.globalAlpha=.58*(1-light.night)*(.98-.4*light.rain)*smooth(.03,.24,at)*(1-smooth(.94,1.1,at));
+  const count=2+Math.floor(hash(107+cycle)*4);
   for(let i=0;i<count;i++){
     const seed=cycle*17+i;
     const size=.41+.55*hash(seed+77);
@@ -114,88 +199,53 @@ function flock(c,f,light,t){
   c.restore();
 }
 
-function windows(c,f,t,strength){
-  if(strength<.02)return;
+// Les aspérités du calcaire retiennent un peu de pluie jusqu'au séchage.
+function beads(c,f,light,t){
+  const u=f.sy;
   c.save();
-  c.translate(f.x0,f.y0);c.scale(f.sx,f.sy);
-  c.fillStyle='#0a0d16';
-  if('filter' in c)c.filter='blur(3px)';
-  // Ombres derrière une fenêtre, deux étages plus bas.
-  for(const [x,y,a,b] of [[1032,407,27,39],[1029,550,34,65],[1028,665,35,66],[1201,570,13,44]]){
-    const p=fraction((t+17.6*x+12.1*y)/(94.73+(x%41)));
-    const s=smooth(.03,.07,p)*(1-smooth(.71,.74,p));
-    if(!s)continue;
-    c.globalAlpha=s*strength*.62;
-    if('filter' in c)c.fillRect(x,y,a,b);
-    else{
-      const dim=c.createRadialGradient(x+a/2,y+b/2,1,x+a/2,y+b/2,b*.69);
-      dim.addColorStop(0,'#0a0d16');
-      dim.addColorStop(1,'#0a0d1600');
-      c.fillStyle=dim;
-      c.fillRect(x,y,a,b);
-    }
-  }
-  // Phares sur la colline, occultés par les immeubles proches.
-  c.globalCompositeOperation='lighter';
-  for(let i=0;i<5;i++){
-    const k=fraction(t*(.021+.007*hash(i+8))+hash(9+i));
-    const x=616+345*(i%2?k:1-k);
-    const y=319+hash(47+i)*19+8*Math.sin(k*3.47);
-    c.globalAlpha=strength*.75*Math.sin(k*Math.PI)*smooth(.39,.76,noise(t*1.72+i));
-    c.fillStyle=i%2?'#ff8b49':'#ffeba4';
-    c.fillRect(x,y,5,4);
-  }
-  c.restore();
-}
-
-// Les reflets des fenêtres s'allongent dans le film d'eau. Les
-// aspérités interrompent la lumière en fines stries horizontales.
-function reflections(c,f,strength,t){
-  if(strength<.045)return;
-  c.save();
-  c.translate(f.x0,f.y0);c.scale(f.sx,f.sy);
-  c.globalCompositeOperation='lighter';
-  for(const [x,w] of [[178,61],[247,15],[1043,31],[1197,16],[1234,11]]){
-    const a=c.createRadialGradient(0,0,0,0,0,1);
-    a.addColorStop(0,'#eb9d53');a.addColorStop(1,'#f2ad5c00');
-    c.save();
-    c.translate(x,752);c.scale(w,188);
-    c.globalAlpha=.16*strength;c.fillStyle=a;c.fillRect(-1,-.078,2,1);
-    c.restore();
-    c.fillStyle='#ffba71';
-    for(let i=0;i<36;i++){
-      const m=x*137+i,u=hash(m);
-      c.globalAlpha=.29*(1-u)*strength*(.66+.31*Math.cos(t*2.7+7*i));
-      c.fillRect(x+w*(hash(m+82)*1.46-.92),741+u*194,w*(.08+.39*hash(m+77)),1.28);
-    }
+  for(let i=0;i<76;i++){
+    const wet=clamp(1.43*light.wet-hash(i+671));
+    if(wet<.04)continue;
+    const x=mix(f.left,f.right,hash(i+412));
+    const y=mix(f.seam+3*u,f.apron-2*u,hash(i+555));
+    const size=u*(.7+2.35*hash(i+354))*wet;
+    const k=1+.09*light.rain*Math.sin(t*.61+i);
+    c.globalAlpha=wet*.29;
+    c.fillStyle='#0c131d';
+    c.beginPath();c.ellipse(x,y,size*1.6,size*.52,0,0,Math.PI*2);c.fill();
+    c.globalAlpha=wet*light.sky*.71*k;
+    c.fillStyle='#dae5f1';
+    c.beginPath();c.ellipse(x+.27*size,y-.19*size,size*.88,size*.22,-.07,0,Math.PI*2);c.fill();
   }
   c.restore();
 }
 
 export function city(c,f,light,t,reduced){
-  const strength=light.night+.69*light.blue;
-  reflections(c,f,strength*light.rain,reduced?0:t);
-  if(reduced)return;
-  flock(c,f,light,t);
-  windows(c,f,t,strength);
+  const seconds=reduced?0:t;
+  if(light.wet>.01)beads(c,f,light,seconds);
+  if(!reduced)flock(c,f,light,t);
 }
 
 export function clouds(c,f,light,t){
   const {w,h}=f;
-  const x=w*(.5+.89*Math.sin(.046*t+6*light.wind));
+  const x=w*(.5+.81*Math.sin(.024*t+3.1*light.wind));
   const shade=c.createRadialGradient(x,0,5,x,0,h*.93);
-  shade.addColorStop(0,'#46546b18');
+  shade.addColorStop(0,'#46546b24');
   shade.addColorStop(1,'#697c9e00');
   c.save();
+  c.beginPath();c.rect(f.left,0,f.right-f.left,h);c.clip();
   c.globalAlpha=light.clouds*light.sky;
   c.fillStyle=shade;
+  c.fillRect(0,0,w,h);
+  c.globalAlpha=light.shade*.16;
+  c.fillStyle='#222a38';
   c.fillRect(0,0,w,h);
   c.restore();
 }
 
 export function showers(c,f,light,t,front){
   const {rain,wind,sky,night}=light;
-  if(rain<.045)return;
+  if(rain<.005)return;
   const {w,h,sy}=f;
   const n=Math.ceil(Math.min(1.48,w/h)*(front?29:149)*rain);
   const drift=wind*.14-.044;
@@ -212,20 +262,20 @@ export function showers(c,f,light,t,front){
     const y=v*(front?h:f.seam);
     const x=(hash(k*91+87*step)*1.36-.18)*w+drift*y;
     const len=(16+12*r)*sy*z;
-    c.globalAlpha=(front?.13:.245)*Math.min(1,rain*4)*(.82+.18*sky)*(.44+.51*r);
+    c.globalAlpha=(front?.13:.245)*Math.min(1,rain*4)*(.25+.75*sky)*(.44+.51*r);
     c.lineWidth=Math.max(.45,sy*z);
     c.beginPath();c.moveTo(x,y);c.lineTo(x+len*drift,y+len);c.stroke();
   }
-  // Impacts brefs sur le dessus de la pierre et de la barre.
+  // Impacts brefs sur la pierre.
   if(!front){
     for(let i=0;i<rain*39;i++){
       const n=t*(.87+.34*hash(i))+hash(i+121),p=fraction(n)*4;
       if(p>1)continue;
       const seed=i*837+Math.floor(n)*37;
-      const x=w*hash(seed),metal=i%5===1;
-      const y=metal?f.barY(x)+sy*3:mix(f.seam+3,f.apron-4,hash(seed+1));
+      const x=w*hash(seed);
+      const y=mix(f.seam+3*sy,f.apron-4*sy,hash(seed+1));
       const r=sy*(.83+7.61*p);
-      c.globalAlpha=(1-p)*(.39+.32*hash(seed+8));
+      c.globalAlpha=(1-p)*(.39+.32*hash(seed+8))*(.15+.85*sky)*Math.min(1,rain*8);
       c.lineWidth=sy*.95;
       c.beginPath();c.ellipse(x,y,r,Math.max(.24,.23*r),0,0,2*Math.PI);c.stroke();
       if(p>.59)continue;
@@ -235,3 +285,4 @@ export function showers(c,f,light,t,front){
   }
   c.restore();
 }
+

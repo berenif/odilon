@@ -32,7 +32,7 @@ export function featherAtlas(art){
     for(let i=y*stride+start*4;i<(y+1)*stride-8;i+=4){
       for(let j=i;j<i+3;j++){
         const avg=(b[j-8]+b[j+8]+b[j-stride*2]+b[j+stride*2])*.25;
-        a[j]=b[j]+.88*(b[j]-avg);
+        a[j]=b[j]+.42*(b[j]-avg);
       }
     }
   }
