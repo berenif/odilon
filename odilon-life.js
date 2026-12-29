@@ -18,7 +18,7 @@ const turnFor=(face,edge=false,from=0,oblique=.29)=>{
 const still={lean:0,crouch:0,wing:0,flap:0,shake:0,look:0,nod:0,roll:0,
   eyes:1,open:0,crest:0,gaze:0,aim:0,squint:0,tail:0,preen:0,puff:0,fold:0,scratch:0,
   stretch:0,tuck:0,flight:0,beat:0,flex:0,fan:0,legs:0,bob:0,surge:0,
-  comb:0,patch:0,draw:0};
+  comb:0,patch:0,draw:0,preenWing:0};
 const fields=Object.keys(still);
 const pose=(a,b,t)=>{
   const v={};
@@ -49,13 +49,27 @@ function settlePose(from,act,elapsed){
   }
   if(act.stroke){
     const part=elapsed/pace;
+    // Garder le bec au-dessus de la couverture pendant la rotation.
+    // Plus le bec pique, plus la nuque doit se dégager. La prise sur
+    // l'aile en mouvement prend ensuite le relais de cette hauteur.
+    a.lift=(47+13*act.patch)*entry;
+    a.preenWing=mix(from.preenWing,to.preenWing,smooth(.18,.87,part));
+    a.preenWrist=mix(from.preenWing,to.preenWing,smooth(.33,1.04,part));
     a.comb=smooth(.65,.87,part);
     a.draw=smooth(.83,act.time/pace-.025,part);
     a.patch=act.patch;
     a.open+=.043*interval(part,.32,.6,.77,.94);
     a.roll+=.095*entry;
   }else if(from.comb){
+    // Dégager la pointe du bec avant de laisser retomber l'aile.
     a.comb=from.comb*(1-smooth(0,.15,elapsed));
+    a.lift=7*interval(elapsed,0,.11,.13,pace);
+    a.preenWing=mix(from.preenWing,to.preenWing??0,smooth(.11,pace+.11,elapsed));
+    a.preenWrist=mix(from.preenWing,to.preenWing??0,smooth(.17,pace+.17,elapsed));
+    if(act.peek){
+      a.eyes=mix(from.eyes,1,smooth(.03,.14,elapsed));
+      a.lift+=12*interval(elapsed,.13,.36,.41,act.time);
+    }
     a.patch=from.patch;
     a.draw=from.draw;
   }
@@ -791,10 +805,13 @@ export class Odilon {
       const eye=interval(t,at,at+.08,back,until);
       a.preen*=1-listen;
       a.comb*=1-listen;
+      a.preenWing*=1-smooth(.2,1,listen);
+      if(a.preenWrist!=null)a.preenWrist*=1-smooth(.36,1,listen);
       a.open*=1-listen;
       a.look=mix(a.look,-.58*side+.58*target,listen);
       a.nod=mix(a.nod,.18,listen);
       a.roll=mix(a.roll,.27*side,listen);
+      if(e.lift)a.lift*=1-listen;
       a.lift=(a.lift??0)+8*listen;
       a.eyes=mix(a.eyes,1,eye);
       a.gaze=mix(a.gaze,.88*target,eye);
@@ -820,6 +837,8 @@ export class Odilon {
     const release=a.launch==null?0:smooth(-.32,-.087,a.launch);
     a.look+=.91*profile*(1-release)*clamp(Math.cos(a.turn)/.523,-1,1);
     a.near=Math.cos(a.turn)<0?-1:1;
+    a.preenWrist=(a.preenWrist??a.preenWing)*k;
+    a.preenWing*=k;
     a.gust=reduce?0:gustAt(t,this.weather.wind)*(1-.66*this.weather.wet)
       *(1-a.flight)*(1-a.stretch)*(1-.53*a.preen);
     if(this.current?.reach&&this.reach){

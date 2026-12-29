@@ -636,9 +636,15 @@ export function createCrow(material,{compact=false}={}){
       // l'épaule. L'autre aile reste serrée contre le flanc.
       const shoulder=side===near?settle:.16*settle;
       const flex=side===near?a.wrist??0:0;
-      arm.rotation.set(-side*(1.21*out+.014*breath+.06*shoulder),side*(.74*out+.03*spread),
-        -.02*spread-.39*out-.013*side*stride*phase-.038*shoulder,'YZX');
-      wrist.rotation.set(0,side*(.12*out-.019*spread+.014*gust)+quiver*.22,-.055*out+.43*quiver-.025*flex-.011*draft);
+      // Présenter une seule aile au bec. Les pointes des rémiges
+      // se dégagent de la queue après la rotation de l'épaule.
+      const preening=side===near?a.preenWing??0:0;
+      const trail=side===near?a.preenWrist??0:0;
+      arm.rotation.set(-side*(1.21*out+.014*breath+.06*shoulder+.18*preening),
+        side*(.74*out+.03*spread+.17*preening),
+        -.02*spread-.39*out-.013*side*stride*phase-.038*shoulder-.235*preening,'YZX');
+      wrist.rotation.set(0,side*(.12*out-.019*spread+.014*gust)+quiver*.22,
+        -.055*out+.43*quiver-.025*flex-.011*draft-.135*trail);
       wrist.scale.set(1-.09*out,1+.06*out,1+.80*out);
       const extension=side===near?stretch:0;
       const contact=a.contact==null?null:a.contact-smooth(0,.085,a.contact)*side*a.skew;
