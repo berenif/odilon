@@ -1,0 +1,272 @@
+import {Balcony,balconyImages} from './odilon-scene.js';
+import {Odilon} from './odilon-life.js';
+import {BalconyMemory,createWorld,worldKey,absence} from './odilon-world.js';
+import {frameOf} from './odilon-stage.js';
+import {Foley} from './odilon-sound.js';
+import {shortcuts} from './odilon-input.js';
+
+const $=id=>document.getElementById(id);
+const canvas=$('presence'),panel=$('reglages'),button=$('fixture');
+const prefers=matchMedia('(prefers-reduced-motion: reduce)');
+const audio=new Foley($('bruits'),$('rue'),$('averse'));
+const size=()=>frameOf(canvas.clientWidth||innerWidth||1,canvas.clientHeight||innerHeight||1);
+let f=size(),scene,life;
+const memory=new BalconyMemory(Date.now());
+const settings=()=>memory.world.settings;
+const reduced=()=>settings().motion==='oui'||settings().motion==='auto'&&prefers.matches;
+let paused=false,away=false,failed=false,ready=false;
+let request,previous,painted=0,lastSave=0,observed=false;
+const running=()=>ready&&!failed&&!away&&!paused&&!panel.open;
+const standardMemory=$('memoire').textContent;
+
+function announce(line,force=false){
+  if(!force&&(!settings().descriptions||away||paused))return;
+  if($('annonce').textContent!==line)$('annonce').textContent=line;
+}
+const effects=(name,x,gain)=>audio.play(name,x,gain);
+// Une actualisation ou un bref changement d’onglet prolonge la même observation.
+const arrival=gap=>gap==null||gap>=4;
+function visit(observe){
+  const next=new Odilon(memory.world,f,{observe,sound:effects,notify:announce});
+  // En rentrant, le balcon peut être vide ou endormi sans qu'aucune
+  // nouvelle action ne déclenche la description de la scène.
+  if(settings().descriptions)announce(next.summary);
+  else $('annonce').textContent='';
+  return next;
+}
+function syncControls(){
+  const cfg=settings();
+  document.body.classList.toggle('paused',paused);
+  document.body.classList.toggle('contrast',cfg.contrast);
+  $('pause').querySelector('span').textContent=paused?'Reprendre':'Pause';
+  button.setAttribute('aria-label',paused?'Reprendre l’observation':'Réglages');
+  $('motion').value=cfg.motion;
+  for(const name of ['contrast','descriptions'])$(name).checked=cfg[name];
+  audio.enabled=cfg.sound;
+  audio.mute(!running());
+  $('sound').setAttribute('aria-pressed',String(cfg.sound));
+  $('sound').querySelector('span').textContent=cfg.sound?'Son actif':'Son coupé';
+  $('memoire').textContent=memory.persistent?standardMemory:
+    'Le stockage local est indisponible. Odilon gardera ses souvenirs le temps de cette séance.';
+  const full=document.fullscreenElement||document.webkitFullscreenElement;
+  $('fullscreen').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+  $('fullscreen').querySelector('span').textContent=full?'Quitter l’écran':'Plein écran';
+  $('statut').textContent=audio.failed&&cfg.sound?'Son indisponible dans ce navigateur.':'';
+}
+function fail(error){
+  if(failed)return;
+  failed=true;
+  cancelAnimationFrame(request);
+  audio.mute(true);
+  button.disabled=true;
+  $('error').hidden=false;
+  $('reload').focus();
+  console.error(error);
+}
+function repaint(){
+  if(!scene||!life||failed||away)return;
+  try{
+    scene.draw(life,{reduced:reduced()});
+    audio.outside(scene.weather);
+  }catch(e){fail(e)}
+}
+function save(){
+  if(!life||failed)return;
+  const now=Date.now();
+  // Un onglet masqué ne fait pas repartir la date de départ.
+  if(!memory.save(now,paused)&&memory.persistent&&memory.refresh(now)){
+    life=visit(false);
+    syncControls();
+    repaint();
+  }
+  lastSave=now;
+}
+function tick(time){
+  request=null;
+  if(!running())return;
+  try{
+    if(previous!=null){
+      const seconds=(time-previous)/1000;
+      life.update(Math.min(.55,Math.max(0,seconds)));
+    }
+    previous=time;
+    // Tolérer l'arrondi du timestamp pour ne pas sauter une image sur
+    // deux lorsque la fréquence de l'écran est exactement de 60 Hz.
+    const interval=1000/(reduced()?15:60)-.9;
+    if(time-painted>=interval){
+      repaint();
+      painted=time;
+    }
+    if(Date.now()-lastSave>=5000)save();
+    if(running())request=requestAnimationFrame(tick);
+  }catch(e){fail(e)}
+}
+function clock(){
+  cancelAnimationFrame(request);
+  previous=null;
+  syncControls();
+  if(running())request=requestAnimationFrame(tick);
+}
+function resize(){
+  const next=size();
+  if(scene?.f&&next.w===f.w&&next.h===f.h&&scene.density===devicePixelRatio){
+    repaint();
+    return;
+  }
+  f=next;
+  life?.setFrame(f);
+  scene?.resize(f);
+  repaint();
+}
+function togglePause(){
+  if(!ready||failed)return;
+  paused=!paused;
+  if(panel.open)panel.close();
+  save();
+  clock();
+  repaint();
+  announce(paused?'Observation en pause.':'L’observation reprend.',true);
+}
+function toggleSound(){
+  const cfg=settings();
+  cfg.sound=!cfg.sound;
+  syncControls();
+  if(cfg.sound)audio.unlock().then(syncControls);
+  announce(cfg.sound?'Son actif.':'Son coupé.',true);
+  save();
+}
+async function fullscreen(){
+  try{
+    const root=document.documentElement;
+    if(document.fullscreenElement||document.webkitFullscreenElement)
+      await (document.exitFullscreen??document.webkitExitFullscreen).call(document);
+    else await (root.requestFullscreen??root.webkitRequestFullscreen).call(root);
+    syncControls();
+  }catch{$('statut').textContent='Plein écran indisponible.'}
+}
+function open(){
+  if(!ready||failed||panel.open)return;
+  $('confirm').hidden=true;$('forget').hidden=false;
+  panel.showModal();
+  clock();
+  repaint();
+}
+function shortcut(key){
+  if(key==='p'||key===' ')togglePause();
+  if(key==='s')toggleSound();
+  if(key==='f')fullscreen();
+  if(key==='g'||key==='?')open();
+}
+$('pause').onclick=togglePause;
+$('sound').onclick=toggleSound;
+$('fullscreen').onclick=fullscreen;
+$('reload').onclick=()=>location.reload();
+button.onclick=()=>paused?togglePause():open();
+$('close').onclick=()=>panel.close();
+panel.addEventListener('click',e=>{
+  if(e.target!==panel)return;
+  const r=panel.getBoundingClientRect();
+  if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)panel.close();
+});
+panel.addEventListener('close',()=>{
+  if(!away){clock();repaint()}
+});
+for(const key of ['motion','contrast','descriptions']){
+  $(key).onchange=()=>{
+    settings()[key]=key==='motion'?$(key).value:$(key).checked;
+    if(key==='descriptions')announce(settings().descriptions?life.summary:'',true);
+    syncControls();
+    save();repaint();
+  };
+}
+$('forget').onclick=()=>{
+  $('confirm').hidden=false;$('forget').hidden=true;$('cancel').focus();
+};
+$('cancel').onclick=()=>{
+  $('confirm').hidden=true;$('forget').hidden=false;$('forget').focus();
+};
+$('erase').onclick=()=>{
+  memory.world=createWorld(Date.now());
+  life=visit(false);
+  save();syncControls();
+  $('cancel').click();
+  $('statut').textContent=memory.persistent?'Souvenirs d’Odilon effacés.':'Les souvenirs de cette séance ont été effacés.';
+  repaint();
+};
+for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,syncControls);
+for(const name of ['pointerdown','keydown'])window.addEventListener(name,()=>{
+  if(!away&&settings().sound)audio.unlock();
+},{capture:true,passive:true});
+prefers.addEventListener('change',repaint);
+window.addEventListener('resize',resize);
+window.addEventListener('storage',e=>{
+  if(!ready||away||e.key!==worldKey&&e.key!==null)return;
+  const now=Date.now();
+  // L’autre fenêtre assure déjà la sauvegarde périodique. Reprendre le
+  // relais à notre prochain geste ou si elle cesse d'écrire.
+  lastSave=now+2000;
+  if(memory.refresh(now,{playing:running()})){
+    life=visit(false);
+    syncControls();repaint();
+  }
+});
+
+function visibility(leaving=false){
+  const hidden=leaving||document.hidden;
+  if(hidden===away)return;
+  away=hidden;
+  if(away){
+    save();
+  }else if(ready){
+    const now=Date.now(),fresh=memory.refresh(now);
+    const mode=memory.world.mode;
+    const gap=absence(memory.world,now);
+    const returned=arrival(gap)||(!observed&&arrival(memory.absent));
+    if(!observed||fresh||gap>=60||mode!==memory.world.mode)life=visit(!paused&&returned);
+    else if(!paused&&returned)life.windowOpened();
+    observed=true;
+    resize();
+    save();
+  }
+  clock();
+}
+window.addEventListener('pagehide',()=>visibility(true));
+window.addEventListener('pageshow',()=>visibility());
+document.addEventListener('visibilitychange',()=>visibility());
+// L’Atelier s’ouvre à part. La visibilité de l’onglet règle la pause et la reprise.
+$('atelier').addEventListener('click',()=>panel.close());
+visibility();
+
+// Copie publique en lecture seule. Pas de coordonnées du visiteur, de
+// commande de l'oiseau ni d'accès à son horloge ou à son générateur.
+window.__lhPresence={get state(){
+  if(!ready||failed)return {ready:false,failed};
+  const {w,t,phase,task,current,carry,contacts,finished,summary,steps,trip,site,sleeping,absent}=life;
+  const body=scene.pose;
+  return structuredClone({ready,failed,paused,away,reading:panel.open,t,phase,renderer:scene.crow.renderer,
+    description:summary,intention:trip?.kind??task?.kind??null,automatic:true,
+    action:trip?.kind??(current?.jump?'jump':current?.go?'walk':current?.reach?current.mode:current?.sound??'pose'),
+    site,sleeping,absent,waking:!!life.waking,mode:w.mode,
+    bird:absent?null:w.bird,head:body?.head??null,feet:body?.feet??null,tip:body?.tip??null,
+    eye:body?.eye??null,steps,weather:scene.weather,ambience:audio.room.map(track=>!!track.voice),
+    ambienceReady:audio.room.every(track=>!!track.buffer),
+    contacts,finished,carry,items:w.items,bond:w.bond,unfinished:w.pending,cache:w.cache,
+    settings:settings(),reduced:reduced(),storage:memory.persistent,
+    audio:audio.failed?'indisponible':audio.buffer?'prêt':'silencieux'});
+}};
+
+try{
+  const pictures=await balconyImages();
+  $('button-face').getContext('2d').drawImage(pictures.bits.bouton,0,0,160,160);
+  scene=new Balcony(canvas,pictures,()=>requestAnimationFrame(repaint));
+  observed=!away;
+  life=visit(observed&&arrival(memory.absent));
+  shortcuts(panel,()=>ready&&!failed&&!away,shortcut);
+  resize();
+  if(!failed){
+    ready=true;
+    button.disabled=false;
+    if(!away)save();
+    clock();
+  }
+}catch(e){fail(e)}
