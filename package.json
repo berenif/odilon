@@ -1,0 +1,11 @@
+{
+  "name": "le-balcon-d-odilon",
+  "private": true,
+  "description": "Observation d’une corneille noire sur un balcon parisien.",
+  "type": "module",
+  "engines": { "node": ">=22.8" },
+  "scripts": {
+    "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
+    "offline": "node scripts/offline.mjs"
+  }
+}
