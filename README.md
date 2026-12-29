@@ -26,7 +26,25 @@ La lumière suit l’heure locale. Le vent et la pluie sont simulés sur l’app
 
 ## Hébergement
 
-GitHub Pages sert directement les fichiers de [`docs/`](docs/). Dans **Settings → Pages**, choisir **Deploy from a branch**, puis **main** et **/docs**. Le jeu s’ouvre à la racine du site, avec un renvoi depuis `presence.html`. Les images, le son, Three.js et la police sont hébergés avec la page.
+GitHub Pages publie [le balcon](https://berenif.github.io/odilon/) depuis la racine de la branche [`gh-pages`](https://github.com/berenif/odilon/tree/gh-pages). Le réglage dans **Settings → Pages** est **Deploy from a branch → gh-pages → / (root)**. L’ancienne adresse `presence.html` renvoie vers l’accueil du jeu.
+
+Les sources du site se trouvent dans [`docs/`](docs/) sur `main`. Pour mettre à jour le site, publier le contenu de ce dossier, y compris `.nojekyll`, à la racine de `gh-pages`. Les changements sur `main` restent en attente jusqu’à cette publication.
+
+Après avoir testé le jeu et envoyé les changements sur `main`, comparer les deux versions.
+
+```sh
+git fetch origin main gh-pages
+git diff --stat origin/gh-pages origin/main:docs
+```
+
+Si `git diff` ne renvoie rien, les deux versions sont identiques. Sinon, pour publier les changements vérifiés depuis un terminal Bash, créer un commit qui reprend exactement le dossier `docs/` et conserve l’historique de `gh-pages`.
+
+```sh
+version=$(git commit-tree origin/main:docs -p origin/gh-pages -m "Publier Odilon depuis $(git rev-parse --short origin/main)") &&
+git push origin "$version:refs/heads/gh-pages"
+```
+
+Le [journal des déploiements](https://github.com/berenif/odilon/actions?query=branch%3Agh-pages) indique quand la nouvelle version est en ligne.
 
 Pour essayer le projet en local, lancer `python3 -m http.server 5173 --bind 127.0.0.1 --directory docs` à la racine du dépôt puis ouvrir [la fenêtre locale](http://127.0.0.1:5173/).
 
