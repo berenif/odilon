@@ -59,6 +59,29 @@ test('Un bruit interrompt une passe de toilette puis le bec retrouve la même pl
   }
 });
 
+test('Un bruit pendant la rotation suspend aussi la levée de la nuque',()=>{
+  const {life,sounds}=scene(-1,frameOf(390,844));
+  life.begin(intention('toilette',now(),life.random,life.w));
+  until(life,()=>life.current.stroke&&life.expression.preen>.54);
+  const before=life.sample(rig),elapsed=life.elapsed;
+  assert.equal(before.a.comb,0);
+  assert(before.a.lift>8);
+  life.streetAt=life.t+.005;
+  life.update(.01);
+  const {up}=life.attention;
+  until(life,()=>life.t>=up);
+  const alert=life.sample(rig);
+  assert.equal(alert.a.lift,8);
+  assert.deepEqual(alert.toes,before.toes);
+  until(life,()=>!life.attention);
+  const back=life.sample(rig);
+  assert.equal(life.elapsed,elapsed);
+  assert.equal(back.a.lift,before.a.lift);
+  assert(Math.hypot(back.tip.x-before.tip.x,back.tip.y-before.tip.y)<3);
+  until(life,()=>life.expression.comb===1);
+  assert.equal(sounds.filter(s=>s.name==='preen').length,1);
+});
+
 test('Le bruit peut rester sans réponse, sans modifier la passe ni les souvenirs',()=>{
   const {life,sounds,lines}=scene();
   life.begin(intention('toilette',now(),life.random,life.w));

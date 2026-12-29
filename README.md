@@ -24,6 +24,12 @@ En vol, le bras, le poignet et les extrémités des rémiges fléchissent succes
 
 Ces travaux concernent plusieurs espèces. Les durées, angles et trajectoires sont des choix d’animation pour Odilon. Les mesures servent de repères et les poses sont calculées en temps réel, sans enregistrement de mouvements individuels.
 
+### La toilette de l’aile
+
+Odilon tourne la tête et s’incline. L’aile du côté du bec se détache de la queue tandis que l’autre reste au flanc. Le bec descend sur une plume, la lisse puis se dégage avant que l’aile retombe. Après deux passes, Odilon relève la tête vers les toits. Un bruit de la rue peut suspendre le geste dès la rotation du cou.
+
+La [prise de contrôle de la toilette](references/toilette.md) décrit les observations, les trois contacts et la façon de comparer deux versions avec `node tests/toilette.mjs`.
+
 ### La marche et le petit saut
 
 Sur [la marche filmée au parc par Amer Mansour](https://www.pexels.com/video/crow-walking-at-the-park-5065230/), la vue de face permet de suivre le passage du poids d’une patte à l’autre. La [corneille mantelée de profil](https://uppbeat.io/stock-video/asset/hooded-crow-walking-on-green-park-lawn-56120) montre le placement du pied devant la poitrine. Dans [le ralenti de UK Wildlife](https://www.youtube.com/watch?v=RQdbtY4-xgo), vers 2 s, une patte cherche le prochain poteau tandis que l’autre pousse encore. Le [ralenti d’un grand corvidé dans l’herbe](https://uppbeat.io/stock-video/asset/slow-motion-raven-walking-in-grass-56446), vers 5 à 6 s, détaille le passage des doigts sous le corps puis leur extension vers l’avant.

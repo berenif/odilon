@@ -4,6 +4,7 @@ import {Watch} from '../docs/odilon-attitude.js';
 import {Odilon} from '../docs/odilon-life.js';
 import {intention} from '../docs/odilon-intentions.js';
 import {createCrow} from '../docs/odilon-model.js';
+import {V} from '../docs/odilon-feathers.js';
 import {frameOf} from '../docs/odilon-stage.js';
 import {createWorld} from '../docs/odilon-world.js';
 
@@ -77,6 +78,81 @@ test('Le bec suit la surface de chaque aile, de la base vers la pointe de la plu
     assert(points.length>15);
     assert(points[0].x-points.at(-1).x>25);
     assert(points[0].y-points.at(-1).y>25);
+  }
+});
+
+test('À chaque passe le bec arrive par le haut et se dégage avant la descente de l’aile',()=>{
+  for(const [face,hz,alt] of [[1,120,0],[-1,30,1]]){
+    const life=start(face);
+    life.begin({...intention('toilette',now(),life.random,life.w),alt});
+    life.sample(rig);
+    const claws=rig.claws();
+    let approach=[],touches=0,releases=0,held=false,wing,release;
+    while(life.task&&life.t<18){
+      life.update(1/hz);
+      const {tip,a}=life.sample(rig);
+      for(const [i,p] of rig.claws().entries())assert(p.distanceTo(claws[i])<.01);
+      if(life.current?.stroke&&!held){
+        approach.push(tip.y);
+        if(a.comb===1){
+          const last=approach.slice(-1-Math.floor(.18*hz));
+          assert(Math.max(...last)-tip.y<1,'le bec remonte juste avant la prise');
+          touches++;
+          approach=[];
+          held=true;
+        }
+      }
+      if(held&&a.comb===1)wing=a.preenWing;
+      if(held&&a.comb<1){
+        assert.equal(a.preenWing,wing);
+        release=life.t;
+        held=false;
+      }
+      if(release&&life.t-release>.25){
+        assert(a.preenWing<wing);
+        releases++;
+        release=null;
+      }
+    }
+    assert.equal(touches,3+alt);
+    assert.equal(releases,touches);
+    assert(!life.task);
+  }
+});
+
+test('La rémige proche quitte la queue, l’autre reste au flanc et le bec ressort entre les séries',()=>{
+  const stamp=Date.parse('2026-05-22T07:05Z');
+  for(const [site,face,width,height] of [['pierre',1,1920,1080],['fer',-1,390,844]]){
+    const world=createWorld(stamp),frame=frameOf(width,height);
+    world.mode='balcon';
+    world.bird={site,face,x:0,z:0};
+    const life=new Odilon(world,frame,{now:()=>stamp,random:()=>.42,observe:false});
+    life.check=life.streetAt=Infinity;
+    life.begin({kind:'toilette',alt:0,at:stamp});
+    const tips=[face,-face].map(side=>{
+      const arm=rig.root.getObjectByName(side===1?'aile droite':'aile gauche');
+      const hand=arm.children.find(m=>m.isGroup).children[0];
+      const pos=hand.geometry.attributes.position;
+      // Dernière section de la première des onze rémiges, au bord du rachis.
+      const tip=V().fromBufferAttribute(pos,pos.count/11-3);
+      return ()=>tip.clone().applyMatrix4(hand.matrixWorld);
+    });
+    let high=0,peek=0,origin;
+    for(let i=0;i<6.45*60;i++){
+      life.update(1/60);
+      const {feet,s,tip,head}=life.sample(rig);
+      const [near,far]=tips.map(read=>read());
+      origin??=near.y;
+      high=Math.max(high,near.y-origin);
+      if(near.y-origin>80)assert(near.y-far.y>45);
+      for(const p of [near,far]){
+        assert(p.y>0);
+        assert(feet.x+s*p.x>frame.left&&feet.x+s*p.x<frame.right);
+      }
+      if(life.t>4.1&&life.t<4.96&&(tip.x-head.x)*face>40*s)peek++;
+    }
+    assert(high>95);
+    assert(peek>=18);
   }
 });
 

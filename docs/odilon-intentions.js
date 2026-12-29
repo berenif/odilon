@@ -130,9 +130,17 @@ export function actions(w,p,weather){
         // L'horloge de la rue peut s'écouler sans déplacer ce point.
         const patch=(1+Math.sin(((p.at??0)%89)*.19+q+i*2.39))*.5;
         const pace=.46+patch*.24;
-        pause(pace+.19+q*.17,{preen:.91+.08*patch,wing:.18+.07*patch,nod:.04+.17*patch,
-          eyes:.11+.16*(1-patch),puff:.4,open:.026},{stroke:true,pace,patch});
-        pause(.55+.38*(1-patch),{preen:.68+.07*patch,wing:.13,nod:-.13,eyes:.69,puff:.31});
+        pause(pace+.19+q*.17,{preen:.91+.08*patch,preenWing:.56+.44*patch,nod:.04+.17*patch,
+          lean:.10+.058*patch,crouch:.24,eyes:.11+.16*(1-patch),puff:.4,open:.026},{stroke:true,pace,patch});
+        // Une courte veille entre deux séries. Si une longue observation
+        // est déjà prévue, rester dans les plumes jusqu'à celle-ci.
+        const rest=.55+.38*(1-patch);
+        if(i===1&&!other){
+          pause(rest,{look:-.22*face,nod:-.24,roll:.13*face,eyes:1,puff:.14,gaze:-.52*face},
+            {pace:.41,peek:true});
+        }else{
+          pause(rest,{preen:.68+.07*patch,preenWing:.23,lean:.05,crouch:.13,nod:-.13,eyes:.69,puff:.31});
+        }
         if(i===1&&other)glance(1.37,-.07,-.32);
       }
       pause(1.1);fluff();settle();break;
