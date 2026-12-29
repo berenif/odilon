@@ -41,6 +41,22 @@ npm run offline
 
 Les tests couvrent les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La seconde commande rassemble le jeu dans `dist/Odilon.html`. Ce fichier s’ouvre directement dans un navigateur récent. Seul le lien vers l’Atelier nécessite une connexion.
 
+### Vérification dans les navigateurs
+
+Playwright est facultatif. Pour vérifier le site et le fichier autonome avec Chromium, Firefox et WebKit, exécuter les commandes suivantes.
+
+```sh
+npm ci
+npx playwright install chromium firefox webkit
+npm run test:browser
+```
+
+Sur un poste Linux sans les bibliothèques nécessaires aux navigateurs, utiliser `npx playwright install --with-deps chromium firefox webkit` pour l’installation.
+
+Le test sert les fichiers locaux à l’adresse simulée du projet et intercepte le lien vers l’Atelier. Il vérifie le son, les gestes tactiles, le clavier, les mouvements réduits, le passage en paysage et la conservation des réglages.
+
+Avec `npm run test:browser -- --observe`, Chromium observe aussi le balcon pendant deux minutes sans intervention, puis rouvre la même fenêtre à différents moments. Les contrôles portent sur les départs, les retours, la nuit au dortoir et les souvenirs après un an.
+
 ## Crédits
 
 Le balcon est issu de [Laboratoire Humain](https://github.com/berenif/LaboratoireHumain). La corneille est animée en trois dimensions en temps réel, avec un rendu WebGL 2 ou Canvas 2D. Les cinq vues de Belleville, les textures et les objets ont été créés avec OpenAI. Les cris, les bruits d’ailes et les ambiances de rue et de pluie ont été produits avec OpenAI Sound.
