@@ -19,6 +19,17 @@ let request,previous,painted=0,lastSave=0,observed=false;
 const running=()=>ready&&!failed&&!away&&!paused&&!panel.open;
 const standardMemory=$('memoire').textContent;
 
+// Le bouton reste joignable au clavier et au toucher. Aucun événement
+// de pointeur n'est transmis à la corneille.
+let dimTimer;
+function revealControls(){
+  button.classList.remove('idle');
+  clearTimeout(dimTimer);
+  dimTimer=setTimeout(()=>button.classList.add('idle'),4200);
+}
+for(const name of ['pointermove','pointerdown','keydown','focusin'])
+  window.addEventListener(name,revealControls,{passive:true});
+
 function announce(line,force=false){
   if(!force&&(!settings().descriptions||away||paused))return;
   if($('annonce').textContent!==line)$('annonce').textContent=line;
@@ -266,6 +277,7 @@ try{
   if(!failed){
     ready=true;
     button.disabled=false;
+    revealControls();
     if(!away)save();
     clock();
   }

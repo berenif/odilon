@@ -41,6 +41,12 @@ button:hover, a:hover, summary:hover { color: #fffaf0 }
   filter: drop-shadow(0 1.5px 1.5px #0e0b0aa6);
 }
 #fixture:disabled { visibility: hidden }
+#fixture { opacity: .63; transition: opacity .32s ease }
+#fixture.idle { opacity: 0; transition-duration: 1.4s }
+.contrast #fixture, .paused #fixture, #fixture:hover, #fixture:focus-visible, #fixture:active { opacity: 1; transition-duration: .12s }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  #fixture, #fixture.idle { opacity: 1; transition: none }
+}
 #fixture:hover, #fixture:focus-visible { filter: brightness(1.19) }
 #fixture:active { transform: translateY(1px) }
 #fixture svg, #fixture canvas { position: absolute; inset: 6%; width: 88%; height: 88% }

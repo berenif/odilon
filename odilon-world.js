@@ -17,7 +17,7 @@ const holds=(o,k)=>Object.hasOwn(o,k);
 const seedOf=now=>Math.floor(1+hash(now/1000)*999998);
 const item=(x,z,active=true)=>({x,z,active});
 const defaults=()=>({
-  noisette:item(.55,.17),brindille:item(-.70,.57),plume:item(.68,-.44,false),
+  noisette:item(.236,-.06),brindille:item(-.69,.13),plume:item(.68,-.44,false),
   feuille:item(.72,.66,false),cerneau:item(-.32,-.38,false)
 });
 const placeOf=(o,p)=>({x:num(o?.x,p.x,-.92,.92),z:num(o?.z,p.z,-.92,.92)});
@@ -254,13 +254,16 @@ export class BalconyMemory {
     // null à la première ouverture, zéro en cas de rechargement immédiat.
     this.absent=null;
     this.world=createWorld(now);
+    // Seulement lors de la toute première ouverture de jour. La lecture
+    // du carnet, les retours de vol et le dortoir gardent leurs propres lieux.
+    // « fer » reste la clé enregistrée du bord extérieur de l'appui.
+    if(this.world.mode==='balcon')this.world.bird={x:-.54,z:0,site:'fer',face:1};
     try{
       const db=storage();
       this.raw=db.getItem(worldKey);
       const saved=readWorld(this.raw,now);
       if(saved){
-        // La pause suspend la fenêtre ouverte. À sa réouverture, le
-        // balcon retrouve l'heure locale, y compris après une nuit.
+        // À la réouverture, retrouver l'heure locale, même après une nuit.
         saved.paused=false;
         this.absent=absence(saved,now);
         this.world=saved;

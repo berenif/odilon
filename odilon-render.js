@@ -17,14 +17,14 @@ function coat(sheet){
   skin.needsUpdate=true;
   return new ShaderMaterial({
     side:DoubleSide,
-    uniforms:{direct:{value:1},sky:{value:1},amber:{value:0},wet:{value:0},atlas:{value:skin}},
+    uniforms:{direct:{value:1},sky:{value:1},amber:{value:0},wet:{value:0},night:{value:0},mist:{value:0},atlas:{value:skin}},
     vertexShader:`
     attribute vec3 dye;
     attribute float finish;
     varying vec3 pigment;
     varying vec3 highlight;
     varying vec2 coord;
-    uniform float direct,sky,amber,wet;
+    uniform float direct,sky,amber,wet,night,mist;
     void main(){
       vec3 n=normalize(normalMatrix*normal);
       float key=max(0.,dot(n,vec3(-.69,.67,.26)));
@@ -39,33 +39,51 @@ function coat(sheet){
       vec3 tint=dye;
       vec3 shine=vec3(0.);
       if(finish<1.5){
-        float ref=(finish>.5?1.18:1.)*(1.+wet*.51);
+        float ref=(finish>.5?1.17:1.)*(1.+wet*.27);
         vec3 ambient=vec3(.27,.26,.27)+vec3(.40,.447,.475)*sky;
         ambient+=vec3(.32,.33,.32)*key*direct+vec3(.18,.115,.063)*floorLight*sky;
         ambient+=vec3(.15,.193,.26)*fill*sky+vec3(.32,.21,.12)*key*amber;
-        float orange=warm*.46+fresnel*key*1.25;
-        shine+=vec3(.177,.19,.207)*orange*direct+vec3(.318,.172,.076)*orange*amber;
-        shine+=vec3(.10,.162,.22)*(back*(.37+.79*fresnel)+reflection*.39)*sky*ref;
-        shine+=vec3(.058,.052,.045)*ref*fresnel*floorLight*sky;
-        tint*=ambient;
+        float orange=warm*.33+fresnel*key*.21;
+        shine+=vec3(.123,.125,.129)*orange*direct+vec3(.14,.099,.063)*orange*amber;
+        shine+=vec3(.081,.096,.117)*(back*(.38+.14*fresnel)+reflection*.36)*sky*ref;
+        shine+=vec3(.029,.026,.023)*ref*fresnel*floorLight*sky;
+        // Réflexion allongée du ciel sur les pennes. Le reflet froid se
+        // resserre sur les barbes humides, le duvet reste presque mat.
+        float streak=max(0.,dot(n,vec3(-.26,.78,.565)));
+        float sheen=streak*streak*streak;
+        sheen*=sheen;
+        float oil=sky*sheen*sheen*mix(1.,sheen,wet)*ref*(finish>.5?1.:.57);
+        shine+=vec3(.058,.079,.102)*oil;
+        shine+=vec3(.037,.044,.058)*key*key*fresnel*sky;
+        // Le ciel éclaire les barbes tournées vers le haut et la droite.
+        // Le retour plus chaud de la pièce atteint le flanc côté fenêtre.
+        float blue=night*(.66*fill*fill+.34*back);
+        float bounce=night*max(0.,dot(n,vec3(-.84,-.23,.47)));
+        ambient+=vec3(.17,.28,.40)*blue+vec3(.125,.108,.088)*bounce;
+        shine+=vec3(.029,.047,.069)*ref*(blue+.32*night*reflection);
+        shine+=vec3(.021,.015,.010)*bounce*bounce;
+        tint*=ambient*vec3(.78,.733,.69)*(1.-wet*.088);
       }else if(finish<3.5){
         tint*=vec3(.255,.24,.23)+vec3(.323,.346,.379)*sky+vec3(.25,.23,.21)*key*direct
           +vec3(.21,.24,.31)*sky*fill+vec3(.32,.212,.118)*key*amber;
-        shine+=vec3(.29,.315,.35)*(reflection*.61+fresnel*.12+back*.27)*sky;
-        shine+=vec3(.17,.18,.19)*warm*direct+vec3(.25,.137,.064)*warm*amber;
-        if(finish>2.5)shine*=.52;
+        shine+=vec3(.25,.27,.29)*(reflection*.52+fresnel*.06+back*.18)*sky;
+        shine+=vec3(.13,.135,.14)*warm*direct+vec3(.14,.112,.085)*warm*amber;
+        shine+=vec3(.033,.045,.061)*night*(key*key+.56*reflection);
+        tint+=tint*vec3(.18,.22,.28)*night*key;
+        if(finish>2.5)shine=.89*shine+vec3(.034,.036,.04)*max(0.,n.y)*sky;
+        else tint*=.69;
       }else if(finish==4.){
-        float top=clamp((n.y-.19)*14.,0.,1.);
-        shine=(vec3(.18,.24,.32)*top+vec3(.52,.63,.79)*reflection)*sky;
-        shine+=vec3(.29,.195,.11)*warm*amber+vec3(.22,.14,.078)*floorLight*fresnel*sky;
-        tint*=vec3(.75,.77,.81)*(.41+.59*sky);
+        float top=clamp((n.y-.13)*5.,0.,1.);
+        shine=(vec3(.083,.103,.124)*top+vec3(.135,.15,.17)*reflection)*sky;
+        shine+=vec3(.23,.18,.13)*warm*warm*amber;
+        tint*=vec3(.61,.63,.65)*(.41+.59*sky);
       }else if(finish==6.){
-        tint*=vec3(.39,.41,.42)+vec3(.65,.62,.58)*sky+vec3(.21,.096,.033)*amber;
+        tint*=vec3(.79,.80,.81)*sky*sky+vec3(.09,.071,.058)*amber;
       }
       tint*=occlusion;
       shine*=occlusion;
-      pigment=tint;
-      highlight=shine;
+      pigment=tint*(1.-mist);
+      highlight=mix(shine,vec3(.69,.75,.81)*sky,mist);
       coord=uv;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
@@ -75,7 +93,7 @@ function coat(sheet){
     varying vec3 highlight;
     varying vec2 coord;
     void main(){
-      vec3 texel=coord.x<0.?vec3(1.):texture2D(atlas,coord,-.59).rgb;
+      vec3 texel=coord.x<0.?vec3(1.):texture2D(atlas,coord,-.12).rgb;
       gl_FragColor=vec4(texel*pigment+highlight,1.);
     }`
   });
@@ -98,7 +116,7 @@ function software(art,extent,sheet){
   const tw=small.width,th=small.height;
   const tex=mini.getImageData(0,0,tw,th).data;
   const stride=11;
-  function project(mesh,s,direct,sky,amber,wet){
+  function project(mesh,s,direct,sky,amber,wet,night,mist){
     const {position,normal:ns,dye,finish,uv}=mesh.geometry.attributes;
     const n=position.count,M=mesh.matrixWorld.elements,N=normal.getNormalMatrix(mesh.matrixWorld).elements;
     if(!vertices||vertices.length<n*stride)vertices=new Float32Array(n*stride);
@@ -127,37 +145,54 @@ function software(art,extent,sheet){
       const v0=clamp((extent.top+1-(V[k+1]+.5)/s)/47);
       const ao=.61+.39*v0*v0*(3-2*v0);
       if(f<1.5){
-        const ref=(f===1?1.18:1)*(1+wet*.51),q=key*direct,warmKey=key*amber;
-        R*=.27+.40*sky+.32*q+.18*foot*sky+.15*fill*sky+.32*warmKey;
-        G*=.26+.447*sky+.33*q+.115*foot*sky+.193*fill*sky+.21*warmKey;
-        B*=.27+.475*sky+.32*q+.063*foot*sky+.26*fill*sky+.12*warmKey;
-        const orange=warm*.46+edge*key*1.25;
-        const cold=(back*(.37+.79*edge)+shine*.39)*sky*ref;
+        const ref=(f===1?1.17:1)*(1+wet*.27),q=key*direct,warmKey=key*amber;
+        const blue=night*(.66*fill*fill+.34*back),bounce=night*max(0,-.84*u-.23*v+.47*w);
+        R*=.27+.40*sky+.32*q+.18*foot*sky+.15*fill*sky+.32*warmKey+.17*blue+.125*bounce;
+        G*=.26+.447*sky+.33*q+.115*foot*sky+.193*fill*sky+.21*warmKey+.28*blue+.108*bounce;
+        B*=.27+.475*sky+.32*q+.063*foot*sky+.26*fill*sky+.12*warmKey+.40*blue+.088*bounce;
+        const absorption=1-wet*.088;
+        R*=.78*absorption;G*=.733*absorption;B*=.69*absorption;
+        const orange=warm*.33+edge*key*.21;
+        const cold=(back*(.38+.14*edge)+shine*.36)*sky*ref;
         const stone=ref*edge*foot*sky;
-        r=(.177*direct+.318*amber)*orange+.10*cold+.058*stone;
-        g=(.19*direct+.172*amber)*orange+.162*cold+.052*stone;
-        h=(.207*direct+.076*amber)*orange+.22*cold+.045*stone;
+        const reflected=ref*(blue+.32*night*shine),room=bounce*bounce;
+        r=(.123*direct+.14*amber)*orange+.081*cold+.029*stone+.029*reflected+.021*room;
+        g=(.125*direct+.099*amber)*orange+.096*cold+.026*stone+.047*reflected+.015*room;
+        h=(.129*direct+.063*amber)*orange+.117*cold+.023*stone+.069*reflected+.010*room;
+        const streak=max(0,-.26*u+.78*v+.565*w),cube=streak*streak*streak,sheen=cube*cube;
+        const oil=sky*sheen*sheen*(1+wet*(sheen-1))*ref*(f===1?1:.57);
+        const light=key*key*edge*sky;
+        r+=.058*oil+.037*light;g+=.079*oil+.044*light;h+=.102*oil+.058*light;
       }else if(f<3.5){
         const q=key*direct,env=sky*fill,a=key*amber;
         R*=.255+.323*sky+.25*q+.21*env+.32*a;
         G*=.24+.346*sky+.23*q+.24*env+.212*a;
         B*=.23+.379*sky+.21*q+.31*env+.118*a;
-        const spec=(shine*.61+edge*.12+back*.27)*sky,k=f>2.5?.52:1;
-        r=(.29*spec+warm*(.17*direct+.25*amber))*k;
-        g=(.315*spec+warm*(.18*direct+.137*amber))*k;
-        h=(.35*spec+warm*(.19*direct+.064*amber))*k;
+        const spec=(shine*.52+edge*.06+back*.18)*sky,k=f>2.5?.89:1;
+        const moon=night*(key*key+.56*shine),light=night*key;
+        R*=1+.18*light;G*=1+.22*light;B*=1+.28*light;
+        if(f<2.5){R*=.69;G*=.69;B*=.69}
+        r=(.25*spec+warm*(.13*direct+.14*amber)+.033*moon)*k;
+        g=(.27*spec+warm*(.135*direct+.112*amber)+.045*moon)*k;
+        h=(.29*spec+warm*(.14*direct+.085*amber)+.061*moon)*k;
+        if(f>2.5){
+          const rim=max(0,v)*sky;
+          r+=.034*rim;g+=.036*rim;h+=.04*rim;
+        }
       }else if(f===4){
-        const top=clamp((v-.19)*14),lit=.41+.59*sky;
-        r=(.18*top+.52*shine+.22*foot*edge)*sky+.29*warm*amber;
-        g=(.24*top+.63*shine+.14*foot*edge)*sky+.195*warm*amber;
-        h=(.32*top+.79*shine+.078*foot*edge)*sky+.11*warm*amber;
-        R*=.75*lit;G*=.77*lit;B*=.81*lit;
+        const top=clamp((v-.13)*5),lit=.41+.59*sky,glow=warm*warm*amber;
+        r=(.083*top+.135*shine)*sky+.23*glow;
+        g=(.103*top+.15*shine)*sky+.18*glow;
+        h=(.124*top+.17*shine)*sky+.13*glow;
+        R*=.61*lit;G*=.63*lit;B*=.65*lit;
       }else if(f===6){
-        R*=.39+.65*sky+.21*amber;
-        G*=.41+.62*sky+.096*amber;
-        B*=.42+.58*sky+.033*amber;
+        R*=.79*sky*sky+.09*amber;
+        G*=.80*sky*sky+.071*amber;
+        B*=.81*sky*sky+.058*amber;
       }
-      R*=ao;G*=ao;B*=ao;r*=ao;g*=ao;h*=ao;
+      const shade=ao*(1-mist);
+      R*=shade;G*=shade;B*=shade;
+      r=r*shade+.69*sky*mist;g=g*shade+.75*sky*mist;h=h*shade+.81*sky*mist;
       V[k+3]=R;V[k+4]=G;V[k+5]=B;
       V[k+6]=r*255;V[k+7]=g*255;V[k+8]=h*255;
       V[k+9]=uv.array[i*2]<0?-1:clamp(uv.array[i*2]*tw-.5,0,tw-1.01);
@@ -197,7 +232,7 @@ function software(art,extent,sheet){
     }
   }
   const layers=[];
-  return (s,direct,sky,amber,wet)=>{
+  return (s,direct,sky,amber,wet,night,mist)=>{
     const w=Math.ceil(s*extent.w),h=Math.ceil(s*extent.h);
     if(w!==width||h!==height){
       c.width=width=w;c.height=height=h;
@@ -214,7 +249,7 @@ function software(art,extent,sheet){
     });
     layers.sort((a,b)=>b.matrixWorld.elements[14]-a.matrixWorld.elements[14]);
     for(const mesh of layers){
-      project(mesh,s,direct,sky,amber,wet);
+      project(mesh,s,direct,sky,amber,wet,night,mist);
       const I=mesh.geometry.index.array;
       for(let i=0;i<I.length;i+=3)triangle(I[i]*stride,I[i+1]*stride,I[i+2]*stride);
     }
@@ -273,7 +308,7 @@ export function crowRenderer(onChange,art){
     compact=true;
   }
   return {bird,target,extent,simplify,get compact(){return compact},get renderer(){return webgl&&!lost?'WebGL2':'Canvas 2D'},
-    render(ratio,light,x){
+    render(ratio,light,x,mist=0){
       const size=bird.spread?spreadExtent:crowExtent;
       if(size.w!==extent.w){
         Object.assign(extent,size);
@@ -281,15 +316,16 @@ export function crowRenderer(onChange,art){
         camera.top=size.top;camera.bottom=size.top-size.h;
         camera.updateProjectionMatrix();
       }
-      const {sky,sunlit,night,rain:wet}=light;
-      const amber=(light.warm*(1-wet*.51))*(1-night*clamp(x)*.56);
+      const {sky,sunlit,night}=light;
+      const wet=light.wet??light.rain;
+      const amber=(light.warm*(1-wet*.51))*(1-night*(.79+.18*clamp(x)));
       const direct=sunlit*(.97-.55*light.soleil);
       if(!webgl||lost){
         simplify();
         draw??=software(bird,extent,sheet);
-        return draw(clamp(ratio*1.04,bird.spread?.62:.83,bird.spread?.68:1.18),direct,sky,amber,wet);
+        return draw(clamp(ratio*1.04,bird.spread?.34:.83,bird.spread?.68:1.18),direct,sky,amber,wet,night,mist);
       }
-      const scale=bird.spread?clamp(ratio,.64,compact?.72:1.55):compact?
+      const scale=bird.spread?clamp(ratio,.36,compact?.72:1.55):compact?
         (economy?clamp(ratio*1.04,.92,1.26):clamp(ratio*.96,.82,1.3)):
         clamp(ratio*1.22,1,2.54);
       const w=Math.round(extent.w*scale),h=Math.round(extent.h*scale);
@@ -298,6 +334,8 @@ export function crowRenderer(onChange,art){
       paint.uniforms.sky.value=sky;
       paint.uniforms.amber.value=amber;
       paint.uniforms.wet.value=wet;
+      paint.uniforms.night.value=night;
+      paint.uniforms.mist.value=mist;
       webgl.render(scene,camera);
       return target;
     }

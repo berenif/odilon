@@ -1,4 +1,4 @@
-// Repère du balcon. x et z désignent un même point physique du rebord
+// Repère de la fenêtre. x et z désignent un même point physique du rebord
 // quelle que soit la taille de l'écran. y descend dans l'image seulement.
 export const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
 export const mix=(a,b,t)=>a+(b-a)*t;
@@ -6,12 +6,14 @@ export const ease=t=>t*t*(3-2*t);
 export const smooth=(a,b,t)=>ease(clamp((t-a)/(b-a)));
 export const place=(x,z)=>({x:clamp(x,-1,1),z:clamp(z,-1,1)});
 // Une feuille sèche abrite le creux d'une fissure dans la pierre.
-export const hideout=Object.freeze(place(-.603,.018));
+export const hideout=Object.freeze(place(.395,-.06));
 export const blend=(a,b,t)=>({x:mix(a.x,b.x,t),z:mix(a.z,b.z,t)});
+// Conserver la clé des anciennes sauvegardes. « fer » correspond désormais
+// à la lèvre extérieure du même appui en pierre.
 export const rail=at=>at.site==='fer';
 export const objects=['noisette','brindille','plume','feuille','cerneau'];
 export const sizes={
-  noisette:[19,20],brindille:[69,25],plume:[83,29],feuille:[69,23],cerneau:[16,12]
+  noisette:[24,24],brindille:[69,29],plume:[83,29],feuille:[69,23],cerneau:[16,12]
 };
 export const ankleAt=(turn,side)=>{
   const c=Math.cos(turn);
@@ -19,44 +21,47 @@ export const ankleAt=(turn,side)=>{
 };
 
 // Très légère plongée du regard depuis la fenêtre. Un pied plus
-// proche est plus bas dans l'image, sauf sur le fer horizontal.
+// proche est plus bas dans l'image, sauf si les deux pattes longent le bord.
 export const ankleDepth=(turn,side)=>-.196*((3-side*11*Math.cos(turn))*Math.sin(turn)+side*27*Math.cos(turn));
 
 export function frameOf(w,h){
   const ratio=w/h,portrait=1-smooth(.61,1.31,ratio);
-  // Ajustement commun aux cinq expositions du même négatif. Les lignes
-  // 497 et 735 sont la main courante et le bord éloigné de la pierre.
-  const sy=Math.max(h/1024,Math.min(w/1536,h/867));
-  const sx=Math.max(w/1536,sy*.86);
-  const x0=(w-1536*sx)*mix(.5,.457,portrait),y0=(h-1024*sy)*.61;
-  const X=u=>x0+u*sx,Y=v=>y0+v*sy;
-  const seam=Y(735),mid=Y(844),apron=Y(955),depth=sy*78;
-  const barY=x=>Y(495.7+Math.sin((x-x0)/sx*.004-1)*1.3+(x-x0)/sx*.0017);
-  const span=w*.393,scaleAtCenter=Math.min(h/553,w/589);
-  const scale=z=>1+z*.088;
-  const floor=p=>({x:w*.5+span*p.x*(1+p.z*.047),y:mid+p.z*depth});
+  // Même focale sur les deux axes. On coupe le champ latéral sur les
+  // petits écrans et le haut du ciel au-delà du format de la fenêtre.
+  const unit=Math.max(h/941,w/1672);
+  const x0=Math.min(0,w-1672*unit)*mix(.5,.526,portrait),y0=Math.min(0,h-941*unit)*.73;
+  const px=u=>x0+u*unit,py=v=>y0+v*unit;
+  const left=Math.max(px(196),w*.037),right=Math.min(px(1599),w*.981);
+  const seam=h*.961,apron=h,mid=h*.981,depth=h*.0077;
+  const barY=()=>seam+.003*h;
+  // La découpe de l'appui reste à la même hauteur en portrait.
+  const sx=unit*1672/1536,sy=h/941,X=u=>x0+sx*u;
+  const Y=v=>v<735?mix(y0,seam,v/735):mix(seam,h,(v-735)/220);
+  const center=(left+right)*.5-.016*w;
+  const span=(right-left)*.449,scaleAtCenter=Math.min(h/1190,w/675);
+  const scale=z=>1+z*.035;
+  const floor=p=>({x:center+span*p.x*(1+p.z*.019),y:mid+p.z*depth});
   const ground=p=>{
     const z=clamp((p.y-mid)/depth,-1,1);
-    return place((p.x-.5*w)/(span*(1+z*.047)),z);
+    return place((p.x-center)/(span*(1+z*.019)),z);
   };
   const at=p=>{
     const pos=floor(p);
     if(!rail(p))return {...pos,s:scaleAtCenter*scale(p.z)};
-    const radius=25*sy;
-    return {x:pos.x,y:barY(pos.x)+radius*.15,
-      s:Math.min(scaleAtCenter*mix(.68,.82,portrait),(barY(pos.x)-h*.025)/319)};
+    return {x:pos.x,y:barY(pos.x)+3.6*sy,s:scaleAtCenter*.91};
   };
-  // La pointe du bec a priorité sur la queue à l'approche du bord.
+  // La sécurité est mesurée depuis les montants, pas depuis l'écran.
   const safe=(p,face)=>{
-    const {x,s}=at(p),pad=Math.min(w*.402,s*219),tail=Math.min(w*.52,s*281);
-    const px=clamp(x,face===1?tail:pad,w-(face===1?pad:tail));
-    return {...p,x:clamp((px-.5*w)/(span*(1+p.z*.047)),-.92,.92)};
+    const {x,s}=at(p),pad=s*219,tail=s*(rail(p)?226:282);
+    const low=left+(face===1?tail:pad),high=right-(face===1?pad:tail);
+    const pos=clamp(x,low,Math.max(low,high));
+    return {...p,x:clamp((pos-center)/(span*(1+p.z*.019)),-.92,.92)};
   };
   const prop=(id,p)=>{
-    const a=floor(p),[u,v]=sizes[id],s=scaleAtCenter*scale(p.z);
-    const k=clamp(s,Math.min(.7,scaleAtCenter*1.12),3);
+    const a=floor(p),[u,v]=sizes[id];
+    const k=scaleAtCenter*scale(p.z);
     return {...a,w:u*k,h:v*k,cx:a.x,cy:a.y-v*k*.49,s:k};
   };
-  return {w,h,sx,sy,x0,y0,X,Y,mid,depth,span,barY,seam,apron,scaleAtCenter,scale,portrait,
-    floor,ground,at,safe,prop};
+  return {w,h,sx,sy,x0,y0,X,Y,px,py,unit,left,right,mid,depth,span,barY,seam,apron,
+    scaleAtCenter,scale,portrait,floor,ground,at,safe,prop};
 }
