@@ -37,17 +37,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: write
       pages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Publier la version testée et vérifier la construction
+      - name: Publier la version testée et attendre la mise en ligne
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
+          git fetch --no-tags --depth=1 origin refs/heads/gh-pages
+          previous=$(git rev-parse FETCH_HEAD)
           # Une ancienne exécution relancée ne doit pas écraser une version plus récente.
           main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
           if [[ "$main" != "$GITHUB_SHA" ]]; then
@@ -57,19 +59,24 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          release=$(git commit-tree "$GITHUB_SHA:docs" -p origin/gh-pages -m "Publier Odilon depuis $GITHUB_SHA")
+          release=$(git commit-tree "$GITHUB_SHA:docs" -p "$previous" -m "Publier Odilon depuis $GITHUB_SHA")
           git push origin "$release:refs/heads/gh-pages"
 
-          # Un push avec GITHUB_TOKEN ne lance pas automatiquement la construction Pages.
-          builds="repos/$GITHUB_REPOSITORY/pages/builds"
-          gh api --method POST "$builds"
+          # Suivre le déploiement complet de ce commit, y compris après la construction.
+          repo="repos/$GITHUB_REPOSITORY"
           for attempt in {1..48}; do
-            build=$(gh api "$builds/latest")
-            if [[ $(jq -r .commit <<< "$build") == "$release" ]]; then
-              case $(jq -r .status <<< "$build") in
-                built) echo "GitHub Pages a publié $release." ; exit 0 ;;
-                errored) jq -r .error.message <<< "$build" >&2 ; exit 1 ;;
-              esac
+            run=$(gh api "$repo/actions/runs?branch=gh-pages&head_sha=$release" --jq '
+              .workflow_runs | map(select(.path == "dynamic/pages/pages-build-deployment"))
+              | max_by(.id) // {}')
+            if [[ $(jq -r .status <<< "$run") == completed ]]; then
+              jq -r .html_url <<< "$run"
+              test "$(jq -r .conclusion <<< "$run")" = success
+              echo "GitHub Pages a publié $release."
+              exit 0
+            fi
+            # Certains envois avec GITHUB_TOKEN ne déclenchent pas de publication.
+            if (( attempt == 3 )) && [[ $(jq -r .id <<< "$run") == null ]]; then
+              gh api --method POST "$repo/pages/builds"
             fi
             sleep 10
           done
