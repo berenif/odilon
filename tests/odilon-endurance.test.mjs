@@ -18,7 +18,14 @@ function check(life,reduce){
     }
     assert(pose.s>0&&pose.a.eyes>=0&&pose.a.eyes<=1.05);
     if(!life.trip&&!life.current?.jump){
-      assert(pose.feet.y>=life.frame.barY(pose.feet.x)&&pose.feet.y<=life.frame.apron);
+      const frame=life.frame,at=frame.at(w.bird);
+      assert(pose.feet.y>=frame.barY(pose.feet.x)&&pose.feet.y<=frame.apron);
+      assert(Math.hypot(pose.feet.x-at.x,pose.feet.y-at.y)<1e-7);
+      assert(Math.abs(pose.s-at.s)<1e-7);
+      if(w.bird.site==='fer'){
+        assert(Math.abs(pose.feet.y-frame.barY(pose.feet.x)-3.6*frame.sy)<1e-7);
+        assert.equal(pose.a.grip,1);
+      }
     }
   }
   for(const key of objects){

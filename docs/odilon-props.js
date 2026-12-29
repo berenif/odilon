@@ -1,9 +1,12 @@
+import {gustAt} from './odilon-paris.js';
 import {blend,clamp,ease,hideout,mix,objects,smooth} from './odilon-stage.js';
 
 // Détourage sur la même planche, avec un peu de marge pour les barbes.
 const cuts={
   noisette:[100,84,330,358],cerneau:[565,98,397,330],
-  plume:[1066,72,426,396,.69],brindille:[38,616,414,289],
+  // La fourche (245, 783) et non le centre de la boîte englobante
+  // doit passer exactement entre les deux pointes du bec.
+  plume:[1066,72,426,396,.69],brindille:[38,616,414,334],
   feuille:[521,639,472,272],bouton:[1074,564,405,404]
 };
 
@@ -69,7 +72,10 @@ function placement(life,id,frame,bird){
   if(carried){
     box.cx=bird.tip.x;
     box.cy=bird.tip.y;
-    angle=id==='brindille'?.3*Math.cos(bird.a.turn)+.074*Math.sin(6.6*t):.07*bird.a.nod;
+    // Au contact, le rameau est encore à plat. Il s'incline sous son
+    // poids après la levée, puis retrouve la pente de la pierre.
+    const lifted=1-life.reach;
+    angle=lifted*(id==='brindille'?.3*Math.cos(bird.a.turn)+.07*bird.a.roll+.004*clamp(bird.a.surge,-15,15):.07*bird.a.nod);
   }else if(moving<1){
     const roll=Math.sin(Math.PI*moving);
     box.cy-=roll*box.h*(id==='feuille'?.71:.09);
@@ -80,7 +86,7 @@ function placement(life,id,frame,bird){
 
 // Une extrémité de la feuille est retenue par la pierre. La pointe
 // remonte au passage du bec puis retombe sur la noisette.
-function shelter(ctx,f,life,art,bird,fore,reduced){
+function shelter(ctx,f,life,art,bird,fore,reduced,light){
   const task=life.task?.kind;
   const hiding=task==='cache'&&life.current?.reach==='dest';
   const finding=task==='reprise'&&life.current?.reach==='source';
@@ -88,13 +94,14 @@ function shelter(ctx,f,life,art,bird,fore,reduced){
   const {cx,cy,y,s}=f.prop('noisette',p);
   const lift=hiding||finding?smooth(.14,.94,life.reach):0;
   if(fore!==!!(bird&&(lift>.001||y>bird.feet.y+6*s)))return;
-  const {night,blue,rain,soleil}=life.weather;
-  const shade=.12+.48*night+.19*blue+.17*rain;
-  const air=(1-.81*rain)*Math.abs(life.weather.wind);
-  const flutter=reduced?0:air*.029*Math.sin(life.t*4.85+.9*Math.sin(life.t*7.7));
+  const {night,blue,wet,sunlit,wind,shade:cloud}=light;
+  const shade=.2+.68*night+.26*blue+.11*wet+.08*cloud;
+  const gust=reduced?0:Math.abs(gustAt(life.t-.16,wind));
+  const air=(1-.81*wet)*smooth(.14,.79,gust);
+  const flutter=-air*(.084+.071*Math.sin(life.t*12.2+.63*Math.sin(life.t*5.7)));
   const raised=.21-.064*Number(!!life.w.cache)*(1-lift);
   const angle=raised-.58*lift+flutter;
-  const shadow=.53+.26*soleil-.23*rain;
+  const shadow=.47+.23*sunlit-.16*wet;
   const leaf=(surface,alpha,turn)=>{
     ctx.save();
     ctx.globalAlpha=clamp(alpha);
@@ -111,9 +118,9 @@ function shelter(ctx,f,life,art,bird,fore,reduced){
     const show=smooth(.03,.59,lift);
     haze(ctx,0,0,13,4,'#0e0906',.81*show);
     ctx.globalAlpha=show;
-    ctx.drawImage(art.noisette,-9.5,(cy-y)/s-10,19,20);
+    ctx.drawImage(art.noisette,-12,(cy-y)/s-12,24,24);
     ctx.globalAlpha=show*clamp(shade+.21);
-    ctx.drawImage(art.noisetteShadow,-9.5,(cy-y)/s-10,19,20);
+    ctx.drawImage(art.noisetteShadow,-12,(cy-y)/s-12,24,24);
     ctx.globalAlpha=1;
   }
   leaf(art.feuille,1,angle);
@@ -121,39 +128,43 @@ function shelter(ctx,f,life,art,bird,fore,reduced){
   ctx.restore();
 }
 
-export function paintTraces(ctx,frame,life,art,bird,fore,reduced){
-  const {night,blue,rain,soleil}=life.weather;
+export function paintTraces(ctx,frame,life,art,bird,fore,reduced,light){
+  const {night,blue,wet,soleil,sunlit,shade:cloud}=light;
+  // Les petites trouvailles sont souvent réduites à un dixième de la
+  // planche. Filtrer les détails fins même pendant une rotation du bec.
+  ctx.save();
+  ctx.imageSmoothingQuality='high';
   for(const id of objects){
     const p=placement(life,id,frame,bird);
     if(!p||fore!==(p.carried||!!bird&&p.y>bird.feet.y+6*p.s))continue;
     const {w,h,cx,cy,angle,carried}=p;
     const x=cx/frame.w;
-    const shadow=.54+.25*soleil-.26*rain;
+    const shadow=.46+.27*sunlit-.17*wet;
     if(!carried){
       const flat=id!=='noisette'&&id!=='cerneau';
       if(flat){
         const floor=cy+(id==='brindille'?1.31:1.75)*p.s;
         ctx.save();
-        ctx.translate(cx+p.s*1.6,floor);
+        ctx.translate(cx-p.s*(.9+sunlit*1.6),floor);
         ctx.rotate(angle);
         ctx.globalAlpha=shadow;
         ctx.drawImage(art[id+'Soft'],-w*.5,-h*.5,w,h);
         ctx.restore();
       }else{
-        haze(ctx,cx+w*.17,p.y-h*.04,w*(.9+.3*soleil),h*.39,'#1c150f',shadow*.7);
+        haze(ctx,cx-w*.17,p.y-h*.04,w*(.9+.3*soleil),h*.39,'#1c150f',shadow*.7);
         haze(ctx,cx,p.y-h*.06,w*.56,h*.17,'#0f0b0c',.91);
       }
     }
     ctx.save();
     ctx.translate(cx,cy);ctx.rotate(angle);
-    if(!carried&&rain>.12){
+    if(!carried&&wet>.06){
       ctx.save();
       ctx.translate(0,h);ctx.scale(1,-.91);
-      ctx.globalAlpha=rain*.124;
+      ctx.globalAlpha=wet*.14*(1-night);
       ctx.drawImage(art[id],-w*.5,-h*.5,w,h);
       ctx.restore();
     }
-    const shade=night*(.39+.38*x)+blue*.27+rain*.14;
+    const shade=.09+night*(.74+.05*x)+blue*.3+wet*.13+.11*cloud;
     ctx.drawImage(art[id],-w*.5,-h*.5,w,h);
     // Le même masque donne une teinte chaude à l'objet sur les
     // navigateurs où le filtre CSS du canevas est indisponible.
@@ -163,5 +174,6 @@ export function paintTraces(ctx,frame,life,art,bird,fore,reduced){
     }
     ctx.restore();
   }
-  shelter(ctx,frame,life,art,bird,fore,reduced);
+  shelter(ctx,frame,life,art,bird,fore,reduced,light);
+  ctx.restore();
 }

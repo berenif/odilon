@@ -32,7 +32,7 @@ export function featherAtlas(art){
     for(let i=y*stride+start*4;i<(y+1)*stride-8;i+=4){
       for(let j=i;j<i+3;j++){
         const avg=(b[j-8]+b[j+8]+b[j-stride*2]+b[j+stride*2])*.25;
-        a[j]=b[j]+.88*(b[j]-avg);
+        a[j]=b[j]+.42*(b[j]-avg);
       }
     }
   }
@@ -56,6 +56,15 @@ const white=[1,1,1];
 export class Plumage{
   constructor(compact=false){this.compact=compact}
   p=[]; c=[]; type=[]; indices=[]; uv=[]; override=[];
+  loose=[];
+  // Seule la partie libre de la plume se soulève. Conserver les points
+  // de repos dans le maillage, y compris au changement de définition.
+  barb(id,n,distance,delay){
+    if(distance<=0)return;
+    const j=id*3;
+    this.loose.push(j,this.p[j],this.p[j+1],this.p[j+2],
+      n.x*distance,n.y*distance,n.z*distance,delay);
+  }
   vertex(p,colour,kind,gain=1,uv,normal){
     const id=this.type.length;
     this.p.push(p.x,p.y,p.z);
@@ -106,6 +115,7 @@ export class Plumage{
   }
   build(){
     const geo=new BufferGeometry();
+    if(this.loose.length)geo.userData.barbs=new Float32Array(this.loose);
     geo.setIndex(this.indices);
     geo.setAttribute('position',new Float32BufferAttribute(this.p,3));
     geo.setAttribute('dye',new Float32BufferAttribute(this.c,3));
@@ -116,6 +126,23 @@ export class Plumage{
     for(const [id,p] of this.override)n.setXYZ(id,p.x,p.y,p.z);
     return geo;
   }
+}
+
+// Une onde du cou au croupion, calculée depuis la pose de repos.
+// Les rangs se lèvent successivement et reviennent sans accumulation.
+export function raiseBarbs(mesh,lift,wave){
+  const {userData,attributes:{position}}=mesh.geometry;
+  const {barbs}=userData;
+  if(!barbs||!lift&&!wave&&!userData.raised)return;
+  userData.raised=!!(lift||wave);
+  const p=position.array;
+  for(let i=0;i<barbs.length;i+=8){
+    const j=barbs[i],k=lift+wave*barbs[i+7];
+    p[j]=barbs[i+1]+k*barbs[i+4];
+    p[j+1]=barbs[i+2]+k*barbs[i+5];
+    p[j+2]=barbs[i+3]+k*barbs[i+6];
+  }
+  position.needsUpdate=true;
 }
 
 // Surfaces à sections elliptiques. Le rayon et le centre changent
@@ -131,7 +158,7 @@ export function contour(rows,horizontal=false){
 
 export function cover(g,surface,options){
   const {origin,texture,count,rng,length,span,flip=false,move,shade,trim=()=>1,
-    sections=24,sides=28,starts=0,ends=1}=options;
+    sections=24,sides=28,starts=0,ends=1,raise}=options;
   const axis=flip?-1:1;
   function sample(t,a){
     const c=Math.cos(a),s=Math.sin(a);
@@ -168,6 +195,12 @@ export function cover(g,surface,options){
     g.vertex(end,white,DOWN,gain*1.05,[x-4,y+l*1.67],normal);
     g.vertex(mid.addScaledVector(side,-w),white,DOWN,gain,[x-w*2.7,y],normal);
     g.quad(id,id+1,id+2,id+3);
+    if(raise){
+      const height=l*raise(q),delay=q.t*2-1;
+      g.barb(id+1,normal,.23*height,delay);
+      g.barb(id+2,normal,height,delay);
+      g.barb(id+3,normal,.23*height,delay);
+    }
   }
 }
 

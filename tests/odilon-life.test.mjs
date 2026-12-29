@@ -90,7 +90,7 @@ test('Chaque séquence admet les quatre variantes et se termine, y compris les r
   }
 });
 
-test('La rampe, la pluie et les actions précédentes restreignent réellement les choix',()=>{
+test('Le bord de la pierre, la pluie et les actions précédentes restreignent les choix',()=>{
   const w=createWorld(noon),rng=randomSource(6173849);
   const seen=new Set();
   for(const site of ['pierre','fer']){
@@ -256,8 +256,9 @@ test('Départ et retour ont une trajectoire continue, deux sons d’ailes et un 
   wait(l,q=>!q.trip);
   assert.equal(l.site,'fer');
   const {feet}=l.sample(rig);
-  assert(Math.abs(feet.y-desktop.barY(feet.x))<6);
-  assert.deepEqual(sounds,['out','in','iron']);
+  assert(Math.abs(feet.y-desktop.barY(feet.x)-3.6*desktop.sy)<1e-7);
+  assert(feet.y>desktop.seam&&feet.y<desktop.mid);
+  assert.deepEqual(sounds,['out','in','step']);
 });
 
 test('Au dortoir, le visiteur ne réveille pas Odilon et les pauses respiratoires continuent',()=>{
@@ -332,7 +333,15 @@ test('Il fait face au vent et pivote pour prendre une trouvaille sous ses pieds'
     wait(other,q=>q.current.reach);
     assert(Math.abs(prev-other.w.bird.x)<1e-6);
     assert.equal(other.w.bird.face,1);
-    assert(Math.cos(other.headTurn)>.9);
+    const along=Math.cos(other.headTurn);
+    if(!f.portrait)assert(along>.9);
+    else{
+      // Sur téléphone il présente le corps en biais pour garder la queue
+      // dans l'ouverture. La portée du bec ne change pas pour autant.
+      assert(along>.39&&along<.8);
+      const {cx}=other.project('source');
+      assert(Math.abs((cx-other.feet.x)/other.scale-216*along)<.001);
+    }
   }
 });
 
@@ -353,22 +362,35 @@ test('Il ne ramasse le fragment qu’au contact et ne réclame jamais autre chos
   assert.equal(restored.bond.trust,createWorld(noon).bond.trust);
 });
 
-test('La détente vers la rampe prolonge le mouvement de tête sans saut de pose',()=>{
+test('Le saut entre le bord et le milieu de la pierre prolonge le mouvement de tête',()=>{
   for(const kind of ['perchoir','descente']){
     for(const f of [mobile,desktop]){
-      const l=given(kind,1,f);
-      let before=l.sample(rig);
+      const sounds=[];
+      const l=given(kind,1,f,false,name=>sounds.push(name));
+      let before=l.sample(rig),rise=0;
       while(!l.current?.touched&&l.t<8){
         const air=l.current?.jump;
+        const previousSounds=sounds.length;
         l.update(1/60);
         const p=l.sample(rig);
         if(air||l.current?.jump){
           assert(Math.hypot(p.tip.x-before.tip.x,p.tip.y-before.tip.y)/f.scaleAtCenter<24);
           assert(Math.abs(p.a.turn-before.a.turn)<.01);
+          if(l.current.touched)assert.deepEqual(sounds.slice(previousSounds),['step']);
+          else assert(!sounds.slice(previousSounds).includes('step'));
+          if(p.air){
+            assert(!rig.spread);
+            assert.equal(p.a.grip,0);
+            rise=Math.max(rise,(f.seam-p.feet.y)/p.s);
+          }
         }
         before=p;
       }
       assert(l.current?.touched);
+      const target=f.at(l.current.to);
+      assert(Math.hypot(before.feet.x-target.x,before.feet.y-target.y)<1e-7);
+      assert(rise>0&&rise<45);
+      assert(target.y>f.seam&&target.y<f.apron);
     }
   }
 });

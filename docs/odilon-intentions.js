@@ -1,4 +1,5 @@
 import {clamp,hideout,place,rail} from './odilon-stage.js';
+import {hash} from './odilon-paris.js';
 
 // Trois périodes d'activité. La nuit au dortoir possède son propre cycle.
 export const routines={
@@ -12,9 +13,9 @@ export const routines={
   eveil:[[6,3,3],'Il ébouriffe puis resserre son plumage.'],
   vent:[[3,3,3],'Il se tourne face au vent.'],
   bord:[[7,6,6],'Il se penche pour regarder en contrebas.'],
-  perchoir:[[7,7,9],'Il gagne la rampe et y prend son équilibre.'],
-  descente:[[9,8,7],'Il quitte la rampe pour le rebord.'],
-  marche:[[5,4,3],'Il se décale sur la rampe.'],
+  perchoir:[[7,7,9],'D’un petit saut, il gagne le bord de l’appui de fenêtre.'],
+  descente:[[9,8,7],'Il sautille vers la fenêtre.'],
+  marche:[[5,4,3],'Il fait quelques pas au bord du vide.'],
   eau:[[2,4,2],'Il boit une goutte dans un creux de la pierre.'],
   pluie:[[3,3,4],'Il secoue ses plumes mouillées.'],
   repos:[[1,3,6],'Il se repose un instant sur une patte.'],
@@ -27,20 +28,21 @@ export const routines={
   noix:[[2,4,3],'Il fait rouler la noisette.']
 };
 export const events={
-  depart:'Il prend son envol.',retour:'Il revient se poser sur la rampe.',
-  absent:'Le balcon est vide. Odilon est parti sur les toits.',
+  depart:'Il prend son envol.',retour:'Il revient se poser sur le rebord de la fenêtre.',
+  absent:'Le rebord est vide. Odilon est parti sur les toits.',
   repos:'Odilon dort, le bec enfoui dans ses plumes.',
   veille:'Il entrouvre les yeux, puis se rendort.',
+  rue:'Un bruit monte de la rue. Odilon s’immobilise et tourne la tête.',
   arrivee:'Odilon a remarqué votre présence derrière la vitre.',
   balcon:'Odilon regarde autour de lui.',dortoir:'Il rejoint son abri pour la nuit.'
 };
 const ground=new Set(['pas','perchoir','eau','cache','reprise','transport','feuille','bec','noix','picorage']);
-const air=new Set(['marche','descente']);
+const edge=new Set(['marche','descente']);
 export const goods={picorage:'cerneau',feuille:'feuille',transport:'brindille',cache:'noisette',reprise:'noisette',noix:'noisette'};
 
 export function allowed(w,k,weather){
   if(!Object.hasOwn(routines,k))return false;
-  if((rail(w.bird)?ground:air).has(k))return false;
+  if((rail(w.bird)?ground:edge).has(k))return false;
   if(k==='eau'&&weather.rain<.35||k==='pluie'&&weather.rain<.19)return false;
   if(k==='reprise')return !!w.cache;
   return !goods[k]||w.items[goods[k]].active;
@@ -89,18 +91,22 @@ export function actions(w,p,weather){
   const seq=[],q=p.alt/3,other=p.alt%2===1,face=w.bird.face,dir=other?-1:1;
   const sign=w.bird.x>0?-1:1;
   const pause=(time,pose={},more={})=>seq.push({time,pose,...more});
-  const glance=(time,y=0,x=0,r=0)=>pause(time,{nod:y,look:x*face,roll:r,gaze:x,aim:-y},{pace:.09+q*.067});
+  const seed=w.seed+(p.at??0)%7927+q*23;
+  const glance=(time,y=0,x=0,r=0)=>{
+    const n=seed+seq.length*13;
+    const pitch=y+.061*(hash(n)-.5),yaw=x+.15*(hash(n+1)-.5);
+    pause(time*(.86+.31*hash(n+2)),{
+      nod:pitch,look:yaw*face,roll:r+.087*(hash(n+3)-.5),gaze:yaw,aim:-pitch,
+      lean:.048*pitch,crouch:.073*hash(n+4)
+    },{fixation:true,pace:.079+.04*hash(n+5),blink:hash(n+6)<.47});
+  };
   const walk=(x,z,slow=false,side)=>seq.push({go:place(x,z),slow,face:side,pose:{}});
   const step=(x,z,slow=false)=>walk(w.bird.x+x,clamp(w.bird.z+z,-.84,.84),slow);
   const approach=target=>seq.push({go:target,slow:true,pose:{}});
   const peck=(target,mode='tap',time=.7)=>pause(time,{}, {reach:target,mode});
   const scan=()=>{glance(1.59+q,.06+.13*q,.43*dir,.12);glance(1.76,-.15,-.32*dir)};
   const fluff=()=>pause(.89,{puff:.98,shake:.93,wing:.17,tail:.09},{sound:'rustle',pace:.14});
-  const jump=(site,x,z=0)=>{
-    const dir=Math.sign(x-w.bird.x);
-    if(dir&&dir!==face)walk(w.bird.x,w.bird.z,false,dir);
-    seq.push({jump:{...place(x,z),site},pose:{},time:1.55});
-  };
+  const jump=(site,x,z=0)=>seq.push({jump:{...place(x,z),site},pose:{}});
   const settle=()=>pause(1.16+q,{crouch:.12,lean:.06});
   switch(p.kind){
     case 'guet':
@@ -120,8 +126,13 @@ export function actions(w,p,weather){
     case 'toilette':
       pause(1.93,{puff:.43,crouch:.18});
       for(let i=0;i<3+(p.alt%3);i++){
-        pause(.91,{preen:.98,wing:.22,nod:.14,eyes:.12,puff:.4},{sound:'rustle',pace:.45});
-        pause(.66,{preen:.74,wing:.13,nod:-.13,eyes:.69,puff:.31});
+        // Chaque passe a son point d'appui et sa durée dans la séquence.
+        // L'horloge de la rue peut s'écouler sans déplacer ce point.
+        const patch=(1+Math.sin(((p.at??0)%89)*.19+q+i*2.39))*.5;
+        const pace=.46+patch*.24;
+        pause(pace+.19+q*.17,{preen:.91+.08*patch,wing:.18+.07*patch,nod:.04+.17*patch,
+          eyes:.11+.16*(1-patch),puff:.4,open:.026},{stroke:true,pace,patch});
+        pause(.55+.38*(1-patch),{preen:.68+.07*patch,wing:.13,nod:-.13,eyes:.69,puff:.31});
         if(i===1&&other)glance(1.37,-.07,-.32);
       }
       pause(1.1);fluff();settle();break;
@@ -169,13 +180,13 @@ export function actions(w,p,weather){
       glance(1.24,.3,-.17,.23);
       pause(1.61,{lean:.31,nod:.46,roll:.2});settle();break;
     case 'perchoir':
-      glance(2,-.37,.46);
-      jump('fer',.36*sign+q*.096);
+      glance(2,.31,.46);
+      jump('fer',w.bird.x+sign*(.115+q*.105));
       pause(1.8,{tail:.13,lean:.05});
       scan();break;
     case 'descente':
       glance(2.15,.42,.13);
-      jump('pierre',sign*(.09+.18*q),-.23+q*.48);
+      jump('pierre',w.bird.x+sign*(.122+.104*q),.04+q*.41);
       settle();scan();break;
     case 'marche':
       glance(1.67,-.23,-.27);

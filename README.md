@@ -2,11 +2,103 @@
 
 [Observer Odilon](https://berenif.github.io/odilon/) · [Atelier scientifique](https://berenif.github.io/LaboratoireHumain/)
 
-[![Une corneille noire sur un balcon de Belleville en fin de journée](docs/belleville.jpg)](https://berenif.github.io/odilon/)
+[![Odilon endormi face au Sacré-Cœur](docs/montmartre.jpg)](https://berenif.github.io/odilon/)
 
-Une noisette disparaît sous une feuille. Plus tard, Odilon est sur la rampe, la tête penchée vers la rue. Parfois, il ne reste que la feuille.
+À la fenêtre du boulevard des Italiens, la rue Laffitte mène le regard jusqu’à Montmartre. La corneille peut descendre sur la pierre, emporter une brindille, quitter le cadre ou s’endormir. La vue reste fixe pendant ses absences.
 
-La fenêtre donne sur un balcon imaginaire de Belleville, à Paris. Odilon est une corneille noire (*Corvus corone*). Il peut remarquer votre arrivée, repart de lui-même sur les toits et dort ici la plupart des nuits.
+Pour ouvrir la version autonome, lancer **Odilon.html** dans un navigateur récent. Depuis les sources, **npm run offline** recrée ce fichier dans **dist/** sans lancer Blender.
+
+## Le mouvement de la corneille
+
+L’œil, la tête, le cou et les appuis réagissent à des moments différents. Odilon examine un objet en inclinant la tête et suit plus longtemps un oiseau en mouvement. Une série de coups d’œil peut se terminer par une longue période immobile. `docs/odilon-attitude.js` règle ces mouvements indépendamment du calendrier des visites. Un nouveau dessin de la même pose ne fait pas avancer l’horloge.
+
+Sur la pierre, le corps avance pendant que la tête reste presque fixe, puis le cou se projette vers l’avant. Les doigts prennent appui avant le pas suivant. Pendant la toilette, la pointe du bec suit la courbe d’une plume de l’aile. Si la rue détourne son attention, Odilon reprend la passe là où il l’avait interrompue.
+
+En vol, le bras, le poignet et les extrémités des rémiges fléchissent successivement. L’effort au décollage et le vent modulent la cadence. Le retour tient compte de la place laissée par les objets. Sur les appareils compatibles, le moteur échantillonne trois poses voisines pour rendre le flou des battements rapides. Le mode de rendu léger et le réglage de mouvement réduit conservent une seule pose.
+
+### Repères expérimentaux
+
+- [Itahara et Kano, suivi du regard chez la corneille à gros bec](https://pmc.ncbi.nlm.nih.gov/articles/PMC11007591/). L’orientation de la tête varie selon que la cible est immobile ou en mouvement.
+- [Necker, déplacements de la tête pendant la marche des oiseaux](https://pubmed.ncbi.nlm.nih.gov/17987297/). Le modèle alterne stabilisation et avancée rapide en fonction des appuis.
+- [Pennycuick, vitesses et battements d’ailes, tableau 2](https://www.pelagicos.net/MARS4040_6040/references/Pennycuick_2001.pdf#page=5). Les 3,84 battements par seconde relevés en vol chez la corneille mantelée donnent un ordre de grandeur pour la croisière.
+
+Ces travaux concernent plusieurs espèces. Les durées, angles et trajectoires sont des choix d’animation pour Odilon. Les mesures servent de repères et les poses sont calculées en temps réel, sans enregistrement de mouvements individuels.
+
+### La marche et le petit saut
+
+Sur [la marche filmée au parc par Amer Mansour](https://www.pexels.com/video/crow-walking-at-the-park-5065230/), la vue de face permet de suivre le passage du poids d’une patte à l’autre. La [corneille mantelée de profil](https://uppbeat.io/stock-video/asset/hooded-crow-walking-on-green-park-lawn-56120) montre le placement du pied devant la poitrine. Dans [le ralenti de UK Wildlife](https://www.youtube.com/watch?v=RQdbtY4-xgo), vers 2 s, une patte cherche le prochain poteau tandis que l’autre pousse encore. Le [ralenti d’un grand corvidé dans l’herbe](https://uppbeat.io/stock-video/asset/slow-motion-raven-walking-in-grass-56446), vers 5 à 6 s, détaille le passage des doigts sous le corps puis leur extension vers l’avant.
+
+Dans `docs/odilon-life.js`, chaque traversée fixe les appuis et leur durée. Le bassin passe sur la patte porteuse pendant que le cou compense l’avancée et le roulis du corps. Le regard se déplace rapidement autour du changement d’appui. Ce rythme s’inspire des [observations de la tête pendant la marche, notamment chez la corneille noire](https://www.winks-and-blinks.com/blinks-on-head-turns).
+
+Dans `docs/odilon-stride.js`, le pied prend appui sur la griffe médiane avant de se soulever. Les doigts se rapprochent, se recourbent puis se déploient à l’approche du sol. Le point d’appui inclut la perspective de la pierre. Le jarret est calculé à partir du genou et du coussinet pour préserver la longueur des segments pendant le pas.
+
+Au saut, les deux pattes se fléchissent et le corps prend de la vitesse avant de quitter la pierre. Une patte pousse encore quand l’autre s’avance. À la réception la première patte amortit la chute, puis la seconde prend appui. Les [mesures de la marche et du saut chez la pie](https://pubmed.ncbi.nlm.nih.gov/11500573/) ont guidé le décalage entre les pattes. Dans la démonstration, il s’écoule environ 37 ms entre les deux contacts. Cette durée est un choix d’animation pour le petit bond d’Odilon.
+
+### Le repli à l’atterrissage
+
+Trois prises de Birds in Slow Motion ont servi de références visuelles. Le [gros plan](https://birdsinslowmotion.com/footage/clips/bm-c-0022) montre la projection des pieds vers l’avant et l’ouverture des doigts de l’aile. La [vue de côté](https://birdsinslowmotion.com/footage/clips/bm-c-0024), entre 24 et 43 secondes environ, montre le carpe qui se relève alors que les pointes des rémiges restent basses. Dans [le plan plus large](https://birdsinslowmotion.com/footage/clips/bm-c-0026), entre 30 et 51 secondes environ, la corneille s’appuie sur les pattes, bascule vers l’avant et range les ailes avec un décalage visible. Ces temps indiquent des positions dans les aperçus ralentis. La vitesse de prise de vues est inconnue.
+
+Dans `docs/odilon-life.js`, le premier contact des doigts avec la pierre fournit l’origine des temps. Le bassin avance au-dessus des pieds, la tête s’abaisse et la queue remonte pour rétablir l’équilibre. Dans `docs/odilon-fold.js`, le coude rentre vers le flanc et le carpe monte. Les onze rémiges modélisées de chaque main pivotent avec leurs couvertures puis se superposent près de la queue. La fin du geste varie selon le côté et le vent. La pierre impose un dégagement sous les pointes différent de celui d’un rocher isolé.
+
+Le ralenti de démonstration a été recalculé à 400 poses par seconde et se lit à 50 images par seconde. Les aperçus animaliers ont servi à l’observation uniquement. Toutes les images du film proviennent du moteur d’Odilon.
+
+### L’impulsion au décollage
+
+Sur [la branche en forêt](https://birdsinslowmotion.com/footage/clips/bm-c-0001), la corneille s’abaisse, avance la poitrine et relève la queue avant de lâcher prise. Le [gros plan de face](https://birdsinslowmotion.com/footage/clips/bm-c-0002) montre la tête qui plonge en fin de séquence. Sur [le muret filmé par Ami Bornstein](https://uppbeat.io/stock-video/asset/crow-taking-flight-in-slow-motion-53390), on distingue particulièrement bien les ailes encore serrées vers 2,1 s, la poussée sur les deux pieds vers 2,6 s et les doigts pendants pendant le premier battement. Ces repères correspondent à la lecture des ralentis.
+
+Dans `docs/odilon-launch.js`, le temps zéro marque le dernier appui des griffes. La poitrine bascule avant la détente. Pendant les 96 dernières millisecondes d’appui, la vitesse du bassin augmente et se prolonge dans la trajectoire de vol. Le tarse pivote autour de la griffe médiane. Les doigts se recourbent en vol, puis les pieds remontent sous le ventre. Si un montant gêne le départ, Odilon fait deux petits pas pour se tourner vers la rue.
+
+Dans `docs/odilon-fold.js`, le carpe monte pendant que les rémiges pointent encore vers l’arrière. Les pointes décrivent un arc vers l’extérieur et s’écartent à la fin de la remontée. La première descente prend le relais de l’impulsion. La [mesure du transfert d’effort des pattes aux ailes](https://pubmed.ncbi.nlm.nih.gov/22972887/) concerne le diamant mandarin et la géopélie diamant. Les durées et les angles d’Odilon sont des réglages visuels. Les données de ces deux espèces servent à situer les phases du geste.
+
+### Le vol battu et le passage au plané
+
+Sur la [vue de face de Birds in Slow Motion](https://birdsinslowmotion.com/footage/clips/bm-c-0018), vers 10 à 11 s, les poignets remontent alors que les grandes rémiges pendent encore. Vers 17 s, les pointes des plumes externes se recourbent à des hauteurs différentes. La [vue de trois quarts](https://birdsinslowmotion.com/footage/clips/bm-c-0016), entre 14 et 18 s, montre comment l’aile reprend son envergure. Dans [le vol en extérieur filmé par Peter Falkingham](https://www.youtube.com/watch?v=pIF3TxiG-_U), on peut suivre les changements d’inclinaison de la silhouette. Ces temps renvoient à la lecture des vidéos.
+
+Dans `docs/odilon-flight.js`, une courbe périodique commande l’épaule, une autre le poignet. À la remontée, le coude se rapproche du flanc et le poignet passe en avant. Les pointes restent en arrière puis s’écartent pendant la descente. Dans `docs/odilon-remiges.js`, chaque plume se courbe progressivement le long de son axe et pivote sur elle-même. La flexion augmente vers la pointe. Les rémiges du côté du corps suivent davantage le mouvement de l’avant-bras.
+
+Au retour, Odilon étend les ailes en fin de remontée puis les garde presque à hauteur des épaules pendant environ une demi-seconde. De petites corrections d’inclinaison et de queue subsistent. Les poignets se relèvent avant la reprise de la battue. À l’aller, un vent de face soutenu prolonge le vol battu.
+
+Les [recherches sur les extrémités d’aile du choucas](https://pmc.ncbi.nlm.nih.gov/articles/PMC5454299/) éclairent le rôle des espaces entre les rémiges en vol battu et en plané. Le passage au plané s’inspire aussi des [observations sur l’hirondelle de fenêtre](https://doi.org/10.1098/rsif.2007.0215). La durée du plané et l’amplitude des flexions sont ajustées à la traversée de la fenêtre. La charge sur les plumes est estimée à partir de la phase de battue. Le modèle ne calcule pas l’écoulement de l’air.
+
+## Le vent à la fenêtre
+
+Le navigateur anime le plan en temps réel. Deux couches de nuages passent derrière la silhouette de la butte. Une même rafale infléchit les branches de l’olivier, soulève la feuille sur la pierre, froisse les plumes et atteint le rideau avec retard. Les brins de vapeur s’élèvent au-dessus des toits. La nuit, Odilon respire dans son aile, se tasse sur ses pattes et entrouvre quelquefois un œil. Ces mouvements viennent des articulations de la corneille.
+
+La touche **P** suspend la scène. L’option de mouvement réduit fige les nuages, les fenêtres et la végétation, atténue les gestes de la corneille et conserve le passage des heures. Dans le plan interactif, un premier geste active les sons.
+
+**node tests/atmosphere.mjs** mesure séparément les variations dans les nuages, les feuillages, le rideau, les appartements et le plumage. Le contrôle observe aussi la pierre du dôme et vérifie la pause et la réduction des mouvements.
+
+## La ville dans Blender
+
+La vue de Montmartre reprend le cadrage de [la photographie de la rue Laffitte](https://commons.wikimedia.org/wiki/File:Rue_Laffitte_from_Credit_Lyonnais_HQ.jpg). Le [point de vue](https://www.google.com/maps/search/?api=1&query=48.871058,2.336817) est celui de la terrasse du Crédit lyonnais. L’appartement au premier plan est une fiction. La distance calculée au centre du dôme est de 1 795 mètres.
+
+Le fichier **Montmartre.blend**, enregistré dans Blender 4.5.9 LTS, contient deux scènes. **01 · La fenêtre** réunit le calcaire, les lumières, les bords de la fenêtre et la ville. F12 lance le rendu fixe de nuit. **02 · Rue Laffitte** donne accès aux volumes de la rue et de la butte. Le mode Solide et la touche 0 du pavé numérique permettent de sortir de la caméra et d’examiner les maillages. Le texte « À lire · Odilon » intégré au fichier donne plus de détails.
+
+La photographie de Tangopaso est projetée sur les surfaces de la ville à partir de la position de référence. Elle impose une perspective téléobjectif. La caméra de premier plan reste à 40 mm et f/5,6. La mise au point se fait à 3,34 m sur l’appui en calcaire. Le garde-corps est supprimé et la focale de la vue lointaine est réduite de 10 %. Odilon peut se tenir sur le bord extérieur ou avancer sur la pierre. La clé interne « fer » correspond désormais au bord extérieur et permet de conserver les anciennes sauvegardes. La projection est faite pour ce plan fixe. Déplacer librement la caméra révèle des étirements et des faces cachées simplifiées. Le mode Solide permet d’étudier ces volumes indépendamment de la photographie.
+
+Le navigateur mélange cinq rendus Cycles du même point de vue. Les gouttes, la pluie, les ombres, les objets, le plumage et le mouvement de la corneille sont pilotés séparément. La lumière de seize appartements varie à l’intérieur des vitres repérées sur la photo. Une silhouette peut passer ou un rideau se fermer. Les vues de nuit et d’heure bleue combinent les prises réelles de Luc Viatour et Pierre Blaché. Le projet web contient déjà les rendus nécessaires.
+
+La nuit, le campanile, le grand dôme et une partie du porche viennent de [Paris by night – Basilique du Sacré-Cœur de Montmartre](https://commons.wikimedia.org/wiki/File:Paris_by_night_-_Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre.jpg) de Luc Viatour, pris le 17 octobre 2009 à 21 h 38 dans l’axe de la rue Laffitte. Le tirage Wikimedia Commons de 1 920 × 2 606 pixels est fourni sous le nom `laffitte-nuit.jpg`, sous [licence CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Les immeubles proches masquent la partie droite de la basilique sur cette photo.
+
+Les toits, le ciel et le petit dôme à droite viennent de [Basilica of the Sacred Heart of Paris](https://commons.wikimedia.org/wiki/File:Basilica_of_the_Sacred_Heart_of_Paris,_11_January_2020.jpg) de Pierre Blaché, à l’heure bleue le 11 janvier 2020 à 17 h 46. Le fichier `butte.jpg` mesure 3 840 × 2 160 pixels et relève de la [dédicace CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+Les vues sont prises dans des conditions et depuis des hauteurs différentes. Blender recadre chaque image à échelle uniforme, aligne le clocher et le dôme sur le cliché de jour et corrige la couleur et l’exposition. Les adaptations photographiques de la vue nocturne et de l’heure bleue sont diffusées sous [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Les droits sur les autres éléments du projet restent ceux de leurs auteurs.
+
+## Refaire les prises fixes
+
+Depuis la racine des sources, avec Node 22.8 ou plus récent et Blender 4.5 disponible dans le chemin de recherche, lancer les commandes ci-dessous. Le dossier de sortie doit rester le même pendant ces opérations. Un processeur graphique OptiX est utilisé s’il est disponible.
+
+```sh
+npm ci
+node scripts/masques.mjs
+blender -b --factory-startup --python-exit-code 1 --python blender/laffitte.py -- --width 2080 --samples 24 --sill --save --sky nuit,jour,soleil,pluie,aurore
+node scripts/cycles.mjs
+blender -b dist/laffitte/Montmartre.blend --python-exit-code 1 --python blender/atelier.py -- dist/Montmartre.blend
+npm run offline
+```
+
+Les [données et relevés](blender/geo/laffitte/README.md) sont fournis pour cette prise. Les scripts de téléchargement IGN ne sont utiles que pour mettre à jour le secteur. La [notice des images](references/plates.md) précise les sources et le rôle de chaque élément.
+
 
 ## À la fenêtre
 
@@ -22,15 +114,7 @@ Le premier clic ou toucher active le son. Odilon ne suit pas le curseur. Le bout
 
 L’accessibilité comprend les mouvements réduits, le contraste renforcé et des descriptions pour lecteur d’écran. L’Atelier s’ouvre dans un onglet séparé.
 
-La lumière suit l’heure locale. Le vent et la pluie sont simulés sur l’appareil, sans géolocalisation. Les visites, les trouvailles et les réglages sont conservés dans le stockage local du navigateur. Les anciens souvenirs compatibles sont repris lorsqu’ils sont disponibles sur la même origine. Le carnet peut être effacé depuis **Vie du balcon**.
-
-## Hébergement
-
-Chaque envoi sur `main` lance [Publier le balcon](https://github.com/berenif/odilon/actions/workflows/pages.yml). Le workflow vérifie le jeu avec `npm test`, copie le contenu de [`docs/`](docs/) à la racine de `gh-pages`, puis demande à GitHub Pages de publier [le balcon](https://berenif.github.io/odilon/). Si les tests échouent, la version en ligne reste en place.
-
-Les modifications du jeu se font dans `docs/` sur `main`. La branche `gh-pages` est gérée par le [workflow](.github/workflows/pages.yml). Le réglage **Settings → Pages** reste **Deploy from a branch → gh-pages → / (root)**. Pour relancer une publication, choisir **Actions → Publier le balcon → Run workflow** sur `main`.
-
-Pour essayer le projet en local, lancer `python3 -m http.server 5173 --bind 127.0.0.1 --directory docs` à la racine du dépôt puis ouvrir [la fenêtre locale](http://127.0.0.1:5173/).
+La lumière suit l’heure locale. Le vent et la pluie sont simulés sur l’appareil, sans géolocalisation. Les visites, les trouvailles et les réglages sont conservés dans le stockage local du navigateur. Les anciens souvenirs compatibles sont repris lorsqu’ils sont disponibles sur la même origine. Le carnet peut être effacé depuis **Vie à la fenêtre**.
 
 ## Tests et fichier hors ligne
 
@@ -41,7 +125,7 @@ npm test
 npm run offline
 ```
 
-Les tests couvrent les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La seconde commande rassemble le jeu dans `dist/Odilon.html`. Ce fichier s’ouvre directement dans un navigateur récent. Seul le lien vers l’Atelier nécessite une connexion.
+Les tests couvrent les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La seconde commande rassemble le jeu dans `dist/Odilon.html`. Ce fichier s’ouvre directement dans un navigateur récent. Seuls les liens vers l’Atelier, les photographies et leur licence nécessitent une connexion.
 
 ### Vérification dans les navigateurs
 
@@ -57,11 +141,17 @@ Sur un poste Linux sans les bibliothèques nécessaires aux navigateurs, utilise
 
 Le test sert les fichiers locaux à l’adresse simulée du projet et intercepte le lien vers l’Atelier. Il vérifie le son, les gestes tactiles, le clavier, les mouvements réduits, le passage en paysage et la conservation des réglages.
 
+Sous Windows, si le navigateur WebKit de Playwright ne fournit pas `AudioContext`, le test vérifie que le balcon reste utilisable en silence. Chromium et Firefox vérifient le décodage des sons.
+
 Avec `npm run test:browser -- --observe`, Chromium observe aussi le balcon pendant deux minutes sans intervention, puis rouvre la même fenêtre à différents moments. Les contrôles portent sur les départs, les retours, la nuit au dortoir et les souvenirs après un an.
+
+## Contrôles supplémentaires
+
+`node tests/takes.mjs dist/prises --parallel` enregistre huit planches de contrôle pendant deux minutes à vitesse réelle, sans ouvrir les commandes. `node tests/frames.mjs` et `node tests/frames.mjs --canvas` examinent ensuite les contacts et les changements de lumière sur deux formats. Ces scénarios imposent les gestes à observer, y compris au cours de la nuit.
 
 ## Crédits
 
-Le balcon est issu de [Laboratoire Humain](https://github.com/berenif/LaboratoireHumain). La corneille est animée en trois dimensions en temps réel, avec un rendu WebGL 2 ou Canvas 2D. Les cinq vues de Belleville, les textures et les objets ont été créés avec OpenAI. Les cris, les bruits d’ailes et les ambiances de rue et de pluie ont été produits avec OpenAI Sound.
+Le balcon est issu de [Laboratoire Humain](https://github.com/berenif/LaboratoireHumain). La corneille est animée en trois dimensions en temps réel, avec un rendu WebGL 2 ou Canvas 2D. Photographie de Paris par Tangopaso, domaine public. Relief et bâti © IGN, BD TOPO®, RGE ALTI® et MNS LiDAR HD, décembre 2026, Licence Ouverte 2.0. Les éléments de chambre ont été adaptés avec OpenAI ImageGen. Les textures de la corneille et les objets proviennent du projet initial. Les cris, les bruits d’ailes et les ambiances de rue et de pluie ont été produits avec OpenAI Sound.
 
 - Three.js r180, [licence MIT](docs/vendor/three-LICENSE.txt).
 - Inter, [SIL Open Font License 1.1](docs/vendor/inter-LICENSE.txt).

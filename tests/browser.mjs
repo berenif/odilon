@@ -61,8 +61,19 @@ async function controls(browser,disk){
     assert.equal(await page.title(),'Le balcon d’Odilon');
     await page.waitForFunction(()=>window.__lhPresence.state.t>1.3);
     const entry=await state(page);
+    // Le port Windows de WebKit fourni avec Playwright peut être livré
+    // sans Web Audio. Vérifier alors le repli silencieux après le geste.
+    const silent=process.platform==='win32'&&browser.browserType()===webkit&&
+      await page.evaluate(()=>typeof AudioContext==='undefined');
     await page.touchscreen.tap(entry.head.x,entry.head.y);
-    await page.waitForFunction(()=>window.__lhPresence.state.audio==='prêt'&&window.__lhPresence.state.ambienceReady);
+    if(silent){
+      const muted=await state(page);
+      assert.equal(muted.audio,'indisponible');
+      assert(!muted.ambienceReady&&!muted.failed);
+      console.log('WebKit Windows sans Web Audio · repli silencieux vérifié');
+    }else{
+      await page.waitForFunction(()=>window.__lhPresence.state.audio==='prêt'&&window.__lhPresence.state.ambienceReady);
+    }
     await page.mouse.move(entry.head.x,entry.head.y);
     assert.deepEqual((await state(page)).bond,entry.bond);
     await page.tap('#fixture');
@@ -84,7 +95,10 @@ async function controls(browser,disk){
     await page.keyboard.press('p');
     assert(!(await state(page)).paused);
     if(!disk){
-      for(const path of files)if(/\.(?:js|css|mp3|webp)$/.test(path))assert(requested.has(path),path);
+      for(const path of files){
+        if(silent&&path.endsWith('.mp3'))continue;
+        if(/\.(?:js|css|mp3|webp)$/.test(path))assert(requested.has(path),path);
+      }
       const back=await open(page,base+'presence.html');
       assert.equal(back.settings.sound,false);
       assert.equal(back.bond.visits,1);
