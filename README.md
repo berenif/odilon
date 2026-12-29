@@ -8,6 +8,14 @@
 
 Pour ouvrir la version autonome, lancer **Odilon.html** dans un navigateur récent. Depuis les sources, **npm run offline** recrée ce fichier dans **dist/** sans lancer Blender.
 
+## Les voisins d’Odilon
+
+Les pigeons bisets passent en petits groupes au-dessus de la rue. Un faucon crécerelle peut s’immobiliser face au vent, ouvrir la queue et repartir en oblique. De fin avril à fin août, les martinets noirs décrivent de grandes courbes entre deux séries de battements. D’avril à octobre, une pipistrelle commune peut surgir à la tombée du jour.
+
+Après certaines volées, [un pigeon s’arrête quelques secondes sur le rebord](references/perchoir.md). Il lui faut du jour, une pluie faible ou nulle et assez de place entre Odilon, les trouvailles et les montants. Odilon peut interrompre son guet, se retirer légèrement à l’atterrissage et se pencher ensuite. Il accompagne l’envol du regard avant de reprendre son activité. Les visites sont plus rares dans une fenêtre étroite.
+
+La lumière et la météo de la scène règlent ces apparitions. Le regard d’Odilon peut accompagner le premier oiseau. La pause arrête le vol, le réglage de mouvement réduit masque les passages et les descriptions accessibles annoncent les espèces. Les [observations et prises de contrôle](references/faune.md) permettent de retrouver les quatre vols à heure fixe.
+
 ## Le mouvement de la corneille
 
 L’œil, la tête, le cou et les appuis réagissent à des moments différents. Odilon examine un objet en inclinant la tête et suit plus longtemps un oiseau en mouvement. Une série de coups d’œil peut se terminer par une longue période immobile. `docs/odilon-attitude.js` règle ces mouvements indépendamment du calendrier des visites. Un nouveau dessin de la même pose ne fait pas avancer l’horloge.

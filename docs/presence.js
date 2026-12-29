@@ -34,6 +34,12 @@ function announce(line,force=false){
   if(!force&&(!settings().descriptions||away||paused))return;
   if($('annonce').textContent!==line)$('annonce').textContent=line;
 }
+const neighbours={
+  pigeon:'Un groupe de pigeons bisets passe au-dessus des toits.',
+  martinet:'Un martinet noir vire au-dessus de la rue.',
+  crecerelle:'Un faucon crécerelle s’arrête en vol face au vent.',
+  pipistrelle:'Une pipistrelle commune zigzague devant les toits.'
+};
 const effects=(name,x,gain)=>audio.play(name,x,gain);
 // Une actualisation ou un bref changement d’onglet prolonge la même observation.
 const arrival=gap=>gap==null||gap>=4;
@@ -77,7 +83,9 @@ function fail(error){
 function repaint(){
   if(!scene||!life||failed||away)return;
   try{
+    const previous=scene.passage;
     scene.draw(life,{reduced:reduced()});
+    if(scene.passage&&previous!==scene.passage)announce(neighbours[scene.passage]);
     audio.outside(scene.weather);
   }catch(e){fail(e)}
 }
@@ -98,7 +106,7 @@ function tick(time){
   try{
     if(previous!=null){
       const seconds=(time-previous)/1000;
-      life.update(Math.min(.55,Math.max(0,seconds)));
+      life.update(Math.min(.55,Math.max(0,seconds)),reduced());
     }
     previous=time;
     // Tolérer l'arrondi du timestamp pour ne pas sauter une image sur
@@ -255,7 +263,7 @@ window.__lhPresence={get state(){
   const {w,t,phase,task,current,carry,contacts,finished,summary,steps,trip,site,sleeping,absent}=life;
   const body=scene.pose;
   return structuredClone({ready,failed,paused,away,reading:panel.open,t,phase,renderer:scene.crow.renderer,
-    description:summary,intention:trip?.kind??task?.kind??null,automatic:true,
+    description:summary,passage:scene.passage,pigeon:scene.pigeon,intention:trip?.kind??task?.kind??null,automatic:true,
     action:trip?.kind??(current?.jump?'jump':current?.go?'walk':current?.reach?current.mode:current?.sound??'pose'),
     site,sleeping,absent,waking:!!life.waking,mode:w.mode,
     bird:absent?null:w.bird,head:body?.head??null,feet:body?.feet??null,tip:body?.tip??null,

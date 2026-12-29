@@ -3,6 +3,7 @@ import {quartier} from './odilon-veille.js';
 import {embrasure} from './odilon-air.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {crowRenderer} from './odilon-render.js';
+import {pigeonPose} from './odilon-visite.js';
 import {haze,paintTraces,tiles} from './odilon-props.js';
 import {city,clouds,hash,illumination,photograph,showers} from './odilon-paris.js';
 
@@ -83,6 +84,7 @@ function shadows(c,f,mask,extent,pose,light,reflection){
   const {s,a,toes,feet:{x,y},air}=pose;
   const {w,h,top}=extent;
   const {night,soleil,wet,sunlit}=light;
+  const size=pose.small?.63:1;
   const ground=mix(f.mid,f.barY(x)+3.6*f.sy,a.perch);
   const altitude=air?Math.max(0,(ground-y)/s):0;
   const elevation=smooth(0,218,altitude);
@@ -114,10 +116,10 @@ function shadows(c,f,mask,extent,pose,light,reflection){
     // L'occlusion diffuse suit le ventre. Son empreinte s'élargit en
     // hauteur et se concentre quand il se couche ou fléchit les tarses.
     const crouch=clamp(a.crouch+.38*a.tuck);
-    haze(c,pose.body.x-x,3*s,(173+altitude*.35)*s,(24+altitude*.15-5*crouch)*s,
+    haze(c,pose.body.x-x,3*s,(173*size+altitude*.35)*s,((24-5*crouch)*size+altitude*.15)*s,
       '#17151a',(.32+.18*crouch+.08*night)*strength);
     if(!air){
-      haze(c,-97*Math.cos(a.turn)*s,1.9*s,115*s,9*s,'#131216',.16+.1*crouch);
+      haze(c,-97*Math.cos(a.turn)*s*size,1.9*s,115*s*size,9*s*size,'#131216',.16+.1*crouch);
     }
   }
   c.restore();
@@ -141,8 +143,8 @@ function shadows(c,f,mask,extent,pose,light,reflection){
       continue;
     }
     const anchor=step?.floor??(air?ground:p.y+lift*s);
-    haze(c,p.x+8*s*mx,anchor+1.6*s,(49-9*d)*s,(7.3+d*2+lift*.19)*s,'#100d0b',.62*strength);
-    haze(c,p.x+4*s*mx,anchor+.9*s,39*s,3.3*s,'#080606',.86*strength);
+    haze(c,p.x+8*s*mx,anchor+1.6*s,(49-9*d)*s*size,(7.3+d*2+lift*.19)*s*size,'#100d0b',.62*strength);
+    haze(c,p.x+4*s*mx,anchor+.9*s,39*s*size,3.3*s*size,'#080606',.86*strength);
   }
 }
 
@@ -204,6 +206,26 @@ export class Balcony {
     }
     return exposure;
   }
+  drawPigeon(life,weather){
+    const {crow,f,ctx:c,r}=this;
+    const p=pigeonPose(life.guest,life.t,f,weather);
+    const {x,y,s,air}=p,rig=crow.pigeon;
+    rig.pose(p);
+    const screen=v=>({x:x+s*v.x,y:y-s*v.y});
+    const toes=rig.feet().map(screen),claws=rig.claws().map(screen),head=screen(rig.head());
+    this.pigeon={x,y,s,air,toes,claws,head};
+    const ratio=r*f.scaleAtCenter*(this.pose?.a.perch>.99?.96:1.04);
+    const skin=crow.render(ratio,weather,x/f.w,.14*clamp(1-s/(.91*f.scaleAtCenter)),p);
+    const e=crow.extent;
+    if(y>f.seam-210*s){
+      const reflection=!air&&weather.wet>.06?this.reflection:null;
+      const mask=silhouette(this.shadow,this.penumbra,skin,reflection,e);
+      const a={turn:p.turn,near:1,perch:1,tuck:0,crouch:p.press,
+        feet:toes.map(v=>({lift:Math.max(0,(y-v.y)/s)}))};
+      shadows(c,f,mask,e,{a,feet:{x,y},s,air,toes,body:{x},small:true},weather,reflection);
+    }
+    c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);
+  }
   draw(life,{reduced=false}={}){
     const start=performance.now(),{f,art,crow,ctx:c,r}=this;
     const pose=this.pose=life.sample(crow.bird,reduced);
@@ -224,10 +246,12 @@ export class Balcony {
     c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
     this.distance(c,f,weather,t,reduced);
     if(!reduced)quartier(c,f,art,weather,t);
-    city(c,f,weather,t,reduced);
+    this.passage=city(c,f,weather,t,reduced)??null;
     c.restore();c.save();c.scale(r,r);
     this.wind(c,f,weather,t,reduced);
     c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
+    this.pigeon=null;
+    if(life.guest&&!reduced)this.drawPigeon(life,weather);
     if(!reduced)showers(c,f,weather,t,false);
     if(pose){
       const {s,feet:{x,y}}=pose;
