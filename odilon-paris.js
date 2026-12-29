@@ -1,22 +1,9 @@
 // Saison et temps civil locaux. Vue fixe sur Montmartre, sans GPS ni requête.
-import {clamp,ease,mix,smooth} from './odilon-stage.js';
-
-export const hash=n=>{
-  const v=Math.sin(n*134.351+1.482)*48103.219;
-  return v-Math.floor(v);
-};
-const fraction=x=>x-Math.floor(x);
-const noise=t=>mix(hash(Math.floor(t)),hash(Math.floor(t)+1),ease(fraction(t)));
-
-// Le front d’air progresse le long de la façade. Les objets souples
-// échantillonnent ce même signal avec leur propre inertie.
-export function gustAt(t,wind=0){
-  const slow=noise(.243*t+.64);
-  const surge=smooth(.14,.79,noise(t*.355+11.17));
-  const swirl=2*noise(.91*t+4.94)-1;
-  return clamp(.4*wind+.74*(slow-.48)+(.22+.39*surge)*swirl+
-    .13*Math.sin(2.07*t+.8*Math.cos(.58*t))+.074*Math.sin(5.4*t+slow*4),-1,1);
-}
+import {clamp,mix,smooth} from './odilon-stage.js';
+import {fraction,hash,noise} from './odilon-vent.js';
+import {flock} from './odilon-faune.js';
+export {gustAt,hash} from './odilon-vent.js';
+export {passage} from './odilon-faune.js';
 
 export function sun(now){
   const d=new Date(now),m=d.getMonth(),day=d.getDate();
@@ -31,7 +18,8 @@ export function sun(now){
 // s'évapore pas à l'arrêt des gouttes, même après fermeture de la page.
 const humidity=m=>noise(m/68+.265)*.7+noise(m/31)*.3;
 export function timeOutside(now){
-  const {h,season,dawn,dusk,phase}=sun(now);
+  const {d,h,season,dawn,dusk,phase}=sun(now);
+  const calendar=(d.getMonth()+1)*100+d.getDate();
   const high=Math.min(h-dawn,dusk-h);
   const day=smooth(.44,2.38,high);
   const night=1-smooth(-1.04,-.24,high);
@@ -52,7 +40,7 @@ export function timeOutside(now){
   const street=.42+.64*day+.53*soleil+.51*blue;
   const wetDay=(day+.43*soleil+.045*blue)*rain;
   const key=[day,soleil,night,wetDay,rain,wet].map(x=>Math.round(x*255)).join('/');
-  return {h,dawn,dusk,season,phase,day,night,soleil,blue,sky,sunlit,warm,rain,wet,wetDay,wind,clouds,street,key};
+  return {h,dawn,dusk,season,phase,calendar,day,night,soleil,blue,sky,sunlit,warm,rain,wet,wetDay,wind,clouds,street,key};
 }
 
 // Même occultation pour les reflets du ciel, les ombres et le plumage.
@@ -63,18 +51,6 @@ export function illumination(light,t){
   return {...light,shade,sky:light.sky*(1-.12*shade),sunlit:light.sunlit*(1-.72*shade),
     warm:light.warm*(1-.43*shade)};
 }
-
-// Tous les instants de vol sont communs au regard de la corneille et au
-// ciel. Une volée s'estompe dans la brume avant le passage de la suivante.
-export function passage(t){
-  const cycle=Math.floor((t+32)/71),sign=cycle%2?1:-1;
-  const at=(t+32-71*cycle-36-14*hash(cycle))/(6.5+3*hash(cycle+10));
-  // La dérive de la trajectoire concerne aussi le regard d'Odilon.
-  const u=clamp(at);
-  const along=at+.021*Math.sin(Math.PI*u)**2*Math.sin(5.2*u+cycle*2.39);
-  return {at,cycle,sign,x:sign>0?along:1-along,visible:at>0&&at<1.17};
-}
-
 
 // Les cinq rendus Cycles partagent la même caméra et la même géométrie.
 // Mélanger lumière et brume avant le recadrage de la fenêtre.
@@ -164,76 +140,6 @@ export function photograph(c,f,images,light){
   c.restore();
 }
 
-// Au-dessus des cheminées, les voisins suivent la même courbe avec un
-// décalage. Leurs écarts et leurs reprises de battue restent individuels.
-function flock(c,f,light,t){
-  const {cycle,at,x,sign,visible}=passage(t);
-  if(!visible||light.night>.7)return;
-  const wind=sign*light.wind,wet=light.rain;
-  const mist=(1-light.night)*(.98-.44*wet)*smooth(.03,.24,at)*(1-smooth(.94,1.1,at));
-  const level=.22+.13*hash(72+cycle)+.026*wet;
-  const count=2+Math.floor(hash(107+cycle)*4);
-  // Garder les oiseaux en retrait sur les écrans étroits.
-  const unit=Math.min(.68*f.sy,.31*f.sy+f.w/3750);
-  let gap=0;
-  c.save();
-  c.fillStyle='#192532';
-  for(let i=0;i<count;i++){
-    const seed=cycle*17+i,depth=hash(seed+77);
-    if(i)gap+=(i%2?.009:.024)+.017*hash(seed+5)+.014*noise(seed*13+t*.37);
-    const u=at-gap,course=5.62*u+cycle*1.23;
-    const size=unit*(.54+.42*depth+.046*Math.sin(course));
-    const rise=(noise(seed*31+t*.42)-.5)*.021;
-    const y=level+.032*Math.sin(course)+.051*hash(seed+11)+rise;
-    // La phase continue de courir pendant les courts planés. Les
-    // rémiges fléchissent après le carpe, surtout pendant la remontée.
-    const pulse=t*(22.7+hash(seed)*3.1)+seed*2.4+.46*Math.sin(t*1.8+seed);
-    const glide=smooth(.69,.88,noise(seed*23+t*.71)+wind*.061-wet*.071);
-    const flap=1-glide;
-    const recovery=Math.max(0,Math.cos(pulse))*flap;
-    const wrist=5.4*Math.sin(pulse+.19)*flap+1.6;
-    const tips=11.8*Math.sin(pulse-.29)*flap+1.65;
-    const bank=.13*Math.sin(course)+.16*wind+.22*(noise(seed*11+t*.83)-.5);
-    const yaw=.27+.11*Math.cos(course)+.13*(depth-.5);
-    c.save();
-    c.translate(f.w*(x-sign*gap),f.h*y+size*.7*Math.sin(pulse)*flap);
-    c.scale(sign*size,size);
-    c.rotate(.106*Math.cos(course)+.027*Math.cos(pulse)*flap);
-    // Un seul aplat dans la brume. Parcourir chaque contour dans le
-    // même sens pour que les deux ailes restent opaques en se croisant.
-    c.globalAlpha=mist*(.42+.2*depth);
-    c.beginPath();
-    for(const side of [-1,1]){
-      const span=side*(15-4*recovery);
-      const tx=span*yaw-1.84-2.59*recovery,ty=-tips+span*bank;
-      const wx=span*yaw*.45,edge=smooth(1.3,6,Math.abs(ty));
-      const wy=mix((ty-.42)*.5,-wrist+span*bank*.45,edge);
-      const d=ty<-.42?-1:1;
-      c.moveTo(2.65*d,-.42);
-      c.quadraticCurveTo(wx+3.46*d,wy*.67,wx+3.08*d,wy);
-      c.quadraticCurveTo(mix(wx,tx,.36)+2.96*d,wy*.38+ty*.62,tx+1.82*d,ty-1.25*d*edge);
-      c.quadraticCurveTo(tx+.24*d,ty+1.44*d*edge,tx-1.94*d,ty-.98*d*edge);
-      c.quadraticCurveTo(mix(wx,tx,.48)-3.36*d,wy*.46+ty*.54,wx-3.21*d,wy);
-      c.quadraticCurveTo(-3.41*d,wy*.51,-2.61*d,.15);
-      c.closePath();
-    }
-    // Queue courte et légèrement ouverte, ventre arrondi et bec dans
-    // l'axe de la tête. Un seul profil reste lisible même en vol plané.
-    c.moveTo(-8.8,.24);
-    c.lineTo(-4,-.44);
-    c.quadraticCurveTo(-1,-2.36,3.8,-1.47);
-    c.quadraticCurveTo(5.73,-2.32,6.83,-.96);
-    c.lineTo(9,-.31);
-    c.lineTo(6.7,.02);
-    c.quadraticCurveTo(2.2,2.95,-3.9,.95);
-    c.lineTo(-8.6,2.23+Math.abs(bank));
-    c.quadraticCurveTo(-9.28,1.5,-8.8,.24);
-    c.closePath();
-    c.fill();c.restore();
-  }
-  c.restore();
-}
-
 // Les aspérités du calcaire retiennent un peu de pluie jusqu'au séchage.
 function beads(c,f,light,t){
   const u=f.sy;
@@ -258,7 +164,7 @@ function beads(c,f,light,t){
 export function city(c,f,light,t,reduced){
   const seconds=reduced?0:t;
   if(light.wet>.01)beads(c,f,light,seconds);
-  if(!reduced)flock(c,f,light,t);
+  if(!reduced)return flock(c,f,light,t);
 }
 
 export function clouds(c,f,light,t){

@@ -36,6 +36,13 @@ export function featherAtlas(art){
       }
     }
   }
+  // Carré libre sous le poitrail. Garder le relief de l'aile en valeurs
+  // claires pour le gris perle et les irisations du biset.
+  for(let y=0;y<512;y++)for(let x=0;x<1024;x++){
+    const src=(1260+y)*stride+4*(200+x),dst=(1536+y)*stride+4*(1536+x);
+    const l=211+.68*a[src+1]+1.4*(a[src+1]-a[src+5]);
+    a[dst]=a[dst+1]=a[dst+2]=clamp(l,173,255);
+  }
   return im;
 }
 

@@ -3,6 +3,7 @@ import {
   DataTexture,LinearFilter,LinearMipmapLinearFilter
 } from './vendor/three.module.min.js';
 import {createCrow,crowExtent,spreadExtent} from './odilon-model.js';
+import {createPigeon} from './odilon-pigeon.js';
 import {featherAtlas,atlasWidth,atlasHeight} from './odilon-feathers.js';
 import {clamp} from './odilon-stage.js';
 
@@ -264,7 +265,8 @@ export function crowRenderer(onChange,art){
   const scene=new Scene(),extent={...crowExtent};
   const camera=new OrthographicCamera(-extent.w/2,extent.w/2,extent.top,extent.top-extent.h,.1,1400);
   camera.position.z=700;
-  let webgl,lost=false,draw,economy=false;
+  let webgl,lost=false,draw,economy=false,pigeon;
+  const wingExtent={w:948,h:642,top:414};
   try{
     const options={alpha:true,antialias:true,powerPreference:'low-power'};
     // Le lissage multi-échantillon ralentit surtout la copie de la 3D
@@ -308,8 +310,18 @@ export function crowRenderer(onChange,art){
     compact=true;
   }
   return {bird,target,extent,simplify,get compact(){return compact},get renderer(){return webgl&&!lost?'WebGL2':'Canvas 2D'},
-    render(ratio,light,x,mist=0){
-      const size=bird.spread?spreadExtent:crowExtent;
+    get pigeon(){
+      if(!pigeon){
+        pigeon=createPigeon(paint);
+        scene.add(pigeon.root);
+      }
+      return pigeon;
+    },
+    render(ratio,light,x,mist=0,visitor=null){
+      bird.root.visible=!visitor;
+      if(pigeon)pigeon.root.visible=!!visitor;
+      const wide=visitor&&visitor.opening>.61;
+      const size=wide?wingExtent:bird.spread?spreadExtent:crowExtent;
       if(size.w!==extent.w){
         Object.assign(extent,size);
         camera.left=-size.w/2;camera.right=size.w/2;
@@ -322,13 +334,16 @@ export function crowRenderer(onChange,art){
       const direct=sunlit*(.97-.55*light.soleil);
       if(!webgl||lost){
         simplify();
-        draw??=software(bird,extent,sheet);
-        return draw(clamp(ratio*1.04,bird.spread?.34:.83,bird.spread?.68:1.18),direct,sky,amber,wet,night,mist);
+        draw??=software({root:scene},extent,sheet);
+        const scale=clamp(ratio*1.04,bird.spread?.34:.83,bird.spread?.68:1.18);
+        return draw(wide?scale/1.5:scale,direct,sky,amber,wet,night,mist);
       }
       const scale=bird.spread?clamp(ratio,.36,compact?.72:1.55):compact?
         (economy?clamp(ratio*1.04,.92,1.26):clamp(ratio*.96,.82,1.3)):
         clamp(ratio*1.22,1,2.54);
-      const w=Math.round(extent.w*scale),h=Math.round(extent.h*scale);
+      // Les deux oiseaux réutilisent le même tampon sans redimensionnement.
+      const pixels=visitor?crowExtent:extent;
+      const w=Math.round(pixels.w*scale),h=Math.round(pixels.h*scale);
       if(target.width!==w||target.height!==h)webgl.setSize(w,h,false);
       paint.uniforms.direct.value=direct;
       paint.uniforms.sky.value=sky;
