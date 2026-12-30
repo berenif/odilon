@@ -41,9 +41,9 @@ function clients(plan,minute,put){
 
 // Une occasion par créneau, à une seconde irrégulière. Les identifiants
 // dépendent du créneau absolu et de la famille de trajet, jamais des voisins.
-export function departs(seed,minute,since){
+export function departs(seed,minute,since,events){
   const start=minute*60;
-  const {plan,list:trips}=programme(seed,start,since);
+  const {plan,list:trips,visitors}=programme(seed,start,since,events);
   const day=sun((start+30)*1000),flow=activity({...day,rain:0,snow:0});
   const key=cle(seed,minute),list=[];
   const put=trip=>list.push({...trip,at:Math.floor(trip.at*8)/8,
@@ -102,5 +102,6 @@ export function departs(seed,minute,since){
   }
   clients(plan,minute,put);
   for(const a of trips)if(a.at>=start&&a.at<start+60)put(a);
+  for(const a of visitors)if(a.at>=start&&a.at<start+60)put(a);
   return list.sort((a,b)=>a.at-b.at||a.id-b.id);
 }

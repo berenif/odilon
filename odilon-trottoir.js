@@ -5,6 +5,7 @@ import {section,sections,signals} from './odilon-voie.js';
 import {phaseAt} from './odilon-trafic.js';
 import {clamp,smooth} from './odilon-stage.js';
 import {lien,reagir} from './odilon-gestes.js';
+import {observer,rencontre} from './odilon-regards.js';
 
 // Potelets et vitrines de blender/architecture/quartier.py. Dans les deux
 // passages étroits on ne double pas. La file côté chaussée s'écarte des
@@ -50,7 +51,9 @@ export function pieton(options){
     goalX,visited:goalX===undefined||(goalX-x)*dir<-.05,state:'walk',
     across:false,done:false,rejoin:!!options.fromDoor,turn:false,blocked:0,pass:null,slot:null,wait:18+12*trip(1),
     duration:kind==='meet'?12+13*trip(2):kind==='shelter'?10+13*trip(2):3+5*trip(2),
-    hurry:trip(3)>.36,pace:1,offset,effort:1,hunch:0,expression:0,look:0};
+    hurry:trip(3)>.36,pace:1,offset,effort:1,hunch:0,expression:0,look:0,twist:0};
+  if((kind==='groceries'||options.cargo==='shopping')&&trip(11)<.052+.059*(p.mood?.stress??0))
+    p.spillAt??=4+trip(12)*32;
   if(kind==='dog'){
     p.dogX=x+.82*dir;
     p.dogY=side*(section(p.dogX).half+offset);
@@ -61,6 +64,9 @@ export function pieton(options){
 function leave(p){
   if(p.kind==='meet'){
     p.missed=p.metAt==null;
+    if(!p.missed&&!p.joined&&p.resident&&
+       (p.character?.sociability??tirage(p.person,621))>.38)
+      p.farewell={at:p.end,id:p.partnerId};
     if(p.joined){
       p.dir=p.togetherDir;p.exitX=p.togetherExit;
       p.toDoor=p.exitX>=302&&p.exitX<550;
@@ -106,6 +112,8 @@ function pause(p,walkers,t,rain){
       for(const a of [p,q]){
         if(a.state==='wait'){
           const b=a===p?q:p;
+          a.partnerId=b.id;
+          if(a.resident)rencontre(a,b,t,'talk');
           a.metAt=t;a.metWith=b.resident??b.person;
           a.state='chat';a.voice=a===p?0:1;a.speakers=2;
         }
@@ -221,7 +229,7 @@ function along(p,walkers,t,dt,rain,near){
       return;
     }
   }
-  let speed=p.speed*p.pace*p.effort;
+  let speed=p.speed*p.pace*p.effort*p.approach;
   let target=own,space=Infinity,front,partner,passer,room=true,oncoming=false;
   const broad=wide(x,side)&&wide(x+dir*3,side);
   // Réutiliser les voisins à moins de 4 m pour la file (3,5 m) et les
@@ -239,8 +247,9 @@ function along(p,walkers,t,dt,rain,near){
       if(!p.visited&&p.kind==='cross'&&Math.abs(p.goalX-q.x)<.7&&d>.66){
         space=Math.min(space,d-.76);
       }
-      if(q.side!==side&&q.y*side>section(x).half-1.6){
+      if(q.side!==side&&q.y*side>section(x).half-1.6&&own<1.11){
         // Garder le débouché du passage libre pendant les derniers pas.
+        // Le courant qui longe les façades peut continuer à s'écouler.
         const margin=p.kind==='dog'?1.66:.83;
         if(d>margin-.13)space=Math.min(space,d-margin);
         continue;
@@ -350,11 +359,12 @@ function along(p,walkers,t,dt,rain,near){
   }
 }
 
-export function avancerPietons(walkers,t,dt,rain=0){
+export function avancerPietons(walkers,t,dt,rain=0,cars=[]){
   const near=[];
-  for(const p of walkers)if(!p.done)reagir(p,walkers,t,dt,rain);
+  observer(walkers,cars,t,rain);
+  for(const p of walkers)if(!p.done)reagir(p,walkers,t,dt,rain,cars);
   for(const p of walkers){
-    if(p.done)continue;
+    if(p.done||p.episode||p.holding)continue;
     if(p.state==='walk')along(p,walkers,t,dt,rain,near);
     else if(p.state==='intent'){
       move(p,walkers,0,-p.side*clamp(p.offset-.34,0,.68*dt),dt);

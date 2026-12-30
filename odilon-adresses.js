@@ -12,6 +12,17 @@ export const lieux={
   table:  {v:510.572,u:16.912,nom:'La table du passage',color:0x4e704b}
 };
 export const points=Object.keys(lieux);
+// Travées proposées dans les emprises Est de quartier.py. Le décalage
+// longitudinal garde les oriels hors des potences et du panneau du four.
+// Appui du premier plancher, entre-deux et saillie en mètres.
+export const travees={
+  pain:   {decalage:-2.75,sol:3.98,pas:3.18,saillie:1.04},
+  porche: {decalage: 2.26,sol:3.82,pas:3.42,saillie:.81},
+  cour:   {decalage:-2.36,sol:4.08,pas:3.48,saillie:.61},
+  bureau: {decalage: 1.71,sol:3.88,pas:3.40,saillie:.69},
+  galerie:{decalage:-2.27,sol:3.76,pas:3.19,saillie:.94},
+  table:  {decalage: 5.87,sol:3.64,pas:3.10,saillie:1.48}
+};
 export const jourLocal=sec=>Math.floor((sec+sun(sec*1000).offset*3600)/86400);
 
 const cache=new Map();
@@ -78,7 +89,7 @@ export function facades(plan,t,actors){
         porte=Math.max(porte,1-Math.abs(p.v-v)/1.82);
     }
     if(nom==='porche')lampe=.18+porte*.82;
-    return {nom,open,porte,store,lampe,expo:plan.expo,season:plan.saison,
+    return {nom,open,porte,store,lampe,time:t,expo:plan.expo,season:plan.saison,
       guirlande:plan.month===12||plan.mmdd<=106};
   });
 }

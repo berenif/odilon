@@ -7,12 +7,15 @@ import {Odilon} from './odilon-life.js';
 import {BalconyMemory,createWorld,worldKey,absence} from './odilon-world.js';
 import {frameOf} from './odilon-stage.js';
 import {Foley} from './odilon-sound.js';
+import {paysage} from './odilon-echo.js';
+import {oublierRue} from './odilon-souvenirs.js';
 import {shortcuts} from './odilon-input.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('presence'),panel=$('reglages'),button=$('fixture');
 const prefers=matchMedia('(prefers-reduced-motion: reduce)');
 const audio=new Foley($('bruits'),$('rue'),$('averse'));
+const sonsDeRue=paysage();
 const size=()=>frameOf(canvas.clientWidth||innerWidth||1,canvas.clientHeight||innerHeight||1);
 let f=size(),scene,life;
 const memory=new BalconyMemory(Date.now());
@@ -86,6 +89,7 @@ function syncControls(){
   for(const name of ['contrast','descriptions'])$(name).checked=cfg[name];
   audio.enabled=cfg.sound;
   audio.mute(!running());
+  if(!running()||!audio.enabled||reduced())sonsDeRue.silence();
   $('sound').setAttribute('aria-pressed',String(cfg.sound));
   $('sound').querySelector('span').textContent=cfg.sound?'Son actif':'Son coupé';
   $('memoire').textContent=memory.persistent?standardMemory:
@@ -102,6 +106,7 @@ function fail(error){
   scene?.stop();
   cancelAnimationFrame(request);
   audio.mute(true);
+  sonsDeRue.silence();
   button.disabled=true;
   $('error').hidden=false;
   $('reload').focus();
@@ -114,6 +119,7 @@ function repaint(interval=0){
     scene.draw(life,{reduced:reduced(),paused:paused||panel.open,interval});
     if(scene.passage&&previous!==scene.passage)announce(neighbours[scene.passage]);
     audio.outside(scene.weather);
+    sonsDeRue.ecouter(audio,scene.street,running()&&!reduced());
   }catch(e){fail(e)}
 }
 function save(){
@@ -250,6 +256,7 @@ $('cancel').onclick=()=>{
   $('confirm').hidden=true;$('forget').hidden=false;$('forget').focus();
 };
 $('erase').onclick=()=>{
+  oublierRue(memory.world);
   memory.world=createWorld(Date.now());
   life=visit(false);
   save();syncControls();

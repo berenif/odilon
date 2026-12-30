@@ -2,7 +2,7 @@ import {Volume} from './odilon-volumes.js';
 import {materials} from './odilon-vehicules.js';
 import {hash} from './odilon-vent.js';
 import {tirage} from './odilon-hasard.js';
-import {mix,smooth} from './odilon-stage.js';
+import {clamp,mix,smooth} from './odilon-stage.js';
 import {section} from './odilon-voie.js';
 
 const {paint,steel,glass,rubber,headlamp,tail,coat,boots,hair,face,bag,cloth,lining,fur,screen}=materials;
@@ -173,7 +173,16 @@ function chien(g,a,hand,phase,scale){
 // Une main reste disponible pour la laisse ou le parapluie. Les fleurs
 // s'ouvrent au-dessus du poignet, le cabas pend à ses deux anses.
 function provisions(g,cargo,[x,y,z]){
-  if(cargo==='flowers'){
+  if(cargo==='luggage'){
+    for(const d of [-1,1]){
+      g.rod(steel,[x,y+d*.067,z],[x,y+d*.067,z-.11],.016);
+      g.oval(rubber,x,y+d*.181,z-.496,.054,.042,.044);
+    }
+    g.rod(rubber,[x,y-.079,z],[x,y+.079,z],.024);
+    g.box(bag,x,y,z-.292,.213,.485,.391);
+    g.box(cloth,x+.109,y,z-.29,.028,.384,.247);
+    g.box(lining,x+.13,y-.045,z-.24,.018,.013,.124);
+  }else if(cargo==='flowers'){
     g.rod(bag,[x,y-.068,z-.198],[x+.052,y+.136,z+.282],.023,.113,5);
     g.rod(lining,[x,y,z],[x+.045,y+.113,z+.241],.032,.142,5);
     for(let i=-1;i<=1;i++){
@@ -223,6 +232,23 @@ function joint([x,y,z],length,pitch,spread){
   return [x+length*Math.sin(spread),y+r*Math.sin(pitch),z-r*Math.cos(pitch)];
 }
 
+// Même articulation pour le cadenas et le fruit. Le coude se replie
+// vers l'extérieur quand la main se rapproche du buste.
+function atteindre(root,tip,s){
+  const delta=tip.map((v,i)=>v-root[i]),d=Math.hypot(...delta)||.001;
+  const u=delta.map(v=>v/d),r=clamp(d,.051,.5919);
+  const x=(r*r+.308*.308-.284*.284)/(2*r),h=Math.sqrt(.308*.308-x*x);
+  const axis=[.55*s,-.18,-.71],dot=axis.reduce((sum,v,i)=>sum+u[i]*v,0);
+  const normal=axis.map((v,i)=>v-u[i]*dot),length=Math.hypot(...normal)||1;
+  return [root.map((v,i)=>v+x*u[i]+h*normal[i]/length),root.map((v,i)=>v+r*u[i])];
+}
+
+function pomme(a,scale){
+  const dx=(section(a.fruitX).centre-a.fruitY-a.u)/scale,dy=(a.fruitX-a.v)/scale;
+  const c=Math.cos(a.angle),s=Math.sin(a.angle);
+  return [dx*c-dy*s,dy*c+dx*s,a.fruitZ/scale];
+}
+
 function accessoire(g,signature,head,body){
   const {x,y,z,dx,dy}=head,{rock,lean,w,shoulder,hip,flow}=body;
   switch(signature){
@@ -269,19 +295,25 @@ function passant(a){
   const run=kind==='run',dog=kind==='dog',phone=state==='phone';
   const cargo=a.cargo??(kind==='groceries'&&!a.courier?'shopping':null);
   const heavy=cargo==='frame'||cargo==='parcels'||cargo==='crate';
-  const cover=a.umbrella>.35&&!phone&&!run&&!dog&&!heavy&&state!=='shelter';
+  const lock=state==='lock'||state==='unlock';
+  const apple=a.episode?.kind==='apple'&&a.fruitX!=null?pomme(a,scale):null;
+  const cover=a.umbrella>.35&&!phone&&!run&&!dog&&!heavy&&!lock&&!apple&&state!=='shelter';
   const handle=cargo?-1:1;
   const winter=a.outfit==='winter',summer=a.outfit==='summer';
   const signature=a.signature??(tirage(person,127)<.167?'cap':
     !summer&&tirage(person,130)<.215?'scarf':kind==='walk'&&tirage(person,128)<.155?'pack':null);
   const gesture=a.gesture??(state==='chat'?'talk':null),strength=a.expression??1;
   const act=name=>gesture===name?strength:0;
-  const watch=act('watch'),flinch=act('flinch'),listen=act('listen');
+  const watch=act('watch'),flinch=act('flinch'),listen=act('listen')+act('accept');
+  const hold=act('hold'),point=act('point'),invite=act('invite'),shield=act('shield');
+  const squat=act('collect'),twist=(a.twist??0)*.62;
   const pull=act('pull'),wave=act('wave')+act('farewell'),talk=act('talk');
   const hunch=a.hunch??0,look=a.look??0,clock=a.time??0;
   const tempo=clock*(.91+.18*tirage(person,133))+turn*tirage(person,127);
   const sniff=dog&&state==='dog'?.79+.21*Math.sin(tempo*1.93):0;
-  const free=cargo||dog||phone?-1:cover?-handle:tirage(person,134)<.75?1:-1;
+  const free=cargo||dog||phone?-1:cover?-handle:
+    gesture==='point'&&look?Math.sign(look):gesture==='hold'?-a.side*a.faceX:
+    tirage(person,134)<.75?1:-1;
   const move=smooth(.015,.42,a.speed),stride=a.stride/scale;
   const phase=a.distance/a.stride+(a.gaitOffset??0)+tirage(person,129);
   const t=phase*turn,swing=move*Math.cos(t);
@@ -291,10 +323,10 @@ function passant(a){
   const rock=move*(.031+.105*a.arm)*Math.sin(t)+.031*rest+
     .047*look*listen-(cargo&&!heavy?.025:0)-.044*pull;
   const bounce=run?-.068*Math.cos(2*t-2.32):.024*Math.cos(2*t-3.69);
-  const hip=.966+move*(bounce-(run?.073:.028))-.068*flinch-(heavy?.029:0);
-  const lean=a.lean+(phone?.058:0)+.111*hunch+.059*watch+.066*listen+
-    .052*talk-.081*flinch+.051*pull+.047*sniff-(heavy?.043:0);
-  const shoulder=hip+.478-lean*lean-.032*hunch;
+  const hip=.966+move*(bounce-(run?.073:.028))-.068*flinch-(heavy?.029:0)-.531*squat;
+  const lean=mix(a.lean+(phone?.058:0)+.111*hunch+.059*watch+.066*listen+
+    .052*talk-.081*flinch+.051*pull+.047*sniff-(heavy?.043:0)-.063*shield,.394,squat);
+  const shoulder=hip+.478-lean*lean-.032*hunch-.146*squat;
   const w=a.width*.5/scale+(winter?.024:summer?-.012:0);
   const hem=hip-(run?.023:summer?.036:winter?.216:.048)-
     (run||summer?0:.192*tirage(person,125));
@@ -314,15 +346,18 @@ function passant(a){
     const raised=cover&&s===handle,load=cargo&&!heavy&&s===1;
     const leash=dog&&s===1,mobile=phone&&s===1;
     const drive=-a.arm*s*swing*(load||leash?.19:1);
-    const root=[rock+s*w*.87,lean-.037*s*swing,shoulder-(load?.05:0)];
+    const root=[rock+s*w*.87*Math.cos(twist),lean-.037*s*swing-s*w*.87*Math.sin(twist),
+      shoulder-(load?.05:0)];
     let up=run?2.36*drive-.37:1.75*drive-.144;
     let low=up+(run?1.57:.439+.42*hunch),out=.194+.53*Math.abs(drive),side=-.09;
     if(leash){
       up=.072+.79*pull+drive;low=1.135+.134*pull+drive;out=.33;
     }else if(mobile){
-      up=.32;low=2.21;side=-.84;
+      if(a.episode?.kind==='directions'){up=.66;low=1.97;side=-.48}
+      else{up=.32;low=2.21;side=-.84}
     }else if(load){
-      up+=.135;low+=cargo==='shopping'?0:.786;out=.341;
+      up+=.135;low+=cargo==='shopping'||cargo==='luggage'?0:.786;out=.341;
+      up=mix(up,1.35,squat);low=mix(low,2.38,squat);
     }else if(!heavy&&!raised){
       // On salue de la main libre. Changer de direction du regard au
       // milieu du geste ne doit pas faire passer le salut à l'autre main.
@@ -334,21 +369,39 @@ function passant(a){
         }else if(watch){
           up=mix(up,.58,watch);low=mix(low,1.98,watch);
           out=mix(out,.088,watch);side=mix(side,-.867,watch);
-        }else if(talk){
+        }else if(invite||point||hold||shield){
+          const sign=invite+point+hold+shield;
+          up=mix(up,invite?.89:hold?1.26:shield?1.07:1.55,sign);
+          low=mix(low,hold?1.98:shield?2.74:1.68,sign);
+          out=mix(out,hold?1.11:shield?.36:point?.75:.67,sign);
+          side=mix(side,hold?.92:shield?-.74:point?.89:.28,sign);
+        }else if(talk||act('ask')){
           const beat=Math.sin(tempo*3.47);
-          up=mix(up,.38+.28*beat,talk);low=mix(low,1.82+.46*beat,talk);
-          out=mix(out,.405,talk);side=mix(side,-.423+.37*beat,talk);
+          const beatStrength=talk+act('ask');
+          up=mix(up,.38+.28*beat,beatStrength);low=mix(low,1.82+.46*beat,beatStrength);
+          out=mix(out,.405,beatStrength);side=mix(side,-.423+.37*beat,beatStrength);
         }
       }
       if(flinch){
         up=mix(up,.95,flinch);low=mix(low,2.77,flinch);
         out=mix(out,.54,flinch);side=mix(side,-.44,flinch);
       }
+      if(squat&&s!==free){
+        up=mix(up,-.68,squat);low=mix(low,.94,squat);
+        side=mix(side,-.36,squat);
+      }
     }
-    const elbow=heavy?[rock+s*.274,lean+.058,shoulder-.289]:
+    let elbow=heavy?[rock+s*.274,lean+.058,shoulder-.289]:
       raised?[rock+s*.257,lean-.087,shoulder-.274]:joint(root,.308,up,s*out);
-    const hand=heavy?[rock+s*.254,loadY,loadZ]:raised?[.129*s,.134,1.126]:
+    let hand=heavy?[rock+s*.254,loadY,loadZ]:raised?[.129*s,.134,1.126]:
       joint(elbow,.284,low,s*side);
+    if(lock&&!load||apple&&s===free){
+      const u=clock-a.episode?.at;
+      const amount=lock?(a.grasp??1):smooth(gesture==='collect'?.48:1.84,
+        gesture==='collect'?1.26:2.33,u)*(1-smooth(a.episode.first?2.88:2.33,3.16,u));
+      const goal=lock?[s*.082,.5/scale,hip+.05]:[apple[0],apple[1],apple[2]+.025];
+      if(amount>0)[elbow,hand]=atteindre(root,hand.map((v,i)=>mix(v,goal[i],amount)),s);
+    }
     g.rod(coat,root,elbow,winter?.095:.079,winter?.076:.062,4);
     g.rod(summer?face:coat,elbow,hand,winter?.076:.064,.043,4);
     if(state==='wait'&&s===free&&!heavy&&!raised){
@@ -365,12 +418,18 @@ function passant(a){
     }
   }
   if(heavy)colis(g,cargo,rock,loadY,loadZ);
+  if(apple&&a.episode.first){
+    const [x,y,z]=apple;
+    g.oval(tail,x,y,z,.081/scale,.077/scale,.077/scale,6);
+    g.rod(bag,[x,y,z+.055],[x+.026,y,z+.117],.013);
+  }
   // Le regard entraîne le visage avant les épaules. Les cheveux et le
   // bord de la casquette permettent de lire le mouvement de dos aussi.
-  const yaw=1.02*look+.39*act('look')*Math.sin(tempo*2.35);
+  const yaw=1.02*look+twist+.39*act('look')*Math.sin(tempo*2.35)+.63*act('avert');
   const dx=Math.sin(yaw),dy=Math.cos(yaw);
   const bend=(phone?.066:0)+.065*hunch+.083*watch+.085*act('nod')+
-    .062*flinch+.049*pull+.069*sniff+.026*listen+.015*talk*Math.sin(tempo*3.47);
+    .062*flinch+.049*pull+.069*sniff+.026*listen+.015*talk*Math.sin(tempo*3.47)+
+    .078*squat+.05*shield+.05*act('avert');
   const x=rock+.085*dx,y=lean+.034+.042*tirage(person,128)+.74*bend;
   const z=shoulder+.173-bend;
   g.oval(face,x+.037*dx,y+.031*dy,z-bend*.38,.102,.116,.14,5);
@@ -400,7 +459,7 @@ export function traveller(a,angle){
   }
   angle??=poseIndex(a);
   const walk=a.type==='walk',cover=walk&&a.umbrella>.35;
-  const pack=a.type!=='scooter'&&hash(a.id+46)<.36;
+  const pack=a.journey?a.journey.who?.signature==='pack':a.type!=='scooter'&&hash(a.id+46)<.36;
   const stop=(a.type==='kick'||a.type==='bike'&&a.pedal!=null)&&a.speed<.15;
   const key=[a.type,cover,pack,angle,stop].join('/');
   if(!bank.has(key))bank.set(key,person(a.type,angle*turn/24,pack,cover,stop));

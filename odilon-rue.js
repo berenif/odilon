@@ -10,6 +10,9 @@ import {shadeFor} from './odilon-phares.js';
 import {asphalt} from './odilon-asphalte.js';
 import {relief} from './odilon-relief.js';
 import {vitrines} from './odilon-devantures.js';
+import {jourLocal} from './odilon-adresses.js';
+import {journal} from './odilon-souvenirs.js';
+import {sources} from './odilon-echo.js';
 
 function compose(c,f,{road,water,paper,halos}){
   const {x,height}=cadrage(f),k=height/sensor.height;
@@ -33,7 +36,10 @@ function compose(c,f,{road,water,paper,halos}){
 
 function renderer(){
   const buffer=relief(),paving=asphalt();
-  let simulate=traffic(),map,p,frame,dirty,last,world,origin;
+  let simulate=traffic(),map,p,frame,dirty,last,world,origin,history;
+  function remember(events){
+    history=events;simulate=null;frame=null;
+  }
   function develop(pixels,light){
     map=pixels;
     p=light;
@@ -43,10 +49,10 @@ function renderer(){
   }
   function render(weather,t,detail,seed,report,since){
     if(!map)return;
-    if(seed!==world||origin!==since){
+    if(!simulate||seed!==world||origin!==since){
       world=seed;
       origin=since;
-      simulate=seed==null?traffic():quartier(seed,undefined,since);
+      simulate=seed==null?traffic():quartier(seed,undefined,since,history);
       frame=null;
     }
     if(!dirty&&frame&&t===frame.time&&last.status.detail===detail)return last;
@@ -62,7 +68,7 @@ function renderer(){
       const material=shadeFor(a,map,p,weather,frame.time);
       if(material.alpha<.002)return;
       paving.actor(a,material);
-      const model=walk||bike?traveller(a):automobile(a.type,a.signal!=null);
+      const model=walk||bike?traveller(a):automobile(a.type,a.signal!=null,a.delivery?.cargo);
       const scale=a.height?a.height/1.76:walk?.911+.144*hash(a.id+24):1;
       buffer.draw(model,a,scale,material.shade);
       if(walk)walking++;
@@ -84,10 +90,11 @@ function renderer(){
     buffer.print();
     paving.lights(buffer);
     const status={cars,walking,riding,signals:frame.signals,time:frame.time,detail};
+    if(frame.events)Object.assign(status,{events:frame.events,sources:sources(frame,weather)});
     return last={road:paving.road,water:weather.road>.005?paving.water:null,
       paper:buffer.paper,halos:paving.halos,status};
   }
-  return {render,develop};
+  return {render,develop,remember};
 }
 
 // Le balcon peut confier le travail de profondeur à un autre fil. Un seul
@@ -96,6 +103,7 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
   const job=renderer();
   self.onmessage=({data})=>{
     if(data.pixels)return job.develop(data.pixels,data.p);
+    if(data.history)return job.remember(data.history);
     const {status,...images}=job.render(data.weather,data.time,data.detail,data.seed,data.report,data.since);
     transfer(status,images);
   };
@@ -103,7 +111,8 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
 }
 
 export function streetView(animate=false){
-  let helper,local,pixels,light,dirty,world,frozen,shown,previous;
+  let helper,local,pixels,light,dirty,world,frozen,shown,previous,origin,carnet,day,history;
+  const receive=e=>{if(carnet&&e.key===carnet.key)carnet.update(previous,e.newValue)};
   function develop(map,p){
     pixels=map;
     light=p;
@@ -114,18 +123,35 @@ export function streetView(animate=false){
     closeImages(shown);
     shown=null;
   }
-  function draw(c,f,weather,t,reduced=false,managed=false,detail=1,seed,report,since){
+  function draw(c,f,weather,t,reduced=false,managed=false,detail=1,seed,report,since,review){
     if(!pixels)return;
-    if(world!==seed){
+    if(world!==seed||origin!==since){
       stop();
-      helper=previous=frozen=undefined;
+      helper=previous=frozen=day=history=undefined;
       world=seed;
+      origin=since;
+      if(animate&&seed!=null&&!managed){
+        carnet=journal(seed,since,t);
+        globalThis.addEventListener?.('storage',receive);
+      }
     }
     // Garder le tirage complet, jusqu'aux clignotants, pendant la pause.
     // La reprise se recale sur l'instant absolu même après plusieurs jours.
     if(reduced&&!managed)frozen??=shown?.status.time??t;
     else frozen=undefined;
     const time=frozen??t;
+    if(!animate&&history!==review){
+      history=review;local?.remember(review);
+    }
+    // Figé jusqu'au lendemain, le programme social ne peut pas réagir
+    // en boucle à la scène qu'il est en train de produire.
+    if(carnet&&day!==jourLocal(time)){
+      day=jourLocal(time);
+      carnet.sync(time);
+      history=carnet.events;
+      local?.remember(history);
+      helper?.send({history});
+    }
     if(frozen!=null&&shown){
       compose(c,f,shown);
       return {...shown.status,mode:shown.local?'canvas':'worker'};
@@ -133,6 +159,7 @@ export function streetView(animate=false){
     if(animate&&helper===undefined&&!managed&&!reduced&&shown){
       helper=parallel(import.meta.url,'Passants')??null;
       helper?.send({pixels,p:light});
+      if(history)helper?.send({history});
     }
     const live=helper?.running&&!managed&&!reduced;
     const lapse=time-previous;
@@ -155,7 +182,10 @@ export function streetView(animate=false){
     const late=shown&&lapse!==0&&(time<shown.status.time||
       time-shown.status.time>Math.min(.55,.16+(advanced?lapse:0)));
     if(!live||!shown||refine||late){
-      local??=renderer();
+      if(!local){
+        local=renderer();
+        if(history)local.remember(history);
+      }
       if(dirty){local.develop(pixels,light);dirty=false}
       const at=refine&&previous===time?shown.status.time:time;
       drop();
@@ -164,10 +194,13 @@ export function streetView(animate=false){
     }
     previous=time;
     compose(c,f,shown);
+    if(!reduced&&!managed)carnet?.note(shown.status.events,shown.status.time);
     return {...shown.status,mode:shown.local?'canvas':'worker'};
   }
   function stop(){
     helper?.stop();
+    globalThis.removeEventListener?.('storage',receive);
+    carnet=undefined;
     drop();
   }
   return {draw,develop,stop};

@@ -1,14 +1,16 @@
 import {cle,tirage} from './odilon-hasard.js';
 import {jourLocal,lieux,ouvert} from './odilon-adresses.js';
 import {voisinage} from './odilon-voisins.js';
+import {trajets} from './odilon-trajets.js';
+import {eleve} from './odilon-annees.js';
 
 // Les heures intérieures relient l'entrée et la sortie. Un salarié venu
 // de la cour repart de son lieu de travail. Un livreur retourne au fourgon.
 const cache=new Map();
-export function programme(seed,sec,since){
+export function programme(seed,sec,since,events){
   const day=jourLocal(sec),memo=seed+'/'+day+'/'+(since==null?'':jourLocal(since));
-  if(cache.has(memo))return cache.get(memo);
-  const {plan,people,histoire}=voisinage(seed,sec,since);
+  if(cache.has(memo)&&cache.get(memo).events===events)return cache.get(memo);
+  const {plan,people,histoire}=voisinage(seed,sec,since,events);
   const {key,base,weekday:j,weekend,ranges:r,parti}=plan;
   const heure=(n,h,spread=800)=>base+Math.round(h*3600+spread*(tirage(key,n)-.5));
   const chance=(n,p)=>tirage(key,n)<p;
@@ -17,6 +19,8 @@ export function programme(seed,sec,since){
   function trajet(slug,leg,at,de,vers,options={}){
     const who=people[slug],x=point(de),exitX=point(vers);
     const id=leg?cle(who.id,leg):who.id;
+    const retard=who.routes[vers]??0;
+    if(retard&&!options.group&&!options.insideUntil&&leg===1)at-=Math.min(96,Math.round(retard*48));
     list.push({...who,id,at,leg,de,vers,x,exitX,side:-1,dir:Math.sign(exitX-x),kind:'walk',
       fromDoor:x!==260&&x!==555,...options});
   }
@@ -27,17 +31,30 @@ export function programme(seed,sec,since){
   // Les premiers habitués ont conservé leurs horaires. Madeleine peut
   // manquer André. Le mercredi et le samedi ils remontent ensemble.
   if(!parti(1)&&!chance(711,.13))
-    trajet('nora',0,heure(712,weekend?8.7:7.43,2220),260,488.9,{kind:'run'});
+    trajet('nora',0,heure(712,weekend?8.7:7.43,2220),260,
+      (people.nora.routes.rue??0)>.54?'cour':488.9,{kind:'run'});
   const cafe=heure(713,weekend?10.4:8.56,1440);
   const rdv={group:cle(key,714),until:cafe+116,kind:'meet',goalX:342.4,
     together:j===3||j===6,togetherDir:1,togetherExit:415.7};
-  if(!parti(2))trajet('andre',0,cafe,260,'cour',rdv);
+  const detour=people.andre.memory.madeleine.resentment>.45&&ouvert(plan,'pain',cafe+210);
+  if(!parti(2)&&detour){
+    trajet('andre',0,cafe-16,260,'pain');
+    trajet('andre',1,cafe+210,'pain','cour',{cargo:'bread'});
+  }else if(!parti(2))trajet('andre',0,cafe,260,'cour',{...rdv,partner:'madeleine'});
   if(!parti(3)&&!chance(715,.16))trajet('madeleine',0,cafe+42+Math.floor(12*tirage(key,716)),
-    'porche',279,{...rdv,index:1,togetherExit:433.61});
+    'porche',279,{...rdv,index:1,togetherExit:433.61,partner:'andre'});
   if(!parti(3)&&r.pain.length&&j!==0&&j!==4){
     const t=heure(724,16.12);
     trajet('madeleine',1,t,'porche','pain');
     trajet('madeleine',2,t+213,'pain','porche',{cargo:'bread'});
+  }
+  // Le marchand de papier passe près de la cour le samedi après-midi.
+  // Pauline peut croiser Madeleine qui rentre du fournil. L'heure de la
+  // tournée les rapproche, seuls leurs pas décident qui tient la porte.
+  if(j===6&&!parti(10)&&r.pain.length&&chance(781,.74)){
+    const papeterie=heure(724,16.12)+227+Math.floor(6*tirage(key,784))-2;
+    trajet('pauline',7,papeterie,'porche',425.5);
+    trajet('pauline',8,papeterie+1060,425.5,'porche',{cargo:'parcels'});
   }
   const tour=heure(717,19.42,2860);
   if(!parti(4)){
@@ -92,14 +109,14 @@ export function programme(seed,sec,since){
     {kind:'meet',goalX:349,group:cle(key,768),until:classe+221}:{};
   if(plan.scolaire&&!parti(12)){
     trajet('lila',1,heure(730,7.91),'porche',555,{cargo:j===2?'parcels':undefined});
-    trajet('lila',2,classe,555,'porche',{...musique,index:1});
+    trajet('lila',2,classe,555,'porche',{...musique,index:1,partner:'rose'});
   }
   if(r.bureau.length){
     const staff=['yan','pauline'].filter((slug,i)=>!parti(9+i)&&
-      !(slug==='yan'&&j===5)&&!(slug==='pauline'&&j===3&&plan.conges));
+      !(slug==='yan'&&j===5)&&!(slug==='pauline'&&j===3&&(plan.conges||day>=plan.life.associee)));
     for(const slug of staff){
       const yan=slug==='yan',home=yan?302:'porche';
-      trajet(slug,1,heure(yan?740:741,yan?8.92:9.12,1250),home,'bureau');
+      trajet(slug,1,heure(yan?740:741,yan?8.92:day>=plan.life.associee?8.45:9.12,1250),home,'bureau');
       const out=heure(yan?743:744,yan?18.28:17.81,1220);
       if(!yan&&j===4&&ouvert(plan,'pain',out+240)){
         trajet(slug,3,out,'bureau','pain');
@@ -119,18 +136,19 @@ export function programme(seed,sec,since){
   const {arrival,niveau,courses}=histoire;
   const duo=courses.emile&&courses.solene;
   const proche=duo&&Math.abs(courses.emile[1]-courses.solene[1])<150;
-  const accord=niveau>=3&&proche;
+  const accord=niveau>=3&&people.emile.ties.solene>=3&&proche;
   const sortie=accord?Math.max(courses.emile[1],courses.solene[1]):0;
   if(day===arrival)trajet('solene',5,heure(757,14.07),260,'porche',{cargo:'parcels'});
-  if(day>arrival&&!parti(15)&&r.cour.length){
+  if(day===plan.life.depart&&!parti(15))trajet('solene',5,heure(757,14.07),'porche','cour',{cargo:'parcels'});
+  if(day>arrival&&day<plan.life.depart&&!parti(15)&&r.cour.length){
     trajet('solene',3,heure(758,9.72),'porche','cour');
     trajet('solene',4,heure(759,17.12),'cour','porche',{cargo:j===2?'frame':undefined});
   }
   for(const [slug,[a,b]] of Object.entries(courses)){
-    const index=Number(slug==='solene'),home=index?'porche':'cour';
-    const approach=index?22:142;
+    const index=Number(slug==='solene'),home=index&&day<=plan.life.depart?'porche':'cour';
+    const approach=home==='porche'?22:142;
     trajet(slug,1,a-approach,home,'pain',{insideUntil:b});
-    const options={cargo:'bread'};
+    const options={cargo:'bread',partner:index?'emile':'solene'};
     if(accord)Object.assign(options,{kind:'meet',group:cle(key,754),index,goalX:334.6,
       until:sortie+70,together:niveau===4,togetherDir:1,togetherExit:point(home)});
     const simultane=proche&&Math.abs(courses.emile[1]-courses.solene[1])<92;
@@ -142,7 +160,7 @@ export function programme(seed,sec,since){
     if(j===2||j===5){
       trajet('felix',1,t-917,302,'cour');
       const depart=histoire.permanence?classe+93+cle(key,769)%54:t;
-      trajet('rose',1,depart,302,'cour',{...musique,cargo:'shopping'});
+      trajet('rose',1,depart,302,'cour',{...musique,cargo:'shopping',partner:'lila'});
     }else{
       paire(1,['felix','rose'],t,302,'cour');
     }
@@ -150,22 +168,61 @@ export function programme(seed,sec,since){
   }
 
   function livreur(slug,place,at,stopV,cargo,colour){
-    const {id,...driver}=people[slug];
-    const accueil=place==='galerie'?(!parti(6)?people.alma:undefined):
+    const {id:personId,...driver}=people[slug];
+    const id=slug==='ines'&&place==='galerie'?cle(personId,889):personId;
+    const accueil=place==='galerie'?(plan.life.relais&&!parti(16)?people.louise:!parti(6)?people.alma:undefined):
       (!parti(7)?people.samir:undefined);
-    const receiver=accueil&&{...accueil,id:cle(accueil.id,81)};
+    const receiver=accueil&&{...accueil,id:cle(accueil.id,81),sender:slug,place};
     list.push({id,at,type:'van',speed:7.1,stopV,colour,
-      delivery:{...driver,place,door:point(place),cargo,receiver}});
+      delivery:{...driver,place,door:point(place),cargo,receiver,recipient:accueil?.resident}});
   }
   if(!parti(19)&&r.galerie.length&&(j===2||j===5||plan.vernissage))
     livreur('marcel','galerie',r.galerie[0][0]-447,496,'frame',4);
-  if(!parti(20)&&r.table.length&&j!==4)
-    livreur('ines','table',r.table[0][0]-2280+Math.round(tirage(key,777)*720),524,'crate',2);
+  if(day>=plan.life.retraite&&!parti(20)&&r.galerie.length&&(j===2||j===5||plan.vernissage))
+    livreur('ines','galerie',r.galerie[0][0]-447,496,'frame',4);
+  if(!parti(20)&&r.table.length&&j!==4){
+    const premier=list.find(a=>a.delivery?.resident==='ines');
+    const depot=r.table[0][0]-2280+Math.round(tirage(key,777)*720);
+    livreur('ines','table',Math.max(depot,premier?premier.at+540:0),524,'crate',2);
+  }
+  if(plan.life.works==='refit'&&j>0&&j<6&&!parti(16)){
+    trajet('louise',7,heure(782,9.3),'cour','galerie',{cargo:'parcels'});
+    trajet('louise',8,heure(783,16.3),'galerie','cour');
+  }
   if(j===1&&!parti(19))trajet('marcel',2,heure(778,10.48),260,'cour',{cargo:'parcels'});
   if(j===0&&!parti(20))trajet('ines',2,heure(779,10.94),302,'porche',{cargo:'flowers'});
 
+  trajets({plan,people,histoire,list});
+  // Le dimanche après un service rendu, on propose une promenade à la
+  // personne qui a pris le temps de s'arrêter. Aucun nouvel engagement
+  // pendant un service, un voyage ou en l'absence de réponse.
+  if(j===0&&r.pain.length){
+    const t=heure(786,11.86),libre=slug=>{
+      const p=people[slug];
+      if(!p?.home||parti(Object.keys(people).indexOf(slug)+1))return false;
+      const sorties=list.filter(a=>(a.delivery??a).resident===slug).sort((a,b)=>a.at-b.at);
+      if(sorties.some(a=>Math.abs(a.at-t)<1240))return false;
+      const avant=sorties.filter(a=>a.at<t).at(-1);
+      return !avant||avant.vers===p.home||slug==='madeleine'&&avant.leg===0&&t-avant.at>3420;
+    };
+    for(const e of events??[]){
+      if(e.kind!=='thanks'||!e.other||e.day>=day||day-e.day>7||!libre(e.who)||!libre(e.other))continue;
+      if(!people[e.other].memory[e.who]?.favors||people[e.who].memory[e.other].resentment>.25)continue;
+      const invites=[e.who,e.other],group=cle(key,9299);
+      invites.forEach((slug,index)=>{
+        const home=people[slug].home;
+        const arrivee=t-Math.round((point(home)-334)/people[slug].profile.speed);
+        trajet(slug,11,arrivee+index*3,home,'pain',{index,group,kind:'meet',goalX:334,until:t+62,
+          partner:invites[1-index],invitation:true,ties:{...people[slug].ties,[invites[1-index]]:3}});
+        trajet(slug,12,t+490+index*3,'pain',home,{index,group,cargo:index?undefined:'flowers'});
+      });
+      histoire.invitation=invites;
+      break;
+    }
+  }
+  const visitors=eleve(plan,people,list);
   list.sort((a,b)=>a.at-b.at||a.id-b.id);
-  const result={plan,people,histoire,list};
+  const result={plan,people,histoire,list,visitors,events};
   if(cache.size>=12)cache.delete(cache.keys().next().value);
   cache.set(memo,result);
   return result;

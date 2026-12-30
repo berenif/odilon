@@ -2,6 +2,7 @@
 // Une rencontre manquée n'est jamais rejouée à l'ouverture de la fenêtre.
 import {tirage} from './odilon-hasard.js';
 import {clamp,smooth} from './odilon-stage.js';
+import {attention} from './odilon-regards.js';
 
 const encombrant=charge=>charge==='frame'||charge==='crate'||charge==='parcels';
 const enveloppe=u=>smooth(0,.24,u)*(1-smooth(.72,1,u));
@@ -45,28 +46,10 @@ function temps(p,t,dt,rain){
   return surprise;
 }
 
-function regard(p,q){
-  const dx=q.x-p.x,dy=q.y-p.y;
-  return clamp(2.4*(p.faceY*dx-p.faceX*dy)/Math.max(.25,Math.hypot(dx,dy)),-1,1);
-}
-function voisin(p,walkers,t){
-  let near,range=p.kind==='dog'?10:7.3;
-  for(const q of walkers){
-    if(q===p||q.done||q.across||q.side!==p.side||!q.resident||!lien(p,q))continue;
-    const dx=(q.x-p.x)*p.dir,d=Math.abs(dx);
-    if(d>range||q.id===p.greeted&&t-p.noticed>4)continue;
-    if(p.state!=='wait'&&dx<-.62)continue;
-    if(p.state!=='wait'&&q.state==='walk'&&q.dir===p.dir&&q.v>=p.v&&q.id!==p.greeted)continue;
-    if(p.leftTogether&&q.group===p.group)continue;
-    near=q;range=d;
-  }
-  return near;
-}
-
-export function reagir(p,walkers,t,dt,rain){
+export function reagir(p,walkers,t,dt,rain,cars){
   const surprise=temps(p,t,dt,rain);
-  p.gesture=undefined;p.expression=0;p.look=0;
-  if(surprise>0){
+  p.gesture=undefined;p.expression=0;p.look=0;p.twist=0;
+  if(surprise>0&&!p.episode&&!p.holding){
     p.gesture='flinch';p.expression=surprise;
     return;
   }
@@ -88,28 +71,8 @@ export function reagir(p,walkers,t,dt,rain){
     p.look=.24*p.expression*Math.sin(phrase*3.1);
     return;
   }
-  if(p.across||p.turn||p.rejoin)return;
+  if(attention(p,walkers,cars,t,rain)||p.across||p.turn||p.rejoin)return;
   const waiting=p.state==='wait';
-  const q=p.resident&&p.ties&&(waiting||p.state==='walk')&&voisin(p,walkers,t);
-  if(q){
-    if(p.greeted!==q.id){
-      p.greeted=q.id;p.noticed=t;p.recognized=q.resident;
-    }
-    const elapsed=t-p.noticed,bond=lien(p,q);
-    p.look=regard(p,q);
-    if(!waiting&&bond>=2&&Math.abs(q.x-p.x)>2.1)p.effort*=1.17;
-    if(p.kind==='dog'&&elapsed<1.16){
-      p.gesture='pull';p.expression=enveloppe(elapsed/1.16);
-      p.effort*=1+.14*p.expression;
-      return;
-    }
-    const u=(elapsed-(p.kind==='dog'?1.16:0))/(bond===1?1.12:1.88);
-    if(u<1){
-      p.gesture=bond===1||encombrant(p.cargo)?'nod':'wave';
-      p.expression=enveloppe(u);
-      return;
-    }
-  }
   if(waiting){
     const cycle=(t-p.waitingSince)/(6.4+2.3*tirage(p.person,646));
     const watch=cycle%1<.36;

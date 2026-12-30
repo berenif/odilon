@@ -19,6 +19,7 @@ function trajectoire(a,v){
   const voie=lane(v)+a.offset;
   switch(a.maneuver){
     case 'pull-over':case 'parked':case 'merge-signal':case 'merge':
+      if(a.type==='bike')return mix(voie,section(v).east-a.w-.055,smooth(5.15,0,Math.abs(a.stopV-v)));
       return mix(voie,section(v).east-a.w-.36,smooth(6.85,0,Math.abs(a.stopV-v)));
     case 'bypass':return voie-(a.rider?.88:1.04)*smooth(0,5,v-a.startV)*smooth(13,4,Math.abs(a.parkV-v));
     case 'pass':return voie-1.83*smooth(0,a.turn,v-a.startV);
@@ -27,13 +28,14 @@ function trajectoire(a,v){
   }
 }
 
-export function vehicule({id,type,speed,stopV=null,v=238,colour,delivery}){
+export function vehicule({id,type,speed,stopV=null,v=238,colour,delivery,journey,vehicleId,owner}){
   const r=n=>tirage(id,80+n),rider=type==='bike'||type==='kick'||type==='scooter';
   const half=lengths[type]/2,w=largeur(type);
   // Ni débouché, ni bandes, ni place déjà occupée. Vérifier également
   // les mètres nécessaires pour rentrer puis ressortir du stationnement.
-  if(rider||stopV==null||stopV<390||stopV>525||Math.abs(stopV-455)<19||
-    bandes.some(x=>Math.abs(x-stopV)<10)||places.some(b=>Math.abs(b.v-stopV)<b.half+7))stopV=null;
+  const arceau=journey&&type==='bike'&&stopV===344.6;
+  if(!arceau&&(rider||stopV==null||stopV<390||stopV>525||Math.abs(stopV-455)<19||
+    bandes.some(x=>Math.abs(x-stopV)<10)||places.some(b=>Math.abs(b.v-stopV)<b.half+7)))stopV=null;
   const a={id,type,v,cruise:speed,speed,half,w,rider,stopV,distance:v,angle:0,pedal:0,
     brake:0,signal:0,blink:false,maneuver:'cruise',target:null,
     headway:.98+.69*r(1),reaction:.27+.65*r(2),accel:rider?1.06+.55*r(3):1.81+.9*r(3),
@@ -41,6 +43,13 @@ export function vehicule({id,type,speed,stopV=null,v=238,colour,delivery}){
     dwell:4+6*r(8),gap:1.04+.76*r(9),until:0,offset:(rider?.78:0)+.16*(r(10)-.5),
     finalOffset:passing({type,id,speed,v:238},0).u-lane(238)};
   if(colour!=null)a.colour=colour;
+  if(vehicleId!=null)Object.assign(a,{vehicleId,owner});
+  if(journey&&stopV!=null){
+    a.journey=journey;a.stage='approach';
+    const {person,coat,accent,outfit}=journey.who;
+    if(journey.mode==='pickup')a.person=null;
+    else Object.assign(a,{person,coat,accent,outfit});
+  }
   if(delivery&&stopV!=null){
     a.delivery={...delivery};
     a.service='en-route';
@@ -76,6 +85,7 @@ function disponible(a,b,cars,crossings,slow,preavis){
   // non plus une manœuvre qui finirait sur des bandes ou au rétrécissement.
   const contient=x=>x>a.v-a.half-1.6&&x<fin+1.6;
   if(fin>signals[1].line-1||bandes.some(contient)||a.stopV!=null&&a.stopV<fin+12||
+    b.stopV!=null&&b.stopV<fin+12||
     signals.some(s=>a.v<s.side+4&&fin>s.line-1))return false;
   for(const p of crossings)if(visible(p)&&contient(p.x))return false;
   for(const c of cars)if(c!==a&&c!==b&&c.v>a.v&&c.v-c.half<fin+4)return false;
@@ -95,15 +105,35 @@ function clignotant(a,signal,t){
   a.blink=!!signal&&(t-a.since)%.78<.39;
 }
 
+function stationnement(a,cars){
+  if(a.stopV==null||a.stopV-a.v>=25||a.maneuver!=='cruise')return;
+  const pris=x=>cars.some(b=>b!==a&&b.v>a.v&&b.stopV===x);
+  if(!pris(a.stopV))return;
+  // Un livreur doit garder son adresse. Si l'auto est entièrement
+  // rangée, il faut lui laisser de quoi ressortir avant de s'engager.
+  if(a.delivery)return;
+  if(a.journey){
+    a.missedV=a.stopV;
+    // Dans le sens de circulation, on ne peut essayer que l'emplacement
+    // suivant. Au-delà, il faudra faire le tour du pâté de maisons.
+    if(a.stopV===496&&!pris(524)){
+      a.stopV=524;
+      return;
+    }
+    a.stage='missed';
+  }
+  a.stopV=null;
+}
+
 function manoeuvre(a,cars,lead,crossings,t,slow){
   let signal=0;
-  // Le livreur attend que l'emplacement se libère. Un simple arrêt
-  // facultatif, lui, peut être abandonné en voyant une place occupée.
-  if(!a.delivery&&a.stopV!=null&&a.stopV-a.v<25&&cars.some(b=>b.v>a.v&&b.stopV===a.stopV))a.stopV=null;
   const d=a.stopV==null?Infinity:a.stopV-a.v;
   if(a.maneuver==='cruise'&&d<=8+a.cruise*a.notice)a.maneuver='pull-over';
   if(a.maneuver==='pull-over'){
-    if(d<=.002&&a.speed<.1){a.maneuver='parked';a.until=t+a.dwell;}
+    if(d<=.002&&a.speed<.1){
+      a.maneuver='parked';a.until=t+a.dwell;
+      if(a.journey){a.curbside=true;a.until=Infinity;}
+    }
     else if(a.notice>.2||d<6)signal=1;
   }
   if((a.maneuver==='parked'||a.maneuver==='merge-signal')&&t>=a.until&&
@@ -118,7 +148,7 @@ function manoeuvre(a,cars,lead,crossings,t,slow){
     if(d<=-7.5){a.maneuver='cruise';a.stopV=null;}
     else signal=-1;
   }
-  if(a.maneuver==='cruise'&&a.speed>1.5&&disponible(a,lead,cars,crossings,slow,a.notice)){
+  if(!a.rider&&a.maneuver==='cruise'&&a.speed>1.5&&disponible(a,lead,cars,crossings,slow,a.notice)){
     a.maneuver='pass-signal';a.target=lead.id;a.until=t+a.notice;
   }
   if(a.maneuver==='pass-signal'){
@@ -141,7 +171,7 @@ function manoeuvre(a,cars,lead,crossings,t,slow){
   }
   if(a.maneuver==='bypass-signal')signal=-1;
   if(a.maneuver==='bypass')signal=a.v<a.parkV-3?-1:a.v>a.parkV+3?1:0;
-  if(a.v>534+6*a.notice&&a.v<563&&a.maneuver!=='bypass')signal=1;
+  if(!a.rider&&a.v>534+6*a.notice&&a.v<563&&a.maneuver!=='bypass')signal=1;
   clignotant(a,signal,t);
 }
 
@@ -156,6 +186,7 @@ function contourner(a,b,devant,crossings,t){
   const annonce=a.maneuver==='bypass-signal';
   if(annonce)a.maneuver='cruise';
   if(!b||b.maneuver!=='parked'&&b.maneuver!=='merge-signal'||b.v-a.v>16)return;
+  if(a.rider&&a.stopV!=null&&a.stopV<b.v+19)return;
   const libre=(!devant||ecart(b,devant)>(a.rider?8:14))&&
     !crossings.some(p=>visible(p)&&Math.abs(p.x-b.v)<14);
   if(!a.rider){
@@ -178,8 +209,16 @@ function contourner(a,b,devant,crossings,t){
 function obstacle(a,crossings,t){
   const front=a.v+a.half,speed=a.speed;
   let stop=a.stopV!=null&&a.maneuver!=='merge'?a.stopV-a.v:Infinity;
+  if(a.waitingForBay)stop-=12;
   for(const p of crossings){
     if(!visible(p)||p.x<front)continue;
+    // Un piéton peut rester au bord opposé, le temps qu'un passant
+    // dégage le trottoir. Si la voie est libre sur toute la largeur
+    // du véhicule, ne pas bloquer l'autre sens de traversée derrière lui.
+    if(p.state==='cross'&&p.v<.01&&a.maneuver==='cruise'){
+      const {half,centre}=section(p.x);
+      if(p.side*p.y+half<=.121&&Math.abs(centre-p.y-lane(p.x)-a.offset)>a.w+.62)continue;
+    }
     const d=p.x-front-retrait;
     if(p.state==='intent'&&(d+.01<speed*speed/12||depasse(a)&&a.endV>=p.x))continue;
     stop=Math.min(stop,d);
@@ -253,7 +292,33 @@ function avancer(a,lead,second,crossings,t,dt,slow){
   a.nextBrake=Number(speed<a.speed-.043||speed<.05);
 }
 
-export function avancerTrafic(cars,crossings,t,dt,slow=1){
+// Un conducteur revenu de sa course attend une trouée. On ne demande
+// jamais à une voiture déjà à sa hauteur de freiner pour le laisser sortir.
+function rejoindre(a,cars,crossings,t){
+  if(a.stage!=='ready'||a.maneuver==='parked'&&t<a.until)return;
+  if(a.maneuver==='parked'){
+    a.maneuver='merge-signal';a.until=t+Math.max(.7,a.notice);
+  }
+  clignotant(a,-1,t);
+  if(t<a.until||crossings.some(p=>visible(p)&&Math.abs(p.x-a.v)<8))return;
+  if(a.type==='bike'&&phaseAt(t,signals[0])>30)return;
+  for(const b of cars){
+    if(b===a||b.curbside)continue;
+    if(depasse(b)&&b.v<a.v&&b.endV>a.v-5)return;
+    if(b.maneuver==='bypass'&&Math.abs(b.v-a.v)<16)return;
+    if(b.v>=a.v?ecart(a,b)<2.1:ecart(b,a)<b.gap+1.1+b.speed*(b.reaction+.6)+b.speed**2/(2*b.decel))return;
+  }
+  a.curbside=false;a.maneuver='merge';a.stage='departed';
+}
+
+export function avancerTrafic(all,crossings,t,dt,slow=1){
+  // Même identité à l'arrêt et en marche. Une auto complètement rangée
+  // réserve sa place mais n'est plus l'obstacle de tête dans la file.
+  let cars=all;
+  if(all.some(a=>a.curbside)){
+    for(const a of all)if(a.curbside)rejoindre(a,all,crossings,t);
+    cars=all.filter(a=>!a.curbside);
+  }
   // Une seule lecture des positions au début du pas. Les réservations des
   // deux-roues précèdent le contrôle des angles morts lors de la réinsertion.
   for(let i=0;i<cars.length;i++){
@@ -264,7 +329,9 @@ export function avancerTrafic(cars,crossings,t,dt,slow=1){
   for(let i=0;i<cars.length;i++){
     const a=cars[i];
     let b=cars[i-1];
-    if(!a.rider)manoeuvre(a,cars,b,crossings,t,slow);
+    if(a.stopV!=null)stationnement(a,all);
+    if(a.delivery)a.waitingForBay=all.some(q=>q.curbside&&q.stopV===a.stopV);
+    if(!a.rider||a.stopV!=null)manoeuvre(a,cars,b,crossings,t,slow);
     if(b&&(a.target===b.id||b.target===a.id)&&Math.abs(a.u-b.u)>a.w+b.w+.28)b=cars[i-2];
     avancer(a,b,cars[i-2],crossings,t,dt,slow);
   }
@@ -283,5 +350,5 @@ export function avancerTrafic(cars,crossings,t,dt,slow=1){
     if(a.type==='bike'&&!a.brake&&a.speed>.3&&
       (a.speed<a.cruise*.9||Math.sin(a.distance*.23+a.id%20)>-.3))a.pedal+=dx/4.15;
   }
-  if(tri)cars.sort((a,b)=>b.v-a.v||a.id-b.id);
+  if(tri||cars!==all)all.sort((a,b)=>b.v-a.v||a.id-b.id);
 }
