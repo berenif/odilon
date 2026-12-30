@@ -4,8 +4,7 @@ import {axes} from './odilon-optique.js';
 import {project,sensor,streetBox} from './odilon-voie.js';
 
 const {right,down,forward,focus}=axes(),focal=focus*sensor.height;
-const sample=2;
-const {x:left,y:top,w,h}=streetBox,width=w*sample,height=h*sample;
+const {x:left,y:top,w,h}=streetBox;
 const {min,max,ceil,floor}=Math;
 export const indexOf=(x,y)=>x<left||x>=left+w||y<top||y>=top+h?-1:(floor(y)-top)*w+floor(x)-left;
 
@@ -13,7 +12,8 @@ export const indexOf=(x,y)=>x<left||x>=left+w||y<top||y>=top+h?-1:(floor(y)-top)
 const little=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
 export const rgba=(r,g,b,a=255)=>little?r|(g<<8)|(b<<16)|(a<<24):a|(b<<8)|(g<<16)|(r<<24);
 
-export function relief(){
+export function relief(sample=2){
+  const width=w*sample,height=h*sample;
   const paper=typeof document==='undefined'?new OffscreenCanvas(width,height):document.createElement('canvas');
   paper.width=width;paper.height=height;
   const g=paper.getContext('2d',{willReadFrequently:true});
@@ -21,6 +21,8 @@ export function relief(){
   const colour=new Uint32Array(picture.data.buffer);
   const parked=new Uint32Array(width*height);
   const fixed=new Float32Array(width*height),z=new Float32Array(width*height);
+  const scene={width,height,z,colour};
+  let loupe;
   let coordinates=new Float32Array(4096);
   function develop(map){
     for(let i=0;i<w*h;i++){
@@ -28,8 +30,9 @@ export function relief(){
       // La portée est codée par pas en racine carrée. La limite supérieure
       // de la cellule évite que la chaussée ne coupe les semelles.
       const far=d?((d+.5)/5.45)**2+.36:0;
-      const j=2*((i/w|0)*width+i%w);
-      z[j]=z[j+1]=z[j+width]=z[j+width+1]=far;
+      const j=sample*((i/w|0)*width+i%w);
+      if(sample===2)z[j]=z[j+1]=z[j+width]=z[j+width+1]=far;
+      else for(let k=j;k<j+width*sample;k+=width)z.fill(far,k,k+sample);
     }
     colour.fill(0);
   }
@@ -42,7 +45,8 @@ export function relief(){
     z.set(fixed);
   }
 
-  function triangle(i,j,k,shade,mat,normals,n){
+  function triangle(i,j,k,shade,mat,normals,n,surface,cible){
+    const {width,height,z,colour}=cible;
     const p=coordinates;
     const ax=p[i],ay=p[i+1],bx=p[j],by=p[j+1],cx=p[k],cy=p[k+1];
     const x0=max(0,ceil(min(ax,bx,cx))),x1=min(width-1,floor(max(ax,bx,cx)));
@@ -63,15 +67,71 @@ export function relief(){
         if(b+c>1){if(dx+ex>0)break;continue}
         const d=az+b*db+c*dc;
         if(d>z[pos])continue;
-        pixel??=shade(mat,normals[n],normals[n+1],normals[n+2]);
-        colour[pos]=pixel;
+        if(surface){
+          const a=1-b-c;
+          const nx=a*surface[i]+b*surface[j]+c*surface[k];
+          const ny=a*surface[i+1]+b*surface[j+1]+c*surface[k+1];
+          const nz=a*surface[i+2]+b*surface[j+2]+c*surface[k+2];
+          const l=nx*nx+ny*ny+nz*nz;
+          if(l>.12&&Math.abs(nx*normals[n]+ny*normals[n+1]+nz*normals[n+2])>.25){
+            const r=1/Math.sqrt(l);
+            colour[pos]=shade(mat,nx*r,ny*r,nz*r);
+            z[pos]=d;
+            continue;
+          }
+        }
+        colour[pos]=pixel??=shade(mat,normals[n],normals[n+1],normals[n+2]);
         z[pos]=d;
       }
     }
   }
 
+  // Les yeux et les doigts tiennent parfois dans un seul pixel du carnet.
+  // Échantillonner quatre fois sur le seul rectangle de la silhouette, en
+  // conservant les occultations du décor. La fenêtre garde son coût usuel.
+  function agrandir(v,x0,y0,x1,y1){
+    const w=2*(x1-x0),h=2*(y1-y0);
+    if(!loupe||loupe.z.length<w*h){
+      const taille=Math.ceil(w*h/8192)*8192;
+      const couleur=new Uint32Array(taille);
+      loupe={z:new Float32Array(taille),colour:couleur,rgba:new Uint8Array(couleur.buffer)};
+    }
+    loupe.width=w;loupe.height=h;
+    for(let i=0;i<v.length;i+=3){
+      coordinates[i]=(coordinates[i]-x0)*2+.5;
+      coordinates[i+1]=(coordinates[i+1]-y0)*2+.5;
+    }
+    loupe.z.fill(Infinity,0,w*h);
+    return loupe;
+  }
+
+  function reduire(x0,y0,x1,y1){
+    const {width:ligne,z:profondeur,rgba:source}=loupe,dest=picture.data;
+    for(let y=y0;y<y1;y++){
+      let p=(y-y0)*2*ligne;
+      for(let pos=y*width+x0,end=y*width+x1;pos<end;pos++,p+=2){
+        const d=z[pos],q=p+ligne;
+        const pres=min(profondeur[p],profondeur[p+1],profondeur[q],profondeur[q+1]);
+        if(pres>d||pres===Infinity)continue;
+        // Intégrer l'alpha avant la couleur aux contours de la silhouette.
+        let r=0,g=0,b=0,a=0,couvert=0;
+        for(let i=0;i<4;i++){
+          const j=(i<2?p:q)+(i&1);
+          const devant=profondeur[j]<=d;
+          if(devant)couvert++;
+          const v=devant?source:dest,k=4*(devant?j:pos),opacite=v[k+3];
+          a+=opacite;r+=v[k]*opacite;g+=v[k+1]*opacite;b+=v[k+2]*opacite;
+        }
+        if(!a)continue;
+        const k=4*pos;
+        dest[k]=r/a;dest[k+1]=g/a;dest[k+2]=b/a;dest[k+3]=a*.25;
+        if(couvert>=2)z[pos]=pres;
+      }
+    }
+  }
+
   function draw(mesh,actor,scale,shade){
-    const {vertices:v,faces,normals}=mesh;
+    const {vertices:v,faces,normals,vertexNormals}=mesh;
     if(v.length>coordinates.length)coordinates=new Float32Array(v.length);
     const out=coordinates;
     const {u,angle}=actor;
@@ -80,6 +140,8 @@ export function relief(){
       center.x+center.k*3<left||center.x-center.k*3>left+w)return;
     const a=scale*Math.cos(angle),b=scale*Math.sin(angle);
     const x=(center.x-sensor.width/2)*d,y=(center.y-sensor.height/2)*d;
+    const fin=sample>=4&&vertexNormals;
+    let x0=width,y0=height,x1=0,y1=0;
     // Le même roulis et la même projection perspective jusque sur les
     // rétroviseurs. Les longueurs locales restent en mètres.
     for(let i=0;i<v.length;i+=3){
@@ -88,9 +150,21 @@ export function relief(){
       out[i]=((x+focal*(right[0]*U+right[1]*V+right[2]*Z))/depth+sensor.width/2-left)*sample-.5;
       out[i+1]=((y+focal*(down[0]*U+down[1]*V+down[2]*Z))/depth+sensor.height/2-top)*sample-.5;
       out[i+2]=depth;
+      if(fin){
+        x0=min(x0,out[i]);y0=min(y0,out[i+1]);
+        x1=max(x1,out[i]);y1=max(y1,out[i+1]);
+      }
+    }
+    let cible=scene;
+    if(fin){
+      x0=max(0,floor(x0));y0=max(0,floor(y0));
+      x1=min(width,ceil(x1)+1);y1=min(height,ceil(y1)+1);
+      if(x0>=x1||y0>=y1)return;
+      cible=agrandir(v,x0,y0,x1,y1);
     }
     for(let i=0,n=0;i<faces.length;i+=4,n+=3)
-      triangle(3*faces[i],3*faces[i+1],3*faces[i+2],shade,faces[i+3],normals,n);
+      triangle(3*faces[i],3*faces[i+1],3*faces[i+2],shade,faces[i+3],normals,n,vertexNormals,cible);
+    if(fin)reduire(x0,y0,x1,y1);
   }
 
   // Visibilité du disque lumineux. De profil, le bord du capot passe
@@ -99,7 +173,7 @@ export function relief(){
   // de la lentille, y compris derrière une voiture ou un passant.
   function coverage({x,y,depth},radius){
     const u=(x-left)*sample-.5,v=(y-top)*sample-.5;
-    const r=max(1.5,radius*sample),inv=1/(r*r);
+    const r=max(.75,radius)*sample,inv=1/(r*r);
     const x0=ceil(u-r),x1=floor(u+r),y0=ceil(v-r),y1=floor(v+r);
     if(x1<0||x0>=width||y1<0||y0>=height)return 0;
     let open=0,total=0;

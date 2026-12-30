@@ -1,9 +1,10 @@
 // Petits maillages en mètres. X à droite du voyageur, Y dans le sens du
 // déplacement, Z vers le haut. Les couleurs s'appliquent lors de la prise.
 export class Volume {
-  constructor(){
+  constructor(arrondir=false){
     this.vertices=[];
     this.faces=[];
+    if(arrondir)this.bandes=[];
   }
   point(x,y,z){
     this.vertices.push(x,y,z);
@@ -15,7 +16,8 @@ export class Volume {
   panel(mat,...points){
     this.face(mat,...points.map(p=>this.point(...p)));
   }
-  join(a,b,mat){
+  join(a,b,mat,arrondir=true){
+    if(this.bandes&&arrondir)this.bandes.push(this.faces.length,a.length);
     for(let i=0;i<a.length;i++){
       const j=(i+1)%a.length;
       this.face(Array.isArray(mat)?mat[i]:mat,a[i],a[j],b[j],b[i]);
@@ -37,7 +39,7 @@ export class Volume {
     const row=a=>[this.point(x-w/2,y-d/2,a),this.point(x+w/2,y-d/2,a),
       this.point(x+w/2,y+d/2,a),this.point(x-w/2,y+d/2,a)];
     const p=row(z-h/2),q=row(z+h/2);
-    this.join(p,q,mat);
+    this.join(p,q,mat,false);
     this.face(mat,...p);this.face(mat,...q);
   }
   oval(mat,x,y,z,rx,ry,rz,n=6){
@@ -79,6 +81,32 @@ export class Volume {
       const size=Math.sqrt(u*u+w*w+h*h)||1;
       normals[j]=u/size;normals[j+1]=w/size;normals[j+2]=h/size;
     }
-    return {vertices:v,faces:f,normals};
+    const mesh={vertices:v,faces:f,normals};
+    if(this.bandes)mesh.vertexNormals=normales(v,f,normals,this.bandes);
+    return mesh;
   }
+}
+
+// Chaque quadrilatère compte une seule fois à chacun de ses quatre coins.
+// En tournant le buste, la diagonale du triangle ne marque donc pas le tissu.
+// Les bouchons et les accessoires à arêtes vives gardent leur normale plane.
+function normales(v,f,normals,bandes){
+  const out=new Float32Array(v.length);
+  for(let k=0;k<bandes.length;k+=2){
+    const debut=bandes[k],fin=debut+8*bandes[k+1];
+    for(let i=debut,n=debut*3/4;i<fin;i+=8,n+=6){
+      const a=3*f[i],b=3*f[i+1],c=3*f[i+2],d=3*f[i+6];
+      for(let j=0;j<3;j++){
+        const x=normals[n+j]+normals[n+3+j];
+        out[a+j]+=x;out[b+j]+=x;out[c+j]+=x;out[d+j]+=x;
+      }
+    }
+  }
+  for(let i=0;i<out.length;i+=3){
+    const x=out[i],y=out[i+1],z=out[i+2],l=x*x+y*y+z*z;
+    if(l<1e-10)continue;
+    const k=1/Math.sqrt(l);
+    out[i]=x*k;out[i+1]=y*k;out[i+2]=z*k;
+  }
+  return out;
 }

@@ -35,7 +35,7 @@ function compose(c,f,{road,water,paper,halos}){
 }
 
 function renderer(){
-  const buffer=relief(),paving=asphalt();
+  const buffers=[],paving=asphalt();
   let simulate=traffic(),map,p,frame,dirty,last,world,origin,history,rangee;
   function remember(events){
     history=events;simulate=null;frame=null;
@@ -43,12 +43,15 @@ function renderer(){
   function develop(pixels,light){
     map=pixels;
     p=light;
-    buffer.develop(map);
     paving.develop(map,p);
     dirty=true;
   }
-  function render(weather,t,detail,seed,report,since){
+  function render(weather,t,detail,seed,report,since,sample=2){
     if(!map)return;
+    // Changer le grossissement sans recommencer la simulation. Une seule
+    // surface par résolution, réutilisée d'une prise à la suivante.
+    const buffer=buffers[sample]??=relief(sample);
+    if(buffer.paper!==last?.paper)dirty=true;
     if(!simulate||seed!==world||origin!==since){
       world=seed;
       origin=since;
@@ -66,9 +69,9 @@ function renderer(){
     const stationnes=frame.stationnes??parked;
     if(stationnes!==rangee){
       rangee=stationnes;
-      if(!dirty)buffer.develop(map);
       dirty=true;
     }
+    if(dirty)buffer.develop(map);
     paving.begin(weather,p,detail,dirty);
     let cars=0,walking=0,riding=0;
     function draw(a){
@@ -196,8 +199,11 @@ export function streetView(animate=false){
       }
       if(dirty){local.develop(pixels,light);dirty=false}
       const at=refine&&previous===time?shown.status.time:time;
+      // Dans le carnet, le cadre rapproché dépasse les deux échantillons
+      // par pixel du balcon. Le direct et la vue d'ensemble restent en 2×.
+      const zoom=!animate&&!managed&&seed!=null&&c.getTransform().a*f.seam>2*sensor.height;
       drop();
-      shown=local.render(weather,at,detail,seed,report,since);
+      shown=local.render(weather,at,detail,seed,report,since,zoom?4:2);
       shown.local=true;
     }
     previous=time;

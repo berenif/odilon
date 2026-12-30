@@ -202,7 +202,8 @@ function poses(state){
 // clignotant à l'instant demandé, quelle que soit la cadence du dessin.
 const dims=['u','v','z','x','y','step','dogX','dogY','distance','speed','pedal','alpha','time',
   'expression','look','hunch','twist','fruitX','fruitY','fruitZ','idlePhase','balance',
-  'load','cadence','lengthStep','gait','drive','rise','grasp','reach'];
+  'load','cadence','lengthStep','gait','drive','rise','grasp','reach',
+  'headTurn','chestTurn','speechHand'];
 function interpolate(a,b,k){
   const out={...a};
   if(!b)return out;

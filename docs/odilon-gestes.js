@@ -9,6 +9,47 @@ import {attitude} from './odilon-imprevus.js';
 
 const encombrant=charge=>charge==='frame'||charge==='crate'||charge==='parcels';
 const enveloppe=u=>smooth(0,.24,u)*(1-smooth(.72,1,u));
+
+// La tête s'oriente d'abord. Le buste suit le regard précédent, avec une
+// amplitude moindre. La main peut finir la phrase une fois le regard revenu
+// sur le trottoir. Ces trois mouvements avancent au pas de la simulation.
+export function orienter(p,t,dt){
+  const suit=(v,but,rate)=>v+clamp(but-v,-rate*dt,rate*dt);
+  const avant=p.headTurn??0;
+  const detour=p.gesture==='avert'?.63*p.expression:0;
+  // En quittant une vitrine, regarder du côté où l'on va s'engager avant
+  // que les chaussures ne pivotent. Le cap absorbe ensuite cette rotation.
+  const sortie=p.state==='shop'&&p.end!=null&&!p.courier&&!p.mission?
+    smooth(.72,.18,p.end-t)*p.faceY*p.dir:0;
+  const but=1.02*p.look+.62*p.twist+detour+sortie+.61*(p.corner??0);
+  p.headTurn=suit(avant,clamp(but,-1.62,1.62),4.4);
+  const poitrine=clamp(.17*avant+.38*p.twist,-.62,.62);
+  p.chestTurn=suit(p.chestTurn??0,poitrine,1.36);
+  const parler=p.gesture==='talk'?p.expression:0;
+  const main=p.speechHand??0;
+  p.speechHand=suit(main,parler,parler>main?2.45:1.28);
+}
+
+// On vérifie l'heure en arrivant. Une seconde vérification est possible
+// après quelques secondes. Entre les gestes, le regard se pose puis revient.
+function patienter(p,t){
+  const age=t-p.waitingSince,patience=tirage(p.person,646);
+  const periode=6.4+2.3*patience,i=Math.floor(age/periode),u=age-i*periode;
+  const duree=1.32+.77*tirage(p.person,653);
+  const fin=smooth(.04,.44,(p.end??Infinity)-t);
+  const montre=u-.23;
+  if((i===0||i===1&&patience<.32)&&montre>=0&&montre<duree){
+    p.gesture='watch';p.expression=enveloppe(montre/duree)*fin;
+    return;
+  }
+  const debut=2.28+1.6*tirage(p.id,654+3*i);
+  const regard=(u-debut)/(.94+1.47*tirage(p.id,655+3*i));
+  if(regard>0&&regard<1){
+    const cote=2*tirage(p.id,656+3*i)-1;
+    p.gesture='look';p.expression=enveloppe(regard)*fin;
+    p.look=Math.sign(cote)*(.26+.53*Math.abs(cote))*p.expression;
+  }
+}
 export function lien(p,q){
   if(p.resident||q.resident)return p.ties?.[q.resident]??0;
   // Les petits groupes de passage ont un rendez-vous, sans carnet nominatif.
@@ -85,15 +126,11 @@ export function reagir(p,walkers,t,dt,rain,cars){
   if((p.reactionRue||p.mission)&&attitude(p,t))return;
   if(attention(p,walkers,cars,t,rain)||p.across||p.turn||p.rejoin)return;
   if(attendre(p,t,rain))return;
-  const waiting=p.state==='wait';
-  if(waiting){
-    const cycle=(t-p.waitingSince)/(6.4+2.3*tirage(p.person,646));
-    const watch=cycle%1<.36;
-    p.gesture=watch?'watch':'look';
-    p.expression=enveloppe(watch?(cycle%1)/.36:(cycle%1-.36)/.64);
-    if(!watch)p.look=(Math.floor(cycle)%2?1:-1)*p.expression;
-  }else if(p.state==='shop'){
+  if(p.state==='wait')patienter(p,t);
+  else if(p.state==='shop'){
     p.gesture='look';p.expression=enveloppe((t-p.waitingSince)/p.duration);
-    p.look=p.expression*Math.sin((t-p.waitingSince)*1.13);
+    const age=t-p.waitingSince;
+    const cote=tirage(p.person,658)<.5?-1:1;
+    p.look=cote*p.expression*(.37-.71*smooth(1.43,1.91,age)+.27*smooth(3.21,3.54,age));
   }
 }

@@ -153,21 +153,22 @@ export function repos(a){
     roll:.051*appui*(1-mur)+mur*(a.wallReach??0)+s*(.026*poche-.023*manche)-.022*sac,
     lean:.065*poche+.041*manche-.082*haut-.052*recul-.021*sac+.008*souffle,
     bend:.082*poche+.067*manche-.071*haut-.043*recul+.046*sac,
-    hip:-.012*Math.abs(appui)-.028*mur-.021*poche+.017*sac,
+    hip:-.003*Math.abs(appui)-.028*mur-.021*poche+.017*sac,
     bagY:.107*sac,bagZ:.083*sac
   };
 }
 
 // La main vise une articulation ou une couture. Le moteur résout le coude
 // après le transfert du poids, y compris au moment de tirer sur la manche.
-export function viser(a,s,{rock,lean,w,shoulder,hip},hand){
+export function viser(a,s,{rock,lean,w,shoulder,hip,head},hand){
   const g=a.gesture,k=a.expression??0,u=a.idlePhase??0;
   if(!k||!a.idleHand)return;
   const actif=s===a.idleHand;
   if(!actif&&g!=='sleeve')return;
   const tremble=Math.sin(38*u)*smooth(.23,.36,u)*smooth(.75,.63,u);
   let cible,poids=k;
-  if(g==='cheek')cible=[rock+s*.104,lean+.098,shoulder+.141+.018*tremble];
+  if(g==='cheek')cible=head?head.point(s*.099,.057,-.039+.015*tremble):
+    [rock+s*.104,lean+.098,shoulder+.141+.018*tremble];
   if(g==='sleeve'){
     const tire=smooth(.34,.48,u)*smooth(.77,.64,u);
     const poignet=[rock-a.idleHand*(.052+.072*tire),lean+.292,shoulder-.182+.028*tire];
@@ -182,11 +183,11 @@ export function viser(a,s,{rock,lean,w,shoulder,hip},hand){
   if(g==='pocket')cible=[rock+s*(w+.016+.017*tremble),lean*.32+.093,hip+.018+.013*tremble];
   if(g==='bag'){
     const {bagY,bagZ}=repos(a);
-    cible=[-w-.087,.014+bagY,hip+.056+bagZ];
+    cible=[-w-.104,.014+bagY,hip+.087+bagZ];
   }
   // Le bras qui longe le mur se déplie avant que l'épaule le touche.
   // Un coude replié vers l'extérieur traverserait la maçonnerie.
-  if(g==='wall')cible=[rock+s*w*.87,lean+.124,shoulder-.596];
+  if(g==='wall')cible=[rock+s*w*.87,lean+.124,shoulder-.628];
   if(!cible)return;
   return cible.map((x,i)=>mix(hand[i],x,poids));
 }
