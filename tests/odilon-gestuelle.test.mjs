@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {traveller} from '../docs/odilon-passants.js';
+import {pigments} from '../docs/odilon-phares.js';
+import {materials} from '../docs/odilon-vehicules.js';
+import {section} from '../docs/odilon-voie.js';
+
+const time=Date.UTC(2026,4,22,10)/1000;
+const actor={type:'walk',person:71129,id:9001,kind:'walk',state:'walk',time,
+  angle:0,u:section(322).centre+4,v:322,height:1.76,width:.437,stride:1.41,
+  distance:0,speed:1.27,arm:.226,lean:.06,signature:'cap',outfit:'mid',
+  coat:0x394467,accent:0xbba534};
+const pose=fields=>traveller({...actor,...fields});
+function points({faces,vertices},material){
+  const ids=new Set();
+  for(let i=0;i<faces.length;i+=4)if(faces[i+3]===materials[material])
+    for(let n=0;n<3;n++)ids.add(faces[i+n]*3);
+  return Array.from(ids,i=>[vertices[i],vertices[i+1],vertices[i+2]]);
+}
+const top=(mesh,mat)=>Math.max(...points(mesh,mat).map(p=>p[2]));
+function check(fields){
+  const mesh=pose(fields),colours=pigments({...actor,...fields});
+  assert(mesh.vertices.every(Number.isFinite)&&mesh.normals.every(Number.isFinite));
+  assert(mesh.faces.every((v,i)=>i%4===3?colours[v]?.every(Number.isFinite):3*v<mesh.vertices.length));
+  return mesh;
+}
+
+test('Gestes · le salut se lit au-dessus de la tête, les appuis ne bougent pas',()=>{
+  const neutral=pose();
+  for(const gesture of ['wave','farewell','watch','nod','look','talk','listen','flinch']){
+    const active=check({gesture,expression:1});
+    assert.deepEqual(pose({gesture,expression:0}).vertices,neutral.vertices);
+    assert.notDeepEqual(active.vertices,neutral.vertices);
+    assert.deepEqual(points(active,'rubber'),points(neutral,'rubber'));
+    if(gesture==='wave')assert(top(active,'face')>top(active,'hair')+.04);
+    if(gesture==='watch'||gesture==='nod')assert(top(active,'hair')<top(neutral,'hair')-.07);
+  }
+  assert.deepEqual(pose({gaitOffset:.25}).vertices,pose({distance:actor.stride*.25}).vertices);
+});
+
+test('Attente · changement d’appui et de regard, même à distance constante',()=>{
+  const stop={state:'wait',speed:0};
+  const a=pose(stop),b=pose({...stop,time:time+.67});
+  assert.notDeepEqual(a.vertices,b.vertices);
+  assert.deepEqual(points(a,'rubber'),points(b,'rubber'));
+  const side=look=>points(pose({...stop,look}),'cloth').reduce((sum,p)=>sum+p[0],0);
+  assert(side(-1)<0&&side(1)>0);
+  const chat={...stop,state:'chat',gesture:'talk',expression:1};
+  assert.notDeepEqual(points(pose(chat),'face'),points(pose({...chat,time:time+.6}),'face'));
+  assert.deepEqual(pose(chat).vertices,pose({...chat,distance:11}).vertices);
+  assert(top(pose({...stop,hunch:1}),'hair')<top(a,'hair')-.09);
+});
+
+test('Tenues · le manteau change de coupe, le visage et l’accessoire restent reconnaissables',()=>{
+  for(const signature of ['scarf','hat','cap','bun','pack','satchel']){
+    const mesh=check({signature});
+    assert(points(mesh,'cloth').length>0);
+    assert.deepEqual(mesh.vertices,pose({id:82,signature}).vertices);
+  }
+  const summer=pose({outfit:'summer'}),winter=pose({outfit:'winter'});
+  const hem=mesh=>Math.min(...points(mesh,'coat').map(p=>p[2]));
+  assert(hem(winter)<hem(summer)-.12);
+  assert(points(summer,'face').length>points(winter,'face').length);
+  const colour=(id,outfit)=>pigments({...actor,id,outfit,coat:undefined});
+  const a=colour(14,'summer'),b=colour(65,'winter');
+  for(const mat of ['face','hair','cloth','boots'])assert.deepEqual(a[materials[mat]],b[materials[mat]]);
+  assert.notDeepEqual(a[materials.coat],b[materials.coat]);
+  assert.deepEqual(a[materials.cloth],[187,165,52].map(x=>(x/255)**2));
+});
+
+test('Courses · le porteur à deux mains renonce au parapluie, le chien lève la tête',()=>{
+  const shapes=new Set();
+  for(const cargo of ['frame','crate','parcels','flowers','shopping','bread']){
+    const mesh=check({cargo,umbrella:1});
+    const bulky=['frame','crate','parcels'].includes(cargo);
+    assert.equal(points(mesh,'steel').length===0,bulky);
+    shapes.add(JSON.stringify(points(mesh,'bag')));
+  }
+  assert.equal(shapes.size,6);
+  const dog={kind:'dog',state:'dog',speed:0,dogX:322.82,dogY:-4.6};
+  const tug=check({...dog,gesture:'pull',expression:1});
+  assert(top(tug,'fur')>top(pose(dog),'fur')+.1);
+  assert.notDeepEqual(points(tug,'bag'),points(pose(dog),'bag'));
+});

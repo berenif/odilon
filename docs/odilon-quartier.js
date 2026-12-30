@@ -9,6 +9,8 @@ import {activity,lengths,passing,phaseAt,signalAt,vehicle} from './odilon-trafic
 import {departs} from './odilon-departs.js';
 import {pieton,avancerPietons} from './odilon-trottoir.js';
 import {vehicule,avancerTrafic,passageLibre} from './odilon-file.js';
+import {livraisons} from './odilon-livraisons.js';
+import {calendrier,facades,jourLocal} from './odilon-adresses.js';
 
 const dt=1/8;
 function meteo(sec,report){
@@ -17,10 +19,11 @@ function meteo(sec,report){
   const w=age>=0?1-smooth(20,80,age):0;
   const snow=mix(local.snow,report?.snow??0,w);
   const rain=(1-Math.exp(-.57*mix(local.rate,report?.rate??0,w)))*(1-smooth(.015,.23,snow));
-  return {...activity({...day,rain,snow}),rain};
+  const temperature=mix(local.temperature,report?.temperature??local.temperature,w);
+  return {...activity({...day,rain,snow}),rain,temperature};
 }
 
-function enter(a,t,walkers,cars){
+function enter(a,t,walkers,cars,flow){
   if(a.type){
     const last=cars.at(-1),v=a.v??238;
     const gap=last?last.v-v-(lengths[a.type]+lengths[last.type])*.5:Infinity;
@@ -29,6 +32,7 @@ function enter(a,t,walkers,cars){
     if(gap<car.speed*2)car.speed=Math.min(car.speed,last.speed);
     cars.push(car);
   }else{
+    if(a.person!=null&&walkers.some(p=>p.person===a.person))return false;
     const dogX=a.kind==='dog'?a.x+.82*a.dir:undefined;
     if(walkers.some(p=>p.side===a.side&&(
       Math.abs(p.x-a.x)<1.15||p.kind==='dog'&&Math.abs(p.dogX-a.x)<.68||
@@ -36,6 +40,20 @@ function enter(a,t,walkers,cars){
     )))return false;
     const p=pieton(a);
     p.start=t;
+    p.originX=p.x;
+    // Quelqu'un qui découvre l'averse depuis le porche se retire d'un
+    // demi-pas, sur le côté libre. Les rendez-vous gardent leur heure.
+    if(flow.rain>.37&&a.fromDoor&&a.side===-1&&a.kind==='walk'&&a.group==null&&
+       tirage(p.person,516)<.32){
+      const retrait=a.x-.84*a.dir;
+      if(!walkers.some(q=>q.side===a.side&&
+        (Math.abs(q.x-retrait)<1.02||Math.abs(q.dogX-retrait)<.71||Math.abs(q.exitX-a.x)<.8&&Math.abs(q.x-a.x)<4))){
+        p.x=retrait;p.y=-section(retrait).half-2.03;p.v=0;p.faceX=0;p.faceY=1;
+        p.state='threshold';p.end=t+2.7+tirage(p.id,518)*5.3;
+      }
+    }
+    const ressenti=flow.temperature-3*flow.rain+4*(tirage(p.person,512)-.5);
+    p.outfit=ressenti<9?'winter':ressenti>20?'summer':a.outfit??'mid';
     const patience=tirage(p.person,796);
     p.hesitation=.35+.7*patience+(tirage(p.id,797)<.09?1.64:0);
     walkers.push(p);
@@ -84,24 +102,27 @@ function carrefours(state,t,seed){
   while(side.length&&t-side[0].at>7)side.shift();
 }
 
-function evolve(state,seed,report,agenda){
+function evolve(state,seed,report,agenda,since){
   const t=state.next;
   state.next+=dt;
   const {cars,walkers,pending}=state;
   const minute=Math.floor(t/60);
   if(minute!==state.minute){
     state.minute=minute;
-    state.flow=meteo(minute*60+30,report);
-    pending.push(...agenda(seed,minute));
+    state.flow=meteo(t,report);
+    pending.push(...agenda(seed,minute,since));
+  }else if(t%10===0){
+    state.flow=meteo(t,report);
   }
   for(let i=0;i<pending.length&&pending[i].at<=t;){
     const a=pending[i];
-    if(enter(a,t,walkers,cars)||t-a.at>60)pending.splice(i,1);
+    if(enter(a,t,walkers,cars,state.flow)||t-a.at>60)pending.splice(i,1);
     else i++;
   }
   if(agenda===departs)carrefours(state,t,seed);
   const crossings=negotiate(walkers,cars,t);
   avancerTrafic(cars,crossings,t,dt,state.flow.slow);
+  livraisons(cars,walkers,t,dt,state.flow);
   avancerPietons(walkers,t,dt,state.flow.rain);
   while(cars.length&&cars[0].v>575)cars.shift();
   for(let i=walkers.length-1;i>=0;i--){
@@ -114,7 +135,8 @@ function walker(p,t){
   const {x,y,faceX,faceY}=p;
   const {z,centre,half}=section(x);
   const paving=x>=361&&x<385||x>=455&&x<470||x>=551&&x<566?0:.14;
-  const exit=p.exitX===undefined?1:smooth(0,1.15,Math.abs(p.exitX-x));
+  const exit=p.entering?1-smooth(1.63,2.03,p.offset):
+    p.toDoor||p.exitX===undefined?1:smooth(0,1.15,Math.abs(p.exitX-x));
   const alpha=exit*smooth(0,.63,t-p.start)*(1-smooth(553,556,x));
   return {...p,type:'walk',u:centre-y,v:x,z:z+paving*smooth(-.13,.37,Math.abs(y)-half),
     angle:Math.atan2(-faceY,faceX),distance:p.step,speed:p.v,preferred:p.speed,
@@ -139,7 +161,8 @@ function poses(state){
 
 // Deux bornes du pas, jamais d'extrapolation. Même appui et même
 // clignotant à l'instant demandé, quelle que soit la cadence du dessin.
-const dims=['u','v','z','x','y','step','dogX','dogY','distance','speed','pedal','alpha','time'];
+const dims=['u','v','z','x','y','step','dogX','dogY','distance','speed','pedal','alpha','time',
+  'expression','look','hunch'];
 function interpolate(a,b,k){
   const out={...a};
   if(!b||!k)return out;
@@ -149,8 +172,8 @@ function interpolate(a,b,k){
   return out;
 }
 
-export function quartier(seed,agenda=departs){
-  let state,tick,begin,end,bulletin,upcoming;
+export function quartier(seed,agenda=departs,since){
+  let state,tick,begin,end,bulletin,upcoming,plan;
   function initial(anchor){
     return {anchor,next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],last:new Map()};
   }
@@ -167,23 +190,28 @@ export function quartier(seed,agenda=departs){
       begin=null;
     }
     if(tick!==at||!begin){
-      while(state.next<at)evolve(state,seed,report,agenda);
+      while(state.next<at)evolve(state,seed,report,agenda,since);
       tick=at;
+      if(agenda===departs)plan=calendrier(seed,jourLocal(at));
       begin=poses(state);
-      evolve(state,seed,report,agenda);
+      evolve(state,seed,report,agenda,since);
       end=new Map(poses(state).map(a=>[a.id,a]));
       // Préparer le raccord par petits lots pendant l'observation. Aucun
       // rattrapage de sept minutes sur une seule image en lecture continue.
       if(at>=anchor+120){
         upcoming??=initial(anchor+180);
-        for(let i=0;i<10&&upcoming.next<upcoming.anchor;i++)evolve(upcoming,seed,report,agenda);
+        for(let i=0;i<10&&upcoming.next<upcoming.anchor;i++)evolve(upcoming,seed,report,agenda,since);
       }
     }
     const actors=begin.map(a=>{
       const b=interpolate(a,end.get(a.id),(time-at)*8);
-      if(b.type==='walk')b.umbrella=smooth(.03,.38,weather.rain-.54*tirage(b.person,507));
+      if(b.type==='walk'){
+        const libre=!['frame','crate','parcels'].includes(b.cargo)&&b.kind!=='run'&&
+          !b.abandoned&&b.state!=='threshold';
+        b.umbrella=libre?smooth(.03,.38,weather.rain-.54*tirage(b.person,507)):0;
+      }
       return b;
     });
-    return {actors,signals:signals.map(s=>signalAt(time,s)),time};
+    return {actors,facades:plan?facades(plan,time,actors):[],signals:signals.map(s=>signalAt(time,s)),time};
   };
 }

@@ -112,7 +112,7 @@ test('Rue vivante · les départs varient, sans vague au changement d’heure',(
 test('Rue vivante · visites ordinaires, continuité et dégagement de la chaussée',()=>{
   const rue=quartier(seed);
   const types=new Set(),gestes=new Set();
-  for(const t of [jour,jour+11*3600,jour+3*86400-4*3600]){
+  for(const t of [jour,jour+11*3600,jour+3*86400-4*3600,Date.UTC(2026,4,22,6,39)/1000]){
     let prev=new Map();
     for(let i=0;i<200;i+=dt){
       const {actors}=rue(t+i,sec);

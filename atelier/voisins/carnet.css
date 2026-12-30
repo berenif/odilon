@@ -1,0 +1,45 @@
+@font-face{font-family:Inter;src:url(../../docs/vendor/inter.woff2)}
+:root{color-scheme:light;--papier:#f4f1e8;--encre:#1d302d;--ocre:#9f422c;--trait:#c5c6b7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--encre);background:var(--papier);font:15px Inter,Arial,sans-serif}
+main{width:min(1150px,91vw);margin:auto;padding:clamp(20px,5vh,64px) 0}
+header,footer,.row,.lecture,.parcours,nav{display:flex;align-items:center;gap:16px}
+header,footer,.row{justify-content:space-between}
+header,.row{letter-spacing:.115em;text-transform:uppercase;font-size:12px;font-weight:600}
+header i{flex:auto;border-top:1px solid var(--trait)}
+footer{margin-top:42px;padding-top:20px;border-top:1px solid var(--trait);font-size:12px;color:#5a645b}
+.page{margin-top:40px;display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(35px,6vw,90px)}
+#image{position:relative;background:#242e31;aspect-ratio:10/9;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+#attente{position:absolute;inset:0;margin:0;background:#242e31db;text-align:center;align-content:center;color:white}
+#vue{position:absolute;top:15px;left:15px;border:1px solid #fff9;background:#152420d9;color:white;font-size:12px;padding:8px 11px}
+article{align-self:center;min-width:0}
+nav{gap:28px;margin-bottom:clamp(35px,7vh,85px);border-bottom:1px solid var(--trait)}
+button,select{cursor:pointer;background:transparent;border:0;color:inherit;font:inherit;padding:0;border-radius:0}
+nav button{padding:10px 0 14px;border-bottom:2px solid transparent}
+nav button[aria-pressed=true]{border-color:var(--ocre);color:var(--ocre);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ad523c;outline-offset:3px}
+.row{color:var(--ocre);font-size:11px}
+h1{font:normal clamp(40px,4.7vw,68px)/1.01 Georgia,serif;letter-spacing:-.043em;margin:19px 0 23px;text-wrap:balance}
+#texte{font:normal clamp(18px,1.52vw,22px)/1.48 Georgia,serif;min-height:6em;text-wrap:pretty}
+.parcours{margin-top:38px;gap:9px}
+.parcours select{padding:12px 8px;flex:auto;min-width:0;width:10px;background:var(--papier)}
+.parcours button,.parcours select{height:46px;border:1px solid #999f91}
+.parcours button{width:46px;font-size:24px}
+.parcours button:hover{background:#e2e4d7}
+.lecture{gap:11px;margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+.lecture button{background:var(--encre);color:var(--papier);padding:11px 6px;width:78px}
+.lecture button:hover,#vue:hover{background:#3d5350}
+input{accent-color:var(--ocre);flex:1;min-width:20px;cursor:pointer}
+output{min-width:62px;text-align:right}
+@media(max-width:770px){
+  main{max-width:530px;padding:19px 0}
+  header,.row{font-size:10px;letter-spacing:.068em;gap:6px}
+  .page{grid-template-columns:1fr;gap:19px;margin-top:20px}
+  h1{font-size:37px;margin:12px 0}
+  #texte{margin:0;min-height:0}
+  nav{margin-bottom:16px}
+  .parcours{margin-top:18px}
+  footer{flex-direction:column;align-items:start;gap:6px;margin:25px 0 8px}
+  .lecture{gap:7px}
+}

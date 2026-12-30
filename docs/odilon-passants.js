@@ -2,7 +2,7 @@ import {Volume} from './odilon-volumes.js';
 import {materials} from './odilon-vehicules.js';
 import {hash} from './odilon-vent.js';
 import {tirage} from './odilon-hasard.js';
-import {smooth} from './odilon-stage.js';
+import {mix,smooth} from './odilon-stage.js';
 import {section} from './odilon-voie.js';
 
 const {paint,steel,glass,rubber,headlamp,tail,coat,boots,hair,face,bag,cloth,lining,fur,screen}=materials;
@@ -63,15 +63,15 @@ function trottinette(g){
   g.box(headlamp,0,.387,1.073,.081,.066,.081);
 }
 
-function umbrella(g,side=1){
+function umbrella(g,side=1,hunch=0){
   const x=.129*side,y=.134;
   g.rod(steel,[x,y,1.11],[x,y,2.088],.014);
   const tip=g.point(x,y,2.096);
   const crown=[],hem=[];
   for(let i=0;i<16;i++){
     const a=turn*i/16,c=Math.cos(a),s=Math.sin(a);
-    crown.push(g.point(x+.343*c,y+.343*s,2.008+.035*c));
-    hem.push(g.point(x+.589*c,y+.589*s,1.814+.065*c+.05*(i%2)));
+    crown.push(g.point(x+.343*c,y+.343*s,2.008+.035*c-.06*hunch*s));
+    hem.push(g.point(x+.589*c,y+.589*s,1.814+.065*c+.05*(i%2)-.119*hunch*s));
   }
   for(let i=0;i<16;i++){
     const j=(i+1)%16,colour=i%4<2?cloth:lining;
@@ -151,9 +151,10 @@ function chien(g,a,hand,phase,scale){
   const dx=(section(a.dogX).centre-a.dogY-a.u)/scale,dy=(a.dogX-a.v)/scale;
   const c=Math.cos(a.angle),s=Math.sin(a.angle);
   const x=dx*c-dy*s,y=dy*c+dx*s;
+  const pull=a.gesture==='pull'?(a.expression??1):0;
   const reach=a.state==='dog',swing=reach?0:.133*Math.sin(phase*2);
-  const collar=[x,y+.19,reach?.294:.4];
-  const low=[(x+hand[0])*.5,(y+hand[1])*.5,(hand[2]+collar[2])*.5-.125];
+  const collar=[x,y+.19,(reach?.294:.4)+.04*pull];
+  const low=[(x+hand[0])*.5,(y+hand[1])*.5,(hand[2]+collar[2])*.5-.125*(1-pull)];
   g.rod(bag,hand,low,.013,.013,3);g.rod(bag,low,collar,.013,.013,3);
   for(const u of [-1,1])for(const v of [-1,1]){
     const leg=[x+.069*u,y+.138*v,.303];
@@ -161,30 +162,143 @@ function chien(g,a,hand,phase,scale){
   }
   g.oval(fur,x,y,.317,.123,.27,.12,5);
   g.rod(fur,[x,y-.19,.34],[x+.11*Math.sin(7*(a.time??0)),y-.373,.501],.039,.021,4);
-  const head=reach?.16:.456;
-  g.rod(fur,[x,y+.153,.332],[x,y+.278,head],.104,.094,5);
-  g.oval(fur,x,y+.31,head,.11,.125,.11,5);
-  g.oval(hair,x,y+.421,head-.027,.061,.084,.057,4);
+  const head=mix(reach?.164+.027*Math.sin(6.6*(a.time??0)):.456,.549,pull);
+  const turn=(x<0?1:-1)*pull+(reach?.36*Math.sin(3.9*(a.time??0))*(1-pull):0);
+  g.rod(fur,[x,y+.153,.332],[x+.094*turn,y+.278,head],.104,.094,5);
+  g.oval(fur,x+.094*turn,y+.31,head,.11,.125,.11,5);
+  g.oval(hair,x+.205*turn,y+.421-.124*pull,head-.027,.061,.084,.057,4);
+  g.rod(cloth,[x-.085,collar[1],collar[2]],[x+.085,collar[1],collar[2]],.071,.071,4);
+}
+
+// Une main reste disponible pour la laisse ou le parapluie. Les fleurs
+// s'ouvrent au-dessus du poignet, le cabas pend à ses deux anses.
+function provisions(g,cargo,[x,y,z]){
+  if(cargo==='flowers'){
+    g.rod(bag,[x,y-.068,z-.198],[x+.052,y+.136,z+.282],.023,.113,5);
+    g.rod(lining,[x,y,z],[x+.045,y+.113,z+.241],.032,.142,5);
+    for(let i=-1;i<=1;i++){
+      const tip=[x+.051+.112*i,y+.168-.057*i,z+.386-.074*Math.abs(i)];
+      g.rod(bag,[x+.041,y+.106,z+.201],tip,.021,.036,3);
+      g.oval(fur,...tip,.084,.085,.084,4);
+    }
+  }else if(cargo==='bread'){
+    // Deux baguettes sous le bras, dont une dépasse du sachet de papier.
+    for(const s of [-1,1])g.rod(fur,[x+.046*s,y-.162,z-.215],
+      [x+.072*s,y+.232,z+.479+.056*s],.046,.037,5);
+    g.rod(bag,[x,y-.156,z-.237],[x,y+.077,z+.184],.083,.119,5);
+  }else{
+    for(const d of [-1,1])g.rod(bag,[x,y,z],[x,y+.096*d,z-.139],.013,.013,3);
+    g.box(cloth,x,y,z-.291,.194,.315,.312);
+    g.rod(fur,[x,y,z-.16],[x-.046,y-.166,z+.117],.049,.04,5);
+  }
+}
+
+// Les mains saisissent les côtés au même niveau, même pendant le pas.
+function colis(g,cargo,x,y,z){
+  if(cargo==='frame'){
+    for(const s of [-1,1]){
+      g.box(bag,x+s*.251,y,z+.107,.044,.055,.636);
+      g.box(bag,x,y,z+.107+s*.296,.498,.055,.044);
+    }
+    g.box(lining,x,y,z+.107,.463,.019,.556);
+    g.box(cloth,x,y+.012,z+.107,.358,.012,.437);
+  }else if(cargo==='crate'){
+    g.box(bag,x,y,z,.523,.324,.237);
+    for(const s of [-1,1]){
+      g.box(fur,x,y,z+.089*s,.549,.353,.054);
+      g.box(bag,x+.169*s,y,z+.132,.042,.087,.08);
+    }
+  }else{
+    g.box(bag,x,y,z,.532,.336,.212);
+    g.box(fur,x-.039,y+.014,z+.193,.394,.306,.174);
+    g.box(lining,x-.021,y,z,.05,.342,.216);
+    g.box(cloth,x+.013,y+.014,z+.193,.036,.311,.18);
+  }
+}
+
+// Flexion et écartement sont deux rotations du segment. Lever le bras
+// n'allonge ni l'humérus ni l'avant-bras, même à mi-chemin du salut.
+function joint([x,y,z],length,pitch,spread){
+  const r=length*Math.cos(spread);
+  return [x+length*Math.sin(spread),y+r*Math.sin(pitch),z-r*Math.cos(pitch)];
+}
+
+function accessoire(g,signature,head,body){
+  const {x,y,z,dx,dy}=head,{rock,lean,w,shoulder,hip,flow}=body;
+  switch(signature){
+    case 'bun':
+      g.oval(cloth,x-.079*dx,y-.079*dy,z+.116,.099,.098,.041,5);
+      g.oval(hair,x-.091*dx,y-.091*dy,z+.145,.091,.092,.096,5);
+      break;
+    case 'hat':
+      g.oval(lining,x,y,z+.083,.231,.225,.029,8);
+      g.rod(cloth,[x,y,z+.078],[x,y,z+.191],.137,.11,7);
+      break;
+    case 'cap':
+      g.oval(cloth,x,y,z+.116,.134,.149,.084,6);
+      g.oval(lining,x+.108*dx,y+.108*dy,z+.078,.125,.125,.022,6);
+      break;
+    case 'scarf':
+      g.oval(cloth,rock,lean,shoulder+.056,w*.89,.168,.069,6);
+      g.rod(cloth,[rock+.086,lean-.123,shoulder+.061],
+        [rock+.165+.063*flow,lean-.228,shoulder-.275],.066,.054,4);
+      g.rod(lining,[rock-.106,lean+.098,shoulder+.037],
+        [rock-.062,lean+.177,shoulder-.263],.058,.061,4);
+      break;
+    case 'pack':
+      g.oval(cloth,rock,lean-.17,shoulder-.19,.173,.125,.233,6);
+      g.box(lining,rock,lean-.256,shoulder-.218,.241,.077,.139);
+      for(const s of [-1,1])g.rod(bag,[rock+s*.121,lean,shoulder+.069],
+        [s*.144,lean+.112,shoulder-.308],.03,.024,4);
+      break;
+    case 'satchel':{
+      const side=-w-.021,shift=flow*.074;
+      for(const s of [-1,1])g.rod(bag,[rock+.139,lean+s*.088,shoulder+.029],
+        [side,-.056+s*.126+shift,hip+.041],.028,.026,4);
+      g.box(cloth,side,-.056+shift,hip-.073,.139,.312,.264);
+      g.box(lining,side-.059,-.056+shift,hip-.03,.041,.33,.15);
+      break;
+    }
+  }
 }
 
 // Le gabarit d'un habitué est exprimé à l'échelle de sa taille. Le moteur
 // applique une seule fois le facteur taille/1,76 à tout le maillage.
 function passant(a){
-  const {id,person,kind,state}=a,scale=a.height/1.76,g=new Volume();
-  const run=kind==='run',dog=kind==='dog',groceries=kind==='groceries';
-  const phone=state==='phone',chat=state==='chat';
-  const cover=a.umbrella>.35&&!phone&&!run&&!dog&&state!=='shelter';
-  // Le cabas reste à droite, du côté extérieur quand deux piétons
-  // se croisent. L'autre main peut tenir le parapluie.
-  const handle=groceries?-1:1;
+  const {person,kind,state}=a,scale=a.height/1.76,g=new Volume();
+  const run=kind==='run',dog=kind==='dog',phone=state==='phone';
+  const cargo=a.cargo??(kind==='groceries'&&!a.courier?'shopping':null);
+  const heavy=cargo==='frame'||cargo==='parcels'||cargo==='crate';
+  const cover=a.umbrella>.35&&!phone&&!run&&!dog&&!heavy&&state!=='shelter';
+  const handle=cargo?-1:1;
+  const winter=a.outfit==='winter',summer=a.outfit==='summer';
+  const signature=a.signature??(tirage(person,127)<.167?'cap':
+    !summer&&tirage(person,130)<.215?'scarf':kind==='walk'&&tirage(person,128)<.155?'pack':null);
+  const gesture=a.gesture??(state==='chat'?'talk':null),strength=a.expression??1;
+  const act=name=>gesture===name?strength:0;
+  const watch=act('watch'),flinch=act('flinch'),listen=act('listen');
+  const pull=act('pull'),wave=act('wave')+act('farewell'),talk=act('talk');
+  const hunch=a.hunch??0,look=a.look??0,clock=a.time??0;
+  const tempo=clock*(.91+.18*tirage(person,133))+turn*tirage(person,127);
+  const sniff=dog&&state==='dog'?.79+.21*Math.sin(tempo*1.93):0;
+  const free=cargo||dog||phone?-1:cover?-handle:tirage(person,134)<.75?1:-1;
   const move=smooth(.015,.42,a.speed),stride=a.stride/scale;
-  const phase=a.distance/a.stride+tirage(person,129);
+  const phase=a.distance/a.stride+(a.gaitOffset??0)+tirage(person,129);
   const t=phase*turn,swing=move*Math.cos(t);
-  const rock=move*(.031+.105*a.arm)*Math.sin(t);
+  // Le poids passe d'un pied à l'autre pendant une attente. L'horloge
+  // et la distance ont des rôles distincts, même lors d'un arrêt complet.
+  const rest=(1-move)*Math.sin(tempo*1.14);
+  const rock=move*(.031+.105*a.arm)*Math.sin(t)+.031*rest+
+    .047*look*listen-(cargo&&!heavy?.025:0)-.044*pull;
   const bounce=run?-.068*Math.cos(2*t-2.32):.024*Math.cos(2*t-3.69);
-  const hip=.966+move*(bounce-(run?.073:.028));
-  const lean=a.lean+(phone?.058:0),shoulder=hip+.478-lean*lean;
-  const w=a.width*.5/scale,hem=hip-(run?.023:.048+.248*tirage(id,125));
+  const hip=.966+move*(bounce-(run?.073:.028))-.068*flinch-(heavy?.029:0);
+  const lean=a.lean+(phone?.058:0)+.111*hunch+.059*watch+.066*listen+
+    .052*talk-.081*flinch+.051*pull+.047*sniff-(heavy?.043:0);
+  const shoulder=hip+.478-lean*lean-.032*hunch;
+  const w=a.width*.5/scale+(winter?.024:summer?-.012:0);
+  const hem=hip-(run?.023:summer?.036:winter?.216:.048)-
+    (run||summer?0:.192*tirage(person,125));
+  const loadY=lean+.327,loadZ=hip+.121;
   g.rod(coat,[0,0,hem],[rock,lean,shoulder],w*(run?.72:.91),w*.93,7);
   g.oval(coat,rock,lean,shoulder,w,.149,.092,5);
   for(const s of [-1,1]){
@@ -197,29 +311,52 @@ function passant(a){
     const knee=[x+.44*rock,y-.5*d+bend*h,hip-.5*h+bend*d];
     g.rod(boots,[x+rock,.029*s*swing,hip],knee,w*.416,w*.341,4);
     g.rod(boots,knee,[x,y,z],w*.348,w*.231,4);
-    const raised=cover&&s===handle,load=groceries&&s===1;
-    const leash=dog&&s===1,mobile=phone&&s===1,talk=chat&&s===-1;
+    const raised=cover&&s===handle,load=cargo&&!heavy&&s===1;
+    const leash=dog&&s===1,mobile=phone&&s===1;
     const drive=-a.arm*s*swing*(load||leash?.19:1);
-    const side=rock+s*w;
-    // Deux rotations autour de l'épaule et du coude. Le coude du coureur
-    // reste fléchi à l'aller comme au retour, celui du porteur s'ouvre.
-    const gesture=talk?.45+.34*Math.sin(3.21*(a.time??0)+t):0;
-    const upper=raised||mobile?.29:run?2.36*drive-.37:1.75*drive-.144+gesture;
-    const lower=upper+(run?1.57:mobile?1.88:talk?1.29:leash?.89:.439);
-    const elbow=[side+s*(.033+.21*Math.abs(drive)),
-      lean+.308*Math.sin(upper),shoulder-.308*Math.cos(upper)];
-    const hand=raised?[.129*s,.134,1.126]:
-      [side+s*(load?.08:mobile?-.142:.047-.166*drive),
-       elbow[1]+.284*Math.sin(lower),elbow[2]-.284*Math.cos(lower)];
-    g.rod(coat,[rock+s*w*.87,lean-.037*s*swing,shoulder],elbow,.079,.062,4);
-    g.rod(coat,elbow,hand,.064,.043,4);
-    g.oval(face,...hand,.044,.04,.063,4);
-    if(load){
-      const [x,y,z]=hand;
-      for(const d of [-1,1])g.rod(bag,hand,[x,y+.096*d,z-.139],.013,.013,3);
-      g.box(cloth,x,y,z-.291,.194,.315,.312);
-      g.rod(bag,[x,y,z-.16],[x-.046,y-.166,z+.117],.049,.04,5);
+    const root=[rock+s*w*.87,lean-.037*s*swing,shoulder-(load?.05:0)];
+    let up=run?2.36*drive-.37:1.75*drive-.144;
+    let low=up+(run?1.57:.439+.42*hunch),out=.194+.53*Math.abs(drive),side=-.09;
+    if(leash){
+      up=.072+.79*pull+drive;low=1.135+.134*pull+drive;out=.33;
+    }else if(mobile){
+      up=.32;low=2.21;side=-.84;
+    }else if(load){
+      up+=.135;low+=cargo==='shopping'?0:.786;out=.341;
+    }else if(!heavy&&!raised){
+      // On salue de la main libre. Changer de direction du regard au
+      // milieu du geste ne doit pas faire passer le salut à l'autre main.
+      if(s===free){
+        if(wave){
+          const farewell=act('farewell');
+          up=mix(up,(cover?1.54:2.06)-.49*farewell,wave);low=mix(low,3.07,wave);
+          out=mix(out,.58,wave);side=mix(side,.13+.424*Math.sin(11.2*tempo),wave);
+        }else if(watch){
+          up=mix(up,.58,watch);low=mix(low,1.98,watch);
+          out=mix(out,.088,watch);side=mix(side,-.867,watch);
+        }else if(talk){
+          const beat=Math.sin(tempo*3.47);
+          up=mix(up,.38+.28*beat,talk);low=mix(low,1.82+.46*beat,talk);
+          out=mix(out,.405,talk);side=mix(side,-.423+.37*beat,talk);
+        }
+      }
+      if(flinch){
+        up=mix(up,.95,flinch);low=mix(low,2.77,flinch);
+        out=mix(out,.54,flinch);side=mix(side,-.44,flinch);
+      }
     }
+    const elbow=heavy?[rock+s*.274,lean+.058,shoulder-.289]:
+      raised?[rock+s*.257,lean-.087,shoulder-.274]:joint(root,.308,up,s*out);
+    const hand=heavy?[rock+s*.254,loadY,loadZ]:raised?[.129*s,.134,1.126]:
+      joint(elbow,.284,low,s*side);
+    g.rod(coat,root,elbow,winter?.095:.079,winter?.076:.062,4);
+    g.rod(summer?face:coat,elbow,hand,winter?.076:.064,.043,4);
+    if(state==='wait'&&s===free&&!heavy&&!raised){
+      const wrist=f=>hand.map((q,i)=>mix(q,elbow[i],f));
+      g.rod(steel,wrist(.16),wrist(.29),.056,.058,5);
+    }
+    g.oval(face,...hand,.044,.04,.063,4);
+    if(load)provisions(g,cargo,hand);
     if(leash)chien(g,a,hand,t,scale);
     if(mobile){
       const [x,y,z]=hand;
@@ -227,14 +364,21 @@ function passant(a){
       g.box(screen,x,y-.023,z+.061,.091,.012,.139);
     }
   }
-  const head=shoulder+.173-(phone?.066:0),neck=lean+.034+.042*tirage(person,128);
-  g.oval(face,rock,neck,head,.102,.116,.14,5);
-  g.oval(hair,rock,neck-.036,head+.046,.116,.129,.117,5);
-  if(tirage(person,123)<.236)g.oval(hair,rock,neck-.11,head-.044,.125,.076,.157,5);
-  if(tirage(id,127)<.167)g.oval(cloth,rock,neck,head+.123,.129,.149,.071,5);
-  if(tirage(id,130)<.215)g.oval(cloth,rock,lean,shoulder+.047,w*.83,.147,.065,5);
-  if(kind==='walk'&&tirage(id,128)<.155)g.oval(bag,rock,lean-.171,shoulder-.19,.148,.105,.212,5);
-  if(cover)umbrella(g,handle);
+  if(heavy)colis(g,cargo,rock,loadY,loadZ);
+  // Le regard entraîne le visage avant les épaules. Les cheveux et le
+  // bord de la casquette permettent de lire le mouvement de dos aussi.
+  const yaw=1.02*look+.39*act('look')*Math.sin(tempo*2.35);
+  const dx=Math.sin(yaw),dy=Math.cos(yaw);
+  const bend=(phone?.066:0)+.065*hunch+.083*watch+.085*act('nod')+
+    .062*flinch+.049*pull+.069*sniff+.026*listen+.015*talk*Math.sin(tempo*3.47);
+  const x=rock+.085*dx,y=lean+.034+.042*tirage(person,128)+.74*bend;
+  const z=shoulder+.173-bend;
+  g.oval(face,x+.037*dx,y+.031*dy,z-bend*.38,.102,.116,.14,5);
+  g.oval(hair,x-.036*dx,y-.036*dy,z+.046,.116,.129,.117,5);
+  if(tirage(person,123)<.236&&signature!=='bun')
+    g.oval(hair,x-.11*dx,y-.11*dy,z-.044,.125,.076,.157,5);
+  accessoire(g,signature,{x,y,z,dx,dy},{rock,lean,w,shoulder,hip,flow:swing});
+  if(cover)umbrella(g,handle,hunch);
   return g.finish();
 }
 

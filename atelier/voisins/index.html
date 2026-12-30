@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self'">
+<title>Les voisins · Rue Laffitte</title>
+<link rel="stylesheet" href="carnet.css">
+</head>
+<body>
+<main>
+<header><span>Le balcon d’Odilon</span><i></i><span>Paris IX<sup>e</sup> &nbsp; / &nbsp; Rue Laffitte</span></header>
+<div class="page">
+<section aria-label="Scène">
+<div id="image">
+<canvas width="400" height="360" aria-label="Vue rapprochée de la rue"></canvas>
+<p id="attente" role="status">La rue s’éveille…</p>
+<button id="vue" title="Changer de cadrage">Toute la rue</button>
+</div>
+<div class="lecture">
+<button id="jouer" aria-label="Lecture">Lecture</button>
+<input type="range" min="0" max="40" step=".125" value="0" id="position" aria-label="Instant de la scène">
+<output id="heure"></output>
+<select aria-label="Vitesse" id="vitesse"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+</section>
+<article>
+<nav aria-label="Collection">
+<button id="scenes" aria-pressed="true">Les scènes</button>
+<button id="habitants" aria-pressed="false">Les 20 voisins</button>
+</nav>
+<div class="row"><span id="date"></span><span id="numero"></span></div>
+<h1 id="titre"></h1>
+<p id="texte"></p>
+<div class="parcours">
+<select id="choisir" aria-label="Choisir une observation"></select>
+<button id="avant" aria-label="Observation précédente">←</button>
+<button id="apres" aria-label="Observation suivante">→</button>
+</div>
+</article>
+</div>
+<footer>Étude de la rue Laffitte &nbsp; · &nbsp; Heure de Paris <span>Carnet 71129 &nbsp; · &nbsp; Météo simulée</span></footer>
+</main>
+<script type="module" src="carnet.js"></script>
+</body>
+</html>

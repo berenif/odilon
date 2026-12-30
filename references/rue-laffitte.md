@@ -4,7 +4,9 @@ Regarder en bas à droite, sur le trottoir qui remonte vers Notre-Dame-de-Lorett
 
 Le cadre, les bâtiments et le comportement d’Odilon sont ceux de [dd21c02](https://github.com/berenif/odilon/commit/dd21c0275ebb86eea29cce288c162734c598b563). La touche **P** fige la circulation, y compris les clignotants. Au retour, le balcon rejoint l’heure présente. La réduction des animations conserve elle aussi une vue fixe de la rue.
 
-## Quatre extraits
+## Quatre extraits de la première étude
+
+Les repères et les chiffres ci-dessous décrivent la version [9ac72f5](https://github.com/berenif/odilon/commit/9ac72f50f5cdb81815b112b7e668fb65b49d2582). Les nouveaux horaires, gestes, vitrines et délais de marche peuvent décaler ces passages. [Les voisins](voisins.md) présente la version actuelle et ses observations reproductibles.
 
 Le dossier `dist/rue/` contient les extraits WebP à 20 images par seconde. Ils agrandissent le bas de la même prise de vue, sans Odilon au premier plan. La graine du carnet est **71129**. Les heures indiquées sont celles de Paris en mai 2026, soit UTC + 2. Les trois derniers extraits suivent les départs ordinaires avec la météo simulée.
 
