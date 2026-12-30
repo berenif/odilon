@@ -18,11 +18,21 @@ export function dry(at){
   return w;
 }
 
+export const rushStart=Date.UTC(2026,9,19,17,18),rushSeed=71129;
+
+// Le quartier reconstitue jusqu'à dix minutes de trajets avant le départ.
+// Conserver un seul bulletin pendant la mesure, y compris dans le worker.
+// Un bulletin daté de chaque image obligerait à reconstruire toute la file.
+export function rushStation(at=rushStart-10*60000){
+  const w=dry(at);
+  w.report=report(at,.731,12800,.064,104,1.33,2.1);
+  w.water={at,stone:.574,metal:.79,road:.967};
+  return w;
+}
+
 // Un cycle complet, sans accélérer les passants ni les clignotants.
 // Les horaires et les conditions du soir sont inventés pour la comparaison.
 export function rushHour(seconds){
-  const at=Date.UTC(2026,9,19,17,18)+Math.round(seconds*1000),w=dry(at);
-  w.report=report(at,.731,12800,.064,104,1.33,2.1);
-  w.water={at,stone:.574,metal:.79,road:.967};
-  return {at,link:'Circulation simulée',light:conditions(at,w)};
+  const at=rushStart+Math.round(seconds*1000);
+  return {at,link:'Circulation simulée',light:conditions(at,rushStation(at))};
 }
