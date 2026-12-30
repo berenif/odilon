@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' data: file:; font-src data:; img-src data:">
+  <link rel="icon" href="MARK_SVG">
+  <title>Odilon · Two minutes in the rain</title>
+  <style>
+    @font-face{font-family:Inter;src:url('INTER_TYPE') format('woff2');font-weight:100 900;font-display:swap}
+    :root{color-scheme:dark;font:15px/1.48 Inter,system-ui,sans-serif;background:#10181e;color:#eeece3;--mist:#b4c1c5;--line:#36474e;--green:#bfdece;--gold:#e4c69a;--red:#ff9784}
+    *{box-sizing:border-box}
+    body{margin:0 auto;width:min(1510px,100%);padding:0 clamp(16px,4vw,70px) 25px}
+    header,.brand,.row,.rail,.choice,.top,.readings,.name,.cues{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    header,.row,.top,.readings{justify-content:space-between}
+    header{padding:16px 0;border-bottom:1px solid var(--line);font-size:.875rem}
+    .brand{color:inherit;text-decoration:none;font-weight:600;gap:10px}
+    .top{margin:21px 0 17px}
+    h1,h2{font:400 clamp(2.42rem,4vw,4.1rem)/1.07 Georgia,serif;letter-spacing:-.036em;margin:0}
+    h2{font-size:clamp(1.9rem,3vw,2.7rem)}
+    time{font:400 clamp(1.75rem,2.75vw,2.4rem)/1 Georgia,serif;color:var(--gold)}
+    header>span,p,.muted,small{color:var(--mist)}
+    button,select{font:550 .865rem/1.28 Inter,system-ui,sans-serif;color:var(--green);background:transparent;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+    button:hover,select:hover{background:#21343b}
+    :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    button[aria-pressed=true],#play{background:var(--green);border-color:transparent;color:#10221e}
+    button:disabled{color:var(--mist);cursor:default}
+    .view{width:min(100%,108vh);margin:auto}
+    .view.wide{width:100%}
+    .clips{display:grid;grid-template-columns:1600fr 416fr;gap:11px}
+    video{display:block;width:100%;height:auto;background:#202b34;border-radius:4px}
+    .row{margin-top:12px}
+    .readings{font-size:.87rem;margin-top:12px;color:var(--mist)}
+    .readings b{font-weight:560;color:var(--gold)}
+    .readings span{white-space:nowrap}
+    .rail{margin:16px 0 6px}
+    .track{flex:1;min-width:120px}
+    .track div{display:flex;justify-content:space-between;font-size:.73rem;color:var(--mist)}
+    input{accent-color:var(--green);width:100%;cursor:pointer;margin:0;height:27px}
+    .choice,.cues{gap:6px}
+    .cues{font-size:.87rem;color:var(--mist)}
+    .cues span{min-width:71px}
+    .cues button{color:var(--gold);padding:6px 11px}
+    output,time,.cues,.readings,.chart{font-variant-numeric:tabular-nums}
+    #elapsed{min-width:76px;color:var(--gold);font-size:1.04rem}
+    #play{min-width:80px}
+    .notes,.intro{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+    p{margin:14px 0;max-width:76ch;font-size:.92rem}
+    .notes p{font-size:.85rem}
+    section{margin-top:27px;padding-top:26px;border-top:1px solid var(--line)}
+    .chart{display:grid;grid-template-columns:156px minmax(0,1fr) 83px 126px 136px;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 0}
+    .chartoutput{text-align:right;font-size:.93rem}
+    .name{display:block;font-weight:550}
+    .name small{font-weight:400;display:block;margin-top:2px}
+    .graph{height:52px;position:relative}
+    canvas{display:block;cursor:pointer;background:#132029;width:100%;height:100%;border-radius:3px}
+    .marker{position:absolute;top:0;bottom:0;border-left:2px solid #fff;left:var(--position);pointer-events:none}
+    .miss{color:var(--red)}
+    .notes{border-top:1px solid var(--line)}
+    #warning{color:var(--red)}
+    @media(max-width:1020px){
+      .chart{grid-template-columns:132px minmax(0,1fr) 80px 110px 122px;gap:6px}
+      .chart button{padding:6px}
+      .chart small{font-size:.76rem}
+      .row{gap:8px}
+    }
+    @media(max-width:800px){
+      .chart{grid-template-columns:1fr 1fr 1fr}
+      .name{grid-column:span 2;display:flex;align-items:baseline;gap:6px}
+      .graph{grid-row:2;grid-column:span 3}
+      .chartoutput{grid-column:3;grid-row:1}
+      .peak,.miss{grid-row:3}
+      .peak{grid-column:1/2}
+      .miss{grid-column:2/4}
+      .notes,.intro{display:block}
+      .rail{gap:6px;justify-content:space-between}
+      .rail button,.rail select,.cues button{padding:7px 9px}
+      .track{min-width:100%;order:-1}
+      #play{min-width:62px}
+      #elapsed{min-width:0;font-size:.91rem}
+      .readings{gap:6px 16px}
+      .top{gap:8px;margin:17px 0}
+      header{font-size:.78rem;padding:13px 0}
+    }
+    @media(max-width:620px){
+      .clips{display:contents}
+      .view{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      #a{grid-column:span 2}
+      #b{grid-row:2;width:min(148px,100%);margin-left:auto}
+      .readings{display:block;margin:0;align-self:center}
+      .readings span{display:block;white-space:normal;margin-bottom:12px}
+      .readings b{display:block}
+      .rail button,.rail select{font-size:.81rem;padding:6px 8px}
+      .cues{display:grid;grid-template-columns:repeat(5,1fr);width:100%}
+      .cues span{grid-column:span 5}
+      .cues button{font-size:.83rem;padding:6px}
+      #fit{display:none}
+    }
+    @media(max-width:380px){
+      .rail button,.rail select,.chart button{padding:6px;font-size:.77rem}
+      .rail{gap:4px}
+      #play{min-width:56px}
+      #elapsed{font-size:.81rem}
+      .choice{gap:4px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://berenif.github.io/odilon/"><img src="MARK_SVG" alt="" width="31" height="31"> Le balcon d’Odilon</a>
+    <span>19 October 2026 · Simulated rain · 25 fps</span>
+  </header>
+  <main>
+    <div class="top">
+      <h1>Two minutes in the rain</h1>
+      <div class="choice"><time id="clock">19:18:00</time><small>Paris</small></div>
+    </div>
+    <div class="view" id="view">
+      <div class="clips">
+        <video id="a" muted playsinline preload="auto" width="1600" height="900" aria-label="Wide view at 1,600 by 900"></video>
+        <video id="b" muted playsinline preload="auto" width="390" height="844" aria-label="Portrait view at 390 by 844"></video>
+      </div>
+      <div class="readings">
+        <b id="pose"></b><span id="counts"></span>
+        <span>Near signal <b id="near"></b></span><span>Lorette <b id="far"></b></span>
+        <button id="fit" aria-pressed="false">Fit width</button>
+      </div>
+    </div>
+    <p role="alert" hidden id="warning"></p>
+    <div class="rail">
+      <button id="play">Play</button><output id="elapsed" for="frame">0:00.00</output>
+      <div class="track">
+        <input id="frame" type="range" min="0" max="2999" step="1" value="0" aria-label="Time in the rain study">
+        <div aria-hidden="true"><span>0:00</span><span>0:30</span><span>1:00</span><span>1:30</span><span>2:00</span></div>
+      </div>
+      <div class="choice">
+        <button id="back" aria-label="Previous frame">−1 frame</button>
+        <button id="next" aria-label="Next frame">+1 frame</button>
+      </div>
+      <select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div class="row"><div id="leave" class="cues"><span>Takeoff</span></div><div id="return" class="cues"><span>Return</span></div></div>
+    <section>
+      <div class="row">
+        <h2>Measured during play</h2>
+        <div id="metric" class="choice" role="group" aria-label="Choose a measurement">
+          <button aria-pressed="true">Frame interval</button><button aria-pressed="false">Street age</button>
+        </div>
+      </div>
+      <div class="intro">
+        <p>Both films show the same high-detail render at 25 frames per second. The four charts show separate real-time runs in Auto and Ultra. The white line follows the films. Each number shows the highest value in that second.</p>
+        <p id="method"></p>
+      </div>
+      <div id="charts"></div>
+      <div class="notes">
+        <p>Choose a peak to see the reference pose at the longest delay. Coral dots mark raised wings that the real-time renderer missed. Use the coral button to step through them. Shaded bands mark each departure and return.</p>
+        <p><span id="machine"></span> The portrait tests used browser emulation. The traces measure drawing times. Display hardware and video playback can introduce additional pauses.</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    /* TRANSPORT */
+    const sources=VIDEO_SOURCES;
+    const {records,traces,browser,software}=RAIN_DATA;
+    const get=id=>document.getElementById(id);
+    const light={rouge:'Red',vert:'Green',orange:'Amber'};
+    const poses={appui:'On the sill',depart:'Taking off',retour:'Returning',absent:'Away'};
+    const two=n=>String(n).padStart(2,'0');
+    const stamp=t=>Math.floor(t/60)+':'+two(t%60);
+    const milliseconds=t=>Math.round(t)+' ms';
+    const position=ms=>Math.round(ms/40);
+    const graphs=[];
+    let metric=1;
+    function display(i){
+      const {signals,poses:[a,b],cars,walking,riding}=records[i],s=Math.floor(i/25);
+      get('clock').textContent='19:'+stamp(18*60+s);
+      get('pose').textContent=a===b?poses[a]:poses[a]+' · '+poses[b];
+      get('counts').textContent=cars+' vehicles · '+walking+' walking · '+riding+' riding';
+      get('near').textContent=light[signals[0]];
+      get('far').textContent=light[signals[1]];
+      get('elapsed').textContent=stamp(s)+'.'+two(4*(i%25));
+      get('frame').setAttribute('aria-valuetext',get('elapsed').textContent);
+      get('charts').style.setProperty('--position',(100*i/2999)+'%');
+      for(const row of graphs)row.number.textContent=row.seconds[s]==null?'—':milliseconds(row.seconds[s]);
+    }
+    const player=pairedPlayer({first:0,count:3000,step:25,display,
+      error:'This browser could not play both H.264 films together. The original silent MP4 files are in the controls archive.'});
+    const seek=i=>{
+      player.seek(i);
+      if(get('a').getBoundingClientRect().top<0)get('view').scrollIntoView({block:'start'});
+    };
+    for(let n=0;n<5;n++)for(const [id,t] of [['leave',4],['return',12]]){
+      const cue=n*24+t;
+      const b=document.createElement('button');
+      b.textContent=stamp(cue);
+      b.onclick=()=>player.seek(cue*25);
+      get(id).append(b);
+    }
+    get('fit').onclick=()=>get('fit').setAttribute('aria-pressed',String(get('view').classList.toggle('wide')));
+    get('machine').textContent='Chromium '+browser+(software?' with SwiftShader software graphics.':'.');
+    for(const run of traces){
+      const el=document.createElement('div'),auto=run.mode==='auto',wide=run.width===1600;
+      el.className='chart';
+      el.innerHTML='<div class="name"><span></span><small></small></div><div class="graph"><canvas width="1200" height="80" aria-hidden="true"></canvas><div class="marker"></div></div><output class="chartoutput"></output><button class="peak"></button><button class="miss"></button>';
+      const name=(auto?'Auto':'Ultra')+' · '+(wide?'Wide':'Portrait');
+      const color=auto?'#bfdece':'#e4c69a';
+      el.querySelector('span').textContent=name;
+      el.querySelector('span').style.color=color;
+      el.querySelector('small').textContent=(wide?'1,600 × 900':'390 × 844')+' · '+run.fps.toFixed(1)+' fps';
+      const miss=el.querySelector('.miss');
+      miss.textContent=run.missedAt.length+' / '+run.expected+' missed';
+      miss.disabled=!run.missedAt.length;
+      miss.setAttribute('aria-label',name+' · next missed high-wing pose, '+miss.textContent);
+      miss.onclick=()=>seek(position(run.missedAt.find(t=>position(t)>player.frame)??run.missedAt[0]));
+      const canvas=el.querySelector('canvas');
+      canvas.onclick=e=>seek(Math.round(2999*e.offsetX/canvas.clientWidth));
+      get('charts').append(el);
+      graphs.push({run,canvas,name,color,number:el.querySelector('output'),button:el.querySelector('.peak')});
+    }
+    function draw(which){
+      metric=which;
+      const limit=Math.max(1,...traces.flatMap(run=>run.rows.map(row=>row[metric])));
+      const maximum=Math.ceil(limit/100)*100;
+      const explanation=metric===1?'Frame interval measures the time between the starts of two draws.':'Street age measures how far traffic trails the clock when a frame is drawn.';
+      get('method').textContent=explanation+' Lower is better. The charts share a 0 to '+maximum+' ms scale. Each bar keeps the largest value in a tenth of a second. A dash means no draw began that second.';
+      for(const chart of graphs){
+        const {run,button,canvas,color,name}=chart;
+        const c=canvas.getContext('2d');
+        c.clearRect(0,0,1200,80);
+        c.fillStyle='#283b48';
+        for(let t=0;t<120;t+=24)for(const d of [4,12])c.fillRect(10*(t+d),0,28,80);
+        const peaks=new Float32Array(1200);
+        chart.seconds=[];
+        let high=0,at=0;
+        for(const row of run.rows){
+          const x=Math.min(1199,Math.floor(row[0]/100)),s=Math.floor(x/10),v=row[metric];
+          peaks[x]=Math.max(peaks[x],v);
+          chart.seconds[s]=Math.max(chart.seconds[s]??0,v);
+          if(v>high){high=v;at=row[0]}
+        }
+        c.fillStyle=color;
+        peaks.forEach((v,i)=>{if(v)c.fillRect(i,80,1,-Math.max(1,72*v/maximum))});
+        c.fillStyle='#ff9784';
+        for(const t of run.missedAt){c.beginPath();c.arc(t/100,6,4,0,Math.PI*2);c.fill()}
+        button.textContent='Peak '+milliseconds(high);
+        button.setAttribute('aria-label',name+' · jump to '+button.textContent.toLowerCase());
+        button.onclick=()=>seek(position(at));
+      }
+      for(const [i,b] of Array.from(get('metric').children).entries())b.setAttribute('aria-pressed',String(i+1===metric));
+      display(player.frame);
+    }
+    get('metric').firstElementChild.onclick=()=>draw(1);
+    get('metric').lastElementChild.onclick=()=>draw(2);
+    draw(1);
+    player.load(sources,[0,1]);
+  </script>
+<!--OFL_LICENSE-->
+</body></html>

@@ -34,9 +34,22 @@ Dans **Comparer les trois vues à la main**, le bouton **Marquer cet instant** f
 
 Ces liens sont destinés à une personne. Les [conditions de Skyline](https://www.skylinewebcams.com/en/terms-of-use.html) réservent l’extraction automatisée à une autorisation écrite. Vérifier les conditions du fournisseur d’origine avant tout recours à une autre caméra. Aucun lecteur, flux, cliché de webcam ou outil de capture de ces pages ne fait partie du balcon ou des essais.
 
+## Horloge solaire des deux journées
+
+Le [tableau 2026 de l’IMCCE, Observatoire de Paris](https://promenade.imcce.fr/fr/pages6/852.html) exprime le passage au méridien au dixième de minute et le crépuscule civil à la minute, en temps universel. Le contrôle utilise le centre du Soleil à −6° pour les deux limites du crépuscule civil. Le balcon définit le lever et le coucher par la hauteur −0,833° du centre, avec le bord supérieur et une réfraction usuelle. Les [conventions de lever et de coucher](https://promenade.imcce.fr/fr/pages3/367.html) changent légèrement les horaires. La durée du jour est confrontée aux tables de Time and Date pour Paris en [juin](https://www.timeanddate.com/sun/france/paris?month=06) et [décembre](https://www.timeanddate.com/sun/france/paris?month=12).
+
+| Jour de 2026 | Midi solaire du balcon, heure de Paris | Écart au passage publié | Hauteur calculée | Écart de durée du jour |
+|---|---|---|---|---|
+| 21 juin | 13 h 52 min 29 s | −1,4 s | 64,57° | +15,5 s |
+| 21 décembre | 12 h 48 min 44 s | +1,6 s | 17,69° | −9,3 s |
+
+Les quatre limites de crépuscule civil sont à moins d’une minute des horaires tabulés. Les écarts indiquent l’accord entre calcul et tables arrondies. La brume, la couverture nuageuse, le rayonnement et l’allumage réel des monuments demandent des observations distinctes.
+
 ## Bulletin actuel et rayonnement passé
 
 Le carnet interroge Open-Meteo uniquement à la demande. **Lire le bulletin du toit** utilise la même station, les mêmes contrôles de date et d’unités et la même adresse fixe que le jeu. Une réponse manquante ou trop ancienne ne produit aucun relevé en direct. La page du jeu conserve son mécanisme de transition entre bulletin récent, dernière estimation disponible et simulation locale.
+
+Le 30 décembre 2026 à 10 h à Paris (09 h UTC), [Météo-France à Paris-Montsouris, via MeteObs](https://meteobs.fr/station.php?id=75114001), indiquait 9,4 °C, 95 % d’humidité et 0,2 mm de pluie sur l’heure écoulée. Sans bulletin ni cache, la simulation locale donnait au même instant 5,2 °C, 76,8 % et 0,4 mm. La pluie simulée est intégrée par pas de dix secondes sur l’heure précédente. Cette station distante de 5,5 km permet d’illustrer les limites du mode hors ligne. Elle ne permet pas de vérifier la réception du bulletin du toit ni le rayonnement.
 
 **Comparer les archives** interroge les [prévisions passées](https://open-meteo.com/en/docs/historical-forecast-api) et le [produit satellitaire DWD SIS v4 issu de MTG](https://open-meteo.com/en/docs/satellite-radiation-api) aux coordonnées 48,870943° N et 2,336815° E. D’après Open-Meteo, la maille DWD est d’environ 2,5 km, avec un pas de dix minutes et environ vingt minutes de retard. Cette comparaison porte sur avril 2026 et ne pilote jamais l’exposition en cours.
 
@@ -54,19 +67,42 @@ Après `npm ci` et `npx playwright install chromium`, lancer les essais de charg
 | `npm run test:heures -- --film` | Avec FFmpeg, une image par minute de Paris dans `dist/controle/solstices/`. Ajouter `--bureau` ou `--mobile` pour une taille, `--juin` ou `--decembre` pour une date. |
 | `npm run test:continuite` | Échantillons du même capteur toutes les 30 s autour du lever et du coucher, côté éclairé, pierre du dôme, zones masquées, humidité après une averse. |
 | `npm run test:traversees` | 3 000 images du rectangle de rue, feux et variations de luminosité à 25 i/s. Ajouter `-- --film` pour enregistrer le détail du capteur avec FFmpeg. |
-| `npm run test:nuages` | Même nuage sur les toits, la pierre et le plumage dans les deux moteurs. |
+| `npm run test:reflets` | 3 000 paires d’images du seul film d’eau. Les deux modes suivent la même rue pendant cinq départs et cinq retours, sans compression vidéo. |
+| `npm run test:nuages` | Même nuage sur les toits, la pierre et le plumage dans les deux moteurs. Profils de pénombre et huit détails sans perte. |
 | `npm run test:gestes` | Perché, en marche, en saut, en vol et absent. Ajouter `-- --canvas` pour le secours ou `-- --film` pour un tirage silencieux à 25 i/s avec FFmpeg. |
+| `npm run test:gestes -- --pointe` | Deux minutes de pluie en plan fixe dans chaque format, avec les cinq départs et les cinq retours de l’essai de charge. Ajouter `--bureau` ou `--mobile` pour une seule taille. |
 | `npm run test:qualite -- --vues` | Choix, tampons, conservation du carnet, perte et retour de WebGL, ouverture sans accélération. |
 | `npm run test:controle` | Liens manuels, gestion des erreurs, reprise et export du carnet d’essais. |
 | `npm run test:charge -- --bascule` | Même instant du départ avant et après chaque changement de mode et de moteur. |
+| `npm run test:charge -- --reprises` | Cinq changements vers Ultra au départ, pertes et retours du contexte WebGL, puis cinq passages en Auto pendant le vol de retour. Deux minutes par format, séparées des mesures de cadence de chaque mode. |
 | `npm run test:charge` | Quatre passages de deux minutes dans Chromium. Sur Linux, la somme des mémoires proportionnelles des processus du navigateur est échantillonnée toutes les 2,5 s. |
 | `npm run test:browser -- --chromium --observe` | Commandes tactiles, son, raccourcis et deux minutes d’observation autonome, suivies de visites à différentes dates. |
 | `npm run test:lumiere -- --quick --vues` | Bulletin simulé, coupure, rétablissement, météo locale, deux changements d’heure et études en continu. |
 
 Les 96 prises horaires gardent une température de 14 °C, une humidité de 59 %, 22 % de nuages dont 11 % bas, une visibilité de 28,5 km, un vent de 3,1 m/s, des surfaces sèches et la même pose. La position solaire, les flux calculés pour cette atmosphère et les horaires civils suivent chaque date. La circulation est observée à la seconde 51. Les quatre témoins de jour, sous les nuages, au crépuscule pluvieux et de nuit sont à part.
 
+Le test des nuages compare séparément deux instants du vent simulé à position solaire constante. Le 21 juin à 8 h 36, la lumière directe atteint l’appui de la fenêtre et le toit en zinc. À midi solaire elle éclaire le pilier de droite, tandis que l’oiseau reçoit la lumière réfléchie. Sur chaque profil vertical, les six premières et les six dernières lignes servent de références. Le contraste rapporte l’écart entre les deux moyennes à la plus grande. La largeur de transition mesure la distance entre 10 % et 90 % de cet écart, en pixels de l’image finale. Elle comprend l’inclinaison du bord. Comparer les deux états du même endroit. Les valeurs et les coordonnées se trouvent dans `dist/lumiere/controle-nuages.json`.
+
+Dans les deux formats, `test:heures` reprend aussi les quatre témoins à la même seconde en Auto et Ultra. Sur un écran de densité 1, le PNG en Auto doit retrouver exactement le PNG Ultra dès le départ et après récupération. Entre les deux, le test donne au contrôleur 13 puis 6 intervalles de 50 ms, avec 42 ms de dessin dont 14 pour l’oiseau. Les fichiers `niveaux/fond-*` et `niveaux/plumage-*` montrent les deux étapes. La reprise utilise 210 intervalles à 60 Hz. Ces durées sont imposées pour isoler les détails qui changent. Les mesures de cadence réelles sont dans `charge/`.
+
+Le fichier `niveaux.json` donne le nombre de pixels différents, l’écart maximal sur un canal (0 à 255) et le rectangle qui les contient. Ses deux dernières coordonnées sont les premières colonnes et lignes exclues. Dans l’album, la troisième vignette multiplie l’écart maximal de chaque pixel par 16 pour aider à le repérer. Les deux autres vignettes gardent les couleurs du rendu, sans perte.
+
 Les films des solstices reprennent les mêmes conditions à raison d’une minute par image. Chaque séquence dure 57,6 secondes à 25 images par seconde. Le fichier JSON associé conserve les mesures des 1 440 vues et l’empreinte SHA-256 du PNG avant compression à chaque heure entière. La pose d’Odilon et la seconde de la rue restent fixes pour distinguer l’évolution de la lumière. La densité des déplacements suit l’horaire.
 
-Après les prises horaires, les gestes, la continuité et les deux essais de charge, `npm run bilan` assemble les vues et les mesures dans `dist/controle/Review.html`. Ce document permet de parcourir les 96 vues horaires en dehors du jeu. Une fois les deux films de mouvement produits, `npm run bilan -- --films` intègre aussi l’envol et le détail de la rue. Les essais placent les mesures sous `dist/controle/` ou `dist/lumiere/`.
+Le relevé `rooms` compte les circuits intérieurs dont l’intensité simulée dépasse 0,1 à cet instant. `homeCircuits` dénombre les 669 identifiants distincts inscrits dans la carte de la ville, hors fond diffus. Les deux tailles mesurent le panorama entier. Une lampe peut éclairer plusieurs carreaux et les petites fenêtres peuvent sortir du recadrage.
+
+Après les prises horaires, les gestes, la continuité, les nuages et les essais de charge et de reprise, `npm run bilan` assemble les vues et les mesures dans `dist/controle/Review.html`. Ce document permet de parcourir les 96 vues horaires en dehors du jeu. Une fois les deux films de mouvement produits, `npm run bilan -- --films` intègre aussi l’envol et le détail de la rue. Le graphique `FrameTimes.svg` indique les ralentissements et les passages hauts des ailes manqués. Vérifier l’album avec `npm run test:bilan` et ajouter `-- --films` pour tester la lecture. Les essais placent les mesures sous `dist/controle/` ou `dist/lumiere/`.
+
+Après les 96 vues, la continuité et les quatre films des solstices, lancer `npm run bilan:solstices`. La comparaison vérifie les dates des 5 760 images et l’identité des 96 prises horaires avant compression. `Solstices.html` contient les quatre vidéos. `Compare.html` lit les MP4 du dossier voisin `solstices/`. Dans les deux cas, mettre en pause pour recaler exactement les deux lecteurs à la même minute. La touche Maj avec une flèche horizontale déplace le curseur d’une heure hors des champs de saisie. `npm run test:bilan -- --solstices` vérifie les deux versions de cette comparaison dans Chromium.
+
+Les films `Pluie-1600x900.mp4` et `Pluie-390x844.mp4` donnent les deux minutes de référence en Ultra à 25 images par seconde. Chaque tirage suit le même exercice que `test:charge`. Sa durée de calcul dépend de la machine. Pour mesurer les ralentissements, utiliser les fichiers de charge horodatés. Exécuter les tirages vidéo séparément des mesures de performance.
+
+L’album vérifie les changements de feux dans les quatre mesures de charge et écrit `Signals.json`. Le délai de chaque feu est mesuré depuis sa commutation prévue jusqu’au premier dessin de son nouvel état. Une fois les deux films de pluie calculés, `npm run bilan -- --films --pointe` vérifie également les feux, les instants de la rue et les effectifs des véhicules, passants et deux-roues des 3 000 paires d’images.
+
+Cette dernière commande crée aussi `Rain.html` autonome et `Flight.html` à ouvrir à côté des deux films `Pluie-*.mp4`. Les deux vues présentent les poses détaillées à 25 images/s. Les graphiques proviennent des quatre mesures en temps réel. Choisir un pic pour retrouver sa pose de référence ou parcourir les battements manqués. Les flèches déplacent la lecture d’une image, Maj et une flèche d’une seconde. Pour vérifier les deux pages, lancer `npm run test:bilan -- --pointe`. Si les pages légères sont servies en HTTP, le serveur doit prendre en charge les requêtes de plage pour que les films puissent se recaler à la demande.
+
+Dans `Reflets.json`, la contribution du film d’eau est lue sur fond noir juste avant la superposition des véhicules et des halos. Les statistiques portent sur les 256 × 352 pixels du rectangle de rue. `step` mesure la plus grande variation de luminance moyenne, `mae` le plus grand écart absolu moyen entre deux images consécutives, et `hot` le nombre maximal de pixels dont les écarts additionnés des trois canaux dépassent 96. `between` compare les deux réglages au même instant. Pendant 2,8 s à chaque départ et retour, le test donne au contrôleur 36 ms de travail par intervalle de 40 ms, puis 11 ms par intervalle de 20 ms. Les retards réels de la machine sont mesurés à part.
+
+Le relevé `headlights` de `npm run test:rue` suit les phares de la voiture qui traverse de droite à gauche entre 33,12 et 33,68 secondes. Le disque de mesure de huit pixels de rayon accompagne l’avant de la voiture. On y additionne, sur le calque de rue, les excédents de luminance au-delà de 95 sur 255. Le test vérifie l’absence d’extinction brève et les écarts d’une image à la suivante. L’angle de vue laisse les phares en partie derrière la carrosserie.
 
 Un navigateur qui interdit `file:` peut exécuter `test:browser` et `test:lumiere` avec l’option supplémentaire `--https`. Celle-ci sert les mêmes octets autonomes depuis une origine de test isolée. `ODILON_SITE` accepte le répertoire extrait d’une publication, avec barre oblique finale. La taille téléphone dans Chromium est une émulation. Il reste nécessaire d’observer la fluidité et la mémoire sur un appareil physique.

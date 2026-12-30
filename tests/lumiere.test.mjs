@@ -79,6 +79,26 @@ test('Les horodatages du carnet et le dortoir traversent minuit et les décalage
   }
 });
 
+test('À Paris, les deux journées suivent les éphémérides publiées pour 2026',()=>{
+  // IMCCE, table de Paris en TU, passage en dixièmes de minute, crépuscule
+  // civil à la minute. Durée du jour selon Time and Date. Voir les liens
+  // et les conventions dans references/controle.md.
+  for(const [d,month,noon,high,am,pm,length] of [
+    [summer,5,11*60+52.5,64.6,3*60+4,20*60+40,16*3600+10*60+50],
+    [winter,11,11*60+48.7,17.7,7*60+4,16*60+33,8*3600+14*60+50]
+  ]){
+    const start=Date.UTC(2026,month,21);
+    close((d.noon-start)/min,noon,.1);
+    close(sun(d.noon).altitude,high,.05);
+    close((d.sunset-d.sunrise)/1000,length,30);
+    for(const [m,direction] of [[am,1],[pm,-1]]){
+      // Centre du Soleil à -6°. Encadrer la minute donnée pour Paris.
+      assert((sun(start+(m-1)*min).altitude+6)*direction<0);
+      assert((sun(start+(m+1)*min).altitude+6)*direction>0);
+    }
+  }
+});
+
 test('Solstices, ombres de 1 m et éclairement indirect à midi',()=>{
   for(const [d,altitude,m] of [[summer,64.57,.475],[winter,17.69,3.135]]){
     const l=sunny(d.noon);

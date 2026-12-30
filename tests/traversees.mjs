@@ -78,7 +78,7 @@ try{
         image:movie?ctx.canvas.toDataURL('image/png').split(',')[1]:null};
     };
   },movie);
-  const clip=movie&&film(new URL('Laffitte'+(count===3000?'':'-court')+'.mp4',out));
+  const clip=movie&&film(new URL('Laffitte'+(count===3000?'':'-court')+'.mp4',out),count);
   try{
     for(let i=0;i<count;i++){
       const {image,...sample}=await page.evaluate(i=>window.photo(i),i);

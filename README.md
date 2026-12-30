@@ -185,11 +185,14 @@ npm run test:gestes -- --canvas
 npm run test:heures
 npm run test:continuite
 npm run test:traversees
+npm run test:reflets
 npm run test:controle
 npm run test:charge -- --bascule
 npm run test:charge
 npm run epreuve:lumiere
 ```
+
+Après ces vérifications, `npm run bilan` assemble les vues, le graphique des temps de dessin et les mesures dans `dist/controle/Review.html`. Les [tirages facultatifs avec FFmpeg](references/controle.md#refaire-les-prises-sans-service-extérieur) ajoutent les films de la rue et de l’envol, deux minutes de pluie en plan fixe dans chaque format et les deux solstices. `npm run bilan:solstices` vérifie les prises de chaque heure et crée `dist/controle/Solstices.html` pour comparer deux films à la même minute de Paris.
 
 Sur un poste Linux sans les bibliothèques nécessaires aux navigateurs, utiliser `npx playwright install --with-deps chromium firefox webkit` pour l’installation.
 

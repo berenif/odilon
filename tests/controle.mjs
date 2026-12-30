@@ -99,9 +99,12 @@ try{
     assert.match(msg,/Secours Canvas 2D et retour de WebGL observés/,msg);
     const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#results button').click()]);
     const result=JSON.parse(await readFile(await download.path(),'utf8'));
-    assert(result.events.some(e=>e.quality.fallback));
-    assert(result.summary.takeoffs&&result.summary.returns);
-    assert.equal(result.events.at(-1).quality.mode,'auto');
+    const phases=result.events.map(e=>[e.quality.mode,e.quality.fallback]);
+    assert.deepEqual(phases,[['ultra',false],['ultra',true],['ultra',false],['auto',false]]);
+    assert.equal(result.summary.takeoffs,1);
+    assert.equal(result.summary.returns,1);
+    assert(result.samples.every(k=>k.street>=0&&k.lag>=0));
+    await download.saveAs(fileURLToPath(new URL(tag+'-reprise.json',out)));
     assert.equal(await p.evaluate(k=>localStorage.getItem(k),worldKey),'intact');
     assert.equal(weather.length,5);
     assert.deepEqual(errors,[]);

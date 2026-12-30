@@ -7,8 +7,10 @@ import {chromium} from 'playwright';
 import {bulletinAt} from './bulletins.mjs';
 import {sun} from '../docs/odilon-soleil.js';
 
-const root=new URL('../docs/',import.meta.url),base='https://lumiere.invalid/';
+const root=new URL(process.env.ODILON_SITE??'docs/',new URL('../',import.meta.url)),base='https://lumiere.invalid/';
 const out=new URL('../dist/lumiere/',import.meta.url);
+const proofs=new URL('../dist/controle/continuite/',import.meta.url);
+await mkdir(proofs,{recursive:true});
 const browser=await chromium.launch();
 const result=[];
 const morning=Date.UTC(2026,5,21,6,36);
@@ -60,6 +62,39 @@ try{
         for(let i=0;i<data.length;i+=4)ySum+=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];
         return ySum/(w*h);
       }
+      function crop(x,y){
+        const view=document.createElement('canvas');
+        view.width=320;view.height=140;
+        view.getContext('2d').drawImage(c,x,y,320,140,0,0,320,140);
+        return view.toDataURL('image/png').split(',')[1];
+      }
+      function wall(){
+        const zone=[636,395,63,62],mean=luminance(...zone);
+        const {data}=scene.ctx.getImageData(...zone);
+        let variance=0,clipped=0;
+        for(let i=0;i<data.length;i+=4){
+          const value=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];
+          variance+=(value-mean)**2;
+          if(value>251)clipped++;
+        }
+        return {zone,moyenne:mean,ecart:Math.sqrt(4*variance/data.length),clipped};
+      }
+      // Profils verticaux de la vue 1600 × 900. On mesure le contraste
+      // relatif et la distance en pixels entre 10 et 90 % de chaque front.
+      // Les six premières et six dernières lignes donnent les deux plateaux.
+      function edge(x,y,w,h){
+        const values=Array.from({length:h},(_,i)=>luminance(x,y+i,w,1));
+        const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+        const lo=avg(values.slice(0,6)),hi=avg(values.slice(-6));
+        const norm=values.map(v=>(v-lo)/(hi-lo));
+        function cross(target){
+          const i=norm.findIndex((v,i)=>i>=6&&v>=target);
+          if(i<0||norm[i-1]>=target)throw Error('Profil sans transition');
+          return i-1+(target-norm[i-1])/(norm[i]-norm[i-1]);
+        }
+        const start=cross(.1),end=cross(.9);
+        return {zone:[x,y,w,h],contraste:Math.abs(hi-lo)/Math.max(lo,hi),largeur:end-start,profil:values};
+      }
       async function sample(k,time){
         const now=at(reports[k]),station=new Weather(now);
         station.report=readWeather(reports[k],now);
@@ -70,7 +105,11 @@ try{
         if(city.status.error)throw Error(city.status.error);
         frame();
         const {body}=scene.pose;
-        return {toits:luminance(751,307,535,223),appui:luminance(660,870,211,23),
+        const bords=k===0?{pierre:edge(286,873,15,21),zinc:edge(777,787,15,30)}:
+          {pilier:edge(1388,686,24,23),mur:wall()};
+        const tirages=scene.crow.renderer==='WebGL2'?(k===0?
+          {pierre:crop(242,760),zinc:crop(600,749)}:{pilier:crop(1200,644),mur:crop(499,369)}):{};
+        return {bords,tirages,toits:luminance(751,307,535,223),appui:luminance(660,870,211,23),
           plumes:luminance(Math.round(body.x)-16,Math.round(body.y)-13,32,26),
           rayon:scene.foreground.direct,reflexion:scene.foreground.bounce};
       }
@@ -95,7 +134,24 @@ try{
       city.stop();
       return {moteur:scene.crow.renderer,matin:{ombre,clair},midi:{clair:midi,ombre:nuage},pause,vent,reduit};
     },[bulletinAt(morning,data),bulletinAt(noon,data)]);
-    console.log(JSON.stringify(stats));
+    for(const period of [stats.matin,stats.midi]){
+      for(const state of ['ombre','clair']){
+        const frame=period[state];
+        for(const [zone,image] of Object.entries(frame.tirages)){
+          await writeFile(new URL('nuage-'+zone+'-'+state+'.png',proofs),Buffer.from(image,'base64'));
+        }
+        delete frame.tirages;
+      }
+      for(const [zone,lit] of Object.entries(period.clair.bords)){
+        const dim=period.ombre.bords[zone];
+        if(zone==='mur'){
+          assert([lit,dim].every(s=>!s.clipped&&s.ecart>2));
+          continue;
+        }
+        console.log(stats.moteur,zone,lit.largeur.toFixed(2),'→',dim.largeur.toFixed(2),'px');
+        assert(dim.contraste<lit.contraste&&dim.largeur>lit.largeur,zone);
+      }
+    }
     assert.equal(stats.moteur,canvas?'Canvas 2D':'WebGL2');
     assert(stats.matin.clair.rayon>.99&&stats.midi.clair.rayon===0);
     assert(stats.midi.clair.reflexion>2*stats.midi.ombre.reflexion);

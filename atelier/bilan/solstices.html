@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' data: file:; font-src data:; img-src data:">
+  <link rel="icon" href="MARK_SVG">
+  <title>Odilon · Two days on Rue Laffitte</title>
+  <style>
+    @font-face{font-family:Inter;src:url('INTER_TYPE') format('woff2');font-weight:100 900;font-display:swap}
+    :root{color-scheme:dark;font:15px/1.5 Inter,system-ui,sans-serif;background:#10181e;color:#eeece3;--mist:#b4c1c5;--border:#36474e;--green:#bfdece;--gold:#e4c69a;--blue:#a6cfee}
+    *{box-sizing:border-box}
+    body{margin:0 auto;width:min(1560px,100%);padding:0 clamp(16px,4vw,70px) 25px}
+    header,.brand,.tabs,.rail,.row,.jump,.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    header,.head,.row{justify-content:space-between}
+    header{padding:18px 0;border-bottom:1px solid var(--border);font-size:.87rem}
+    a{color:inherit;text-underline-offset:.2em}
+    .brand{text-decoration:none;font-weight:600;gap:10px}
+    header>span{color:var(--mist)}
+    .head{margin:22px 0 17px;align-items:flex-end}
+    h1{font:400 clamp(2.4rem,4vw,4.3rem)/1 Georgia,serif;letter-spacing:-.036em;margin:0}
+    button,select{font:550 .88rem/1.3 Inter,system-ui,sans-serif;color:var(--green);background:transparent;min-height:44px;padding:8px 14px;border:1px solid var(--border);border-radius:8px;cursor:pointer}
+    button:hover,select:hover{background:#21343b}
+    :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    option{background:#121c21}
+    .tabs{gap:6px}
+    button[aria-pressed=true],#play{background:var(--green);border-color:transparent;color:#0f1b1c}
+    #play{min-width:80px}
+    #play:hover{background:#d6f1e5}
+    .gallery{display:grid;grid-template-columns:1600fr 416fr;gap:14px;max-width:min(100%,117vh);margin:auto}
+    .gallery.twin{grid-template-columns:1fr 1fr;max-width:100%}
+    .gallery.portrait{max-width:min(100%,63vh)}
+    figure{margin:0;min-width:0}
+    video{background:#18232b;display:block;width:100%;height:auto;object-fit:contain;aspect-ratio:16/9;border-radius:4px}
+    #b{aspect-ratio:390/844}
+    .gallery.twin video#b{aspect-ratio:16/9}
+    .gallery.portrait video#b,.gallery.portrait video#a{aspect-ratio:390/844}
+    figcaption{font-size:.83rem;color:var(--mist);margin-top:7px;line-height:1.55}
+    figcaption b{font-weight:530;color:#f5ddbb}
+    .rail{margin:19px 0 16px}
+    .clock{font:500 1.65rem/1.1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--gold);white-space:nowrap}
+    #scroll{flex:1;min-width:260px;position:relative;height:66px;display:grid;align-content:center}
+    #scroll svg{width:100%;height:48px;display:block;position:absolute;inset:0 auto auto 0}
+    #scroll input{position:absolute;left:-6px;top:-2px;cursor:pointer;accent-color:var(--green);background:transparent;width:calc(100% + 12px);height:52px;margin:0;appearance:none}
+    #scroll input::-webkit-slider-runnable-track{background:transparent}
+    #scroll input::-webkit-slider-thumb{appearance:none;width:9px;height:49px;cursor:grab;background:var(--green);box-shadow:0 0 0 1px #102e33;border-radius:5px}
+    #scroll input::-moz-range-track{background:transparent}
+    #scroll input::-moz-range-thumb{width:9px;height:47px;border-radius:5px;background:var(--green)}
+    .ticks{position:absolute;bottom:-1px;width:100%;display:flex;justify-content:space-between;pointer-events:none;color:var(--mist);font:500 11px Inter,sans-serif;font-variant-numeric:tabular-nums}
+    .jump{gap:4px;margin:5px 0}
+    .jump button{min-height:39px;font-size:.81rem;padding:6px 11px;color:var(--mist)}
+    .jump button:hover{color:white}
+    .jump span{min-width:102px;font-size:.84rem;font-weight:560}
+    #june span{color:var(--gold)}
+    #winter span{color:var(--blue)}
+    p{color:var(--mist);margin:0;max-width:66ch}
+    .footer{margin:19px 0 12px;padding-top:16px;border-top:1px solid var(--border);font-size:.85rem;display:grid;grid-template-columns:1fr 1fr;gap:25px;line-height:1.65}
+    #warning{color:#f5ddbb;margin:.85em 0}
+    [hidden]{display:none!important}
+    .labelsize,.solar{white-space:nowrap}
+    figcaption span{margin-left:7px}
+    figcaption.summer b{color:var(--gold)}
+    figcaption.winter b{color:var(--blue)}
+    @media(min-width:1200px){
+      .rail{gap:16px}
+      .gallery{max-width:min(100%,125vh)}
+    }
+    @media(max-width:850px){
+      .gallery.twin:not(.portrait){grid-template-columns:1fr}
+      .gallery.twin:not(.portrait) figure{max-width:min(100%,53vh);margin:auto}
+      .gallery:not(.twin){grid-template-columns:1fr}
+      .gallery:not(.twin) figure:last-child{max-width:240px;margin:0 auto}
+      .footer{grid-template-columns:1fr;gap:8px}
+      #scroll{order:6;flex-basis:100%}
+      .rail{margin:12px 0;justify-content:space-between;gap:6px}
+      .jump span{width:100%}
+      .jump{margin:12px 0}
+      .jump button{min-height:44px}
+      .gallery{gap:10px}
+    }
+    @media(max-width:600px){
+      header{padding:13px 0}
+      .head{margin:16px 0}
+      header span{font-size:.72rem}
+      .tabs button{flex:1;padding:8px;font-size:.82rem}
+      .tabs{display:grid;grid-template-columns:repeat(2,1fr);width:100%}
+      select,#play{min-width:0}
+      .jump{display:grid;grid-template-columns:1fr 1fr}
+      .jump span{grid-column:span 2}
+      .gallery.portrait{width:100%}
+      .gallery.twin:not(.portrait) figure{max-width:100%}
+      .head{gap:15px}
+      .gallery:not(.twin){grid-template-columns:1fr 1fr}
+      .gallery:not(.twin) figure:first-child{grid-column:span 2}
+      .gallery:not(.twin) figure:last-child{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:100%}
+      .gallery:not(.twin) figure:last-child figcaption{align-self:center}
+      .gallery:not(.twin) figure:last-child video{max-width:145px;margin-left:auto}
+      .rail .tabs{width:auto;display:flex;gap:4px}
+      .rail button,.rail .tabs button,.rail select{font-size:.79rem;flex:none;padding:7px 8px}
+      .rail .clock{font-size:1.35rem}
+      figcaption b{display:block}
+      figcaption{font-size:.785rem}
+      .solar{display:block}
+      figcaption span{margin-left:0}
+    }
+    @media(max-width:365px){
+      .rail .clock{font-size:1.2rem}
+      .rail .tabs button{padding:7px 5px}
+    }
+  </style>
+</head>
+<body>
+<header><a class="brand" href="https://berenif.github.io/odilon/"><img src="MARK_SVG" alt="" width="31" height="31"> Le balcon d’Odilon</a><span>Paris · 2026</span></header>
+<main><div class="head"><h1>Two days on Rue Laffitte</h1>
+<div class="tabs" role="group" aria-label="Compare views">
+<button data-pair="0">Both days · Wide</button><button data-pair="1">Both days · Tall</button>
+<button data-pair="2">21 June · Both sizes</button><button data-pair="3">21 Dec · Both sizes</button>
+</div></div>
+<div class="gallery twin" id="gallery">
+<figure><video id="a" muted playsinline preload="auto" aria-labelledby="first"></video>
+  <figcaption id="first"><b></b><span class="labelsize"></span><span class="solar"></span></figcaption></figure>
+<figure><video id="b" muted playsinline preload="auto" aria-labelledby="second"></video>
+  <figcaption id="second"><b></b><span class="labelsize"></span><span class="solar"></span></figcaption></figure>
+</div>
+<p role="alert" hidden id="warning"></p>
+<div class="rail">
+<button id="play">Play</button>
+<span class="clock" id="clock">17:16</span>
+<div id="scroll"><svg viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 48H1440" stroke="#718186" stroke-width="1.5"></path>
+<path d="M360 0V96M720 0V96M1080 0V96" stroke="#465b64"></path>
+<path fill="none" stroke="#e4c69a" stroke-width="1.7" id="d6" vector-effect="non-scaling-stroke"></path>
+<path fill="none" stroke="#a6cfee" stroke-width="1.7" id="d12" vector-effect="non-scaling-stroke"></path>
+</svg><input id="hour" type="range" min="0" max="1439" step="1" value="1036" aria-label="Paris local time by minute">
+<div class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+<div class="tabs"><button id="back" aria-label="Previous minute">−1 min</button><button id="next" aria-label="Next minute">+1 min</button></div>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+<div class="row"><div id="june" class="jump"><span>21 June</span></div><div id="winter" class="jump"><span>21 December</span></div></div>
+<div class="footer"><p>The two curves show the sun’s elevation above and below the horizon. Each frame advances one Paris minute. At 1× you see a full day in 57.6 seconds. Pause to align the views, then step through a change in the light with the arrow keys.</p>
+<p>The same simulated weather holds throughout both days. Odilon keeps his pose. Traffic density and room lights follow the clock. The dome cue marks the model’s half-power time, rounded to the nearest minute. These are rendered studies, independent of webcams.</p></div>
+</main>
+  <script>
+    const sources=VIDEO_SOURCES;
+    const sun=SUN_DATA;
+    const times=EVENT_DATA;
+    const get=id=>document.getElementById(id);
+    /* TRANSPORT */
+    const names=['21 June','21 December'],pair=[[0,2],[1,3],[0,1],[2,3]];
+    const fmt=x=>String(x).padStart(2,'0');
+    const clock=m=>fmt(Math.floor(m/60))+':'+fmt(m%60);
+    const buttons=Array.from(document.querySelectorAll('[data-pair]'));
+    let current=0,minute=1036;
+    const captions=[get('first'),get('second')];
+    function label(index){
+      const n=pair[current][index],m=n>>1;
+      const caption=captions[index];
+      caption.className=m?'winter':'summer';
+      caption.firstElementChild.textContent=names[m];
+      caption.querySelector('.labelsize').textContent=n%2?'390 × 844':'1,600 × 900';
+      elevation(index);
+    }
+    function elevation(index){
+      const node=captions[index].lastElementChild;
+      const value='Sun '+sun[pair[current][index]>>1][minute].toFixed(1)+'°';
+      if(node.textContent!==value)node.textContent=value;
+    }
+    function display(m){
+      minute=m;
+      get('clock').textContent=clock(minute);
+      get('hour').setAttribute('aria-valuetext',clock(minute)+' in Paris');
+      elevation(0);elevation(1);
+    }
+    const player=pairedPlayer({first:minute,count:1440,step:60,display,
+      error:'This browser could not play both H.264 films together. The original silent MP4 files are in the solstice archive.'});
+    function select(which){
+      current=which;
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+      get('gallery').className='gallery'+(which<2?' twin':'')+(which===1?' portrait':'');
+      player.load(sources,pair[which]);
+      label(0);label(1);
+    }
+    buttons.forEach((b,i)=>b.onclick=()=>select(i));
+    for(let i=0;i<2;i++){
+      const group=get(i?'winter':'june');
+      const points=sun[i].map((h,x)=>x+','+(48-.68*h).toFixed(2));
+      get(i?'d12':'d6').setAttribute('d','M'+points.join('L'));
+      for(const [name,time] of Object.entries(times[i])){
+        const el=document.createElement('button');
+        el.textContent=name+' '+clock(time);
+        el.onclick=()=>{if(current>=2&&current!==i+2)select(i+2);player.seek(time)};
+        group.append(el);
+      }
+    }
+    select(innerWidth<660?1:0);
+  </script>
+<!--OFL_LICENSE-->
+</body></html>

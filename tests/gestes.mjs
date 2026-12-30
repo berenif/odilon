@@ -5,17 +5,21 @@ import {chromium} from 'playwright';
 import {fileURLToPath} from 'node:url';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {film} from './tirage.mjs';
+import {signals} from '../docs/odilon-voie.js';
+import {signalAt} from '../docs/odilon-trafic.js';
 
 const root=new URL('../',import.meta.url),site=new URL(process.env.ODILON_SITE??'docs/',root);
 const out=new URL('dist/controle/gestes/',root);
 const base='https://mouvement.invalid/odilon/';
-const movie=process.argv.includes('--film');
+const rush=process.argv.includes('--pointe');
+const movie=rush||process.argv.includes('--film');
 const software=process.argv.includes('--canvas');
 const browser=await chromium.launch();
 const log=[];
 await mkdir(out,{recursive:true});
 try{
   for(const [width,height] of [[1600,900],[390,844]]){
+    if(rush&&(width===1600&&process.argv.includes('--mobile')||width===390&&process.argv.includes('--bureau')))continue;
     const viewport=width+'x'+height;
     const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
     const errors=[];
@@ -34,7 +38,7 @@ try{
       };
     });
     await page.goto(base);
-    await page.evaluate(async()=>{
+    await page.evaluate(async rush=>{
       const {Balcony,balconyImages}=await import('./odilon-scene.js');
       const {parisView}=await import('./odilon-lumiere.js');
       const {illumination}=await import('./odilon-paris.js');
@@ -46,7 +50,12 @@ try{
       const {rushHour}=await import('./controle/pointe.js');
       const [art,city]=await Promise.all([balconyImages(),parisView()]);
       const f=frameOf(innerWidth,innerHeight),canvas=document.querySelector('#presence');
-      const scene=new Balcony(canvas,art,()=>{},city);
+      // L'étude de la rue démarre à la seconde zéro du cycle des feux.
+      // Pour la prise de charge, conserver le décalage d'une vraie ouverture
+      // à 19 h 18. Le tirage des autres calques reste entièrement synchrone.
+      const view=Object.create(city);
+      if(rush)view.street=(c,f,l,t,reduced)=>city.street(c,f,l,t,reduced);
+      const scene=new Balcony(canvas,art,()=>{},view);
       scene.resize(f,'ultra');
       const t=51,{at,light}=rushHour(t);
       await city.request(f,illumination(light,t),{instant:true,t});
@@ -88,18 +97,21 @@ try{
           air:pose?.air,renderer:scene.crow.renderer,image:image()};
       };
       const advance=exercise(f);
-      window.film=async index=>{
-        const time=2+index/25;
+      window.film=async({index,start})=>{
+        const time=start+index/25;
         const life=advance(time);
         if(index%25===0)await city.request(f,illumination(life.weather,time),{instant:index===0,t:time});
         if(city.status.error||city.status.coarse)throw Error(city.status.error??'Grille de secours');
         scene.draw(life,{managed:true});
-        return {image:image(),at:scene.street.time,pose:life.trip?.kind??(life.absent?'absent':'appui')};
+        const {time:at,signals,cars,walking,riding}=scene.street;
+        const pose=life.trip?.kind??(life.absent?'absent':'appui');
+        return {image:image(),time,at,pose,signals,cars,walking,riding,
+          beat:scene.pose?.a.beat,renderer:scene.crow.renderer};
       };
-    });
+    },rush);
     const suffix=viewport+(software?'-2d':'');
     let first;
-    for(const kind of ['perche','marche','saut','vol','absent']){
+    for(const kind of rush?[]:['perche','marche','saut','vol','absent']){
       const {image,...data}=await page.evaluate(kind=>window.take(kind),kind);
       first??=data;
       assert.deepEqual(data.frame,first.frame);
@@ -115,23 +127,37 @@ try{
       log.push({viewport,...data});
       await writeFile(new URL(kind+'-'+suffix+'.png',out),Buffer.from(image,'base64'));
     }
-    console.log(suffix,'· perche, marche, saut, vol et absence OK');
-    if(movie&&width===1600){
-      const encoder=film(new URL('../Envol'+(software?'-2d':'')+'.mp4',out));
-      const poses=new Set();
+    if(!rush)console.log(suffix,'· perche, marche, saut, vol et absence OK');
+    if(movie&&(rush||width===1600)){
+      const start=rush?0:2,count=rush?3000:375;
+      const name=rush?'Pluie-'+suffix:'Envol'+(software?'-2d':'');
+      const encoder=film(new URL('../'+name+'.mp4',out),count);
+      const frames=[];
       try{
-        for(let i=0;i<375;i++){
-          const {image,at,pose}=await page.evaluate(index=>window.film(index),i);
-          assert.equal(at,2+i/25);
+        for(let index=0;index<count;index++){
+          const {image,...sample}=await page.evaluate(args=>window.film(args),{index,start});
+          assert.equal(sample.time,start+index/25);
+          const origin=rush?(frames[0]??sample).at:0;
+          assert.equal(sample.at,origin+sample.time);
+          assert.deepEqual(sample.signals,signals.map(s=>signalAt(sample.at,s)));
+          assert.equal(sample.renderer,software?'Canvas 2D':'WebGL2');
           await encoder.frame(image);
-          poses.add(pose);
-          if(i%50===0)console.log(i,'/ 375 ·',pose);
+          frames.push(sample);
+          if(index%100===0)console.log(new Date().toISOString(),name,index,'/',count,sample.pose);
         }
       }finally{await encoder.end()}
-      assert.deepEqual(poses,new Set(['appui','depart','absent','retour']));
+      assert.deepEqual(new Set(frames.map(f=>f.pose)),new Set(['appui','depart','absent','retour']));
+      for(const pose of ['depart','retour']){
+        const trips=frames.filter((f,i)=>f.pose===pose&&frames[i-1]?.pose!==pose);
+        assert.equal(trips.length,rush?5:1);
+      }
+      if(rush){
+        const record={browser:browser.version(),width,height,fps:25,frames};
+        await writeFile(new URL('../'+name+'.json',out),JSON.stringify(record)+'\n');
+      }
     }
     assert.deepEqual(errors,[]);
     await page.close();
   }
-  await writeFile(new URL('mesures'+(software?'-2d':'')+'.json',out),JSON.stringify(log,null,2)+'\n');
+  if(!rush)await writeFile(new URL('mesures'+(software?'-2d':'')+'.json',out),JSON.stringify(log,null,2)+'\n');
 }finally{await browser.close()}

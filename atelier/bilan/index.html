@@ -38,6 +38,12 @@
     .pair img{width:100%;height:auto;display:block;border-radius:4px;background:#1f272c;object-fit:contain}
     .pair img:first-child{aspect-ratio:16/9}
     .pair img:last-child{aspect-ratio:390/844}
+    #compare{margin-top:15px}
+    #compare .options{margin:18px 0}
+    .pixels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .pixels img{display:block;width:100%;height:auto;aspect-ratio:390/234;border-radius:4px}
+    .pixels figcaption{margin-top:6px;color:var(--gold)}
+    #difference{display:block;margin-top:12px}
     .films{display:grid;grid-template-columns:22fr 9fr;gap:14px;margin-top:1.75rem}
     .films video{display:block;width:100%;height:auto;background:#0f1519;border-radius:4px}
     .films figcaption{line-height:1.5}
@@ -55,9 +61,13 @@
     .strip{display:flex;gap:3px;align-items:flex-start}
     .strip img{width:0;height:auto;min-width:0;flex:1 1 0;object-fit:contain;background:#3b4a57}
     .strip:first-child img{background:#161c20}
+    #clouds .cut{margin:0 0 24px;row-gap:14px}
+    #clouds .strip{gap:6px}
+    #clouds .strip img{aspect-ratio:16/7;border-radius:3px}
     .detail{padding-top:21px}
     .detail img{border-radius:3px}
     .scroll{overflow-x:auto;margin:22px 0 12px}
+    #chart{display:block;width:100%;min-width:880px}
     table{width:100%;border-collapse:collapse;font-size:.885rem;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     th,td{padding:13px 15px;border-bottom:1px solid var(--line);font-weight:440}
     th{font-weight:560}
@@ -89,7 +99,9 @@
       hgroup{margin-bottom:20px}
       .options{margin-bottom:10px}
       .cut{margin-top:15px}
-      .scroll{overflow:visible}
+      .pixels{grid-template-columns:1fr}
+      .pixels figure{width:min(100%,480px);margin:auto}
+      #speed>.scroll{overflow:visible}
       table,tbody{display:block}
       thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
       tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px;padding:15px 0 19px;border-top:1px solid var(--line)}
@@ -121,6 +133,24 @@
       <div class="pair" id="hero"></div>
       <figcaption class="captions"><span>Desktop 1,600 × 900 and portrait 390 × 844 · Simulated weather</span><span id="counts"></span></figcaption>
     </figure>
+    <details id="compare">
+      <summary>Compare Auto and Ultra at this instant</summary>
+      <div class="options">
+        <div class="choices" id="pressure" role="group" aria-label="Simulated load">
+          <button data-key="fond">First adjustment</button>
+          <button data-key="plumage">Sustained load</button>
+        </div>
+        <span id="adjustment"></span>
+      </div>
+      <div class="pixels">
+        <figure><div id="full"></div><figcaption>Ultra</figcaption></figure>
+        <figure><div id="soft"></div><figcaption>Auto</figcaption></figure>
+        <figure><div id="mask"></div><figcaption>Pixel differences · 16× gain</figcaption></figure>
+      </div>
+      <output id="difference"></output>
+      <p>These lossless crops show the bottom 234 pixels of the portrait view. The third panel amplifies the largest red, green or blue change at each pixel. Black means an exact match.</p>
+      <p>The test holds the scene still and feeds Auto either 13 or 19 frame intervals of 50 ms. With spare capacity and again after 3.5 seconds of simulated recovery, both modes produced identical images at 1× density. See <a href="#speed">measured performance</a> for real frame times.</p>
+    </details>
     <section id="hours">
       <div class="kicker">01 · Light</div>
       <h2>Two days in Paris</h2>
@@ -154,6 +184,15 @@
         </figure>
       </div>
       <p class="muted" id="damp"></p>
+      <details id="clouds">
+        <summary>Compare the roof and sill as a cloud passes</summary>
+        <div class="intro">
+          <p>Each pair shows the same part of the 21 June desktop view in sunlight on the left and under a cloud on the right. At 08:36 the light reaches the sill. At solar noon the opening faces away from the sun.</p>
+          <p>Wider transitions and lower contrast indicate softer shadows. The test measures the distance from 10% to 90% of the brightness change across each edge on the original 1,600 × 900 image.</p>
+        </div>
+        <div class="cut" id="edges"></div>
+        <p class="muted">The wall sample measures variations in stone colour on a scale from 0 to 255. Both WebGL2 and Canvas 2D passed the shadow and stone checks. The crops here use WebGL2.</p>
+      </details>
     </section>
     <section id="flight">
       <div class="kicker">02 · Movement</div>
@@ -199,9 +238,17 @@
       <p class="muted">Each run lasts two minutes from 19:18 in Paris on 19 October 2026, with a fixed rainy forecast and five scheduled departures and returns. The narrow layout is browser emulation. A physical phone and a hardware GPU still need verification.</p>
       <p class="guide" id="recovery"></p>
       <details>
+        <summary>Pauses and high-wing poses</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="Frame intervals by time">
+          <img id="chart" src="TRACE_SVG" alt="Intervals over two minutes for the four runs. Shading marks five departures and returns. Each coral dot marks a missed high-wing pose.">
+        </div>
+        <a id="chartFile" download="FrameTimes.svg">Save the chart as SVG</a>
+      </details>
+      <details>
         <summary>How often the street moved</summary>
         <p>These figures count only changes to the traffic’s simulated time. A new drawing of the bird can still show the same street. The two intervals are the 95th percentile and the longest gap between street updates.</p>
         <ul id="passages"></ul>
+        <p id="lights"></p>
       </details>
       <details>
         <summary>How to read the measurements</summary>
@@ -220,6 +267,11 @@
         <p>Survey data supports building footprints, heights and the skyline. The foreground apartment is fictional. Hidden façades, ornament, some side bays, stairs, lamp heights and private lighting schedules involve interpretation. The reference photograph and the LiDAR survey are thirteen years apart.</p>
         <p>Weather inputs in the illustrated checks are fixed simulations. Live Open-Meteo and historical satellite responses are separate checks. No calibration from webcam brightness was applied.</p>
       </div>
+      <details>
+        <summary>How the solar clock compares with Paris</summary>
+        <p>On 21 June and 21 December 2026, the rooftop’s solar noon falls within two seconds of the rounded times in the <a href="https://promenade.imcce.fr/fr/pages6/852.html">Paris Observatory tables</a>. At dawn and dusk, the sun crosses 6° below the horizon within one minute of all four listed times.</p>
+        <p>The simulated day is about 15 seconds longer than the <a href="https://www.timeanddate.com/sun/france/paris?month=06">June day length</a> and 9 seconds shorter than the <a href="https://www.timeanddate.com/sun/france/paris?month=12">December day length</a> published by Time and Date. Solar timing alone cannot determine cloud cover or the moment the dome is illuminated.</p>
+      </details>
       <details>
         <summary>Compare with Paris by hand</summary>
         <p>Use the original players for <a href="https://www.skylinewebcams.com/fr/webcam/france/ile-de-france/paris/tour-eiffel.html">Eiffel Tower and Invalides</a> and <a href="https://www.skylinewebcams.com/fr/webcam/france/ile-de-france/paris/le-sacre-coeur-de-montmartre.html">Sacré-Cœur</a> at the same Paris time as the balcony. Check latency, cloud cover, haze, shadow softness and the first visible illumination of the dome. Each camera has its own exposure and line of sight. See <a href="https://www.skylinewebcams.com/en/terms-of-use.html">Skyline’s terms</a>. Automated extraction requires written permission. Check the original provider’s terms for any other feed.</p>
@@ -265,7 +317,18 @@
       for(const b of controls)b.onclick=()=>set(b.dataset.key);
       set(initial);
     }
-    tabs('weather','pluie',(key,name)=>{
+    let weather='pluie',pressure='fond';
+    function compare(){
+      const {comparison}=data.views[weather],side=comparison[pressure];
+      el('full').replaceChildren(photo(comparison.ultra,'Ultra detail on the sill and in the street'));
+      el('soft').replaceChildren(photo(side.auto,'Auto at the same instant'));
+      el('mask').replaceChildren(photo(side.mask,'Location and strength of the differences'));
+      rep('adjustment',pressure==='fond'?'Softer distant shadows and reflections':'Softer street detail and simplified feathers');
+      rep('difference',qty(side.tall)+' pixels changed in the portrait view and '+qty(side.wide)+' in the wide view.');
+    }
+    tabs('pressure',pressure,key=>{pressure=key;compare()});
+    tabs('weather',weather,(key,name)=>{
+      weather=key;compare();
       const v=data.views[key],s=v.street;
       pair('hero',v,name);
       rep('when',fmt.format(new Date(v.at))+' · Paris');
@@ -278,7 +341,7 @@
       const v=data.views[key],time=fmt.format(new Date(v.at));
       pair('hourly',v,time);
       rep('time',time+' · Paris');
-      rep('sun','Sun elevation '+qty(v.altitude,1)+'° · '+qty(v.rooms)+' active evening circuits · '+v.street.cars+' vehicles on the road');
+      rep('sun','Sun elevation '+qty(v.altitude,1)+'° · '+qty(v.rooms)+' of '+qty(data.homeCircuits)+' window circuits active across the panorama · '+v.street.cars+' vehicles on the road');
     }
     el('slider').oninput=hour;
     tabs('month','06',key=>{
@@ -292,7 +355,22 @@
       rep('lamp','Simulated floodlights reached half power at '+time+' Paris time. The 211 dusk samples kept stone detail, with no clipped highlights or added light outside the skyline.');
     });
     rep('damp','As the shower clears at 20:00 in the September replay, the model retains '+qty(data.clearing.metal*100,1)+'% wetness on metal, '+qty(data.clearing.stone*100,1)+'% on stone and '+qty(data.clearing.road*100,1)+'% on the road. These are simulated surface values.');
+    for(const [key,name] of Object.entries({pierre:'Morning · Window sill',zinc:'Morning · Zinc roof',pilier:'Solar noon · Pillar',mur:'Solar noon · Pale wall'})){
+      const {clair,ombre}=data.clouds[key];
+      const frame=document.createElement('figure'),title=document.createElement('h3');
+      const strip=document.createElement('div'),caption=document.createElement('figcaption');
+      title.textContent=name;
+      strip.className='strip';
+      strip.append(photo(clair.image,name+' in sunlight'),photo(ombre.image,name+' in cloud shadow'));
+      const pairOf=(k,unit,multiplier=1)=>[clair,ombre].map(s=>qty(s[k]*multiplier,1)+unit).join(' → ');
+      caption.textContent=key==='mur'?'Brightness variation (standard deviation) '+pairOf('ecart','')+' · No clipped highlights':
+        'Edge width '+pairOf('largeur',' px')+' · Contrast '+pairOf('contraste','%',100);
+      frame.append(title,strip,caption);
+      el('edges').append(frame);
+    }
+    if(location.hash==='#clouds')el('clouds').open=true;
     const paths=new Set(data.modes.map(row=>row.initial.renderer));
+    document.getElementById('chartFile').href=document.getElementById('chart').src;
     rep('device','Chromium '+data.browser+' · '+data.machine+' · '+(Array.from(paths).every(s=>s.includes('SwiftShader'))?'SwiftShader software graphics':Array.from(paths).join(' · ')));
     const headings=Array.from(document.querySelectorAll('thead th'),th=>th.textContent);
     for(const {mode,initial,summary:s,peakPss} of data.modes){
@@ -301,7 +379,8 @@
       const name=(mode==='auto'?'Auto':'Ultra')+' · '+qty(w)+' × '+h+' @'+dpr+'×';
       if(s.street){
         const row=document.createElement('li');
-        row.textContent=name+' · '+qty(s.street.n*1000/s.elapsed,1)+' updates/s · '+qty(s.street.p95)+' ms / '+qty(s.street.max)+' ms';
+        const change=data.signals.appearances[mode+'-'+w];
+        row.textContent=name+' · '+qty(s.street.n*1000/s.elapsed,1)+' updates/s · '+qty(s.street.p95)+' ms / '+qty(s.street.max)+' ms · '+qty(change.peak)+' ms longest signal delay';
         el('passages').append(row);
       }
       const cells=[name,qty(initial.navigation/1000,1)+' s',peakPss?qty(peakPss/1048576)+' MiB':'—',qty(s.fps,1),
@@ -315,6 +394,8 @@
       }
       el('results').append(tr);
     }
+    rep('lights','Each run drew all '+(data.signals.sequence.length-1)+' signal changes in order. Delay measures the time between the scheduled change and the first draw with the new colour.'+
+      (data.signals.common?' The two full-length renders also match in street time, signals and traffic counts across all 3,000 frame pairs.':''));
     const match=data.switches.every(s=>s.restored);
     rep('recovery','At '+data.switches[0].at+' seconds, a mode change, WebGL interruption and recovery preserved the bird pose and street time in both layouts. '+(match?'The restored Ultra screenshots matched their originals byte for byte.':'The restored poses matched. Small rendering differences remained in the screenshots.'));
   </script>

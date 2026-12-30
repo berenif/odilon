@@ -13,6 +13,8 @@ const root=new URL('../',import.meta.url);
 const site=new URL(process.env.ODILON_SITE??'docs/',root);
 const out=new URL(process.env.ODILON_RESULTATS??'dist/controle/charge/',root);
 const quick=process.argv.includes('--quick'),switches=process.argv.includes('--bascule');
+const repeat=process.argv.includes('--reprises');
+assert(!(repeat&&switches),'Choisir la pose fixe ou les reprises en mouvement.');
 const seconds=quick?17:120;
 const modes=process.argv.includes('--auto')?['auto']:process.argv.includes('--ultra')?['ultra']:['auto','ultra'];
 const sizes=[[1600,900,1],[390,844,2]];
@@ -80,10 +82,55 @@ async function replay(p,name){
   assert(later.street>back.street);
   return {auto,ultra,lost,back,later};
 }
+
+// Garder les incidents provoqués dans une prise distincte des mesures
+// de chaque mode. Le rappel WebGL peut arriver entre deux dessins.
+async function recoveries(seconds){
+  const {session,run,events}=window;
+  if(!session.fault)throw Error('Extension WEBGL_lose_context absente.');
+  let step=0;
+  const actions=[];
+  function action(t){
+    const phase=t-24*Math.floor(step/4),event=step%4;
+    if(phase<[4.45,4.9,5.6,12.45][event])return;
+    const before=session.instant();
+    if(event===0||event===3){
+      if(before.kind!==(event===0?'depart':'retour')||before.quality.fallback)return;
+      session.change(event===0?'ultra':'auto');
+    }else if(event===1){
+      session.fault.loseContext();
+    }else{
+      if(!before.quality.fallback)return;
+      session.fault.restoreContext();
+    }
+    actions.push({t,event,before,after:session.instant()});
+    step++;
+  }
+  const result=await run(session,{seconds,action});
+  return {...result,actions,events};
+}
+
+function checkRecovery(result){
+  const cycles=quick?1:5;
+  const sequence=[['ultra',false],['ultra',true],['ultra',false],['auto',false]];
+  assert.deepEqual(result.events.map(q=>[q.mode,q.fallback]),Array.from({length:cycles},()=>sequence).flat());
+  assert.equal(result.actions.length,cycles*4);
+  for(const [i,{t,event,before,after}] of result.actions.entries()){
+    assert.equal(event,i%4);
+    assert.equal(Math.floor(t/24),Math.floor(i/4));
+    if(event===1||event===2)continue;
+    const {quality,...a}=before,{quality:next,...b}=after;
+    assert.deepEqual(a,b,'Le changement de mode a déplacé la pose ou la rue.');
+    assert.notEqual(quality.mode,next.mode);
+    assert.equal(before.kind,event===0?'depart':'retour');
+  }
+  assert.equal(result.summary.takeoffs,cycles);
+  assert.equal(result.summary.returns,cycles);
+}
 for(const [width,height,deviceScaleFactor] of sizes){
   if(width===390&&process.argv.includes('--bureau')||width===1600&&process.argv.includes('--mobile'))continue;
-  for(const mode of switches?['auto']:modes){
-    const tag=(switches?'bascule':mode)+'-'+width+(quick?'-court':'');
+  for(const mode of switches||repeat?['auto']:modes){
+    const tag=(switches?'bascule':repeat?'reprises':mode)+'-'+width+(quick?'-court':'');
     const browser=await chromium.launch({args:['--enable-precise-memory-info']});
     const client=await browser.newBrowserCDPSession();
     const p=await browser.newPage({viewport:{width,height},deviceScaleFactor,hasTouch:width===390,
@@ -102,16 +149,18 @@ for(const [width,height,deviceScaleFactor] of sizes){
       await record();
       timer=setInterval(()=>record().catch(()=>{}),2500);
       await p.goto(base+'docs/');
-      const initial=await p.evaluate(async mode=>{
+      const initial=await p.evaluate(async({mode,repeat})=>{
         const {setup,measure}=await import('./controle/charge.js');
-        window.session=await setup(document.querySelector('#presence'),mode,{path:'lumiere/'});
+        window.events=[];
+        const signal=repeat?q=>window.events.push(q):undefined;
+        window.session=await setup(document.querySelector('#presence'),mode,{path:'lumiere/',signal});
         window.run=measure;
         return window.session.initial;
-      },mode);
+      },{mode,repeat});
       assert.deepEqual(initial.screen,[width,height,deviceScaleFactor]);
       console.log(tag,initial.renderer,initial.load,'ms');
-      const result=switches?await replay(p,tag):await p.evaluate(async seconds=>
-        window.run(window.session,{seconds}),seconds);
+      const result=switches?await replay(p,tag):repeat?await p.evaluate(recoveries,seconds):
+        await p.evaluate(seconds=>window.run(window.session,{seconds}),seconds);
       clearInterval(timer);
       await record();
       const peakPss=Math.max(...pss.map(pair=>pair[1]))||null;
@@ -125,6 +174,7 @@ for(const [width,height,deviceScaleFactor] of sizes){
         assert(summary.elapsed>=seconds*1000&&summary.takeoffs&&summary.returns);
         assert(summary.street?.n>0&&summary.street.n<=summary.frame.n);
         assert(result.samples.every(k=>k.lag>=0&&k.street>=0));
+        if(repeat)checkRecovery(result);
         if(mode==='ultra'&&!initial.quality.fallback){
           assert.equal(summary.compact,0);
           assert(result.samples.every(k=>k.detail===1));
