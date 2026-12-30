@@ -1,0 +1,200 @@
+// Une seule décision de front ou de file pour les deux marcheurs, prise
+// avant que le premier des deux se déplace. Les objets des instantanés ne
+// conservent aucune référence au compagnon ni au piéton qui passe.
+import {tirage} from './odilon-hasard.js';
+import {clamp,mix,smooth} from './odilon-stage.js';
+import {rencontre} from './odilon-regards.js';
+
+const libre=p=>!p.done&&p.kind==='walk'&&p.state==='walk'&&!p.turn&&!p.rejoin&&
+  !p.entering&&!p.episode&&!p.holding&&p.group!=null;
+const encombre=p=>['crate','frame','parcels'].includes(p.cargo);
+const enveloppe=(u,d)=>smooth(0,.27,u)*(1-smooth(d-.35,d,u));
+const dispo=p=>p.mood?.openness??p.character?.sociability??.54;
+const allure=p=>p.speed*p.effort*p.pace*p.approach;
+
+// L'interlocuteur regarde avec un léger retard. Le buste suit le regard
+// puis se replace dans l'axe du trajet avant la fin de la phrase.
+function parole(p,q,t,u,d,voix,entente){
+  const v=voix?u:u-.17-.27*tirage(p.person,1231);
+  const amplitude=enveloppe(v,d)*entente;
+  if(!amplitude||p.gesture)return;
+  const vers=Math.sign(p.dir*(p.y-q.y));
+  const regard=enveloppe(v,voix?d*.66:d*.78)*entente;
+  p.gesture=voix?'talk':'listen';
+  p.look=vers*(voix?.82:.97)*regard;
+  p.twist=p.look*(voix?.48:.31);
+  p.expression=amplitude*(voix?.58+.23*Math.cos(v*6.2):.5-.18*Math.cos(v*4.6));
+  if(!p.duoSpoken&&p.resident&&q.resident){
+    p.duoSpoken=true;
+    rencontre(p,q,t,'talk');
+  }
+}
+
+// Le temps de parole s'arrête pendant un croisement difficile. Une fois
+// réunis, ils reprennent la phrase interrompue, puis laissent un silence.
+function conversation(a,b,t,dt,rain,ensemble){
+  if(!ensemble){
+    a.duoWarm=Math.max(0,a.duoWarm-dt*2);
+    return;
+  }
+  a.duoWarm=Math.min(1,a.duoWarm+dt*1.7);
+  const tour=a.duoTurn,qui=tour%2===0;
+  const d=1.84+tirage(a.group,1294+tour*2)*1.91;
+  const pause=(.7+tirage(a.group,1295+tour*2)*4.5)*(1.47-.47*(dispo(a)+dispo(b))+.61*rain);
+  const u=a.duoClock;
+  if(u>=d+pause){a.duoTurn++;a.duoClock=0;return}
+  if(a.duoWarm===1)a.duoClock+=dt;
+  if(u>=d)return;
+  const entente=smooth(.14,1,a.duoWarm);
+  parole(a,b,t,u,d,qui,entente);
+  parole(b,a,t,u,d,!qui,entente);
+}
+
+// À gauche et à droite d'un tiers, il faut dégager les deux épaules.
+// Si une seule des deux issues manque, se rabattre l'un derrière l'autre.
+function circulation(a,b,gens,centre){
+  let tiers=0,diviser=true,proche=false;
+  for(const q of gens){
+    if(q===a||q===b||q.done||q.side!==a.side&&!q.across)continue;
+    const dx=(q.x-centre)*a.dir;
+    if(dx< -1.65||dx>10.2)continue;
+    proche=true;
+    if(dx>7.6)continue;
+    if(q.dir===a.dir&&q.state==='walk'&&!q.turn&&!q.across&&q.kind!=='dog'&&q.pass==null&&
+       q.v>Math.min(a.speed,b.speed)-.26)continue;
+    tiers++;
+    const r=q.radius+Math.max(a.radius,b.radius)+.064;
+    // Quand le trottoir se libère juste avant le croisement, ne pas
+    // traverser la trajectoire de l'arrivant pour gagner l'autre côté.
+    const mur=a.duoWall?a:b;
+    const ecart=mur.offset-q.offset;
+    const delai=((q.x-mur.x)*a.dir-.66)/Math.max(.5,mur.speed-q.dir*a.dir*q.v);
+    diviser=diviser&&!q.turn&&!q.across&&q.kind!=='dog'&&q.pass==null&&
+      (ecart>0||delai>(r-ecart)/.74+.12)&&
+      q.offset>.71+r&&q.offset<1.99-r;
+  }
+  // Ne pas se rabattre devant le premier quand un second marche dans ses pas.
+  return {proche,tiers,diviser:diviser&&(tiers===1||tiers>1&&a.duoMode==='split')};
+}
+
+function unir(a,b){
+  a.duoPartner=b.id;b.duoPartner=a.id;
+  a.duoTurn=tirage(a.group,1282)>.5?0:1;
+  a.duoClock=-tirage(a.group,1283)*1.38;
+  a.duoWarm=0;
+  a.duoElapsed=0;
+  a.duoChange=7.6+tirage(a.group,1285)*16;
+  a.duoWall=Math.abs(a.offset-b.offset)>.3?a.offset>b.offset:a.index>b.index;
+  a.duoFront=(a.x-b.x)*a.dir>0;
+  a.duoSwap=a.duoArc=undefined;
+  a.duoSpeed=b.duoSpeed=undefined;
+}
+
+function marcher(a,b,gens,t,dt,rain,large){
+  if(a.duoPartner!==b.id||b.duoPartner!==a.id)unir(a,b);
+  const dir=a.dir,lag=(a.x-b.x)*dir,centre=(a.x+b.x)*.5;
+  const curb=a.side*dir>0;
+  const fin=Math.min(a.exitX==null?Infinity:(a.exitX-a.x)*dir,b.exitX==null?Infinity:(b.exitX-b.x)*dir);
+  const terrain=large(a.x,a.side)&&large(b.x,a.side)&&large(centre+dir*3.6,a.side)&&fin>3;
+  const {proche,tiers,diviser}=circulation(a,b,gens,centre);
+  const rattraper=Math.abs(lag)>2.25;
+  const mode=rattraper?'catch':!terrain?'file':diviser?'split':tiers?'file':'side';
+  const obstacle=mode==='split'||mode==='file'&&tiers;
+  if((mode==='file'||rattraper)&&Math.abs(lag)>.19)a.duoFront=lag>0;
+  const charge=encombre(a)||encombre(b);
+  const file=1.01+(charge?.14:0)+.064*Math.sin(.82*a.duoElapsed);
+  // Ne jamais engager un changement de côté sans une dizaine de mètres
+  // libres. D'abord s'échelonner, puis décrire deux arcs à distance sûre.
+  if(mode==='side'&&!proche&&!charge&&rain<.29&&a.duoElapsed>=a.duoChange&&
+      fin>10&&large(centre+dir*10,a.side)){
+    a.duoSwap=t;
+    a.duoFront=lag>0;
+    a.duoChange=a.duoElapsed+38+tirage(a.group,1291)*63;
+  }
+  if(a.duoSwap!=null&&(mode!=='side'||tiers||t-a.duoSwap>4.8)){
+    a.duoWall=a.offset>b.offset;
+    a.duoSwap=a.duoArc=undefined;
+  }
+  const exchange=a.duoSwap!=null;
+  const bas=curb?.71:1.35,haut=curb?1.39:1.99;
+  let gauche=a.duoWall?haut:bas,droite=a.duoWall?bas:haut;
+  const ordre=a.duoFront?1:-1;
+  const ecart=Math.abs(a.offset-b.offset);
+  const join=mode==='side'&&ecart>.52&&!exchange&&Math.abs(lag)<1.02;
+  if(join)a.duoElapsed+=dt;
+  const periode=.57+.13*tirage(a.group,1284);
+  let avance=ordre*file;
+  if(mode==='side'&&!exchange){
+    // Quand la personne qui parle passe devant, l'autre accélère à son
+    // tour. Côté bordure la paire reste un peu décalée, prête à se ranger.
+    const delta=curb?ordre*.76:.17*Math.sin(a.duoElapsed*periode)+(a.duoTurn%2===0?.08:-.08);
+    avance=mix(avance,delta,smooth(.33,.56,ecart));
+  }else if(exchange){
+    avance=ordre*1.25;
+    if(lag*ordre>1.02)a.duoArc??=t;
+    if(a.duoArc!=null){
+      const u=smooth(0,1.52,t-a.duoArc);
+      [gauche,droite]=[mix(gauche,droite,u),mix(droite,gauche,u)];
+      if(u===1&&ecart>.54){
+        a.duoWall=!a.duoWall;
+        a.duoSwap=a.duoArc=undefined;
+      }
+    }
+  }else if(mode==='split'){
+    gauche=a.duoWall?1.99:.71;
+    droite=a.duoWall?.71:1.99;
+    avance=ordre*.52;
+  }else if(Math.abs(lag)>.83||ecart<.24||a.duoMode==='file'&&a.duoOffset==null){
+    // Une fois engagé dans la file, finir le rabattement même si le
+    // marcheur de tête ralentit et que la distance entre eux diminue.
+    gauche=droite=undefined;
+  }
+  a.duoMode=b.duoMode=exchange?'exchange':mode;
+  // Le pas oblique prend lui aussi une partie de la vitesse disponible.
+  // Limiter la décélération volontaire avant le changement de côté.
+  const commun=Math.min(allure(a),allure(b));
+  const corriger=.86*(avance-lag);
+  ajuster(a,gauche,commun+corriger,dt,rattraper);
+  ajuster(b,droite,commun-corriger,dt,rattraper);
+  const seParler=join&&a.v>.35&&b.v>.35&&!a.gesture&&!b.gesture;
+  conversation(a,b,t,dt,rain,seParler);
+  if(obstacle||rattraper){
+    const p=lag>0?a:b,q=lag>0?b:a;
+    if(!p.gesture&&Math.abs(lag)>.45&&p.v>.35){
+      p.duoCheck??=t;
+      const v=enveloppe(t-p.duoCheck,1.12);
+      if(v>0){
+        p.gesture='glance';
+        p.expression=v;
+        p.look=p.twist=v*Math.sign(dir*(p.y-q.y)||p.side*dir);
+      }
+    }
+  }else if(join)a.duoCheck=b.duoCheck=undefined;
+}
+
+function ajuster(p,offset,v,dt,rattraper){
+  const pas=offset==null?0:clamp((offset-p.offset)*4.3,-.74,.74);
+  p.duoOffset=offset==null?undefined:p.offset+pas*dt;
+  const avance=clamp(v,0,1.12*allure(p));
+  const vise=Math.sqrt(Math.max(0,avance*avance-.68*pas*pas));
+  p.duoSpeed=rattraper||p.duoSpeed==null?vise:
+    clamp(vise,p.duoSpeed-1.42*dt,p.duoSpeed+1.57*dt);
+}
+
+export function compagnons(gens,t,dt,rain,large){
+  for(const a of gens){
+    if(a.group==null||a.kind!=='walk')continue;
+    const b=libre(a)&&gens.find(p=>p!==a&&p.group===a.group&&p.side===a.side&&p.dir===a.dir&&libre(p));
+    if(!b){a.duoPartner=a.duoMode=undefined;continue}
+    if(a.id<b.id)marcher(a,b,gens,t,dt,rain,large);
+  }
+}
+
+export function accompagner(p,q,own,speed){
+  if(p.duoPartner!==q.id||p.duoMode==null){
+    const lag=(p.x-q.x)*p.dir;
+    const attente=lag>1.2?.41:Math.min(speed,q.speed*q.effort);
+    return {target:own,speed:attente};
+  }
+  return {target:p.duoOffset??own,speed:clamp(p.duoSpeed,.41,speed*1.12)};
+}

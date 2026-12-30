@@ -16,7 +16,8 @@ canvas{display:block;width:100%;height:auto}
 #ecouter{left:auto;right:15px}
 #ecouter[aria-pressed=true]{color:var(--encre);background:var(--papier)}
 article{align-self:center;min-width:0}
-nav{gap:28px;margin-bottom:clamp(35px,7vh,85px);border-bottom:1px solid var(--trait)}
+nav{gap:clamp(8px,2vw,28px);margin-bottom:clamp(35px,7vh,85px);border-bottom:1px solid var(--trait);font-size:clamp(12px,1.42vw,15px)}
+#allures{scroll-margin-top:100vh}
 button,select{cursor:pointer;background:transparent;border:0;color:inherit;font:inherit;padding:0;border-radius:0}
 nav button{padding:10px 0 14px;border-bottom:2px solid transparent}
 nav button[aria-pressed=true]{border-color:var(--ocre);color:var(--ocre);font-weight:600}
@@ -34,14 +35,30 @@ h1{font:normal clamp(40px,4.7vw,68px)/1.01 Georgia,serif;letter-spacing:-.043em;
 .lecture button:hover,#vue:hover,#ecouter:hover{background:#3d5350;color:white}
 input{accent-color:var(--ocre);flex:1;min-width:20px;cursor:pointer}
 output{min-width:62px;text-align:right}
+#ralenti:not([hidden]){display:flex;align-items:center;margin-top:8px;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+#ralenti button{min-height:36px;border:1px solid var(--trait);padding:0 12px}
+#ralenti button:disabled{opacity:.42;cursor:default}
+#ralenti button:not(:disabled):hover{background:#e2e4d7}
+#ralenti button[aria-pressed=true]{color:var(--ocre);border-color:currentColor}
+#temps{min-width:65px;text-align:center}
+#boucle{margin-left:auto}
+#boucle span{font-size:18px;vertical-align:-1px;margin-right:3px}
 @media(max-width:770px){
   main{max-width:530px;padding:19px 0}
   header,.row{font-size:10px;letter-spacing:.068em;gap:6px}
   .page{grid-template-columns:1fr;gap:19px;margin-top:20px}
   h1{font-size:37px;margin:12px 0}
   #texte{margin:0;min-height:0}
-  nav{margin-bottom:16px;justify-content:space-between;gap:4px;font-size:clamp(12px,3.8vw,15px)}
+  nav{margin-bottom:16px;justify-content:space-between;gap:4px;font-size:clamp(12px,3.45vw,15px)}
   .parcours{margin-top:18px}
   footer{flex-direction:column;align-items:start;gap:6px;margin:25px 0 8px}
   .lecture{gap:7px}
+  #ralenti:not([hidden]){gap:5px;font-size:12px}
+  #ralenti button{padding:0 8px}
+}
+@media(max-width:345px){
+  nav{display:grid;grid-template-columns:1fr 1fr}
+  nav button{text-align:left;padding-block:6px}
+  #ralenti button{padding:0 5px}
+  #temps{min-width:54px}
 }

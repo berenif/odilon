@@ -1,4 +1,4 @@
-import {prises,portraits,chroniques,seed,since} from './prises.js';
+import {prises,portraits,chroniques,allures,seed,since} from './prises.js';
 import {quartier} from '../../docs/odilon-quartier.js';
 import {paysage} from '../../docs/odilon-echo.js';
 import {parisView} from '../../docs/odilon-lumiere.js';
@@ -15,7 +15,8 @@ const cadre={left:0,right:640,seam:1440},offset=cadrage(cadre).x-1728;
 const zooms=[[1686,1260],[1638,1194],[1610,1117],[1706,1186],[1694,1229]];
 const preference=matchMedia('(prefers-reduced-motion: reduce)');
 let liste=prises,index=0,scene,light,vue,temps=0,precedent,prochain,preparation=false;
-let tourne=!preference.matches,large=false;
+let tourne=!preference.matches,large=false,boucle=false;
+const vitesses={ordinaire:'1',allures:'.5'};
 const sons=paysage(),audio={enabled:false};
 const temoignages=new Map();
 let events;
@@ -30,7 +31,9 @@ function souvenirs(i){
 }
 
 function cadrer(){
-  const [x,y]=large?[1492,1080]:zooms[scene.haut],k=large?1:2;
+  // Le recadrage des allures est fixe pendant toute la prise. Le regard
+  // peut ainsi suivre le pied qui prend appui sur le même pavé.
+  const [x,y,k=2]=large?[1492,1080,1]:scene.cadre??zooms[scene.haut];
   for(const ctx of [g,fixe])ctx.setTransform(k,0,0,k,-(offset+x)*k,-y*k);
   vue.draw(fixe,cadre,light,0,true);
   $('vue').textContent=large?'Voir le détail':'Toute la rue';
@@ -41,6 +44,12 @@ function dessiner(){
   const rue=vue.street(g,cadre,light,scene.at+temps,false,false,1,seed,undefined,since,events);
   sons.ecouter(audio,rue,tourne&&!document.hidden);
   $('position').value=temps;
+  if(liste===allures){
+    const instant=+$('position').value;
+    $('temps').textContent=instant.toFixed(3).replace('.',',')+' s';
+    $('reculer').disabled=instant===0;
+    $('avancer').disabled=instant===scene.duree;
+  }
   $('heure').textContent=heure.format((scene.at+temps)*1000);
 }
 function bouton(){
@@ -57,7 +66,8 @@ function animer(t){
   if(tourne&&!preparation&&!document.hidden&&(!precedent||t-precedent>=32)){
     const delta=precedent?Math.min(.2,(t-precedent)/1000):0;
     precedent=t;
-    temps=Math.min(scene.duree,temps+delta*Number($('vitesse').value));
+    temps+=delta*Number($('vitesse').value);
+    if(temps>=scene.duree)temps=liste===allures&&boucle?temps%scene.duree:scene.duree;
     dessiner();
     if(temps>=scene.duree)jouer(false);
   }
@@ -97,13 +107,17 @@ async function charger(){
     console.error(error);
   }finally{preparation=false;$('image').setAttribute('aria-busy','false')}
 }
-function collection(group){
+function collection(group,i=0){
+  vitesses[liste===allures?'allures':'ordinaire']=$('vitesse').value;
   liste=group;
+  $('vitesse').value=vitesses[group===allures?'allures':'ordinaire'];
   $('scenes').setAttribute('aria-pressed',group===prises);
   $('habitants').setAttribute('aria-pressed',group===portraits);
   $('chroniques').setAttribute('aria-pressed',group===chroniques);
+  $('allures').setAttribute('aria-pressed',group===allures);
+  $('ralenti').hidden=group!==allures;
   $('choisir').replaceChildren(...liste.map((p,i)=>new Option(p.titre,i)));
-  choisir(0);
+  choisir(i);
 }
 function autre(i){
   if(temps>=scene?.duree&&!preference.matches)jouer(true);
@@ -117,6 +131,18 @@ $('position').oninput=e=>{
 $('scenes').onclick=()=>collection(prises);
 $('habitants').onclick=()=>collection(portraits);
 $('chroniques').onclick=()=>collection(chroniques);
+$('allures').onclick=()=>collection(allures);
+function deplacer(pas){
+  if(preparation)return;
+  temps=Math.min(scene.duree,Math.max(0,+$('position').value+pas/8));
+  jouer(false);dessiner();
+}
+$('reculer').onclick=()=>deplacer(-1);
+$('avancer').onclick=()=>deplacer(1);
+$('boucle').onclick=()=>{
+  boucle=!boucle;
+  $('boucle').setAttribute('aria-pressed',String(boucle));
+};
 $('ecouter').hidden=!globalThis.AudioContext;
 $('ecouter').onclick=async()=>{
   try{
@@ -143,5 +169,11 @@ window.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')autre(index+1);
   if(e.key==='ArrowLeft')autre(index-1);
 });
-collection(prises);
+function ouvrir(){
+  const lien=location.hash.match(/^#allures(?:\/(\d{1,2}))?$/);
+  if(lien)collection(allures,Math.min(allures.length,Number(lien[1])||1)-1);
+  else collection(prises);
+}
+window.addEventListener('hashchange',ouvrir);
+ouvrir();
 requestAnimationFrame(animer);

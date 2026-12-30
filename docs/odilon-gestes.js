@@ -3,6 +3,7 @@
 import {tirage} from './odilon-hasard.js';
 import {clamp,smooth} from './odilon-stage.js';
 import {attention} from './odilon-regards.js';
+import {appuis,attendre} from './odilon-attente.js';
 
 const encombrant=charge=>charge==='frame'||charge==='crate'||charge==='parcels';
 const enveloppe=u=>smooth(0,.24,u)*(1-smooth(.72,1,u));
@@ -48,6 +49,7 @@ function temps(p,t,dt,rain){
 
 export function reagir(p,walkers,t,dt,rain,cars){
   const surprise=temps(p,t,dt,rain);
+  appuis(p,t,dt);
   p.gesture=undefined;p.expression=0;p.look=0;p.twist=0;
   if(surprise>0&&!p.episode&&!p.holding){
     p.gesture='flinch';p.expression=surprise;
@@ -72,6 +74,7 @@ export function reagir(p,walkers,t,dt,rain,cars){
     return;
   }
   if(attention(p,walkers,cars,t,rain)||p.across||p.turn||p.rejoin)return;
+  if(attendre(p,t,rain))return;
   const waiting=p.state==='wait';
   if(waiting){
     const cycle=(t-p.waitingSince)/(6.4+2.3*tirage(p.person,646));

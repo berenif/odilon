@@ -22,7 +22,13 @@
 <button id="jouer" aria-label="Lecture">Lecture</button>
 <input type="range" min="0" max="40" step=".125" value="0" id="position" aria-label="Instant de la scène">
 <output id="heure"></output>
-<select aria-label="Vitesse" id="vitesse"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<select aria-label="Vitesse" id="vitesse"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+<div id="ralenti" role="group" aria-label="Décomposer le mouvement" hidden>
+<button id="reculer" aria-label="Reculer d’un huitième de seconde">− ⅛ s</button>
+<span id="temps"></span>
+<button id="avancer" aria-label="Avancer d’un huitième de seconde">+ ⅛ s</button>
+<button id="boucle" aria-pressed="false"><span aria-hidden="true">↻</span> En boucle</button>
 </div>
 </section>
 <article>
@@ -30,6 +36,7 @@
 <button id="scenes" aria-pressed="true">Les scènes</button>
 <button id="habitants" aria-pressed="false">Les 20 voisins</button>
 <button id="chroniques" aria-pressed="false">Au fil des ans</button>
+<button id="allures" aria-pressed="false">Allures</button>
 </nav>
 <div class="row"><span id="date"></span><span id="numero"></span></div>
 <h1 id="titre"></h1>

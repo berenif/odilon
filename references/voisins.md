@@ -4,6 +4,8 @@ Dans **Odilon.html**, regarder le trottoir à droite du clocher. Le store rayé 
 
 **Voisins.html** est un carnet d’observation autonome. On peut parcourir onze scènes, choisir l’un des vingt habitants ou suivre les [dix-neuf chroniques](chroniques.md) avec **Au fil des ans**. La réglette permet de reprendre un geste au ralenti. **Toute la rue** conserve le même point de vue et **Écouter** active les bruits de la rue. Les prises utilisent le calendrier de la simulation, avec la graine **71129**, un carnet commencé le 28 avril 2026 à 14 h à Paris et la météo locale simulée. La lumière de chaque prise est celle de sa première image. Cet atelier ne lit ni ne modifie les souvenirs du visiteur.
 
+Dans [**Allures**](allures.md), quatorze prises suivent les pas, les gestes d’attente et les détours à deux. On peut les regarder au quart de la vitesse ou avancer d’un huitième de seconde à la fois.
+
 ## Qui passe sous la fenêtre ?
 
 Les habitants, les adresses et les horaires sont fictifs. Les six seuils occupent les positions des vitrines de la maquette. La stature et les traits dépendent du carnet. Un accessoire, une posture et une façon de marcher permettent de reconnaître un habitué quand il change de tenue.

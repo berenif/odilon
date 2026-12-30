@@ -2,6 +2,42 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {fileURLToPath} from 'node:url';
 import {mkdir} from 'node:fs/promises';
+import {allures,seed,since} from '../atelier/voisins/prises.js';
+import {quartier} from '../docs/odilon-quartier.js';
+import {timeOutside} from '../docs/odilon-paris.js';
+import {project} from '../docs/odilon-voie.js';
+
+// Une modification des trajets peut décaler un geste ou masquer le sujet.
+// Retrouver les personnes de chaque prise à l'heure indiquée par le carnet.
+const extraits=[
+  ['pas',4,a=>a.resident==='abel'&&!a.load&&a.speed>1],
+  ['colis',4,a=>a.resident==='abel'&&a.cargo==='parcels'&&a.load>.5],
+  ['seuil',1.5,a=>a.resident==='luc'&&a.cargo==='bread'&&a.offset>1.4],
+  ['chapeau',4,a=>a.resident==='andre'&&a.speed>0],
+  ['course',4,a=>a.resident==='nora'&&a.speed>2],
+  ['etages',3,a=>a.resident==='madeleine'&&a.gesture==='upstairs'],
+  ['sacoche',3,a=>a.gesture==='bag'],
+  ['joue',2.25,a=>a.gesture==='cheek'],
+  ['poche',2.25,a=>a.gesture==='pocket'],
+  ['attente',11.5,a=>a.resident==='andre'&&a.gesture==='wall'],
+  ['recul',3,a=>a.gesture==='backstep'&&a.backward],
+  ['croisement',5,a=>a.resident==='rose'&&a.duoMode==='split'],
+  ['reprise',6.75,a=>a.resident==='felix'&&a.duoMode==='side'&&a.gesture==='talk'],
+  ['places',10,a=>a.resident==='rose'&&a.duoMode==='exchange']
+];
+const rue=quartier(seed,undefined,since);
+assert.equal(extraits.length,allures.length);
+for(const [i,[,pos,trouver]] of extraits.entries()){
+  const {at,titre,cadre:[x,y,k]}=allures[i];
+  const {actors}=rue(at+pos,timeOutside(at*1000));
+  const encadre=a=>[0,a.height].every(h=>{
+    const p=project(a.u,a.v,a.z+h);
+    return p.x>x&&p.x<x+400/k&&p.y>y&&p.y<y+360/k;
+  });
+  const a=actors.find(a=>a.type==='walk'&&encadre(a)&&trouver(a));
+  assert(a,titre);
+  if(a.duoPartner!=null)assert(actors.some(b=>b.id===a.duoPartner&&encadre(b)),titre);
+}
 
 const file=new URL('../dist/Voisins.html',import.meta.url),out=new URL('../dist/visites/',import.meta.url);
 await mkdir(out,{recursive:true});
@@ -78,8 +114,35 @@ try{
   });
   assert(mesure[0]===0&&mesure[1]>.0001&&mesure[2]>mesure[1]);
   await page.click('#jouer');
+  await page.click('#allures');await ready();
+  assert.equal(await page.locator('#choisir option').count(),extraits.length);
+  assert.equal(await page.inputValue('#vitesse'),'.5');
+  await page.selectOption('#vitesse','.25');
+  await seek(3);
+  const repere=await still();
+  await page.click('#avancer');
+  assert.equal(await page.inputValue('#position'),'3.125');
+  assert.equal(await page.textContent('#temps'),'3,125 s');
+  assert(repere!==await still());
+  await page.click('#reculer');assert(repere===await still());
+  await page.click('#boucle');
+  assert.equal(await page.getAttribute('#boucle','aria-pressed'),'true');
+  await seek(allures[0].duree-.125);await page.click('#jouer');
+  await page.waitForFunction(()=>+document.getElementById('position').value<2);
+  await page.click('#jouer');await page.click('#boucle');
+  for(const [idx,[name,pos]] of extraits.entries()){
+    if(idx)await page.selectOption('#choisir',String(idx));
+    await ready();await seek(pos);await photo('allure-'+name);
+  }
   await page.setViewportSize({width:390,height:844});
+  await photo('allure-mobile');
+  await page.evaluate(()=>location.hash='allures/2');
+  await page.waitForFunction(()=>document.getElementById('choisir').value==='1');
+  await ready();
+  assert.equal(await page.textContent('h1'),allures[1].titre);
   await page.click('#habitants');await ready();
+  assert(await page.locator('#ralenti').isHidden());
+  assert.equal(await page.inputValue('#vitesse'),'1');
   assert.equal(await page.locator('#choisir option').count(),20);
   await page.selectOption('#choisir','14');await ready();
   await seek(6);await photo('solene');
@@ -89,5 +152,5 @@ try{
   assert.equal(await page.locator('h1').textContent(),'Solène');
   assert.deepEqual(errors,[]);
   assert.equal(await page.evaluate(()=>localStorage.length),0);
-  console.log('Onze scènes, vingt voisins et dix-neuf chroniques · hors ligne, son, pause, relecture et vue mobile vérifiés');
+  console.log('Onze scènes, vingt voisins, dix-neuf chroniques et quatorze allures · hors ligne, son, ralenti, boucle et vue mobile vérifiés');
 }finally{await browser.close()}

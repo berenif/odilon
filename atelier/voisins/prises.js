@@ -71,3 +71,25 @@ export const portraits=habitants.map(({slug,nom})=>{
   const a=list.find(v=>(v.resident??v.delivery?.resident)===slug&&v.leg===leg);
   return {titre:nom,slug,texte,at:a.at+delay,haut,duree:slug==='madeleine'?46:30};
 });
+
+// Recadrages fixes dans le capteur de la rue. Chaque extrait commence
+// à l'heure du calendrier, sans déplacer ni isoler les passants.
+const allure=(titre,date,duree,x,y,texte,k=3)=>({
+  titre,at:heure(date),duree,cadre:[x,y,k],texte
+});
+export const allures=[
+  allure('Les mains libres','05-18T06:33:44',9,1753,1320,'Abel remonte la rue, casquette verte et veste ocre. Suivez ses épaules puis ses hanches. Quand le pied droit avance, le bras gauche passe devant.'),
+  allure('Les deux colis','05-13T17:32:52',9,1732,1309,'On retrouve Abel de face, chargé de deux cartons. Ses coudes restent près du corps. Regardez la longueur de ses pas et la façon dont il tient la pile en équilibre.'),
+  allure('Au sortir du fournil','05-10T11:40:41',7,1750,1315,'Luc sort de la boulangerie avec son pain. Il franchit le seuil, tourne vers la rue puis prend son allure de marche. Essayez le quart de vitesse pour voir les premiers appuis.'),
+  allure('Le pas d’André','05-17T08:35:57',9,1753,1320,'Le chapeau d’André oscille légèrement. En suivant son bord, on voit le poids passer d’une jambe à l’autre. Les deux pas de la foulée ont chacun leur durée.'),
+  allure('L’élan','05-23T06:31:33',8,1752,1320,'À la casquette jaune, on reconnaît Nora. Suivez le pied qui quitte le sol, puis l’autre qui se pose. Entre les deux, son corps est un instant en l’air.'),
+  allure('Aux fenêtres','05-17T08:36:08',6,1761,1308,'Repérez l’écharpe rouge de Madeleine. Elle baisse le poignet, tourne la tête vers la façade et lève les yeux aux étages. Puis son regard revient à la rue.',4),
+  allure('La sacoche','05-20T13:48:30',6,1772,1309,'La sacoche repose contre la hanche. Une main la soulève et la ramène vers l’avant. Suivez le petit mouvement de l’épaule au moment de la lâcher.',4),
+  allure('Un geste furtif','05-29T06:36:30',5,1772,1308,'Près du porche, une main monte jusqu’à la joue. Au ralenti, on la voit gratter deux ou trois fois avant de retomber.',4),
+  allure('La poche','05-27T16:44:28',5,1772,1307,'Après un coup d’œil à sa montre, le passant près du mur se penche pour tâter sa poche. Son autre bras pend le long du corps.',4),
+  allure('Le temps d’attendre','05-29T06:38:58',16,1772,1309,'André rajuste sa manche. Il attend encore, consulte sa montre. Vers la onzième seconde, son chapeau bascule vers la droite. Il vient de poser l’épaule contre le mur.',4),
+  allure('Un pas de recul','05-27T16:28:49',6,1768,1302,'Devant la vitrine, un passant vérifie d’un coup d’œil qu’il a de la place derrière lui. Il recule d’un pas et relève la tête.',4),
+  allure('Le croisement','05-24T10:11:07',11,1736,1291,'Un passant arrive en face. Félix se range contre la façade et l’homme passe entre Rose et lui. Dès que Félix revient à sa hauteur, Rose reprend la parole.'),
+  allure('L’un derrière l’autre','05-24T10:11:29',12,1749,1320,'Un peu plus bas, les deux silhouettes se confondent un instant. Félix reparaît à droite de Rose. Cette fois, c’est lui qui parle.'),
+  allure('Changer de côté','05-26T17:22:12',18,1739,1304,'Au début, Rose est à gauche de l’image, dans sa veste lie-de-vin. Un silence, quelques pas en biais et la voilà de l’autre côté de Félix. La conversation reprend.')
+];
