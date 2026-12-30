@@ -1,0 +1,189 @@
+import {clamp} from './odilon-stage.js';
+import {project,lens,signals,streetBox} from './odilon-voie.js';
+import {lightsOn} from './odilon-phares.js';
+import {bodywork} from './odilon-vehicules.js';
+
+const {x:left,y:top,w,h}=streetBox;
+const bulbs={vert:'#4effce',rouge:'#ff3523',orange:'#ffad29'};
+const rear='#ff3521',white='#ffedcd',gold='#ffd495';
+function surface(width=w,height=h){
+  const c=typeof document==='undefined'?new OffscreenCanvas(width,height):document.createElement('canvas');
+  c.width=width;c.height=height;
+  return c.getContext('2d',{willReadFrequently:true});
+}
+
+// Toutes les empreintes sont minuscules sur le capteur. Garder leur pénombre
+// préfiltrée, y compris pour un déplacement inférieur à un pixel par image.
+const spots=new Map();
+function pool(c,x,y,rx,ry,colour,strength){
+  if(strength<.004)return;
+  if(!spots.has(colour)){
+    const brush=surface(64,64),radial=brush.createRadialGradient(32,32,0,32,32,32);
+    for(const [at,value] of [[0,'ff'],[.21,'d9'],[.46,'76'],[.69,'2c'],[1,'00']])
+      radial.addColorStop(at,colour+value);
+    brush.fillStyle=radial;
+    brush.fillRect(0,0,64,64);
+    spots.set(colour,brush.canvas);
+  }
+  c.globalAlpha=clamp(strength);
+  c.drawImage(spots.get(colour),x-rx,y-ry,2*rx,2*ry);
+}
+function flare(c,pos,colour,size,strength){
+  pool(c,pos.x,pos.y,size*5,size*4.6,colour,.099*strength);
+  pool(c,pos.x,pos.y,size*2.15,size*1.9,colour,.241*strength);
+  pool(c,pos.x,pos.y,size,size,colour,.91*strength);
+}
+
+function mask(c,buffer){
+  c.globalCompositeOperation='destination-in';
+  c.globalAlpha=1;
+  c.drawImage(buffer.canvas,left,top);
+  c.globalCompositeOperation='source-over';
+}
+
+export function asphalt(){
+  const road=surface(),water=surface(),ground=surface(),film=surface(),fixed=surface();
+  const halos=surface(w*2,h*2);
+  halos.setTransform(2,0,0,2,-2*left,-2*top);
+  const paving=ground.createImageData(w,h),puddles=film.createImageData(w,h);
+  road.translate(-left,-top);water.translate(-left,-top);
+  let sources,lamps,view,p,t,night,wet;
+  function develop(map,a){
+    const globes=[];
+    for(let i=0;i<w*h;i++){
+      const j=4*i,id=map[j+1],distance=(map[j]/5.45)**2;
+      const x=left+i%w,y=top+(i/w|0);
+      if(id===30){
+        // Centres des globes réellement visibles. Une console cachée
+        // continue d'éclairer les passants mais ne produit pas de halo.
+        let l=globes.find(l=>Math.abs(l.x-x)<8&&Math.abs(l.y-y)<5);
+        if(!l)globes.push(l={x,y,distance,n:0});
+        l.x+=(x+.5-l.x)/++l.n;l.y+=(y+.5-l.y)/l.n;
+      }
+      const flat=id===31||id===32;
+      const walk=distance>263&&distance<600&&id===101&&y>=1143;
+      paving.data[j+3]=flat||walk?255:0;
+      const retention=map[j+3]/255;
+      const rain=a.road*(1.68-.68*a.road);
+      const wash=rain*clamp((rain+.9*retention-.938)*3.4);
+      puddles.data[j+3]=flat?wash*255*(.067+.933*retention**1.4):0;
+    }
+    lamps=globes;
+    ground.putImageData(paving,0,0);
+    film.putImageData(puddles,0,0);
+  }
+  function save(){
+    fixed.clearRect(0,0,w,h);
+    fixed.drawImage(road.canvas,0,0);
+  }
+  function begin(l,light,time,bake){
+    view=l;p=light;t=time;
+    night=lightsOn(l);wet=l.road;
+    road.clearRect(left,top,w,h);
+    if(!bake)road.drawImage(fixed.canvas,left,top);
+    if(wet>.005)water.clearRect(left,top,w,h);
+    sources=[];
+  }
+
+  function shadow(a,shape,sun,alpha){
+    const {u,v,z,type}=a,pos=project(u,v,z);
+    const r=shape?1.31:type==='walk'?.357:.536;
+    const depth=shape?shape.half*.17:.086;
+    const k=pos.k,height=shape?shape.roof:1.67;
+    const yaw=shape?Math.abs(Math.sin(a.angle)):0;
+    const width=r+yaw*(shape?shape.half*1.23-r:0);
+    const colour='#0b101a';
+    // Occlusion de contact, puis direction du même soleil que les toits.
+    pool(road,pos.x,pos.y,width*k,depth*k,colour,alpha*.88);
+    pool(road,pos.x,pos.y,width*k*1.29,depth*k*1.85,colour,alpha*.43);
+    if(sun*view.sunlit<.03)return;
+    const [x,y,h]=p.sun,d=height/Math.max(.16,h);
+    const q=project(u-x*d,v-y*d,z);
+    const dx=q.x-pos.x,dy=q.y-pos.y,length=Math.hypot(dx,dy);
+    if(length<.1)return;
+    const rx=width*k,ry=depth*k*1.36;
+    const extent=Math.hypot(rx*dx,ry*dy)/length;
+    const side=Math.hypot(rx*dy,ry*dx)/length;
+    road.save();
+    road.translate(pos.x+dx*.45,pos.y+dy*.45);
+    road.rotate(Math.atan2(dy,dx));
+    pool(road,0,0,extent+length*.71,side,colour,alpha*sun*view.sunlit*.73);
+    road.restore();
+  }
+
+  // Le foyer virtuel se trouve sous l'asphalte. L'irrégularité du film,
+  // échantillonnée dans eau.webp, reste fixe quand le foyer se déplace.
+  function reflection(u,v,z,height,colour,strength){
+    if(wet<.005)return;
+    const pos=project(u,v,z-height);
+    const k=pos.k,spread=Math.min(1.7,.74+height*.48);
+    pool(water,pos.x,pos.y,.308*k,spread*k,colour,.52*strength);
+    pool(water,pos.x,pos.y,.138*k,spread*k*.81,colour,.81*strength);
+  }
+  function actor(a,material){
+    const {type,u,v,z,angle}=a;
+    const car=type!=='bike'&&type!=='scooter'&&type!=='walk';
+    const shape=car?bodywork(type):null;
+    const {sun,alpha,tailPower,turn}=material;
+    shadow(a,shape,sun,alpha);
+    if(a.parked||type==='walk')return;
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const l=shape?.half??.735,w=shape?shape.w-.215:0;
+    const h=type==='scooter'?.554:.692;
+    const visibility=Math.exp(-2.09*(v+12)/view.visibility);
+    const main=night*visibility*(type==='bike'?.28:1);
+    // Deux lobes courts devant les pare-chocs, jusque dans la transversale.
+    for(const side of w?[-w,w]:[0]){
+      const x=u+side*c-l*s,y=v-side*s-l*c;
+      const pos=project(x,y,z+h);
+      const amber=turn&&side>0;
+      const power=visibility*(amber?1.41:Math.min(1.8,tailPower));
+      const colour=amber?bulbs.orange:rear;
+      if(c>-.08){
+        sources.push({pos,colour,size:pos.k*(car?.103:.083),power});
+        reflection(x,y,z,h,colour,power);
+        pool(road,pos.x,pos.y+pos.k*(h+.139),pos.k*.64,pos.k*.21,colour,power*.13);
+      }
+      if(main<.008)continue;
+      const X=u+side*c+l*s,Y=v-side*s+l*c;
+      const front=project(X,Y,z+.625);
+      if(c<.12){
+        sources.push({pos:front,colour:white,size:pos.k*.115,power:main});
+        reflection(X,Y,z,.625,white,main);
+      }
+      for(const d of [3.1,7.44,12.41]){
+        const q=project(X+d*s,Y+d*c,z);
+        pool(road,q.x,q.y,q.k*(1.1+.13*d+Math.abs(s)*2.1),q.k*(.454+.13*Math.abs(s)),
+          white,main*(.161-.006*d));
+      }
+    }
+  }
+
+  function finish(states){
+    for(let i=0;i<signals.length;i++){
+      const signal=signals[i],state=states[i],colour=bulbs[state];
+      const pos=lens(signal,state==='rouge'?2:state==='orange'?1:0);
+      const power=Math.exp(-2.09*pos.depth/view.visibility);
+      sources.push({pos,colour,size:pos.k*.139,power:power*(1+.36*night),signal:true});
+      reflection(signal.u-1.6,signal.v,signal.top-2.87,2.4,colour,power*night*.69);
+    }
+    mask(road,ground);
+    if(wet>.005)mask(water,film);
+  }
+  function lights(buffer){
+    const c=halos;
+    c.clearRect(left,top,w,h);
+    c.globalCompositeOperation='lighter';
+    for(const {pos,colour,size,power,signal} of sources){
+      if(!buffer.visible(pos))continue;
+      flare(c,pos,colour,size,power);
+      if(signal)pool(c,pos.x,pos.y,size*.67,size*.67,'#fffada',power*.63);
+    }
+    for(const pos of lamps){
+      const size=Math.sqrt(pos.n)*.736;
+      flare(c,pos,gold,size,p.lamps*.398*Math.exp(-2.09*pos.distance/view.visibility));
+    }
+  }
+  return {develop,begin,actor,finish,save,lights,road:road.canvas,water:water.canvas,halos:halos.canvas};
+
+}

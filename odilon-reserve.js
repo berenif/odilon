@@ -1,7 +1,7 @@
 // Le HTML autonome contient déjà les douze mois. Sur le site, ne conserver
 // en mémoire que les octets compressés de la saison visible et du soir.
 const cacheName=scope=>'odilon-balcon-v1 · '+scope;
-const layers=(lo,hi)=>['ciel','versants','mur','nuages','relief','veille','eau','logement','annee',
+const layers=(lo,hi)=>['ciel','versants','mur','nuages','relief','veille','eau','logement','circuits','annee',
   ...[lo,hi].flatMap(k=>['soleil-'+k+'-0','soleil-'+k+'-1'])];
 
 async function cachePage(root){
@@ -17,6 +17,13 @@ async function cachePage(root){
   for(const el of document.querySelectorAll('img[src],audio[src]')){
     if(el.src.startsWith(root)&&/^odilon(-[a-z]+)?\.(webp|mp3)$/.test(el.src.slice(root.length)))
       names.add(el.src.slice(root.length));
+  }
+  // Les modules déjà mesurés peuvent partir dans le premier lot. Les
+  // imports restent la liste de référence si le navigateur n'en dit rien.
+  for(const entry of performance.getEntriesByType?.('resource')??[]){
+    if(!entry.name.startsWith(root))continue;
+    const name=entry.name.slice(root.length);
+    if(/^(?:odilon-[a-z]+|lumiere\/horizon)\.js$/.test(name))names.add(name);
   }
   const queue=Array.from(names);
   async function run(){
@@ -38,7 +45,7 @@ async function cachePage(root){
       await cache.put(url,response);
     }
   }
-  await Promise.all([run(),run(),run()]);
+  await Promise.all(Array.from({length:10},run));
   return cache;
 }
 
@@ -101,16 +108,19 @@ export function reserve(path){
     // laisser passer une éclaircie sans avoir à redemander les ombres.
     cache??=cachePage(root).catch(()=>undefined);
     try{
-      for(const id of ids){
+      for(let i=0;i<ids.length;i+=4){
         if(key!==stamp)return;
-        await bytes(id);
+        await Promise.all(ids.slice(i,i+4).map(bytes));
       }
       if(coarse){generation++;coarse=false}
       const shelf=await cache;
       if(!shelf||key!==stamp)return;
-      for(const id of ids){
+      for(let i=0;i<ids.length;i+=5){
         if(key!==stamp)return;
-        await shelf.put(root+path+id+'.webp',new Response(await bytes(id),{headers:{'Content-Type':'image/webp'}}));
+        await Promise.all(ids.slice(i,i+5).map(async id=>{
+          const response=new Response(await bytes(id),{headers:{'Content-Type':'image/webp'}});
+          await shelf.put(root+path+id+'.webp',response);
+        }));
       }
     }catch{
       if(key===stamp){previous=undefined;retry=performance.now()+60000}
