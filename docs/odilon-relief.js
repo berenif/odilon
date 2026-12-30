@@ -1,6 +1,7 @@
 // Tampon de profondeur limité à la rue. Toutes les poses, y compris dans le
 // navigateur sans WebGL, passent par le même test contre le relief de Cycles.
 import {axes} from './odilon-optique.js';
+import {rouler} from './odilon-volumes.js';
 import {project,sensor,streetBox} from './odilon-voie.js';
 
 const {right,down,forward,focus}=axes(),focal=focus*sensor.height;
@@ -23,7 +24,8 @@ export function relief(sample=2){
   const fixed=new Float32Array(width*height),z=new Float32Array(width*height);
   const scene={width,height,z,colour};
   let loupe;
-  let coordinates=new Float32Array(4096);
+  let coordinates=new Float32Array(4096),roues=new Float32Array(4096);
+  const eclairage={normals:new Float32Array(0),vertexNormals:new Float32Array(0)};
   function develop(map){
     for(let i=0;i<w*h;i++){
       const d=map[4*i];
@@ -45,7 +47,7 @@ export function relief(sample=2){
     z.set(fixed);
   }
 
-  function triangle(i,j,k,shade,mat,normals,n,surface,cible){
+  function triangle(i,j,k,shade,mat,normals,n,surface,cible,local){
     const {width,height,z,colour}=cible;
     const p=coordinates;
     const ax=p[i],ay=p[i+1],bx=p[j],by=p[j+1],cx=p[k],cy=p[k+1];
@@ -75,7 +77,11 @@ export function relief(sample=2){
           const l=nx*nx+ny*ny+nz*nz;
           if(l>.12&&Math.abs(nx*normals[n]+ny*normals[n+1]+nz*normals[n+2])>.25){
             const r=1/Math.sqrt(l);
-            colour[pos]=shade(mat,nx*r,ny*r,nz*r);
+            colour[pos]=local?shade(mat,nx*r,ny*r,nz*r,
+              a*local[i]+b*local[j]+c*local[k],
+              a*local[i+1]+b*local[j+1]+c*local[k+1],
+              a*local[i+2]+b*local[j+2]+c*local[k+2]):
+              shade(mat,nx*r,ny*r,nz*r);
             z[pos]=d;
             continue;
           }
@@ -131,8 +137,22 @@ export function relief(sample=2){
   }
 
   function draw(mesh,actor,scale,shade){
-    const {vertices:v,faces,normals,vertexNormals}=mesh;
-    if(v.length>coordinates.length)coordinates=new Float32Array(v.length);
+    const {vertices,faces}=mesh;
+    if(vertices.length>coordinates.length)coordinates=new Float32Array(vertices.length);
+    if(mesh.rotations&&vertices.length>roues.length)roues=new Float32Array(vertices.length);
+    // Le cycliste vérifie le côté de la chaussée indépendamment du
+    // pédalier, y compris quand il est en roue libre.
+    const distance=actor.distance??0;
+    const regard=mesh.casque ? .98*Math.max(0,Math.sin(.21*distance+actor.id)-.61)*
+      Math.cos(.105*distance+.5*actor.id-.78) : 0;
+    // Les branches des jantes de voiture sont planes et perpendiculaires
+    // à l'essieu. Seuls les deux-roues ont des normales à entraîner.
+    const mobile=mesh.rotations&&!mesh.carrosserie&&(distance||regard);
+    if(mobile)for(const cle of ['normals','vertexNormals']){
+      if(mesh[cle].length>eclairage[cle].length)eclairage[cle]=new Float32Array(mesh[cle].length);
+    }
+    const v=rouler(mesh,distance,roues,regard,mobile?eclairage:null);
+    const {normals,vertexNormals}=mobile?eclairage:mesh;
     const out=coordinates;
     const {u,angle}=actor;
     const center=project(u,actor.v,actor.z),d=center.depth;
@@ -163,7 +183,8 @@ export function relief(sample=2){
       cible=agrandir(v,x0,y0,x1,y1);
     }
     for(let i=0,n=0;i<faces.length;i+=4,n+=3)
-      triangle(3*faces[i],3*faces[i+1],3*faces[i+2],shade,faces[i+3],normals,n,vertexNormals,cible);
+      triangle(3*faces[i],3*faces[i+1],3*faces[i+2],shade,faces[i+3],normals,n,vertexNormals,cible,
+        mesh.carrosserie?v:null);
     if(fin)reduire(x0,y0,x1,y1);
   }
 

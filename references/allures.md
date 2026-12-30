@@ -44,6 +44,8 @@ Un observateur indépendant a repris les prises 1, 2, 7, 10 et 14 et sept poses 
 
 Les cadrages rapprochés calculent quatre échantillons par axe et par pixel du décor, puis subdivisent en quatre chaque échantillon de la silhouette pour adoucir les petits contours. La vue d’ensemble et la fenêtre gardent deux échantillons par axe. Le modelé reste stylisé à cette distance. Les doigts se replient selon la forme de l’objet et les plis suivent les articulations, sans simulation de contact entre chaque surface. Les films de référence ne sont pas inclus dans les versions autonomes.
 
+Les [voitures et deux-roues](vehicules.md) font l’objet de trois comparaisons avec des prises de vues parisiennes, du profil des carrosseries aux appuis des conducteurs.
+
 ## Vérification
 
 Depuis la racine du projet, `npm run offline` produit la fenêtre et `npm run voisins` produit le carnet dans `dist`. Les tests de mouvement se trouvent dans `tests/odilon-appuis.test.mjs`, `tests/odilon-attente.test.mjs`, `tests/odilon-duos.test.mjs` et `tests/odilon-silhouette.test.mjs`. Les tests de géométrie et de rendu se trouvent dans `tests/odilon-modeles.test.mjs`, `tests/odilon-mains.test.mjs` et `tests/odilon-relief.test.mjs`. La commande `npm run test:voisins` vérifie les quatorze prises, les commandes de lecture et les cadrages sur ordinateur et téléphone.

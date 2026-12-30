@@ -2,6 +2,7 @@
 // contient des poses et des énergies, sans aucune image du balcon.
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {mkdir,writeFile} from 'node:fs/promises';
 import sharp from 'sharp';
 import {zone,rooftop} from '../docs/odilon-soleil.js';
@@ -9,7 +10,8 @@ import {exposure} from '../docs/odilon-eclairement.js';
 import {illumination} from '../docs/odilon-paris.js';
 import {signals} from '../docs/odilon-voie.js';
 import {traffic,parked} from '../docs/odilon-trafic.js';
-import {automobile,materials,bodywork} from '../docs/odilon-vehicules.js';
+import {automobile,materials,bodywork,foyer} from '../docs/odilon-vehicules.js';
+import {optiques} from '../docs/odilon-cycles.js';
 import {traveller,poseIndex} from '../docs/odilon-passants.js';
 import {pigments,blinking,lightsOn} from '../docs/odilon-phares.js';
 import {hash} from '../docs/odilon-vent.js';
@@ -24,7 +26,7 @@ const markers=new Map([[0,'Départ'],[25,'Feu de Lorette'],[36,'Orange'],[39,'Ro
   [42,'Passage piéton'],[51,'Reflets'],[61,'File'],[71,'Avant le vert']]);
 
 function register(a){
-  const walk=a.type==='walk',bike=a.type==='bike',human=walk||bike||a.type==='scooter';
+  const walk=a.type==='walk',bike=a.type==='bike',human=walk||a.type in optiques;
   const zero=human?traveller(a,0):automobile(a.type);
   if(!types.has(zero)){
     const poses=[Array.from(zero.vertices)];
@@ -34,10 +36,17 @@ function register(a){
       poses.push(Array.from(rig.vertices));
     }
     types.set(zero,meshes.length);
-    meshes.push({type:a.type,poses,faces:Array.from(zero.faces)});
+    const smooth=[],n=zero.vertexNormals;
+    if(n)for(let i=0;i<zero.faces.length;i+=4){
+      const j=3*zero.faces[i];
+      smooth.push(Number(!!(n[j]||n[j+1]||n[j+2])));
+    }
+    meshes.push({type:a.type,poses,faces:Array.from(zero.faces),smooth,rotations:zero.rotations});
   }
+  const body=human?null:bodywork(a.type);
+  const lamp=body?foyer(body,true):walk?null:[0,...optiques[a.type].slice(2)];
   return {type:a.type,id:a.id,fixed:!!a.parked,shape:types.get(zero),
-    body:human?null:bodywork(a.type),scale:walk?.911+.144*hash(a.id+24):1,
+    body,lamp,scale:walk?.911+.144*hash(a.id+24):1,
     colours:pigments(a),keys:[]};
 }
 function sample(a,frame,t){
@@ -47,7 +56,7 @@ function sample(a,frame,t){
   if(actor.keys.length)assert.equal(actor.keys.at(-1)[0]+1,frame);
   const phase=actor.type==='walk'||actor.type==='bike'?(24+poseIndex(a))%24:0;
   actor.keys.push([frame,...[a.u,a.v,a.z,a.angle].map(fixed),phase,fixed(a.brake??0),
-    Number(blinking(a,t)),fixed(a.alpha??1)]);
+    Number(blinking(a,t)),fixed(a.alpha??1),fixed(a.distance??0)]);
 }
 parked.forEach(a=>sample(a,1,0));
 for(let i=0;i<last;i++){
@@ -70,7 +79,7 @@ const actors=Array.from(batches.values());
 const plan={rooftop,fps,last,frames,actors,meshes,materials,lenses};
 await mkdir(folder,{recursive:true});
 await writeFile(resolve(folder,'rue.json'),JSON.stringify(plan)+'\n');
-const map=await sharp(new URL('../docs/lumiere/circuits.webp',import.meta.url).pathname).removeAlpha().raw().toBuffer();
+const map=await sharp(fileURLToPath(new URL('../docs/lumiere/circuits.webp',import.meta.url))).removeAlpha().raw().toBuffer();
 assert.equal(map.length,3456*1440*3);
 await writeFile(resolve(folder,'circuits.rgb'),map);
 console.log(actors.length,'trajets et stationnements ·',meshes.length,'maillages ·',last,'images');

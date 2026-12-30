@@ -7,7 +7,7 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/'lumiere'))
@@ -15,10 +15,15 @@ from scene import animate, composition, fingerprint, lorette
 from camera import PARAMS, SIZE, axes, curvature
 
 NAMES = dict(car='Citadine', compact='Petite voiture', estate='Break', saloon='Berline',
-             taxi='Taxi', van='Fourgon', bike='Vélo', scooter='Scooter', walk='Passant')
+             taxi='Taxi', van='Fourgon', bike='Vélo', scooter='Scooter', kick='Trottinette',
+             walk='Passant')
 SURFACES = ('Carrosserie', 'Vitres', 'Caoutchouc', 'Acier', 'Feux rouges', 'Plaque',
             'Phares', 'Frein', 'Taxi', 'Clignotant', 'Manteau', 'Pantalon', 'Cheveux',
-            'Peau', 'Toile', 'Doublure', 'Sac')
+            'Peau', 'Toile', 'Doublure', 'Sac', 'Clignotant gauche', 'Pelage', 'Écran',
+            'Col', 'Cou', 'Sourcils', 'Lèvres', 'Pli', 'Liseré', 'Orbite', 'Barbe',
+            'Iris', 'Paupière', 'Mèche', 'Revers', 'Alliage', 'Selle', 'Rayons',
+            'Joint', 'Jante', 'Pneu', 'Vitre teintée', 'Panneau', 'Arête', 'Bande',
+            'Lentille')
 SIGNALS = {'vert': (.025, .95, .53), 'orange': (1., .34, .018), 'rouge': (1., .018, .008)}
 MOVING = 'Rue · trajet'
 
@@ -170,9 +175,10 @@ def palette(data, part, scene_lights, cache):
     token = part, tuple(color), moving
     if not animated and token in cache:
         return cache[token]
-    shiny = part in (0,1,3)
+    metal = part in (3,32,34,36)
+    shiny = metal or part in (0,1,38,42)
     m, b = material('Rue · '+SURFACES[part], color, .245 if shiny else .64,
-                    .69 if part == 3 else .22 if part == 0 else .0)
+                    .69 if metal else .22 if part == 0 else .0)
     if moving:
         keys = data['keys']
         if part == 4:
@@ -191,15 +197,13 @@ def palette(data, part, scene_lights, cache):
 
 
 def headlights(collection, parent, data, plan):
-    body = data['body']
-    if body:
-        front, height = body['half']+.055,.625
-        positions = [side*(body['w']-.247) for side in (-1,1)]
+    width, front, height = data['lamp']
+    if width:
+        positions = [-width, width]
         power = 38
     else:
-        front, height = .84,.93
         positions = [0]
-        power = 3.8 if data['type']=='bike' else 24.
+        power = 3.8 if data['type'] in ('bike','kick') else 24.
     for x in positions:
         bulb = bpy.data.lights.new('Feu de croisement', 'SPOT')
         bulb.color, bulb.energy = (1.,.91,.73), power*plan['frames'][0]['power']
@@ -208,9 +212,29 @@ def headlights(collection, parent, data, plan):
         light = bpy.data.objects.new('Faisceau · '+parent.name, bulb)
         collection.objects.link(light)
         light.parent = parent
-        light.location = (x,front,height)
+        light.location = (x,front+.075,height)
         light.rotation_euler = Vector((0,10,-.94)).to_track_quat('-Z','Y').to_euler()
         show(light, data['keys'], plan['last'])
+
+
+def wheels(collection, parent, source, keys):
+    """Un axe par essieu. Les crochets suivent les poses sans entraîner le cadre."""
+    axles = {}
+    for wheel in source.get('rotations', []):
+        y, radius = wheel['y'], wheel['r']
+        ids = axles.setdefault((y, radius), [])
+        ids.extend(range(wheel['start']//3, wheel['end']//3))
+    for (y, radius), ids in axles.items():
+        pivot = bpy.data.objects.new('Essieu · '+parent.name, None)
+        pivot.empty_display_size = .056
+        collection.objects.link(pivot)
+        pivot.parent = parent
+        pivot.location = (0, y, radius)
+        curve(pivot, 'rotation_euler', [(p[0], -p[9]/radius) for p in keys], 0)
+        hook = parent.modifiers.new('Roulement', 'HOOK')
+        hook.object = pivot
+        hook.matrix_inverse = Matrix.Translation((0, -y, -radius))
+        hook.vertex_indices_set(ids)
 
 
 def traveller(collection, data, plan, cache):
@@ -219,6 +243,8 @@ def traveller(collection, data, plan, cache):
     source = plan['meshes'][data['shape']]
     faces = np.array(source['faces'],dtype='i').reshape(-1,4)
     mesh.from_pydata(np.array(source['poses'][0]).reshape(-1,3).tolist(),[],faces[:,:3].tolist())
+    if source.get('smooth'):
+        mesh.polygons.foreach_set('use_smooth', np.asarray(source['smooth'], dtype=bool))
     parts, indices = np.unique(faces[:,3],return_inverse=True)
     for part in parts:
         mesh.materials.append(palette(data,int(part),plan['frames'][0]['power'],cache))
@@ -246,6 +272,7 @@ def traveller(collection, data, plan, cache):
             block.interpolation = 'KEY_LINEAR'
         curve(poses,'eval_time',[(k[0],poses.key_blocks[k[5]].frame) for k in keys],step=True)
     if data['type']!='walk':
+        wheels(collection, obj, source, keys)
         headlights(collection, obj, data, plan)
     return obj
 
