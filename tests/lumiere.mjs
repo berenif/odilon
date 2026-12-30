@@ -65,6 +65,16 @@ async function live(browser,disk){
   let calls=0,t=initial,releaseFirst;
   const gate=new Promise(resolve=>{releaseFirst=resolve});
   const output={engine,mode};
+  // Une machine lente peut consacrer tout le délai du bulletin à la
+  // première image. Vérifier l'ordre des deux opérations à toute cadence.
+  await p.addInitScript(url=>{
+    const request=window.fetch;
+    window.fetch=function(resource,options){
+      if(resource===url&&window.weatherStartedReady===undefined)
+        window.weatherStartedReady=window.__lhPresence?.state.ready===true;
+      return request.call(this,resource,options);
+    };
+  },weatherURL);
   const move=async delta=>{
     t=initial+delta*minute;
     await p.clock.setFixedTime(t);
@@ -93,6 +103,7 @@ async function live(browser,disk){
     await enter(p,url);
     const first=await state(p);
     assert(first.station.pending&&first.light.ready);
+    assert.equal(await p.evaluate(()=>window.weatherStartedReady),true);
     assert.equal(first.weather.h,18.25);
     assert.equal(first.weather.offset,2);
     const policy=await sel(p,'meta[http-equiv="Content-Security-Policy"]').getAttribute('content');

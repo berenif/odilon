@@ -172,7 +172,7 @@ function move(p,walkers,dx,dy,dt){
   if(dog){p.dogX+=dogStep*scale;p.dogY+=leash*scale}
 }
 
-function along(p,walkers,t,dt,rain){
+function along(p,walkers,t,dt,rain,near){
   const {x,dir,side}=p;
   const own=lane(x,side,dir),other=lane(x,side,-dir);
   const arrived=!p.visited&&(p.goalX-x)*dir<.01;
@@ -224,9 +224,17 @@ function along(p,walkers,t,dt,rain){
   let speed=p.speed*p.pace*p.effort;
   let target=own,space=Infinity,front,partner,passer,room=true,oncoming=false;
   const broad=wide(x,side)&&wide(x+dir*3,side);
+  // Réutiliser les voisins à moins de 4 m pour la file (3,5 m) et les
+  // contacts (3 m). Les deux côtés comptent à l'arrivée d'une traversée.
+  // Garder le lien avec un ami ou une personne doublée même au-delà de 12 m.
+  near.length=0;
+  const group=p.kind==='walk'?p.group:null,pass=p.pass;
   for(const q of walkers){
-    if(q===p||q.done)continue;
-    const d=(q.x-x)*dir;
+    if(q===p)continue;
+    const dx=q.x-x,d=dx*dir,local=Math.abs(dx)<4;
+    if(!local&&(d< -1.2||d>12)&&pass==null&&group==null)continue;
+    if(q.done)continue;
+    if(local)near.push(q);
     if(q.across&&Math.abs(d)<4){
       if(!p.visited&&p.kind==='cross'&&Math.abs(p.goalX-q.x)<.7&&d>.66){
         space=Math.min(space,d-.76);
@@ -239,8 +247,8 @@ function along(p,walkers,t,dt,rain){
       }
     }
     if(q.side!==side)continue;
-    if(q.id===p.pass)passer=q;
-    if(q.group!=null&&q.group===p.group&&p.kind==='walk'&&q.kind==='walk')partner=q;
+    if(pass!=null&&q.id===pass)passer=q;
+    if(group!=null&&q.group===group&&q.kind==='walk')partner=q;
     if(d< -1.2||d>12)continue;
     if(q.dir!==dir||q.pass!=null||q.state!=='walk'||q.kind==='dog'||q.turn)room=false;
     if(q.dir!==dir&&d<5)oncoming=true;
@@ -291,8 +299,8 @@ function along(p,walkers,t,dt,rain){
     space=Math.min(space,toExit);
     if(door)target=own;
   }
-  for(const q of walkers){
-    if(p===q||q.done||p.side!==q.side)continue;
+  for(const q of near){
+    if(side!==q.side)continue;
     const d=(q.x-x)*dir;
     if(d<-.78||d>3.5)continue;
     if(q.turn||q.state!=='walk'&&!q.across&&Math.abs(q.offset-target)<.59){
@@ -327,7 +335,8 @@ function along(p,walkers,t,dt,rain){
   const advance=Math.max(0,Math.min(space,dt*Math.min(speed,p.v+dt*1.94)));
   const dx=dir*advance;
   const dy=side*(section(x+dx).half+target)-p.y;
-  move(p,walkers,dx,clamp(dy,-.94*dt,.94*dt),dt);
+  // Le jeu de la laisse dépend du voisinage du chien, décalé du maître.
+  move(p,p.kind==='dog'?walkers:near,dx,clamp(dy,-.94*dt,.94*dt),dt);
   p.blocked=p.v<.02&&Math.abs(distance)>.01?p.blocked+dt:0;
   const left=((p.thresholdX??p.exitX)-p.x)*dir;
   if(door&&left<.6){
@@ -342,10 +351,11 @@ function along(p,walkers,t,dt,rain){
 }
 
 export function avancerPietons(walkers,t,dt,rain=0){
+  const near=[];
   for(const p of walkers)if(!p.done)reagir(p,walkers,t,dt,rain);
   for(const p of walkers){
     if(p.done)continue;
-    if(p.state==='walk')along(p,walkers,t,dt,rain);
+    if(p.state==='walk')along(p,walkers,t,dt,rain,near);
     else if(p.state==='intent'){
       move(p,walkers,0,-p.side*clamp(p.offset-.34,0,.68*dt),dt);
     }else if(p.state==='cross'){

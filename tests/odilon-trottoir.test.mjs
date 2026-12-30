@@ -135,3 +135,26 @@ test('Trottoir · sortir dans l’ordre inverse ne laisse pas le groupe au ralen
   suivre([a,b],0,12);
   assert(a.x>484&&a.x-b.x>.65&&a.x-b.x<1.2);
 });
+
+test('Trottoir · les amis éloignés et le dépassement gardent leur repère',()=>{
+  const a=pieton({id:1,group:0,x:328,speed:1.6});
+  const b=pieton({id:2,group:0,x:308,speed:1.4});
+  suivre([a,b],0,dt);
+  assert(a.v<.42&&b.v>1.4);
+  const coureur=pieton({id:1,x:310,kind:'run',speed:2.9});
+  const marcheur=pieton({id:0,x:325,speed:1.25});
+  coureur.pass=marcheur.id;
+  suivre([coureur,marcheur],0,dt);
+  assert.equal(coureur.pass,marcheur.id);
+});
+
+test('Trottoir · la laisse tient compte des passants proches du chien',()=>{
+  const a=pieton({id:1,x:310,kind:'dog',speed:1.4});
+  const seul={...a};
+  const voisin=pieton({id:2,x:314.3,speed:1.4});
+  assert(voisin.x-a.x>4&&voisin.x-a.dogX<4);
+  suivre([a,voisin],0,dt);
+  suivre([seul],0,dt);
+  assert.equal(a.x,seul.x);
+  assert(Math.abs(a.dogY)<Math.abs(seul.dogY)-.1);
+});
