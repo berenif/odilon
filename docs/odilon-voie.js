@@ -21,8 +21,12 @@ export function section(v){
   let i=1;
   while(i<sections.length-1&&v>sections[i][0])i++;
   const a=sections[i-1],b=sections[i],s=clamp((v-a[0])/(b[0]-a[0]));
-  return {z:mix(a[1],b[1],s),west:mix(a[2],b[2],s),east:mix(a[3],b[3],s)};
+  const west=mix(a[2],b[2],s),east=mix(a[3],b[3],s);
+  return {z:mix(a[1],b[1],s),west,east,centre:(west+east)/2,half:(east-west)/2};
 }
+
+// Milieu des bandes de 2,98 m tracées dans blender/architecture/quartier.py.
+export const bandes=[275.19,351.58,385.75,453.11,468.39,548.29,569];
 
 export function project(u,v,z){
   const a=u-origin[0],b=v-origin[1],c=z-origin[2]-(u*u+v*v)/14600000;

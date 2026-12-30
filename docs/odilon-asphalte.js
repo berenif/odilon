@@ -1,5 +1,5 @@
 import {clamp,smooth} from './odilon-stage.js';
-import {project,lens,signals,streetBox} from './odilon-voie.js';
+import {project,lens,signals,streetBox,section} from './odilon-voie.js';
 import {lightsOn} from './odilon-phares.js';
 import {bodywork} from './odilon-vehicules.js';
 
@@ -90,9 +90,9 @@ export function asphalt(){
   const softness=v=>(1-detail)*smooth(325,405,v);
   function shadow(a,shape,sun,alpha){
     const {u,v,z,type}=a,pos=project(u,v,z);
-    const r=shape?1.31:type==='walk'?.357:.536;
+    const r=shape?1.31:type==='walk'?(a.width??.42)*.85:.536;
     const depth=shape?shape.half*.17:.086;
-    const k=pos.k,height=shape?shape.roof:1.67;
+    const k=pos.k,height=shape?shape.roof:a.height??1.67;
     const yaw=shape?Math.abs(Math.sin(a.angle)):0;
     const width=r+yaw*(shape?shape.half*1.23-r:0);
     const colour='#0b101a';
@@ -127,16 +127,21 @@ export function asphalt(){
   }
   function actor(a,material){
     const {type,u,v,z,angle}=a;
-    const car=type!=='bike'&&type!=='scooter'&&type!=='walk';
+    const kick=type==='kick';
+    const car=type!=='bike'&&!kick&&type!=='scooter'&&type!=='walk';
     const shape=car?bodywork(type):null;
     const {sun,alpha,tailPower,turn}=material;
     shadow(a,shape,sun,alpha);
+    if(a.kind==='dog'&&Number.isFinite(a.dogX)){
+      const q=project(section(a.dogX).centre-a.dogY,a.dogX,z);
+      pool(road,q.x,q.y,.315*q.k,.092*q.k,'#0b101a',alpha*.76);
+    }
     if(a.parked||type==='walk')return;
     const c=Math.cos(angle),s=Math.sin(angle);
-    const l=shape?.half??.735,w=shape?shape.w-.215:0;
-    const h=type==='scooter'?.554:.692;
+    const l=shape?.half??(kick?.53:.735),w=shape?shape.w-.215:0;
+    const h=type==='scooter'?.554:kick?.216:.692;
     const visibility=Math.exp(-2.09*(v+12)/view.visibility);
-    const main=night*visibility*(type==='bike'?.28:1);
+    const main=night*visibility*(type==='bike'||kick?.28:1);
     // Dans le virage, faire apparaître la vitre du phare et sa traînée
     // au même rythme, avant que la voiture ne présente tout son profil.
     const facing=main*(1-smooth(0,.24,c));
@@ -144,7 +149,7 @@ export function asphalt(){
     for(const side of w?[-w,w]:[0]){
       const x=u+side*c-l*s,y=v-side*s-l*c;
       const pos=project(x,y,z+h);
-      const amber=turn&&side>0;
+      const amber=turn&&side>0&&a.signal==null;
       const power=visibility*(amber?1.41:Math.min(1.8,tailPower));
       const colour=amber?bulbs.orange:rear;
       if(c>-.08){
@@ -152,12 +157,23 @@ export function asphalt(){
         reflection(x,y,z,h,colour,power);
         pool(road,pos.x,pos.y+pos.k*(h+.139),pos.k*.64,pos.k*.21,colour,power*.13);
       }
+      if(a.signal!=null&&side*turn>0){
+        // Le clignotant possède son propre foyer, au-dessus du feu rouge.
+        // Son halo et son reflet peuvent coexister avec ceux du frein.
+        const rear=c>-.08,dx=turn*(shape.w-(rear?.115:.086)),dy=rear?-l-.041:l+.004;
+        const u0=u+dx*c+dy*s,v0=v-dx*s+dy*c,h0=rear?(shape.van?.981:.796):.653;
+        const pos=project(u0,v0,z+h0);
+        sources.push({pos,colour:bulbs.orange,size:pos.k*.12,power:visibility*1.41});
+        reflection(u0,v0,z,h0,bulbs.orange,visibility*1.41);
+      }
       if(main<.008)continue;
-      const X=u+side*c+l*s,Y=v-side*s+l*c;
-      const front=project(X,Y,z+.625);
+      const frontEdge=kick?.387:l;
+      const X=u+side*c+frontEdge*s,Y=v-side*s+frontEdge*c;
+      const height=kick?1.073:.625;
+      const front=project(X,Y,z+height);
       if(facing>.004){
         sources.push({pos:front,colour:white,size:pos.k*.115,power:facing});
-        reflection(X,Y,z,.625,white,facing);
+        reflection(X,Y,z,height,white,facing);
       }
       for(const d of [3.1,7.44,12.41]){
         const q=project(X+d*s,Y+d*c,z);

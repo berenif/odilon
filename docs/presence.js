@@ -111,7 +111,7 @@ function repaint(interval=0){
   if(!scene||!life||failed||away)return;
   try{
     const previous=scene.passage;
-    scene.draw(life,{reduced:reduced(),interval});
+    scene.draw(life,{reduced:reduced(),paused:paused||panel.open,interval});
     if(scene.passage&&previous!==scene.passage)announce(neighbours[scene.passage]);
     audio.outside(scene.weather);
   }catch(e){fail(e)}

@@ -1,0 +1,57 @@
+// Deux vues autonomes du même carnet. L'une reste ouverte pendant que
+// l'autre rejoint la scène puis la recharge au milieu du dépassement.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {createWorld,worldKey} from '../docs/odilon-world.js';
+
+const start=Date.UTC(2026,4,22,10,8,6);
+const url=new URL('../dist/Odilon.html',import.meta.url).href;
+const world=createWorld(start);
+world.seed=71129;
+world.settings.localWeather=true;
+const browser=await chromium.launch();
+try{
+  const context=await browser.newContext({offline:true,serviceWorkers:'block'});
+  const errors=[];
+  context.on('page',p=>p.on('pageerror',e=>errors.push(e.message.slice(0,200))));
+  await context.addInitScript(({key,world})=>{
+    if(location.protocol==='file:'&&!localStorage.getItem(key))
+      localStorage.setItem(key,JSON.stringify(world));
+  },{key:worldKey,world});
+  const clock=ms=>context.clock.setFixedTime(start+ms);
+  const snapshot=async(page,ms)=>{
+    await page.waitForFunction(time=>window.__lhPresence?.state.street?.time===time,(start+ms)/1000);
+    const {cars,walking,riding,signals,time}=await page.evaluate(()=>window.__lhPresence.state.street);
+    return {cars,walking,riding,signals,time};
+  };
+  await clock(0);
+  const a=await context.newPage();
+  await a.goto(url);
+  await snapshot(a,0);
+  await clock(1500);
+  const first=await snapshot(a,1500);
+  const b=await context.newPage();
+  await b.setViewportSize({width:390,height:844});
+  await b.goto(url);
+  assert.deepEqual(await snapshot(b,1500),first);
+  await clock(3000);
+  await b.reload();
+  assert.deepEqual(await snapshot(b,3000),await snapshot(a,3000));
+  await a.keyboard.press('p');
+  await a.waitForFunction(()=>window.__lhPresence.state.paused);
+  await clock(21000);
+  await a.setViewportSize({width:1040,height:700});
+  const later=await snapshot(b,21000);
+  await snapshot(a,3000);
+  await a.keyboard.press('p');
+  assert.deepEqual(await snapshot(a,21000),later);
+  await a.emulateMedia({reducedMotion:'reduce'});
+  await a.waitForFunction(()=>window.__lhPresence.state.reduced);
+  await clock(3621000);
+  const after=await snapshot(b,3621000);
+  assert.deepEqual(await snapshot(a,21000),later);
+  await a.emulateMedia({reducedMotion:'no-preference'});
+  assert.deepEqual(await snapshot(a,3621000),after);
+  assert.deepEqual(errors,[]);
+  console.log('Rue Laffitte · deux onglets hors ligne, rechargement, pause, mouvement réduit et retour OK');
+}finally{await browser.close()}

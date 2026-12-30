@@ -1,0 +1,303 @@
+// Coordonnées de la rue Laffitte, en mètres. La distance d'un passant au
+// bord du trottoir se conserve même là où la largeur de la chaussée change.
+import {tirage} from './odilon-hasard.js';
+import {section,sections,signals} from './odilon-voie.js';
+import {phaseAt} from './odilon-trafic.js';
+import {clamp} from './odilon-stage.js';
+
+// Potelets et vitrines de blender/architecture/quartier.py. Dans les deux
+// passages étroits on ne double pas. La file côté chaussée s'écarte des
+// potelets puis se resserre pour laisser passer les gens en sens inverse.
+const posts=[];
+for(let i=1;i<sections.length;i++){
+  const a=sections[i-1][0],b=sections[i][0];
+  if(a===361||a===455||a===551)continue;
+  for(let n=1;n<Math.floor((b-a)/4.737);n++)posts.push(a+n*4.737);
+}
+function crossing(x){
+  for(const post of posts)if(Math.abs(post-x)<.48)return post+(x>post?.48:-.48);
+  return x;
+}
+const wide=(x,side)=>side<0?
+  (x>307&&x<353)||x>469:
+  x<305||(x>349&&x<389)||x>450;
+const curb=(x,side)=>side<0?.71-.24*clamp((x-361)/4)*clamp((385-x)/4):.71;
+const lane=(x,side,dir)=>curb(x,side)+(side*dir>0?0:.64);
+const goal={shop:328.2,shelter:346.6,meet:342.4,phone:320,cross:350.82,dog:329.948};
+
+export function pieton(options){
+  const {id,person=id,kind='walk',side=-1,dir=1,x,index=0}=options;
+  const trait=k=>tirage(person,100+k),trip=k=>tirage(id,200+k);
+  const run=kind==='run';
+  // La somme recentre les tailles, mais ne synchronise ni la cadence ni
+  // les bras de deux personnes de même corpulence.
+  const height=1.71+.113*(trait(1)+trait(2)+trait(3)+trait(4)+trait(5)-2.5);
+  const width=.365+.139*trait(6),stride=(run?1.87:1.13)+.52*trait(7);
+  const speed=options.speed??(run?2.45+.84*trait(8):1.07+.69*trait(8));
+  const arm=.112+.238*trait(9),lean=(run?.128:-.014)+.139*trait(10);
+  const radius=width*.5+(kind==='groceries'?.048:0);
+  let goalX=options.goalX??goal[kind];
+  if(kind==='cross')goalX=crossing(goalX);
+  if(kind==='meet')goalX+=.97*index;
+  if(kind==='dog')goalX-=dir*.82;
+  const edge=section(x).half;
+  const offset=options.fromDoor?2.03:lane(x,side,dir);
+  const p={...options,id,person,kind,index,dir,side,x,y:side*(edge+offset),
+    height,width,stride,speed,arm,lean,radius,step:0,v:speed,faceX:dir,faceY:0,
+    goalX,visited:goalX===undefined||(goalX-x)*dir<-.05,state:'walk',
+    across:false,done:false,rejoin:!!options.fromDoor,turn:false,blocked:0,pass:null,slot:null,wait:18+12*trip(1),
+    duration:kind==='meet'?12+13*trip(2):kind==='shelter'?10+13*trip(2):3+5*trip(2),
+    hurry:trip(3)>.36,pace:1,offset};
+  if(kind==='dog'){
+    p.dogX=x+.82*dir;
+    p.dogY=side*(section(p.dogX).half+offset);
+  }
+  return p;
+}
+
+function leave(p){
+  p.state='walk';
+  p.visited=true;
+  p.rejoin=Math.abs(p.offset-lane(p.x,p.side,p.dir))>.06;
+  p.slot=null;
+  p.faceX=p.dir;p.faceY=0;
+}
+function stop(p,t){
+  p.state=p.kind==='meet'?'wait':p.kind;
+  p.v=0;
+  p.end=Math.min(p.until??Infinity,t+(p.state==='wait'?p.wait:p.duration));
+  if(p.state==='shop'||p.state==='shelter'){
+    p.faceX=0;p.faceY=p.side;
+  }
+}
+function pause(p,walkers,t,rain){
+  if(t>=p.end||p.state==='shelter'&&rain<.12)return leave(p);
+  if(p.kind!=='meet'||p.group==null)return;
+  for(const q of walkers){
+    if(q===p||q.group!==p.group||q.side!==p.side||
+      q.state!=='wait'&&q.state!=='chat'||Math.abs(q.x-p.x)>2.7)continue;
+    if(p.state==='wait'){
+      p.state='chat';
+      p.end=Math.min(p.until??Infinity,t+p.duration,q.state==='chat'?q.end:Infinity);
+    }
+    const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
+    if(d>0){p.faceX=dx/d;p.faceY=dy/d}
+    break;
+  }
+}
+
+function awning(p,walkers,rain){
+  // De part et d'autre de la porte, deux places seulement. La réservation
+  // n'a lieu qu'à l'approche du store et expire dès le départ.
+  if(rain>.2){
+    for(const slot of [p.goalX-p.dir*1.14,p.goalX+p.dir*1.14]){
+      if(walkers.some(q=>q!==p&&q.side===p.side&&
+        (q.slot===slot||Math.abs(q.x-slot)<.66&&q.offset>1.55)))continue;
+      p.slot=slot;p.goalX=slot;
+      return;
+    }
+    if(p.hurry)p.pace=1.18;
+  }
+  p.visited=true;
+}
+
+// Un pas est un segment entier, pas seulement la position à l'arrivée.
+// Limiter l'avancée au premier point de contact, y compris sac et chien.
+function free(dx,dy,x,y,r){
+  const dot=dx*x+dy*y;
+  if(dot<=0)return 1;
+  const span=dx*dx+dy*dy;
+  const disc=dot*dot-span*(x*x+y*y-r*r);
+  return disc<=0?1:clamp((dot-Math.sqrt(disc))/span);
+}
+function move(p,walkers,dx,dy,dt){
+  let scale=1;
+  const dog=p.kind==='dog';
+  const sniff=dog&&!p.visited&&Math.abs(p.goalX-p.x)<1.9;
+  const sniffOffset=p.side*p.dir<0?.93:.79;
+  const loose=dog&&!p.turn&&p.offset<1.38&&wide(p.dogX,p.side)&&
+    !walkers.some(q=>q!==p&&!q.done&&q.side===p.side&&Math.abs(q.x-p.dogX)<4);
+  const dogOffset=sniff?sniffOffset:p.offset+(loose?.34:0);
+  const leash=dog?clamp(p.side*(section(p.dogX+dx).half+dogOffset)-p.dogY,-dt,dt):0;
+  for(const q of walkers){
+    if(q===p||q.done||Math.abs(q.x-p.x)>3)continue;
+    const x=q.x-p.x,y=q.y-p.y;
+    scale=Math.min(scale,free(dx,dy,x,y,p.radius+q.radius+.035));
+    if(dog)scale=Math.min(scale,free(dx,leash,q.x-p.dogX,q.y-p.dogY,q.radius+.2));
+    if(q.kind==='dog'){
+      scale=Math.min(scale,free(dx,dy,q.dogX-p.x,q.dogY-p.y,p.radius+.2));
+      if(dog)scale=Math.min(scale,free(dx,leash,q.dogX-p.dogX,q.dogY-p.dogY,.36));
+    }
+  }
+  if(scale<.01&&dx!==0&&(Math.abs(dy)>.001||Math.abs(leash)>.001))return move(p,walkers,0,dy,dt);
+  const length=Math.hypot(dx,dy)*scale;
+  p.step+=length;p.v=length/dt;
+  p.x+=dx*scale;p.y+=dy*scale;
+  p.offset=p.side*p.y-section(p.x).half;
+  if(dog){p.dogX+=dx*scale;p.dogY+=leash*scale}
+}
+
+function along(p,walkers,t,dt,rain){
+  const {x,dir,side}=p;
+  const own=lane(x,side,dir),other=lane(x,side,-dir);
+  const arrived=!p.visited&&(p.goalX-x)*dir<.01;
+  if(p.rejoin||arrived){
+    // Attendre un creux avant de quitter la devanture. Une personne
+    // déjà dans le courant ne recule pas pour libérer une place.
+    const target=p.rejoin||p.kind==='dog'?own:
+      p.kind==='cross'?curb(x,side):p.kind==='meet'&&p.index===1?1.49:wide(x,side)?1.99:1.28;
+    const gap=target-p.offset;
+    if(Math.abs(gap)>.01){
+      p.turn=true;
+      p.faceX=0;p.faceY=side*Math.sign(gap);
+      const occupied=walkers.some(q=>q!==p&&!q.done&&q.side===side&&
+        (Math.abs(q.x-x)<.66||q.kind==='dog'&&Math.abs(q.dogX-x)<.57||
+        p.kind==='dog'&&(Math.abs(q.x-p.dogX)<.57||
+          q.kind==='dog'&&Math.abs(q.dogX-p.dogX)<.47)));
+      if(occupied&&p.rejoin&&p.offset>1.4){
+        // Tant qu'on est encore à l'abri, laisser le courant passer.
+        // Deux amis qui repartent ne doivent pas enfermer un passant.
+        p.turn=p.offset<1.96;
+        move(p,walkers,0,side*clamp(2.03-p.offset,0,dt),dt);
+      }
+      else if(occupied)p.v=0;
+      else move(p,walkers,0,side*clamp(gap,-dt,dt),dt);
+      p.blocked=p.v<.02?p.blocked+dt:0;
+      if(p.blocked>2&&arrived&&p.kind!=='cross'){
+        p.turn=false;leave(p);
+      }
+      return;
+    }
+    p.turn=false;p.blocked=0;
+    p.faceX=dir;p.faceY=0;
+    p.rejoin=false;
+    if(arrived){
+      if(p.kind==='cross'){
+        p.faceX=0;p.faceY=-side;p.across=true;
+        p.state='intent';p.v=0;
+      }else stop(p,t);
+      return;
+    }
+  }
+  let speed=p.speed*p.pace;
+  let target=own,space=Infinity,front,partner,passer,room=true,oncoming=false;
+  const broad=wide(x,side)&&wide(x+dir*3,side);
+  for(const q of walkers){
+    if(q===p||q.done)continue;
+    const d=(q.x-x)*dir;
+    if(q.across&&Math.abs(d)<4){
+      if(!p.visited&&p.kind==='cross'&&Math.abs(p.goalX-q.x)<.7&&d>.66){
+        space=Math.min(space,d-.76);
+      }
+      if(q.side!==side&&q.y*side>section(x).half-1.6){
+        // Garder le débouché du passage libre pendant les derniers pas.
+        const margin=p.kind==='dog'?1.66:.83;
+        if(d>margin-.13)space=Math.min(space,d-margin);
+        continue;
+      }
+    }
+    if(q.side!==side)continue;
+    if(q.id===p.pass)passer=q;
+    if(q.group!=null&&q.group===p.group&&p.kind==='walk')partner=q;
+    if(d< -1.2||d>12)continue;
+    if(q.dir!==dir||q.pass!=null||q.state!=='walk'||q.kind==='dog'||q.turn)room=false;
+    if(q.dir!==dir&&d<5)oncoming=true;
+    if(q.dir===dir&&d>0&&Math.abs(q.offset-own)<.57&&(!front||d<(front.x-x)*dir))front=q;
+  }
+
+  if(partner){
+    const lag=(x-partner.x)*dir;
+    const abreast=broad&&room&&Math.abs(lag)<2&&side*dir<0;
+    if(abreast&&p.index)target=1.99;
+    // L'ordre de sortie d'une porte peut être inversé. En file, c'est
+    // celui qui est effectivement devant qui attend, quel que soit l'index.
+    const preferred=abreast?(p.index?-.26:.26):lag>0?.95:-.95;
+    if(!abreast&&p.index&&lag>-.7&&p.offset>1.4)target=1.99;
+    speed=clamp(Math.min(p.speed,partner.speed)+.88*(preferred-lag),.41,p.speed*1.12);
+  }else{
+    if(!passer||(x-passer.x)*dir>1.25||!broad||oncoming)p.pass=null;
+    if(p.pass==null&&room&&broad&&front&&p.kind==='run'&&speed>front.speed+.22&&(front.x-x)*dir<3.15){
+      const duration=((front.x-x)*dir+1.35)/(speed-front.speed)+.65;
+      const end=x+dir*duration*speed;
+      // Le plus rapide doit pouvoir se rabattre et la personne en face
+      // ne doit pas être forcée de s'arrêter pour laisser finir le geste.
+      if(wide(end,side)&&!walkers.some(q=>q!==p&&q!==front&&q.side===side&&
+        (q.x-x)*dir>0&&(q.dir!==dir?(q.x-x)*dir<(q.speed+speed)*duration+1:
+        (q.group==null||q.group!==front.group)&&Math.abs(q.x-front.x)<2.6)))p.pass=front.id;
+    }
+    if(p.pass!=null)target=other;
+  }
+  const remaining=(p.goalX-x)*dir;
+  if(!p.visited&&(t>=p.until||remaining<-.05))leave(p);
+  if(!p.visited&&p.kind==='shelter'&&p.slot==null&&remaining<3)awning(p,walkers,rain);
+  const goalDistance=(p.goalX-x)*dir;
+  if(!p.visited){
+    space=Math.min(space,goalDistance);
+    if(goalDistance<2.2)target=own;
+  }
+  const toExit=(p.exitX-x)*dir;
+  if(toExit<2){
+    space=Math.min(space,toExit);
+  }
+  for(const q of walkers){
+    if(p===q||q.done||p.side!==q.side)continue;
+    const d=(q.x-x)*dir;
+    if(d<-.78||d>3.5)continue;
+    if(q.turn||q.state!=='walk'&&!q.across&&Math.abs(q.offset-target)<.59){
+      const buffer=(p.kind==='dog'?.82:0)+(q.kind==='dog'&&q.dir!==dir?.82:0);
+      if(d>buffer+.66)space=Math.min(space,d-buffer-.77);
+    }
+    if(d>=0&&q.dir===dir&&Math.abs(q.offset-target)<.55){
+      const gap=p.radius+q.radius+(q===partner?.24:.36)+(p.kind==='dog'?.8:0);
+      space=Math.min(space,d-gap);
+    }
+  }
+  // La chaussée transversale se vide avant la reprise de son trafic.
+  // On ne s'engage que dans les 24 premières secondes, jamais d'arrêt
+  // facultatif au milieu, même si les amis viennent de se retrouver.
+  const limit=dir>0?359:375;
+  const distance=(limit-x)*dir;
+  if(distance>=0&&phaseAt(t,signals[0])>=24)space=Math.min(space,distance);
+  if(distance<0&&distance>-16)speed=Math.max(speed,1.18);
+  if(p.blocked>1.5){
+    p.pass=null;
+    if(!partner)target=own;
+    if(!p.visited&&p.kind!=='cross'&&goalDistance<2.2)leave(p);
+    // Deux personnes se rabattent au même endroit. Celle qui se trouve
+    // déjà en retrait s'écarte et laisse l'autre finir de passer.
+    if(p.offset>own+.08&&walkers.some(q=>q!==p&&q.side===side&&
+        Math.abs(q.x-x)<.67&&q.offset<p.offset)){
+      move(p,walkers,0,side*clamp(2.04-p.offset,0,dt),dt);
+      if(p.offset>=2.01)p.rejoin=true;
+      return;
+    }
+  }
+  const advance=Math.max(0,Math.min(space,dt*Math.min(speed,p.v+dt*1.94)));
+  const dx=dir*advance;
+  const dy=side*(section(x+dx).half+target)-p.y;
+  move(p,walkers,dx,clamp(dy,-.94*dt,.94*dt),dt);
+  p.blocked=p.v<.02&&Math.abs(distance)>.01?p.blocked+dt:0;
+  if((p.exitX-p.x)*dir<.01)p.done=true;
+}
+
+export function avancerPietons(walkers,t,dt,rain=0){
+  for(const p of walkers){
+    if(p.done)continue;
+    if(p.state==='walk')along(p,walkers,t,dt,rain);
+    else if(p.state==='intent'){
+      move(p,walkers,0,-p.side*clamp(p.offset-.34,0,.68*dt),dt);
+    }else if(p.state==='cross'){
+      const gap=p.side*p.y+section(p.x).half;
+      const busy=gap<1.3&&walkers.some(q=>!q.done&&q.side!==p.side&&
+        Math.abs(q.x-p.x)<(q.kind==='dog'?1.55:.77)&&q.offset<1.11);
+      const d=busy?Math.max(0,gap-.12):gap+.49;
+      move(p,walkers,0,-p.side*Math.min(d,dt*Math.max(1.24,p.speed)),dt);
+      if(p.side*p.y<=-section(p.x).half-.48){
+        p.side=-p.side;p.across=false;
+        p.offset=.49;
+        leave(p);
+        p.rejoin=true;
+      }
+    }else pause(p,walkers,t,rain);
+  }
+}

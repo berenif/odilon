@@ -8,7 +8,7 @@ const period=72,step=.125;
 const repeat=(t,n)=>t-n*Math.floor(t/n);
 export const phaseAt=(t,signal)=>repeat(t-signal.offset,period);
 export const signalAt=(t,s)=>phaseAt(t,s)<36?'vert':phaseAt(t,s)<39?'orange':'rouge';
-export const lengths={car:3.86,compact:3.11,estate:4.54,taxi:4.44,saloon:4.58,van:5.03,bike:1.75,scooter:1.93};
+export const lengths={car:3.86,compact:3.11,estate:4.54,taxi:4.44,saloon:4.58,van:5.03,bike:1.75,scooter:1.93,kick:1.2};
 
 export function activity({h,sunrise,rain,snow}){
   const day=new Date(sunrise).getUTCDay(),weekend=day===6||day===0;
@@ -19,7 +19,7 @@ export function activity({h,sunrise,rain,snow}){
     slow:1-.137*rain-.22*snow};
 }
 
-function vehicle(id,flow){
+export function vehicle(id,flow){
   const n=hash(id+73);
   if(n<.105*flow.slow)return 'bike';
   if(n<.24)return 'scooter';
@@ -43,10 +43,10 @@ export const parked=[
     distance:0,speed:0,brake:0};
 });
 
-function lane(v){
+export function lane(v){
   return 9.18+.41*smooth(355,433,v)+.604*smooth(449,484,v)+1.826*smooth(526,554,v);
 }
-function passing(car,dt){
+export function passing(car,dt){
   const {type,id,speed,brake}=car,distance=car.v+dt*speed;
   const lateral=.16*(hash(id+22)-.5)+(type==='bike'?.41:0);
   let u,v,angle;

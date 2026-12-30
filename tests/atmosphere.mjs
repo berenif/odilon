@@ -1,5 +1,5 @@
 // Mesures sur le canevas rendu. Comparer les mouvements devant le cadre,
-// dans les appartements et derrière la butte, sans changer l'heure civile.
+// dans les appartements, derrière la butte et au carrefour de la rue Laffitte.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
@@ -22,10 +22,14 @@ try{
    const f=frameOf(1672,941),art=await balconyImages();
    const c=document.querySelector('#presence');
    const scene=new Balcony(c,art,()=>{});scene.resize(f);
-   const now=()=>+new Date(2026,4,22,23,0);
+   let clock=Date.UTC(2026,4,22,21,0);
+   const now=()=>clock;
    const world=createWorld(now());
    world.mode='repos';world.bird={x:-.23,z:-.23,face:1,site:'pierre'};
    const life=new Odilon(world,f,{now,random:randomSource(123),observe:false});
+   // Conserver l'exposition au départ pour isoler les mouvements du vent
+   // des petites variations de l'éclairage lorsque la date avance.
+   life.check=Infinity;
    const areas={sky:[500,30,760,130],stone:[823,349,69,101],leaves:[201,0,234,390],
      curtain:[11,125,133,595],flat:[951,675,17,14],lamp:[851,748,8,12],wing:[630,725,151,134]};
    function capture(reduced=false){
@@ -47,7 +51,10 @@ try{
    const first=capture(),paused=compare(first,capture()),still=capture(true);
    const history=[];
    for(let j=1;j<=6;j++){
-     for(let i=0;i<36;i++)life.update(1/24);
+     for(let i=0;i<36;i++){
+       clock+=1000/24;
+       life.update(1/24);
+     }
      history.push(compare(first,capture()));
    }
    return {paused,reduced:compare(still,capture(true)),history};
@@ -65,4 +72,38 @@ try{
  // l'arrondi sRGB reste limitée à un niveau dans cette zone de contraste.
  assert(stats.history.every(t=>t.stone.peak<=1&&t.stone.average<.2),'fixed basilica');
  console.log('Fixed camera and stone, pause and reduced motion OK');
+ // Le contrôle précédent conserve les anciennes plaques de la fenêtre.
+ // Ici isoler la couche des mobiles sur le vrai relief de la rue Laffitte.
+ const street=await page.evaluate(async()=>{
+   const {parisView}=await import('./odilon-lumiere.js');
+   const {illumination,timeOutside}=await import('./odilon-paris.js');
+   const {frameOf}=await import('./odilon-stage.js');
+   const {streetBox,sensor}=await import('./odilon-voie.js');
+   const {cadrage}=await import('./odilon-optique.js');
+   const seed=71129,at=Date.UTC(2026,4,22,10,8,6)/1000;
+   const f=frameOf(1672,941),view=await parisView();
+   const light=illumination(timeOutside(at*1000),0);
+   await view.request(f,light,{instant:true});
+   const canvas=document.createElement('canvas');
+   canvas.width=f.w;canvas.height=f.h;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});
+   const k=f.seam/sensor.height,{x,y,w,h}=streetBox;
+   function take(sec,hold=false,detail=1){
+     ctx.clearRect(0,0,f.w,f.h);
+     const {time}=view.street(ctx,f,light,sec,hold,false,detail,seed);
+     const sample=ctx.getImageData(cadrage(f).x+(x-sensor.width/2)*k,y*k,w*k,h*k);
+     return {time,pixels:sample.data};
+   }
+   const count=(a,b)=>a.pixels.reduce((n,x,i)=>n+(x!==b.pixels[i]),0);
+   const a=take(at),b=take(at+.5);
+   const pause=take(at+9,true),still=take(at+18,true,0);
+   const resume=take(at+18),again=take(at+.5);
+   view.stop();
+   return {motion:count(a,b),pause:count(b,pause),reduced:count(b,still),resume:count(b,resume),
+     rewind:count(b,again),elapsed:resume.time-b.time};
+ });
+ assert(street.motion>100&&street.resume>100);
+ assert.equal(street.pause+street.reduced+street.rewind,0);
+ assert.equal(street.elapsed,17.5);
+ console.log('Rue Laffitte',street);
 }finally{await browser.close()}

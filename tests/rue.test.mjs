@@ -129,7 +129,7 @@ test('Rue · la fréquentation, les phares et les parapluies répondent au jour 
 test('Rue · appuis au sol, carrosseries et géométries articulées finies',()=>{
   for(const type of [...Object.keys(lengths),'walk']){
     const a={type,id:10,umbrella:1,distance:11,speed:1};
-    const rider=['walk','bike','scooter'].includes(type);
+    const rider=['walk','bike','scooter','kick'].includes(type);
     const mesh=rider?traveller(a):automobile(type);
     const {faces,vertices,normals}=mesh;
     assert(vertices.every(Number.isFinite)&&normals.every(Number.isFinite));

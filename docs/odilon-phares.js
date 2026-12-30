@@ -4,17 +4,22 @@ import {cityKernel,transmission} from './odilon-eclairement.js';
 import {lamps,project} from './odilon-voie.js';
 import {indexOf,rgba} from './odilon-relief.js';
 import {materials} from './odilon-vehicules.js';
+import {tirage} from './odilon-hasard.js';
 
 const {tone}=cityKernel();
 const {paint,glass,rubber,steel,tail,plate,headlamp,brake,sign,indicator,coat,boots,hair,face,
-  cloth,lining,bag}=materials;
+  cloth,lining,bag,indicatorLeft,fur,screen}=materials;
 const linear=q=>[q>>16,q>>8&255,q&255].map(c=>(c/255)**2);
 const cars=[0xd4d3c9,0x29303c,0x404550,0xb0b3b0,0x365877,0x273b42,0x98312a,0x252731,
   0xaea694,0xdbdad4,0x898c92,0x76483f,0x39464d,0x344163].map(linear);
+const lacquer=cars.concat([0x795b63,0x4c6455,0xa07a40,0x65818e,0x716757,0xd5d9dc].map(linear));
 const jackets=[0x3f4a61,0xaf8465,0x2a3641,0x703237,0x566367,0x273542,0x322c34,0xb69343,
   0x405648,0x614843,0x7d8174,0x373245].map(linear);
 const fabrics=[0x903336,0x334563,0xb8883f,0x284943,0x343448,0x2e333c,0x605261,0x343a4b].map(linear);
 const skins=[0x885940,0xc79974,0xc49782,0xdbb596,0x684231,0xae7c62].map(linear);
+const hairstyles=[0x382824,0x252329,0x5e493d,0x938776,0x745541].map(linear);
+const trousers=[0x272730,0x414c61,0x343338,0x544e49,0x36434c,0x28272a].map(linear);
+const furs=[0xb17b4c,0x43332a,0x937861,0x433f37].map(linear);
 const pick=(palette,id)=>palette[Math.floor(hash(id)*palette.length)];
 const ink=[];
 ink[glass]=linear(0x263645);
@@ -25,7 +30,8 @@ ink[plate]=linear(0xe4e1d2);
 ink[headlamp]=linear(0xb1b5b7);
 ink[brake]=linear(0x651b1c);
 ink[sign]=linear(0xe0dbb4);
-ink[indicator]=linear(0xb3381a);
+ink[indicator]=ink[indicatorLeft]=linear(0xb3381a);
+ink[screen]=linear(0x7394a1);
 ink[boots]=linear(0x2b3140);
 ink[hair]=linear(0x3b2a25);
 ink[bag]=linear(0x413632);
@@ -64,16 +70,29 @@ function lanterns(a,power){
 }
 
 export function pigments(a){
-  const {id,type}=a;
+  const {id,type,person}=a;
   const colour=cars[a.colour]??(type==='taxi'?cars[1]:type==='van'?cars[0]:pick(cars,id+19));
   const colours=ink.slice();
   colours[paint]=colour;
   colours[coat]=pick(jackets,id+222);colours[face]=pick(skins,id+47);
   colours[cloth]=colours[lining]=pick(fabrics,id-81);
+  if(person!=null){
+    // La peau et les cheveux suivent le riverain, la tenue suit sa sortie.
+    const trait=(list,n)=>list[Math.floor(tirage(person,n)*list.length)];
+    colours[hair]=trait(hairstyles,142);colours[face]=trait(skins,143);
+    colours[fur]=trait(furs,144);
+    colours[boots]=pick(trousers,id+18);
+    if(a.coat!=null)colours[coat]=linear(a.coat);
+  }else if(a.signal!=null&&a.colour==null&&type!=='taxi'){
+    colours[paint]=type==='van'&&tirage(id,161)<.66?cars[0]:pick(lacquer,id+19);
+  }
   return colours;
 }
 
-export const blinking=(a,t)=>!a.parked&&a.v>534&&a.angle>=0&&a.angle<1.43&&(t*1.52)%1<.48;
+// Le replay de l'atelier a un unique virage à droite. En direct, la
+// simulation a déjà choisi le côté et l'instant de chaque impulsion.
+export const blinking=(a,t)=>!a.parked&&(a.signal==null?
+  a.v>534&&a.angle>=0&&a.angle<1.43&&(t*1.52)%1<.48:a.signal!==0&&a.blink);
 
 export function shadeFor(a,map,p,l,t){
   const {angle,parked}=a;
@@ -86,7 +105,7 @@ export function shadeFor(a,map,p,l,t){
   const [airR,airG,airB]=p.horizon;
   const stop=parked?0:a.brake??0;
   const tailPower=parked?0:.1+.78*light+2.55*stop;
-  const turn=blinking(a,t);
+  const turn=blinking(a,t)?a.signal??1:0;
   const [sx,sy,sz]=p.sun,[r,g,b]=p.sky;
   const shine=.63+.43*l.road;
   const shade=(mat,x,y,z)=>{
@@ -121,8 +140,10 @@ export function shadeFor(a,map,p,l,t){
     }else if(mat===headlamp&&!parked){
       glow=.12+light*2.7;
       R+=glow;G+=glow*.94;B+=glow*.78;
-    }else if(mat===indicator&&turn){
+    }else if(mat===indicator&&turn===1||mat===indicatorLeft&&turn===-1){
       glow=2.1;R+=glow;G+=.57;B+=.035;
+    }else if(mat===screen){
+      R+=.14;G+=.23;B+=.26;
     }else if(mat===sign&&!parked){
       glow=.16+light*.61;R+=glow*.67;G+=glow;B+=glow*.69;
     }else if(mat===plate&&!parked){

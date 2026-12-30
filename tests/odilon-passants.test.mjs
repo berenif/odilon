@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {pieton} from '../docs/odilon-trottoir.js';
+import {section} from '../docs/odilon-voie.js';
+import {traveller} from '../docs/odilon-passants.js';
+import {automobile,materials} from '../docs/odilon-vehicules.js';
+import {pigments,shadeFor} from '../docs/odilon-phares.js';
+import {exposure} from '../docs/odilon-eclairement.js';
+import {illumination,timeOutside} from '../docs/odilon-paris.js';
+
+const walk=(kind,person=71129)=>{
+  const a=pieton({x:322,kind,id:561,person});
+  const row=section(a.x);
+  return {...a,type:'walk',angle:0,u:row.centre-a.y,v:a.x,z:row.z+.14,distance:0};
+};
+function points({faces,vertices},mat){
+  const ids=new Set();
+  for(let i=0;i<faces.length;i+=4)if(faces[i+3]===mat)
+    for(let n=0;n<3;n++)ids.add(faces[i+n]*3);
+  return Array.from(ids,i=>[vertices[i],vertices[i+1],vertices[i+2]]);
+}
+
+test('Passants · les semelles du maillage restent en place, le coureur quitte le sol',()=>{
+  for(const kind of ['walk','run']){
+    const a=walk(kind),scale=a.height/1.76;
+    let flight=0,clearance=0,fixed=0;
+    const anchors=new Map();
+    for(let i=0;i<=200;i++){
+      a.distance=a.stride*i/200;
+      const shoes=points(traveller(a),materials.rubber);
+      const low=Math.min(...shoes.map(p=>p[2]))*scale;
+      assert(low>-.000001);
+      if(low>1e-6)flight++;
+      clearance=Math.max(clearance,low);
+      // Suivre le même sommet du talon ou de la pointe jusqu'au décollage.
+      shoes.forEach(([x,y,z],i)=>{
+        if(z>1e-6){anchors.delete(i);return}
+        const pos=a.distance+y*scale;
+        if(anchors.has(i)){
+          assert(Math.abs(pos-anchors.get(i))<.00001);
+          fixed++;
+        }else anchors.set(i,pos);
+      });
+    }
+    assert(fixed>120);
+    if(kind==='run')assert(flight>25&&flight<70&&clearance>.045);
+    else assert.equal(flight,0);
+    const stop=pose=>traveller({...a,speed:0,distance:pose});
+    assert.deepEqual(stop(2).vertices,stop(2.4).vertices);
+  }
+});
+
+test('Passants · une autre tenue garde les appuis, le balancement et la carnation',()=>{
+  const a=walk('walk'),b={...a,id:6719},c={...walk('walk',8591),coat:0x536275};
+  a.coat=c.coat;
+  assert.deepEqual(pigments(a)[materials.coat],pigments(c)[materials.coat]);
+  assert.deepEqual(pigments(a)[materials.face],pigments(b)[materials.face]);
+  assert.notDeepEqual(pigments(a)[materials.coat],pigments(b)[materials.coat]);
+  const pose=(p,d,mat)=>points(traveller({...p,distance:d}),mat);
+  for(const d of [0,.45,1.18]){
+    for(const mat of [materials.face,materials.rubber]){
+      assert.deepEqual(pose(a,d,mat),pose(b,d,mat));
+      assert.notDeepEqual(pose(a,d,mat),pose(c,d,mat));
+    }
+  }
+  assert(points(traveller({...walk('phone'),state:'phone'}),materials.screen).length);
+  assert(points(traveller(walk('groceries')),materials.bag).length);
+  const dog=walk('dog');
+  const feet=p=>points(traveller(p),materials.fur).filter(q=>q[2]<.08);
+  const paw=feet(dog),near=feet({...dog,dogY:dog.dogY+.16});
+  assert(paw.length);
+  assert(Math.abs((paw[0][0]-near[0][0])*dog.height/1.76-.16)<1e-5);
+  const height=a=>Math.max(...traveller(a).vertices.filter((_,i)=>i%3===2));
+  assert(height({...a,umbrella:1})>height({...a,umbrella:1,state:'shelter'})+.2);
+});
+
+test('Deux-roues · la position des manivelles reste fixe en roue libre',()=>{
+  const a={id:745,type:'bike',distance:3,speed:4,pedal:.23};
+  assert.equal(traveller(a),traveller({...a,distance:6}));
+  assert.notEqual(traveller(a),traveller({...a,pedal:.54}));
+  const height=type=>Math.max(...traveller({...a,type}).vertices.filter((_,i)=>i%3===2));
+  assert(height('kick')>height('bike')+.13);
+});
+
+test('Clignotants · la lentille choisie et son halo sont indépendants du freinage',()=>{
+  const l=illumination(timeOutside(Date.UTC(2026,0,9,21)),0),p=exposure(l);
+  p.horizon=[24,27,42];
+  const a={id:379,type:'estate',u:9.41,v:386,z:33.92,angle:0,brake:1,blink:true};
+  const map=new Uint8ClampedArray(0);
+  const model=automobile(a.type,true);
+  const off=shadeFor({...a,signal:1,blink:false},map,p,l,0);
+  const lit=(shading,material)=>shading.shade(material,0,-1,0);
+  for(const signal of [-1,1]){
+    const lens=signal<0?materials.indicatorLeft:materials.indicator;
+    const other=signal>0?materials.indicatorLeft:materials.indicator;
+    const vertices=points(model,lens);
+    assert(vertices.length&&vertices.every(q=>q[0]*signal>0));
+    for(const t of [0,.49,20.56]){
+      const on=shadeFor({...a,signal},map,p,l,t);
+      assert.equal(on.turn,signal);
+      assert.notEqual(lit(on,lens),lit(off,lens));
+      for(const mat of [materials.tail,materials.brake,other])
+        assert.equal(lit(on,mat),lit(off,mat));
+    }
+  }
+});

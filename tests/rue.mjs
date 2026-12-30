@@ -123,7 +123,8 @@ try{
   assert(result.passes.every(x=>x.changed===0&&x.red===x.reference));
   assert(fine.change>10&&fine.change<12000&&fine.back===0);
   assert.deepEqual({...fine.soft,detail:1},fine.full);
-  assert.equal(overflow+seek+pause+hold+resume,0);
+  assert.equal(overflow+seek+pause+hold,0);
+  assert(resume>0,'Reprise à la seconde présente');
   assert(motion>5000&&water>300&&wetRed>dryRed);
   assert(green[0][1]>green[0][0]&&green[1][0]>green[1][1]);
   assert(amber[0][0]>=amber[0][1]&&amber[0][1]>amber[0][2]);

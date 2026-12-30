@@ -13,6 +13,10 @@ suit un cycle de 72 secondes. **Espace** interrompt ou reprend le mouvement,
 les flèches changent de repère, **O** masque Odilon et **F** isole la vue.
 Le carnet et le service météo restent à l’écart de ces essais.
 
+Dans **Odilon.html**, [les habitants et la file de la rue Laffitte](../../references/rue-laffitte.md)
+suivent le calendrier du carnet. La séquence de 72 secondes reste disponible
+dans l’étude pour comparer les rendus à un instant précis.
+
 ## Ce qui suit Paris
 
 Le soleil et les bulletins restent ceux de
@@ -25,7 +29,7 @@ Aucun flux vidéo, suivi de véhicule ou relevé de présence n’intervient.
   les maillages des bâtiments, les optiques et l’ouverture de fenêtre sont
   communs aux versions de jour et de nuit. Les boîtiers et les passages
   peints sont ceux du [quartier](../architecture/quartier.py).
-- [La circulation](../../docs/odilon-trafic.js) fait avancer une file à
+- [La circulation de l’étude](../../docs/odilon-trafic.js) fait avancer une file à
   pas de 125 ms et interpole la position de chaque véhicule. Les freins
   tiennent compte de la distance disponible et de la vitesse du précédent.
   Les deux feux ont un décalage de 25 secondes. Les rues transversales et

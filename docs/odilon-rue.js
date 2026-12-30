@@ -3,6 +3,7 @@ import {cadrage} from './odilon-optique.js';
 import {hash} from './odilon-vent.js';
 import {sensor,streetBox} from './odilon-voie.js';
 import {traffic,parked} from './odilon-trafic.js';
+import {quartier} from './odilon-quartier.js';
 import {traveller} from './odilon-passants.js';
 import {automobile} from './odilon-vehicules.js';
 import {shadeFor} from './odilon-phares.js';
@@ -31,7 +32,7 @@ function compose(c,f,{road,water,paper,halos}){
 
 function renderer(){
   const buffer=relief(),paving=asphalt();
-  let simulate=traffic(),map,p,frame,dirty,last;
+  let simulate=traffic(),map,p,frame,dirty,last,world;
   function develop(pixels,light){
     map=pixels;
     p=light;
@@ -39,23 +40,29 @@ function renderer(){
     paving.develop(map,p);
     dirty=true;
   }
-  function render(weather,t,detail,study=false){
+  function render(weather,t,detail,seed,report){
     if(!map)return;
+    if(seed!==world){
+      world=seed;
+      simulate=seed==null?traffic():quartier(seed);
+      frame=null;
+    }
     if(!dirty&&frame&&t===frame.time&&last.status.detail===detail)return last;
     // Dans une prise fixe, on peut changer l'heure de Paris en gardant
     // la même seconde de circulation. Reconstituer alors la file propre
     // à cette heure, comme si on avait ouvert l'étude directement ici.
-    if(study&&dirty&&frame?.time===t)simulate=traffic();
-    frame=simulate(t,weather);
+    if(seed==null&&dirty&&frame?.time===t)simulate=traffic();
+    frame=simulate(t,weather,report);
     paving.begin(weather,p,detail,dirty);
     let cars=0,walking=0,riding=0;
     function draw(a){
-      const walk=a.type==='walk',bike=a.type==='bike'||a.type==='scooter';
+      const walk=a.type==='walk',bike=a.type==='bike'||a.type==='scooter'||a.type==='kick';
       const material=shadeFor(a,map,p,weather,frame.time);
       if(material.alpha<.002)return;
       paving.actor(a,material);
-      const model=walk||bike?traveller(a):automobile(a.type);
-      buffer.draw(model,a,walk?.911+.144*hash(a.id+24):1,material.shade);
+      const model=walk||bike?traveller(a):automobile(a.type,a.signal!=null);
+      const scale=a.height?a.height/1.76:walk?.911+.144*hash(a.id+24):1;
+      buffer.draw(model,a,scale,material.shade);
       if(walk)walking++;
       else if(bike&&!a.parked)riding++;
       else if(!a.parked)cars++;
@@ -86,14 +93,14 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
   const job=renderer();
   self.onmessage=({data})=>{
     if(data.pixels)return job.develop(data.pixels,data.p);
-    const {status,...images}=job.render(data.weather,data.time,data.detail);
+    const {status,...images}=job.render(data.weather,data.time,data.detail,data.seed,data.report);
     transfer(status,images);
   };
   self.postMessage(null);
 }
 
 export function streetView(animate=false){
-  let helper,local,pixels,light,dirty,epoch,frozen,shown,previous;
+  let helper,local,pixels,light,dirty,world,frozen,shown,previous;
   function develop(map,p){
     pixels=map;
     light=p;
@@ -104,14 +111,22 @@ export function streetView(animate=false){
     closeImages(shown);
     shown=null;
   }
-  function draw(c,f,weather,t,reduced=false,managed=false,detail=1){
+  function draw(c,f,weather,t,reduced=false,managed=false,detail=1,seed,report){
     if(!pixels)return;
-    // L'heure à l'ouverture décale les passages. Seul le temps d'observation
-    // les fait ensuite avancer. Le replay a une origine fixe et peut reculer.
-    epoch??=Math.floor(weather.h*3600)+weather.yearDay%13*947;
-    if(reduced)frozen??=shown?.status.time??t+epoch;
-    else if(frozen!=null){epoch=frozen-t;frozen=null}
-    const time=managed?t:frozen??t+epoch;
+    if(world!==seed){
+      stop();
+      helper=previous=frozen=undefined;
+      world=seed;
+    }
+    // Garder le tirage complet, jusqu'aux clignotants, pendant la pause.
+    // La reprise se recale sur l'instant absolu même après plusieurs jours.
+    if(reduced&&!managed)frozen??=shown?.status.time??t;
+    else frozen=undefined;
+    const time=frozen??t;
+    if(frozen!=null&&shown){
+      compose(c,f,shown);
+      return {...shown.status,mode:shown.local?'canvas':'worker'};
+    }
     if(animate&&helper===undefined&&!managed&&!reduced&&shown){
       helper=parallel(import.meta.url,'Passants')??null;
       helper?.send({pixels,p:light});
@@ -123,7 +138,7 @@ export function streetView(animate=false){
     // Accepter la réponse à la demande précédente pendant le temps de
     // cette image. Après une vraie interruption, reprendre en synchrone.
     if(live&&lapse>0&&lapse<=.55){
-      const next=helper.take({weather,time,detail});
+      const next=helper.take({weather,time,detail,seed,report});
       // Un dessin de secours a pu dépasser une réponse tardive. Ne pas
       // remonter la file d'une image à l'arrivée de cette réponse.
       if(next&&next.status.time<=time&&(!shown||next.status.time>=shown.status.time)&&
@@ -141,7 +156,7 @@ export function streetView(animate=false){
       if(dirty){local.develop(pixels,light);dirty=false}
       const at=refine&&previous===time?shown.status.time:time;
       drop();
-      shown=local.render(weather,at,detail,managed);
+      shown=local.render(weather,at,detail,seed,report);
       shown.local=true;
     }
     previous=time;

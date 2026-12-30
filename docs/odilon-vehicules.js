@@ -3,8 +3,9 @@ import {lengths} from './odilon-trafic.js';
 
 // Les feux font partie des carrosseries. Les mêmes cotes servent aux reflets.
 export const materials={paint:0,glass:1,rubber:2,steel:3,tail:4,plate:5,headlamp:6,
-  brake:7,sign:8,indicator:9,coat:10,boots:11,hair:12,face:13,cloth:14,lining:15,bag:16};
-const {paint,glass,rubber,steel,tail,plate,headlamp,brake,sign,indicator}=materials;
+  brake:7,sign:8,indicator:9,coat:10,boots:11,hair:12,face:13,cloth:14,lining:15,bag:16,
+  indicatorLeft:17,fur:18,screen:19};
+const {paint,glass,rubber,steel,tail,plate,headlamp,brake,sign,indicator,indicatorLeft}=materials;
 
 export function bodywork(type){
   const half=lengths[type]*.5,van=type==='van',estate=type==='estate',taxi=type==='taxi';
@@ -15,7 +16,7 @@ export function bodywork(type){
   return {half,w,roof,waist,van,estate,taxi,saloon,compact};
 }
 
-function car(type){
+function car(type,live){
   const g=new Volume();
   const {w,half:l,waist:z,roof:h,van,estate,taxi,saloon,compact}=bodywork(type);
   const a=-l,b=l,back=a+(saloon?.66:van?.105:compact?.09:.185);
@@ -51,7 +52,13 @@ function car(type){
     const height=van?.66:compact?.374:saloon?.088:.117;
     g.box(rubber,s*(w-.215),a+.019,.681,width+.04,.063,height+.051);
     g.box(tail,s*(w-.215),a-.023,.692,width,.027,height);
-    g.box(s>0?indicator:tail,s*(w-.161),a-.032,van?.981:.766,.135,.036,.053);
+    if(live){
+      // Les deux lentilles ambre sont extérieures à la plage de freinage.
+      // X négatif est la gauche du conducteur, même après un quart de tour.
+      const lamp=s<0?indicatorLeft:indicator;
+      g.box(lamp,s*(w-.115),a-.041,van?.981:.796,.137,.049,.091);
+      g.box(lamp,s*(w-.086),b+.004,.653,.103,.059,.113);
+    }else g.box(s>0?indicator:tail,s*(w-.161),a-.032,van?.981:.766,.135,.036,.053);
     g.box(headlamp,s*(w-.247),b-.038,.625,.334,.084,.144);
     g.rod(rubber,[s*(w-.112),a+.019,.337],[s*(w-.112),a+.019,.463],.044);
     if(van){
@@ -80,7 +87,8 @@ function car(type){
 }
 
 const bodies=new Map();
-export function automobile(type){
-  if(!bodies.has(type))bodies.set(type,car(type));
-  return bodies.get(type);
+export function automobile(type,live=false){
+  const key=live?type+'/rue':type;
+  if(!bodies.has(key))bodies.set(key,car(type,live));
+  return bodies.get(key);
 }
