@@ -15,6 +15,10 @@ import {relever} from './odilon-souvenirs.js';
 import {programme} from './odilon-routines.js';
 import {immeubles} from './odilon-foyers.js';
 import {sol} from './odilon-appuis.js';
+import {servir,admettre} from './odilon-commerces.js';
+import {croiser,presenter} from './odilon-cercle.js';
+import {priorites,decider,ressortir} from './odilon-imprevus.js';
+import {stationner} from './odilon-stationnement.js';
 
 const dt=1/8;
 function meteo(sec,report){
@@ -54,9 +58,11 @@ function enter(a,t,walkers,cars,flow){
     }
     p.start=t;
     p.originX=p.x;
+    priorites(p,t);
+    if(p.mission)p.duration=p.mission==='glove'?2.9:14.5;
     // Quelqu'un qui découvre l'averse depuis le porche se retire d'un
     // demi-pas, sur le côté libre. Les rendez-vous gardent leur heure.
-    if(flow.rain>.37&&a.fromDoor&&a.side===-1&&a.kind==='walk'&&a.group==null&&
+    if(flow.rain>.37&&!a.recovered&&a.fromDoor&&a.side===-1&&a.kind==='walk'&&a.group==null&&
        tirage(p.person,516)<.32){
       const retrait=a.x-.84*a.dir;
       if(!walkers.some(q=>q.side===a.side&&
@@ -124,8 +130,16 @@ function evolve(state,seed,report,agenda,since){
     state.minute=minute;
     state.flow=meteo(t,report);
     pending.push(...agenda(seed,minute,since,state.history));
+    if(agenda===departs){
+      state.plan=programme(seed,t,since,state.history).plan;
+      pending.sort((a,b)=>a.at-b.at||a.id-b.id);
+    }
   }else if(t%10===0){
     state.flow=meteo(t,report);
+  }
+  if(agenda===departs){
+    servir(state,t);
+    stationner(state,seed,t);
   }
   for(let i=0;i<pending.length&&pending[i].at<=t;){
     const a=pending[i];
@@ -139,11 +153,20 @@ function evolve(state,seed,report,agenda,since){
   echanges(cars,walkers,t,dt,state.flow);
   for(const a of cars)if(a.journey&&a.missedV!=null)
     relever(state.events,{id:a.id,resident:a.journey.who.resident,blocked:6,vers:a.journey.place},state.next);
+  if(agenda===departs){
+    if(t%.5===0){
+      decider(state,state.plan,t);
+      croiser(state,t);
+    }
+    presenter(state,t);
+  }
   avancerPietons(walkers,t,dt,state.flow.rain,cars);
   while(cars.length&&cars[0].v>575)cars.shift();
   for(let i=walkers.length-1;i>=0;i--){
     const p=walkers[i];
     if(p.resident)relever(state.events,p,state.next);
+    if(p.commerce&&p.done)admettre(state,p,state.next);
+    if(p.reprise&&p.done)ressortir(state,p,state.next);
     if(p.done||p.x>556&&p.dir>0||p.x<258&&p.dir<0)walkers.splice(i,1);
   }
 }
@@ -203,48 +226,64 @@ function interpolate(a,b,k){
 }
 
 export function quartier(seed,agenda=departs,since,history){
-  let state,tick,begin,end,bulletin,upcoming,book,events;
+  let state,tick,begin,end,bulletin,book,events,stationnes;
   function initial(anchor){
     return {anchor,next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],
       history,events:new Map(),last:new Map()};
   }
   return (time,weather,report)=>{
     const at=Math.floor(time*8)/8;
-    // Fenêtres de reconstruction communes aux onglets, décalées selon le
-    // carnet. Les sept minutes précédentes incluent les files aux deux feux
-    // et les piétons partis la veille. Le coût ne dépend pas de l'absence.
+    // Au retour après une absence on reconstitue au moins sept minutes,
+    // feux et livraisons compris. En lecture continue, ne jamais remplacer
+    // une file déjà visible par une autre issue d'un historique plus court.
     const anchor=Math.floor((at+seed%180)/180)*180-seed%180;
-    if(!state||at<tick||anchor!==state.anchor||report?.at!==bulletin){
-      state=upcoming?.anchor===anchor&&report?.at===bulletin?upcoming:initial(anchor);
-      upcoming=null;
+    if(!state||at<tick||at-tick>60&&anchor!==state.anchor){
+      state=initial(anchor);
       bulletin=report?.at;
       begin=null;
+    }else{
+      if(anchor!==state.anchor){
+        state.anchor=anchor;
+        const oldest=Math.floor((anchor-420)/60)*60;
+        for(const [key,e] of state.events)if(e.at<=oldest)state.events.delete(key);
+      }
+      if(bulletin!==report?.at){
+        // Le nouveau bulletin vaut pour la suite. Conserver les deux
+        // poses déjà calculées, même s'il arrive entre deux dessins.
+        state.flow=meteo(state.next,report);
+        bulletin=report?.at;
+      }
     }
     if(tick!==at||!begin){
       while(state.next<at)evolve(state,seed,report,agenda,since);
       tick=at;
       if(agenda===departs)book=programme(seed,at,since,history);
       events=[...state.events.values()];
+      stationnes=state.cars.stationnes;
       begin=poses(state);
       evolve(state,seed,report,agenda,since);
       end=new Map(poses(state).map(a=>[a.id,a]));
-      // Préparer le raccord par petits lots pendant l'observation. Aucun
-      // rattrapage de sept minutes sur une seule image en lecture continue.
-      if(at>=anchor+120){
-        upcoming??=initial(anchor+180);
-        for(let i=0;i<10&&upcoming.next<upcoming.anchor;i++)evolve(upcoming,seed,report,agenda,since);
-      }
     }
     const actors=begin.map(a=>{
       const b=interpolate(a,end.get(a.id),(time-at)*8);
       if(b.type==='walk'){
         const libre=!['frame','crate','parcels'].includes(b.cargo)&&b.kind!=='run'&&
           !b.abandoned&&!['threshold','lock','unlock'].includes(b.state);
-        b.umbrella=libre?smooth(.03,.38,weather.rain-.54*tirage(b.person,507)):0;
+        const range=b.state==='threshold'||b.state==='shelter'||b.reprise||b.sansParapluie||b.commerce?.tache==='balai';
+        const pluie=b.recovered==='parapluie'?weather.rain:weather.rain-.54*tirage(b.person,507);
+        const secouer=b.apresPluie==null?0:1-smooth(.5,2.4,time-b.apresPluie);
+        b.umbrella=libre&&!range?Math.max(smooth(.03,.38,pluie),secouer):0;
+        if(b.umbrella>.35){
+          const ouvrir=smooth(.04,1.08,time-(b.averse??b.start));
+          const abri=b.kind==='shelter'&&!b.visited&&b.slot!=null?
+            smooth(.06,1.84,Math.abs(b.goalX-b.v)):1;
+          b.ouverture=Math.min(ouvrir,abri,b.entering?1-smooth(1.34,2,b.offset):1,
+            b.apresPluie==null||pluie>.19?1:secouer);
+        }
       }
       return b;
     });
-    return {actors,events,facades:book?immeubles(book,time,actors,weather,events):[],
+    return {actors,events,stationnes,facades:book?immeubles(book,time,actors,weather,events,state.comptoir):[],
       signals:signals.map(s=>signalAt(time,s)),time};
   };
 }

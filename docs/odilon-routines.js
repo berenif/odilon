@@ -165,6 +165,12 @@ export function programme(seed,sec,since,events){
       paire(1,['felix','rose'],t,302,'cour');
     }
     paire(2,['rose','felix'],t+2690,'cour',302,[undefined,j===6?'shopping':undefined]);
+    // Certains soirs de permanence Lila rapporte des affaires chez elle.
+    // L'heure du retour des autres donne un créneau, sans fixer la rencontre.
+    if(plan.scolaire&&!parti(12)&&histoire.permanence&&chance(8931,.52)){
+      trajet('lila',3,t+1780,'porche',302);
+      trajet('lila',4,t+2735+Math.round(26*tirage(key,8932)),302,'porche',{cargo:'shopping'});
+    }
   }
 
   function livreur(slug,place,at,stopV,cargo,colour){

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {fileURLToPath} from 'node:url';
 import {mkdir} from 'node:fs/promises';
-import {allures,seed,since} from '../atelier/voisins/prises.js';
+import {allures,quotidien,seed,since} from '../atelier/voisins/prises.js';
 import {quartier} from '../docs/odilon-quartier.js';
 import {timeOutside} from '../docs/odilon-paris.js';
 import {project} from '../docs/odilon-voie.js';
@@ -20,7 +20,7 @@ const extraits=[
   ['joue',2.25,a=>a.gesture==='cheek'],
   ['poche',2.25,a=>a.gesture==='pocket'],
   ['attente',11.5,a=>a.resident==='andre'&&a.gesture==='wall'],
-  ['recul',3,a=>a.gesture==='backstep'&&a.backward],
+  ['recul',3.375,a=>a.gesture==='backstep'&&a.backward],
   ['croisement',5,a=>a.resident==='rose'&&a.duoMode==='split'],
   ['reprise',6.75,a=>a.resident==='felix'&&a.duoMode==='side'&&a.gesture==='talk'],
   ['places',10,a=>a.resident==='rose'&&a.duoMode==='exchange']
@@ -37,6 +37,33 @@ for(const [i,[,pos,trouver]] of extraits.entries()){
   const a=actors.find(a=>a.type==='walk'&&encadre(a)&&trouver(a));
   assert(a,titre);
   if(a.duoPartner!=null)assert(actors.some(b=>b.id===a.duoPartner&&encadre(b)),titre);
+}
+
+// Pour chaque date du triptyque, l'objet conserve son identité et sa
+// position. Dans les chambres, la personne observée doit être chez elle.
+const vues={marque:'paint',barriere:'barrier',raccord:'patch',velo:'locked',
+  etiquette:'flat',roue:'stripped'};
+const pieces={air:['madeleine','air'],arrosoir:['lila','water'],visite:['madeleine','greet'],
+  bruit:['pauline','lean']};
+const traces=new Map();
+assert.equal(new Set(quotidien.map(p=>p.slug)).size,quotidien.length);
+for(const {slug,titre,at,duree,pos,cadre:[x,y,k]} of quotidien){
+  assert(Number.isFinite(at+x+y+k)&&k>0&&pos>0&&pos<duree,titre);
+  if(!(slug in vues||slug in pieces))continue;
+  const {facades,actors}=rue(at+pos,timeOutside(at*1000));
+  if(slug in vues){
+    const e=facades[0].traces.find(e=>e.stage===vues[slug]);
+    assert(e,titre);
+    if(!traces.has(e.kind))traces.set(e.kind,[e.id,e.v]);
+    assert.deepEqual(traces.get(e.kind),[e.id,e.v]);
+  }else{
+    const [person,action]=pieces[slug];
+    const r=facades.flatMap(f=>f.rooms).find(r=>r.person===person&&r.action===action);
+    assert(r,titre);
+    assert(!actors.some(a=>a.resident===person),titre);
+    if(slug==='arrosoir')assert(r.gouttes,titre);
+    if(slug==='visite')assert(r.invite&&!actors.some(a=>a.person===r.invite),titre);
+  }
 }
 
 const file=new URL('../dist/Voisins.html',import.meta.url),out=new URL('../dist/visites/',import.meta.url);
@@ -134,7 +161,25 @@ try{
     if(idx)await page.selectOption('#choisir',String(idx));
     await ready();await seek(pos);await photo('allure-'+name);
   }
+  await page.click('#quartier');await ready();
+  assert.equal(await page.inputValue('#vitesse'),'1');
+  assert.equal(await page.locator('#choisir option').count(),quotidien.length);
+  for(const [idx,scene] of quotidien.entries()){
+    if(idx)await page.selectOption('#choisir',String(idx));
+    await ready();await seek(scene.pos);
+    assert.equal(await page.textContent('h1'),scene.titre);
+    await photo('quartier-'+scene.slug);
+  }
   await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>location.hash='quartier/3');
+  await page.waitForFunction(()=>document.getElementById('choisir').value==='2');
+  await ready();await seek(3);await page.click('#avancer');
+  assert.equal(await page.inputValue('#position'),'3.125');
+  assert.equal(await page.textContent('h1'),quotidien[2].titre);
+  await photo('quartier-mobile');
+  await page.click('#allures');await ready();
+  assert.equal(await page.inputValue('#vitesse'),'.25');
+  await page.selectOption('#choisir',String(allures.length-1));await ready();await seek(10);
   await photo('allure-mobile');
   await page.evaluate(()=>location.hash='allures/2');
   await page.waitForFunction(()=>document.getElementById('choisir').value==='1');
@@ -152,5 +197,6 @@ try{
   assert.equal(await page.locator('h1').textContent(),'Solène');
   assert.deepEqual(errors,[]);
   assert.equal(await page.evaluate(()=>localStorage.length),0);
-  console.log('Onze scènes, vingt voisins, dix-neuf chroniques et quatorze allures · hors ligne, son, ralenti, boucle et vue mobile vérifiés');
+  console.log('Onze scènes, vingt voisins, dix-neuf chroniques, quatorze allures et',
+    quotidien.length,'prises du quartier · hors ligne, son, ralenti, boucle et vue mobile vérifiés');
 }finally{await browser.close()}

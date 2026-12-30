@@ -180,7 +180,7 @@ test('Rue · l’origine de chaque son est un mouvement, plus lointain derrière
 });
 
 test('Rue · les épisodes sans rendez-vous ont lieu dans le calendrier ordinaire',()=>{
-  for(const [t,kind] of [[1779899211.125,'apple'],[1779440028.375,'directions']]){
+  for(const [t,kind] of [[1779888493.75,'apple'],[1779897924.5,'directions']]){
     const f=quartier(seed,undefined,since)(t+.375,sec);
     const qui=f.actors.filter(a=>a.episode?.kind===kind);
     assert.equal(qui.length,2,kind);

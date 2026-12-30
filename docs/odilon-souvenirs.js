@@ -5,11 +5,12 @@ import {jourLocal,points} from './odilon-adresses.js';
 
 const borne=n=>Math.min(1,Math.max(0,n));
 const genres=new Set(['met','missed','together','help','thanks','greet','return','snub','guide','ask',
-  'yield','talk','farewell','door','delivery','receive','soaked','delay','home','park','ride','drop']);
+  'yield','talk','farewell','door','delivery','receive','soaked','delay','home','park','ride','drop',
+  'introduce','recognize']);
 const slug=s=>typeof s==='string'&&/^[a-z]{2,16}$/.test(s)&&s!=='constructor';
 const id=e=>[e.day,e.who,e.trip,e.kind,e.other,e.place].join('/');
 const horizon=120,limite=1200;
-const marquant=e=>e.other&&['met','help','thanks','together','guide','talk'].includes(e.kind);
+const marquant=e=>e.other&&['met','help','thanks','together','guide','talk','introduce'].includes(e.kind);
 const valide=e=>e&&Number.isInteger(e.trip)&&Number.isFinite(e.at)&&e.at>0&&e.at<1e11&&
   Number.isInteger(e.day)&&Math.abs(e.day-e.at/86400)<2&&slug(e.who)&&genres.has(e.kind)&&
   (!e.other||slug(e.other))&&(!e.place||points.includes(e.place));
@@ -155,7 +156,8 @@ export function souvenirs(people,plan,episodes,events=[]){
       p.anxiety+=grave*.23*frais;
     }else{
       const aide=['thanks','receive','guide','help','door'].includes(e.kind);
-      const poids=aide?1.6:e.kind==='met'?1:e.kind==='together'?.65:.27;
+      const poids=aide?1.6:e.kind==='met'?1:e.kind==='introduce'?.91:e.kind==='together'?.65:.27;
+      if(e.kind==='introduce')m.presentations=(m.presentations??0)+1;
       if(e.kind==='met')m.met++;
       if(aide)m.favors++;
       m.resentment*=1-.31*poids*poidsDate;
@@ -188,6 +190,8 @@ export function souvenirs(people,plan,episodes,events=[]){
     const affection=Math.min(m.affection,other?.affection??0);
     let relation=froid>.56?Math.max(1,n-2):froid>.31?Math.max(1,n-1):n;
     if(!n&&other&&affection>.13&&froid<.25)relation=affection>.34?2:1;
+    if(n<2&&m.presentations&&other?.presentations&&froid<.25)
+      relation=m.presentations>=2||n===1?2:1;
     if(n>0&&n<4&&froid<.15&&m.favors&&other?.favors&&affection>.59)relation++;
     if(relation!==n)a.ties[name]=b.ties[a.resident]=relation;
   }

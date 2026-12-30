@@ -16,8 +16,9 @@ canvas{display:block;width:100%;height:auto}
 #ecouter{left:auto;right:15px}
 #ecouter[aria-pressed=true]{color:var(--encre);background:var(--papier)}
 article{align-self:center;min-width:0}
-nav{gap:clamp(8px,2vw,28px);margin-bottom:clamp(35px,7vh,85px);border-bottom:1px solid var(--trait);font-size:clamp(12px,1.42vw,15px)}
-#allures{scroll-margin-top:100vh}
+nav{gap:6px;justify-content:space-between;margin-bottom:clamp(35px,7vh,85px);border-bottom:1px solid var(--trait);font-size:clamp(12px,1.21vw,15px)}
+nav b{display:none;font-weight:inherit}
+#allures,#quartier{scroll-margin-top:100vh}
 button,select{cursor:pointer;background:transparent;border:0;color:inherit;font:inherit;padding:0;border-radius:0}
 nav button{padding:10px 0 14px;border-bottom:2px solid transparent}
 nav button[aria-pressed=true]{border-color:var(--ocre);color:var(--ocre);font-weight:600}
@@ -56,9 +57,13 @@ output{min-width:62px;text-align:right}
   #ralenti:not([hidden]){gap:5px;font-size:12px}
   #ralenti button{padding:0 8px}
 }
-@media(max-width:345px){
-  nav{display:grid;grid-template-columns:1fr 1fr}
-  nav button{text-align:left;padding-block:6px}
+@media(max-width:510px),(min-width:771px) and (max-width:980px){
+  nav button span{display:none}
+  nav b{display:inline}
+}
+@media(max-width:350px){
+  nav{display:flex;flex-wrap:wrap;justify-content:flex-start;column-gap:13px}
+  nav button{text-align:left;padding-block:7px}
   #ralenti button{padding:0 5px}
   #temps{min-width:54px}
 }

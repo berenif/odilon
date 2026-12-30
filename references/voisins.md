@@ -6,6 +6,8 @@ Dans **Odilon.html**, regarder le trottoir à droite du clocher. Le store rayé 
 
 Dans [**Allures**](allures.md), quatorze prises suivent les pas, les gestes d’attente et les détours à deux. On peut les regarder au quart de la vitesse ou avancer d’un huitième de seconde à la fois.
 
+Dans [**Quartier**](quotidien.md), vingt-six prises relient les passants, les commerces et les étages. Ajouter `#quartier/1` à l’adresse de **Voisins.html** pour commencer par une présentation à trois.
+
 ## Qui passe sous la fenêtre ?
 
 Les habitants, les adresses et les horaires sont fictifs. Les six seuils occupent les positions des vitrines de la maquette. La stature et les traits dépendent du carnet. Un accessoire, une posture et une façon de marcher permettent de reconnaître un habitué quand il change de tenue.

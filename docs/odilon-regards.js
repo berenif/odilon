@@ -17,7 +17,7 @@ export function rencontre(p,q,t,kind){
 
 // Hauteur des yeux sur le segment entre les deux têtes. Une personne
 // nettement plus petite laisse voir le visage au-dessus de son épaule.
-function visible(p,q,gens,cars){
+export function visible(p,q,gens,cars){
   const dx=q.x-p.x,dy=q.y-p.y,len=dx*dx+dy*dy;
   for(const a of gens){
     if(a===p||a===q||a.done||Math.abs(a.x-p.x)>Math.abs(dx)+.3)continue;
@@ -28,7 +28,7 @@ function visible(p,q,gens,cars){
   }
   if(p.side===q.side)return true;
   // Sur l'autre trottoir, une camionnette peut masquer les deux visages.
-  for(const file of [cars,parked])for(const a of file){
+  for(const file of [cars,cars.stationnes??parked])for(const a of file){
     if(a.type!=='van'&&a.type!=='estate'&&a.type!=='bus')continue;
     const u=(section(a.v).centre-a.u-p.y)/dy;
     if(u>0&&u<1&&Math.abs(a.v-p.x-u*dx)<(a.half??2.5)+Math.abs(dx/dy)*(a.w??1))return false;

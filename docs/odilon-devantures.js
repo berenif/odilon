@@ -2,7 +2,7 @@
 // le tampon de profondeur du quartier, y compris derrière les passants.
 import {lieux,travees} from './odilon-adresses.js';
 import {oriel,aLaFenetre,pierre,zinc,terre,feuillage,fleur,fond,abatJour,rideau,pli,
-  habit,peau,cheveux,arrosoir,eau,page} from './odilon-oriels.js';
+  habit,peau,cheveux,arrosoir,eau,page,cuisine,visiteur} from './odilon-oriels.js';
 import {clamp,mix} from './odilon-stage.js';
 import {tirage} from './odilon-hasard.js';
 import {Volume} from './odilon-volumes.js';
@@ -11,6 +11,7 @@ import {section} from './odilon-voie.js';
 import {shadeFor} from './odilon-phares.js';
 import {transmission} from './odilon-eclairement.js';
 import {rgba} from './odilon-relief.js';
+import {mobilier,pigments,affiche,carmin,brique} from './odilon-mobilier.js';
 
 const {coat,cloth,glass,steel,rubber,plate,boots,bag}=materials;
 const interieur=30,ampoule=31,kraft=37,epi=38,ocre=39,peinture=50,usure=51,mouille=52;
@@ -138,7 +139,10 @@ export function devanture(f){
   const ouverture=ferme?0:Math.round(f.porte*10),deploiement=ferme?0:Math.round(f.store*16);
   const stock=Math.round(clamp(f.stock??1)*6),art=f.art??f.expo;
   const n=Math.round(clamp(f.parcels??0,0,3)),age=clamp(f.yearAge??0,0,7);
-  const cle=[nom,ouverture,deploiement,guirlande,works,refait,stock,art,n,age].join('.');
+  const vente=!ferme&&f.vendu,accrochage=!ferme&&f.changement;
+  const complet=!!f.complet,cuisson=!!f.fournee,service=!!f.service;
+  const cle=[nom,ouverture,deploiement,guirlande,works,refait,stock,art,n,age,
+    vente,accrochage,complet,cuisson,service].join('.');
   if(cache.has(cle))return cache.get(cle);
   const g=new Volume(),d=deploiement/16;
   const etal=nom==='table'||nom==='pain'||nom==='galerie';
@@ -157,11 +161,22 @@ export function devanture(f){
   // géométriques distinguent le four, le cadre et la table du restaurant.
   if(ferme)chantier(g,works,nom);
   else if(etal){
-    if(ouverture||deploiement)comptoir(g,nom,stock,art);
+    if((ouverture||deploiement)&&!accrochage)comptoir(g,nom,stock,art);
     if(nom==='galerie'){
       g.box(steel,-1.188,-1.89,3.994,2.388,.062,.083);
       g.rod(steel,[-.21,-1.89,4.476],[-1.794,-1.89,3.99],.036,.036,4);
-      tableau(g,-1.923,-1.89,3.396,art,refait);
+      if(accrochage){
+        g.box(bag,-1.923,-1.89,3.418,.908,.063,.983);
+        for(const y of [-.752,-.923])g.box(kraft,-.442,y,1.016,.138,.872,1.855);
+        g.box(plate,-1.923,-1.963,3.418,.735,.061,.814);
+        for(const i of [-1,1])g.box(brique,-1.923,-2.015,3.418+i*.088,.481,.062,.088);
+      }else{
+        tableau(g,-1.923,-1.89,3.396,art,refait);
+        if(vente){
+          g.box(plate,-1.645,-2.039,3.09,.301,.087,.309);
+          g.oval(carmin,-1.645,-2.106,3.09,.115,.049,.119,8);
+        }
+      }
     }else if(nom==='table')carte(g,stock,ouverture||deploiement);
     else{
       g.box(steel,-.805,-1.89,3.73,1.611,.06,.072);
@@ -179,6 +194,16 @@ export function devanture(f){
     }
     if(!deploiement&&!ouverture)
       for(let j=0;j<9;j++)g.box(boots,-.345,0,.24+j*.277,.05,3.45,.249);
+    if((deploiement||ouverture)&&complet){
+      // Une petite ardoise sous l'enseigne se retourne en fin de service.
+      const x=nom==='table'?-1.932:-1.234,z=nom==='table'?2.537:2.853;
+      g.box(carmin,x,-1.922,z,.803,.066,.328);
+      g.box(plate,x,-1.969,z,.494,.041,.096);
+    }else if(nom==='pain'&&cuisson){
+      g.box(ampoule,-1.236,-1.975,2.911,.518,.067,.137);
+    }else if(nom==='table'&&service){
+      for(const s of [-1,1])g.oval(ampoule,-.473,s*1.584,1.694,.055,.076,.139,4);
+    }
   }else if(nom==='porche'){
     g.rod(steel,[-.1,-.35,3.28],[-.82,-.35,3.15],.045);
     g.oval(interieur,-.81,-.35,3.02,.16,.16,.19);
@@ -204,8 +229,9 @@ const depot={pain:2.55,porche:2.61,cour:-2.49,bureau:2.462,galerie:2.38,table:3.
 export function seuil(f){
   const {v,u}=lieux[f.nom],wet=Math.round(clamp(f.wet??0)*12);
   const n=Math.round(clamp(f.leaves??0)*21),bins=clamp(f.bins??0,0,2);
-  if(!(wet||n||bins))return null;
-  const key=[f.nom,wet,n,bins].join('.');
+  const splash=Math.round(12*clamp(f.splash??0));
+  if(!(wet||n||bins||splash))return null;
+  const key=[f.nom,wet,n,bins,splash].join('.');
   if(restes.has(key))return restes.get(key);
   const s=section(v),g=new Volume(),largeur=u-s.east;
   const sol=(x,y,h)=>[x,y,section(v+y).z-s.z+h];
@@ -217,6 +243,11 @@ export function seuil(f){
     g.box(bac,x,y,h+.537,.387,.58,.856);
     g.box(k?epi:feuillage,x,y,h+.993,.433,.615,.108);
     for(const d of [-1,1])g.rod(rubber,[x+d*.135,y-.199,h+.091],[x+d*.19,y-.199,h+.091],.09,.09,6);
+  }
+  if(splash){
+    const {saillie,decalage}=travees[f.nom],r=splash/12;
+    g.oval(mouille,-saillie,decalage-.592,section(v+decalage-.592).z-s.z+.025,
+      .264*r,.337*r,.016,7);
   }
   if(wet){
     const r=wet/12;
@@ -269,6 +300,7 @@ export function vitrines(buffer,faces,map,p,weather,time){
     colours[kraft]=0xbd8956;colours[epi]=0xf1ad4b;colours[ocre]=0xd88936;
     colours[peinture]=art;colours[usure]=0xd2b99a;colours[mouille]=0x636877;
     colours[ardoise]=0x202c2e;colours[craie]=0xe4ddc3;colours[bac]=0x234f3d;
+    for(let i=0;i<pigments.length;i++)colours[brique+i]=pigments[i];
     function shade(m,x,y,z){
       if(m===interieur)return vitre;
       if(m===ampoule)return diode;
@@ -280,16 +312,24 @@ export function vitrines(buffer,faces,map,p,weather,time){
     buffer.draw(devanture(f),actor,1,shade);
     const traces=seuil(f);
     if(traces)buffer.draw(traces,actor,1,shade);
+    if(f.traces)for(const e of f.traces){
+      const {mesh,pose}=mobilier(e,time);
+      colours[affiche]=[0x328796,0x964a34,0xcc8637,0x8e3542][e.teinte];
+      buffer.draw(mesh,pose,1,shade);
+    }
     if(!f.rooms)continue;
     const {decalage,sol,pas}=travees[f.nom];
     for(let i=0;i<Math.min(2,f.rooms.length);i++){
       const room=f.rooms[i],lit=clamp(room.lit??0);
       const pose={v:v+decalage,u,z:actor.z+sol+pas*i,angle:0};
       const glow=paint(i?0xffbe76:0xf6d199,.065+.08*jour+.58*lit);
-      const lamp=paint(0xffcb71,clamp(.24*jour+lit*.819));
-      const textile=i?0x918b77:0xb48461;
+      const lamp=paint(0xffcb71,clamp(.24*jour+(room.lampe??lit)*.819));
+      const arriere=paint(0xf0bc8a,.065+.08*jour+.58*(room.second??lit));
+      const textile=room.tenant?0x3c8888:i?0x918b77:0xb48461;
       function chambre(m,x,y,z){
         if(m===fond)return glow;
+        if(m===cuisine)return arriere;
+        if(m===visiteur)return paint(0x356365,.38*jour+.24*lit);
         if(m===abatJour)return lamp;
         if(m===rideau||m===pli)return paint(textile,(.41*jour+.27*lit)*(m===pli?.66:1));
         if(m>=habit&&m<=page){
@@ -301,6 +341,14 @@ export function vitrines(buffer,faces,map,p,weather,time){
       }
       buffer.draw(oriel(f,i),pose,1,chambre);
       if(room.person&&(room.curtain??0)<.998)buffer.draw(aLaFenetre(f,i),pose,1,chambre);
+      if(room.gouttes){
+        const gouttes=new Volume(),w=travees[f.nom].saillie;
+        for(let j=0;j<5;j++){
+          const chute=(time*.91+.2*j)%1;
+          gouttes.oval(eau,-w-.076-.133*chute,-.617,.543-4.47*chute*chute,.019,.018,.065,3);
+        }
+        buffer.draw(gouttes.finish(),pose,1,chambre);
+      }
     }
   }
 }

@@ -1,4 +1,4 @@
-import {prises,portraits,chroniques,allures,seed,since} from './prises.js';
+import {prises,portraits,chroniques,allures,quotidien,seed,since} from './prises.js';
 import {quartier} from '../../docs/odilon-quartier.js';
 import {paysage} from '../../docs/odilon-echo.js';
 import {parisView} from '../../docs/odilon-lumiere.js';
@@ -16,7 +16,8 @@ const zooms=[[1686,1260],[1638,1194],[1610,1117],[1706,1186],[1694,1229]];
 const preference=matchMedia('(prefers-reduced-motion: reduce)');
 let liste=prises,index=0,scene,light,vue,temps=0,precedent,prochain,preparation=false;
 let tourne=!preference.matches,large=false,boucle=false;
-const vitesses={ordinaire:'1',allures:'.5'};
+const vitesses={ordinaire:'1',allures:'.5',quartier:'1'};
+const gamme=()=>liste===allures?'allures':liste===quotidien?'quartier':'ordinaire';
 const sons=paysage(),audio={enabled:false};
 const temoignages=new Map();
 let events;
@@ -44,7 +45,7 @@ function dessiner(){
   const rue=vue.street(g,cadre,light,scene.at+temps,false,false,1,seed,undefined,since,events);
   sons.ecouter(audio,rue,tourne&&!document.hidden);
   $('position').value=temps;
-  if(liste===allures){
+  if(gamme()!=='ordinaire'){
     const instant=+$('position').value;
     $('temps').textContent=instant.toFixed(3).replace('.',',')+' s';
     $('reculer').disabled=instant===0;
@@ -67,7 +68,7 @@ function animer(t){
     const delta=precedent?Math.min(.2,(t-precedent)/1000):0;
     precedent=t;
     temps+=delta*Number($('vitesse').value);
-    if(temps>=scene.duree)temps=liste===allures&&boucle?temps%scene.duree:scene.duree;
+    if(temps>=scene.duree)temps=gamme()!=='ordinaire'&&boucle?temps%scene.duree:scene.duree;
     dessiner();
     if(temps>=scene.duree)jouer(false);
   }
@@ -108,14 +109,15 @@ async function charger(){
   }finally{preparation=false;$('image').setAttribute('aria-busy','false')}
 }
 function collection(group,i=0){
-  vitesses[liste===allures?'allures':'ordinaire']=$('vitesse').value;
+  vitesses[gamme()]=$('vitesse').value;
   liste=group;
-  $('vitesse').value=vitesses[group===allures?'allures':'ordinaire'];
+  $('vitesse').value=vitesses[gamme()];
   $('scenes').setAttribute('aria-pressed',group===prises);
   $('habitants').setAttribute('aria-pressed',group===portraits);
   $('chroniques').setAttribute('aria-pressed',group===chroniques);
   $('allures').setAttribute('aria-pressed',group===allures);
-  $('ralenti').hidden=group!==allures;
+  $('quartier').setAttribute('aria-pressed',group===quotidien);
+  $('ralenti').hidden=gamme()==='ordinaire';
   $('choisir').replaceChildren(...liste.map((p,i)=>new Option(p.titre,i)));
   choisir(i);
 }
@@ -132,6 +134,7 @@ $('scenes').onclick=()=>collection(prises);
 $('habitants').onclick=()=>collection(portraits);
 $('chroniques').onclick=()=>collection(chroniques);
 $('allures').onclick=()=>collection(allures);
+$('quartier').onclick=()=>collection(quotidien);
 function deplacer(pas){
   if(preparation)return;
   temps=Math.min(scene.duree,Math.max(0,+$('position').value+pas/8));
@@ -170,9 +173,10 @@ window.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft')autre(index-1);
 });
 function ouvrir(){
-  const lien=location.hash.match(/^#allures(?:\/(\d{1,2}))?$/);
-  if(lien)collection(allures,Math.min(allures.length,Number(lien[1])||1)-1);
-  else collection(prises);
+  const lien=location.hash.match(/^#(allures|quartier)(?:\/(\d{1,2}))?$/);
+  if(!lien)return collection(prises);
+  const groupe=lien[1]==='quartier'?quotidien:allures;
+  collection(groupe,Math.min(groupe.length,Number(lien[2])||1)-1);
 }
 window.addEventListener('hashchange',ouvrir);
 ouvrir();
