@@ -1,5 +1,7 @@
 // Les rendez-vous suivent l'horloge de Paris comme les vitrines. Les trajets
 // se mesurent en secondes réelles, même la nuit du changement d'heure.
+import {programme} from './odilon-routines.js';
+import {ouvert,lieux} from './odilon-adresses.js';
 import {sun} from './odilon-soleil.js';
 import {cle,tirage} from './odilon-hasard.js';
 import {activity,vehicle} from './odilon-trafic.js';
@@ -8,38 +10,44 @@ const pick=(list,r)=>list[Math.floor(r*list.length)];
 const vitrines=[328.2,346.6,415.7,425.5,433.61,488.9,510.572,539.5];
 const passages=[351.58,351.58,385.75,548.29];
 
-export function habitues(seed,sec){
-  const {h,yearDay,sunrise,offset}=sun(sec*1000);
-  // Le passage à l'heure d'été ou d'hiver précède la première sortie.
-  // Une consultation de nuit doit déjà donner le programme du matin.
-  const jour=cle(seed,yearDay);
-  const origine=Math.round(sec-h*3600)+(h<4?offset-sun(sunrise).offset:0)*3600;
-  const weekend=[0,6].includes(new Date(sunrise).getUTCDay());
-  const list=[];
-  function outing(n,at,kind,x,options){
-    const person=cle(seed,8101+n),id=cle(jour,8101+n);
-    list.push({person,id,at,kind,x,side:-1,dir:x>337?-1:1,regular:true,...options});
+export const habitues=(seed,sec,since)=>programme(seed,sec,since).list;
+
+// Une visite conserve la même personne à l'entrée et à la sortie, jusque
+// dans un autre bloc de reconstitution. L'heure de fermeture limite la durée.
+function clients(plan,minute,put){
+  const start=minute*60;
+  for(const [nom,proba,minutes,origine] of [
+    ['pain',.39,4,302],['galerie',plan.vernissage?.29:.085,19,415.7],
+    ['table',.26,43,433.61],['bureau',.067,26,302]
+  ]){
+    const door=lieux[nom].v;
+    for(const retour of [false,true]){
+      const m=minute-(retour?minutes:0);
+      const person=cle(cle(plan.seed,m),1300+Math.round(door)),s=tirage(person,33);
+      if(s>proba)continue;
+      const inAt=m*60+Math.floor(60*tirage(person,34));
+      const outAt=(m+minutes)*60+Math.floor(60*tirage(person,35));
+      if(!ouvert(plan,nom,inAt)||!ouvert(plan,nom,outAt))continue;
+      const lieu=nom==='table'?'bureau':nom==='galerie'?'cour':null;
+      const domicile=lieu&&(!ouvert(plan,lieu,inAt)||!ouvert(plan,lieu,outAt))?539.5:origine;
+      const x=retour?door:domicile,exitX=retour?domicile:door,at=retour?outAt:inAt;
+      if(at<start||at>=start+60)continue;
+      put({person,id:cle(person,retour?36:37),kind:'walk',x,exitX,dir:Math.sign(exitX-x),at,
+        side:-1,fromDoor:true,visit:nom,coat:pick([0x394b59,0x76504d,0x92704e,0x566751],tirage(person,38)),
+        cargo:retour&&nom==='pain'?'bread':undefined});
+    }
   }
-  const heure=(n,base,spread)=>origine+Math.round(3600*base+spread*(tirage(jour,n)-.5));
-  if(tirage(jour,711)>.13)
-    outing(1,heure(712,weekend?8.7:7.43,2220),'run',260,{exitX:488.9});
-  const coffee=heure(713,weekend?10.4:8.56,1440);
-  const group=cle(jour,714),until=coffee+116;
-  outing(2,coffee,'meet',260,{group,until,goalX:342.4,exitX:415.7});
-  if(tirage(jour,715)>.16)
-    outing(3,coffee+42+Math.floor(12*tirage(jour,716)),'meet',346.6,
-      {fromDoor:true,group,index:1,until,goalX:342.4,exitX:279});
-  outing(4,heure(717,19.42,2860),'dog',260,{exitX:415.7});
-  return list;
 }
 
 // Une occasion par créneau, à une seconde irrégulière. Les identifiants
 // dépendent du créneau absolu et de la famille de trajet, jamais des voisins.
-export function departs(seed,minute){
+export function departs(seed,minute,since){
   const start=minute*60;
+  const {plan,list:trips}=programme(seed,start,since);
   const day=sun((start+30)*1000),flow=activity({...day,rain:0,snow:0});
   const key=cle(seed,minute),list=[];
-  const put=trip=>list.push({...trip,at:Math.floor(trip.at*8)/8});
+  const put=trip=>list.push({...trip,at:Math.floor(trip.at*8)/8,
+    toDoor:trip.side===-1&&trip.kind!=='cross'&&trip.exitX>=302&&trip.exitX<550});
   const pulse=.78+.44*tirage(seed,Math.floor(minute/3));
   for(let i=0;i<10;i++){
     const id=cle(key,100+i),r=k=>tirage(id,300+k);
@@ -53,9 +61,12 @@ export function departs(seed,minute){
     put({at,id,type,speed,stopV});
   }
   const inbound=.53+.11*Math.cos((day.h-8)*Math.PI/12);
+  const ouverts=Object.keys(lieux).filter(n=>ouvert(plan,n,start)).map(n=>lieux[n].v);
+  const doors=[260,302,...ouverts,425.5,460,539.5,555].sort((a,b)=>a-b);
+  const sortie=plan.scolaire&&(Math.abs(day.h-8.32)<.24||Math.abs(day.h-16.66)<.32);
   for(let i=0;i<8;i++){
     const id=cle(key,200+i),r=k=>tirage(id,400+k);
-    if(r(0)>.92*flow.people*pulse)continue;
+    if(r(0)>(sortie?1.14:plan.conges?.78:.92)*flow.people*pulse)continue;
     const dir=r(1)<inbound?1:-1,at=start+7.5*i+.14+7.1*r(2);
     const n=r(3);
     const kind=n<.19?'cross':n<.31?'groceries':n<.38?'phone':n<.45?'shop':
@@ -64,9 +75,8 @@ export function departs(seed,minute){
     // Deux arrivées en sens opposés se présentent à des potelets différents.
     const goalX=kind==='cross'?(r(5)<.095?pick([309,330,430],r(6)):pick(passages,r(6)))+.76*side:
       kind==='shop'?pick(vitrines,r(6)):kind==='phone'?pick([320,338,492],r(6)):
-      kind==='dog'?329.948:kind==='shelter'?pick([328.2,346.6,488.9],r(6)):undefined;
+      kind==='dog'?329.948:kind==='shelter'?pick(ouverts,r(6)):undefined;
     const target=goalX??pick([312,330,350,399,420,480,520],r(7));
-    const doors=[260,302,328.2,346.6,415.7,433.61,460,488.9,510.572,539.5,555];
     const entries=doors.filter(x=>(target-x)*dir>10);
     const exits=doors.filter(x=>(x-target)*dir>10);
     const x=pick(entries,r(11))??(dir===1?260:555);
@@ -87,9 +97,10 @@ export function departs(seed,minute){
       const id=cle(group,510+i),from=i!==0;
       put({id,group,index:i,at:start+(from?20+6*i:0)+6*tirage(id,511),
         x:from?346.6:302,dir:from?-1:1,fromDoor:true,side:-1,
-        kind:'meet',goalX:342.4,until:start+73,exitX:from?260:415.7});
+        kind:'meet',goalX:342.4,until:start+73,exitX:from?260:425.5});
     }
   }
-  for(const a of habitues(seed,start))if(a.at>=start&&a.at<start+60)put(a);
+  clients(plan,minute,put);
+  for(const a of trips)if(a.at>=start&&a.at<start+60)put(a);
   return list.sort((a,b)=>a.at-b.at||a.id-b.id);
 }

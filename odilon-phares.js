@@ -15,11 +15,15 @@ const cars=[0xd4d3c9,0x29303c,0x404550,0xb0b3b0,0x365877,0x273b42,0x98312a,0x252
 const lacquer=cars.concat([0x795b63,0x4c6455,0xa07a40,0x65818e,0x716757,0xd5d9dc].map(linear));
 const jackets=[0x3f4a61,0xaf8465,0x2a3641,0x703237,0x566367,0x273542,0x322c34,0xb69343,
   0x405648,0x614843,0x7d8174,0x373245].map(linear);
+const summer=[0x789399,0xc3b3a1,0xc08d79,0xc5c8c0,0x536e82,0x688175,0xa65a50].map(linear);
+const winter=[0x343b49,0x554340,0x363538,0x7c614d,0x4f5655,0x283240,0x602e34].map(linear);
 const fabrics=[0x903336,0x334563,0xb8883f,0x284943,0x343448,0x2e333c,0x605261,0x343a4b].map(linear);
 const skins=[0x885940,0xc79974,0xc49782,0xdbb596,0x684231,0xae7c62].map(linear);
 const hairstyles=[0x382824,0x252329,0x5e493d,0x938776,0x745541].map(linear);
 const trousers=[0x272730,0x414c61,0x343338,0x544e49,0x36434c,0x28272a].map(linear);
 const furs=[0xb17b4c,0x43332a,0x937861,0x433f37].map(linear);
+const kraft=linear(0xae8054),crust=linear(0xe4b163),leaves=linear(0x50724e);
+const blooms=[0xe18466,0xecc055,0xd95168,0xefe3ca].map(linear);
 const pick=(palette,id)=>palette[Math.floor(hash(id)*palette.length)];
 const ink=[];
 ink[glass]=linear(0x263645);
@@ -77,12 +81,23 @@ export function pigments(a){
   colours[coat]=pick(jackets,id+222);colours[face]=pick(skins,id+47);
   colours[cloth]=colours[lining]=pick(fabrics,id-81);
   if(person!=null){
-    // La peau et les cheveux suivent le riverain, la tenue suit sa sortie.
+    // L'accent de couleur et la coupe suivent la personne. La saison
+    // change le manteau sans changer la peau, les cheveux ou le foulard.
     const trait=(list,n)=>list[Math.floor(tirage(person,n)*list.length)];
     colours[hair]=trait(hairstyles,142);colours[face]=trait(skins,143);
+    colours[boots]=trait(trousers,145);
+    const palette=a.outfit==='winter'?winter:a.outfit==='summer'?summer:jackets;
+    colours[coat]=a.coat!=null?linear(a.coat):a.outfit?trait(palette,146):colours[coat];
+    colours[cloth]=colours[lining]=a.accent==null?trait(fabrics,147):linear(a.accent);
+    // Les bouquets et le pain ne sont jamais portés par le promeneur
+    // du chien. Réutiliser ces pigments mats sans ajouter de circuit lumineux.
+    const cargo=a.cargo??(a.kind==='groceries'&&!a.courier?'shopping':null);
     colours[fur]=trait(furs,144);
-    colours[boots]=pick(trousers,id+18);
-    if(a.coat!=null)colours[coat]=linear(a.coat);
+    if(cargo&&a.kind!=='dog'){
+      const flowers=cargo==='flowers';
+      colours[fur]=flowers?pick(blooms,id+18):crust;
+      colours[bag]=flowers?leaves:kraft;
+    }
   }else if(a.signal!=null&&a.colour==null&&type!=='taxi'){
     colours[paint]=type==='van'&&tirage(id,161)<.66?cars[0]:pick(lacquer,id+19);
   }

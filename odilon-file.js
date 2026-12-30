@@ -20,14 +20,14 @@ function trajectoire(a,v){
   switch(a.maneuver){
     case 'pull-over':case 'parked':case 'merge-signal':case 'merge':
       return mix(voie,section(v).east-a.w-.36,smooth(6.85,0,Math.abs(a.stopV-v)));
-    case 'bypass':return voie-.88*smooth(0,5,v-a.startV)*smooth(13,4,Math.abs(a.parkV-v));
+    case 'bypass':return voie-(a.rider?.88:1.04)*smooth(0,5,v-a.startV)*smooth(13,4,Math.abs(a.parkV-v));
     case 'pass':return voie-1.83*smooth(0,a.turn,v-a.startV);
     case 'return':return voie-1.83*smooth(a.turn,0,v-a.startV);
     default:return voie+(a.finalOffset-a.offset)*smooth(536,554,v);
   }
 }
 
-export function vehicule({id,type,speed,stopV=null,v=238}){
+export function vehicule({id,type,speed,stopV=null,v=238,colour,delivery}){
   const r=n=>tirage(id,80+n),rider=type==='bike'||type==='kick'||type==='scooter';
   const half=lengths[type]/2,w=largeur(type);
   // Ni débouché, ni bandes, ni place déjà occupée. Vérifier également
@@ -40,6 +40,12 @@ export function vehicule({id,type,speed,stopV=null,v=238}){
     decel:r(4)<.052?4.4+r(5):2.15+1.23*r(5),notice:r(6)<.08?.17:.6+.64*r(7),
     dwell:4+6*r(8),gap:1.04+.76*r(9),until:0,offset:(rider?.78:0)+.16*(r(10)-.5),
     finalOffset:passing({type,id,speed,v:238},0).u-lane(238)};
+  if(colour!=null)a.colour=colour;
+  if(delivery&&stopV!=null){
+    a.delivery={...delivery};
+    a.service='en-route';
+  }
+  a.patience=r(11);
   a.u=trajectoire(a,v);
   return a;
 }
@@ -91,14 +97,17 @@ function clignotant(a,signal,t){
 
 function manoeuvre(a,cars,lead,crossings,t,slow){
   let signal=0;
-  if(a.stopV!=null&&a.stopV-a.v<25&&cars.some(b=>b.v>a.v&&b.stopV===a.stopV))a.stopV=null;
+  // Le livreur attend que l'emplacement se libère. Un simple arrêt
+  // facultatif, lui, peut être abandonné en voyant une place occupée.
+  if(!a.delivery&&a.stopV!=null&&a.stopV-a.v<25&&cars.some(b=>b.v>a.v&&b.stopV===a.stopV))a.stopV=null;
   const d=a.stopV==null?Infinity:a.stopV-a.v;
   if(a.maneuver==='cruise'&&d<=8+a.cruise*a.notice)a.maneuver='pull-over';
   if(a.maneuver==='pull-over'){
     if(d<=.002&&a.speed<.1){a.maneuver='parked';a.until=t+a.dwell;}
     else if(a.notice>.2||d<6)signal=1;
   }
-  if((a.maneuver==='parked'||a.maneuver==='merge-signal')&&t>=a.until){
+  if((a.maneuver==='parked'||a.maneuver==='merge-signal')&&t>=a.until&&
+     (!a.delivery||a.service==='done')){
     if(cars.some(b=>b.target===a.id&&b.maneuver==='bypass'&&b.v-b.half<a.v+a.half+2)){
       a.maneuver='parked';
     }else if(a.maneuver==='parked'){
@@ -130,19 +139,38 @@ function manoeuvre(a,cars,lead,crossings,t,slow){
     if(a.v-a.startV>=a.turn){a.maneuver='cruise';a.target=null;}
     else signal=1;
   }
-  if(a.v>534+6*a.notice&&a.v<563)signal=1;
+  if(a.maneuver==='bypass-signal')signal=-1;
+  if(a.maneuver==='bypass')signal=a.v<a.parkV-3?-1:a.v>a.parkV+3?1:0;
+  if(a.v>534+6*a.notice&&a.v<563&&a.maneuver!=='bypass')signal=1;
   clignotant(a,signal,t);
 }
 
-// Le cycliste ne remonte pas une file. S'il suit directement la voiture
-// arrêtée et qu'il peut revenir à droite, il réserve son passage.
-function contourner(a,b,devant,crossings){
+// Seule la tête de la file peut contourner le fourgon. Les plus pressés
+// observent la place à gauche et le débouché avant de mettre le clignotant.
+// Les vélos passent sans remonter une file de voitures.
+function contourner(a,b,devant,crossings,t){
   if(a.maneuver==='bypass'){
     if(a.v-a.parkV>13){a.maneuver='cruise';a.target=null;}
     return;
   }
-  if(!b||b.maneuver!=='parked'&&b.maneuver!=='merge-signal'||b.v-a.v>14)return;
-  if(devant&&ecart(b,devant)<8||crossings.some(p=>visible(p)&&Math.abs(p.x-b.v)<12))return;
+  const annonce=a.maneuver==='bypass-signal';
+  if(annonce)a.maneuver='cruise';
+  if(!b||b.maneuver!=='parked'&&b.maneuver!=='merge-signal'||b.v-a.v>16)return;
+  const libre=(!devant||ecart(b,devant)>(a.rider?8:14))&&
+    !crossings.some(p=>visible(p)&&Math.abs(p.x-b.v)<14);
+  if(!a.rider){
+    if(!b.delivery||a.maneuver!=='cruise'||a.stopV!=null&&a.stopV<b.v+25)return;
+    if(a.followVan!==b.id){a.followVan=b.id;a.queueAt=t;}
+    if(!libre||b.service==='boarding'||b.service==='done'||a.patience>.64||
+      t-a.queueAt<.4+7*a.patience||a.speed>5.5)return;
+    if(!annonce)a.until=t+a.notice;
+    if(t<a.until){a.maneuver='bypass-signal';return;}
+    // Deux contrôles du gabarit pour le déport puis pour le retour.
+    for(let v=a.v;v<=b.v+13;v+=1){
+      if(lane(v)+a.offset-1.04-a.w<section(v).west+.42||v+a.half>signals[1].line-1)return;
+    }
+  }
+  if(!libre)return;
   if(b.v-a.v<8&&Math.abs(a.u-b.u)<a.w+b.w+.31)return;
   a.maneuver='bypass';a.target=b.id;a.parkV=b.v;a.startV=a.v;
 }
@@ -174,6 +202,8 @@ function avancer(a,lead,second,crossings,t,dt,slow){
   const gap=lead?ecart(a,lead):Infinity;
   const b=a.decel*slow;
   let speed=Math.min(a.cruise*slow,a.speed+a.accel*dt);
+  if(a.maneuver==='bypass'||a.maneuver==='bypass-signal')
+    speed=Math.min(speed,Math.max(4.5,a.speed-b*dt));
   // L'intervalle disponible permet de rattraper une partie de l'écart de
   // vitesse avant la sortie. Un voisin lointain n'influe pas sur l'approche.
   a.pace=lead?Math.min(a.cruise*slow,lead.pace+Math.max(0,gap-6)/6):a.cruise*slow;
@@ -184,7 +214,12 @@ function avancer(a,lead,second,crossings,t,dt,slow){
   // Solution de v*temps + v²/(2b) <= place + v_devant²/(2b).
   if(lead){
     const h=b*a.headway;
-    const suivi=Math.sqrt(h*h+lead.speed**2+2*b*Math.max(0,gap-a.gap))-h;
+    // Garder le dégagement arrière du fourgon. La queue se propage à
+    // partir de cet espace et se résorbe au rythme propre à chaque conducteur.
+    const loading=lead.delivery&&a.maneuver!=='bypass'&&lead.stopV!=null&&
+      lead.stopV-lead.v<19&&lead.maneuver!=='merge';
+    const marge=loading?4.1+.9*a.patience:a.gap;
+    const suivi=Math.sqrt(h*h+lead.speed**2+2*b*Math.max(0,gap-marge))-h;
     speed=Math.min(speed,Math.max(a.speed-dt*1.4*b,suivi));
     // Ne pas se retrouver à l'arrêt en travers de la rue latérale.
     const {side,line,crossing}=signals[0],front=a.v+a.half,queue=lead.tail-a.gap-2*a.half;
@@ -221,7 +256,11 @@ function avancer(a,lead,second,crossings,t,dt,slow){
 export function avancerTrafic(cars,crossings,t,dt,slow=1){
   // Une seule lecture des positions au début du pas. Les réservations des
   // deux-roues précèdent le contrôle des angles morts lors de la réinsertion.
-  for(let i=0;i<cars.length;i++)if(cars[i].rider)contourner(cars[i],cars[i-1],cars[i-2],crossings);
+  for(let i=0;i<cars.length;i++){
+    const a=cars[i],b=cars[i-1];
+    if(a.rider||b?.delivery||a.maneuver==='bypass'||a.maneuver==='bypass-signal')
+      contourner(a,b,cars[i-2],crossings,t);
+  }
   for(let i=0;i<cars.length;i++){
     const a=cars[i];
     let b=cars[i-1];

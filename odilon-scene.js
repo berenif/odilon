@@ -305,7 +305,8 @@ export class Balcony {
       if(live){
         const station=life.station;
         this.street=live.street(c,f,weather,managed?t:life.now()/1000,reduced||paused,managed,
-          this.quality.detail,managed?undefined:life.w.seed,station?.enabled?station.report:undefined);
+          this.quality.detail,managed?undefined:life.w.seed,station?.enabled?station.report:undefined,
+          !managed&&life.w.bond?.first?life.w.bond.first/1000:undefined);
       }
       if(!live){
         this.distance(c,f,weather,t,reduced);

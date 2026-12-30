@@ -9,6 +9,7 @@ import {automobile} from './odilon-vehicules.js';
 import {shadeFor} from './odilon-phares.js';
 import {asphalt} from './odilon-asphalte.js';
 import {relief} from './odilon-relief.js';
+import {vitrines} from './odilon-devantures.js';
 
 function compose(c,f,{road,water,paper,halos}){
   const {x,height}=cadrage(f),k=height/sensor.height;
@@ -32,7 +33,7 @@ function compose(c,f,{road,water,paper,halos}){
 
 function renderer(){
   const buffer=relief(),paving=asphalt();
-  let simulate=traffic(),map,p,frame,dirty,last,world;
+  let simulate=traffic(),map,p,frame,dirty,last,world,origin;
   function develop(pixels,light){
     map=pixels;
     p=light;
@@ -40,11 +41,12 @@ function renderer(){
     paving.develop(map,p);
     dirty=true;
   }
-  function render(weather,t,detail,seed,report){
+  function render(weather,t,detail,seed,report,since){
     if(!map)return;
-    if(seed!==world){
+    if(seed!==world||origin!==since){
       world=seed;
-      simulate=seed==null?traffic():quartier(seed);
+      origin=since;
+      simulate=seed==null?traffic():quartier(seed,undefined,since);
       frame=null;
     }
     if(!dirty&&frame&&t===frame.time&&last.status.detail===detail)return last;
@@ -76,6 +78,7 @@ function renderer(){
       buffer.save();
       dirty=false;
     }else buffer.clear();
+    if(frame.facades)vitrines(buffer,frame.facades,map,p,weather,frame.time);
     frame.actors.forEach(draw);
     paving.finish(frame.signals);
     buffer.print();
@@ -93,7 +96,7 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
   const job=renderer();
   self.onmessage=({data})=>{
     if(data.pixels)return job.develop(data.pixels,data.p);
-    const {status,...images}=job.render(data.weather,data.time,data.detail,data.seed,data.report);
+    const {status,...images}=job.render(data.weather,data.time,data.detail,data.seed,data.report,data.since);
     transfer(status,images);
   };
   self.postMessage(null);
@@ -111,7 +114,7 @@ export function streetView(animate=false){
     closeImages(shown);
     shown=null;
   }
-  function draw(c,f,weather,t,reduced=false,managed=false,detail=1,seed,report){
+  function draw(c,f,weather,t,reduced=false,managed=false,detail=1,seed,report,since){
     if(!pixels)return;
     if(world!==seed){
       stop();
@@ -138,7 +141,7 @@ export function streetView(animate=false){
     // Accepter la réponse à la demande précédente pendant le temps de
     // cette image. Après une vraie interruption, reprendre en synchrone.
     if(live&&lapse>0&&lapse<=.55){
-      const next=helper.take({weather,time,detail,seed,report});
+      const next=helper.take({weather,time,detail,seed,report,since});
       // Un dessin de secours a pu dépasser une réponse tardive. Ne pas
       // remonter la file d'une image à l'arrivée de cette réponse.
       if(next&&next.status.time<=time&&(!shown||next.status.time>=shown.status.time)&&
@@ -156,7 +159,7 @@ export function streetView(animate=false){
       if(dirty){local.develop(pixels,light);dirty=false}
       const at=refine&&previous===time?shown.status.time:time;
       drop();
-      shown=local.render(weather,at,detail,seed,report);
+      shown=local.render(weather,at,detail,seed,report,since);
       shown.local=true;
     }
     previous=time;
