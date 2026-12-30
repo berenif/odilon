@@ -36,7 +36,7 @@ function compose(c,f,{road,water,paper,halos}){
 
 function renderer(){
   const buffer=relief(),paving=asphalt();
-  let simulate=traffic(),map,p,frame,dirty,last,world,origin,history;
+  let simulate=traffic(),map,p,frame,dirty,last,world,origin,history,rangee;
   function remember(events){
     history=events;simulate=null;frame=null;
   }
@@ -61,6 +61,14 @@ function renderer(){
     // à cette heure, comme si on avait ouvert l'étude directement ici.
     if(seed==null&&dirty&&frame?.time===t)simulate=traffic();
     frame=simulate(t,weather,report);
+    // Changer le fond de profondeur seulement lors d'une rotation. Les
+    // prises de lumière sans carnet conservent les repères de la maquette.
+    const stationnes=frame.stationnes??parked;
+    if(stationnes!==rangee){
+      rangee=stationnes;
+      if(!dirty)buffer.develop(map);
+      dirty=true;
+    }
     paving.begin(weather,p,detail,dirty);
     let cars=0,walking=0,riding=0;
     function draw(a){
@@ -79,7 +87,7 @@ function renderer(){
     // profondeur entre deux lectures de la lumière. Une roue peut en cacher
     // une autre, quel que soit l'ordre dans lequel les passants arrivent.
     if(dirty){
-      parked.forEach(draw);
+      stationnes.forEach(draw);
       paving.save();
       buffer.save();
       dirty=false;

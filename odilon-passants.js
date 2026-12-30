@@ -6,6 +6,7 @@ import {clamp,mix,smooth} from './odilon-stage.js';
 import {section} from './odilon-voie.js';
 import {foulee,jambes} from './odilon-appuis.js';
 import {repos,viser} from './odilon-attente.js';
+import {cibleGant} from './odilon-gant.js';
 
 const {paint,steel,glass,rubber,headlamp,tail,coat,boots,hair,face,bag,cloth,lining,fur,screen}=materials;
 const turn=Math.PI*2;
@@ -65,15 +66,16 @@ function trottinette(g){
   g.box(headlamp,0,.387,1.073,.081,.066,.081);
 }
 
-function umbrella(g,side=1,hunch=0){
-  const x=.129*side,y=.134;
+function umbrella(g,side=1,hunch=0,ouvert=1){
+  const x=(.129+.164*(1-ouvert))*side,y=.134+.144*(1-ouvert);
+  const rayon=.089+.911*ouvert;
   g.rod(steel,[x,y,1.11],[x,y,2.088],.014);
   const tip=g.point(x,y,2.096);
   const crown=[],hem=[];
   for(let i=0;i<16;i++){
     const a=turn*i/16,c=Math.cos(a),s=Math.sin(a);
-    crown.push(g.point(x+.343*c,y+.343*s,2.008+.035*c-.06*hunch*s));
-    hem.push(g.point(x+.589*c,y+.589*s,1.814+.065*c+.05*(i%2)-.119*hunch*s));
+    crown.push(g.point(x+rayon*.343*c,y+rayon*.343*s,1.741+ouvert*(.267+.035*c-.06*hunch*s)));
+    hem.push(g.point(x+rayon*.589*c,y+rayon*.589*s,1.473+ouvert*(.341+.065*c+.05*(i%2)-.119*hunch*s)));
   }
   for(let i=0;i<16;i++){
     const j=(i+1)%16,colour=i%4<2?cloth:lining;
@@ -294,8 +296,10 @@ function passant(a){
   const cargo=a.cargo??(kind==='groceries'&&!a.courier?'shopping':null);
   const heavy=cargo==='frame'||cargo==='parcels'||cargo==='crate';
   const lock=state==='lock'||state==='unlock';
+  const balai=a.commerce?.tache==='balai';
   const apple=a.episode?.kind==='apple'&&a.fruitX!=null?pomme(a,scale):null;
-  const cover=a.umbrella>.35&&!phone&&!run&&!dog&&!heavy&&!lock&&!apple&&state!=='shelter';
+  const gant=a.mission==='glove'&&a.objet&&state==='shop';
+  const cover=a.umbrella>.35&&!phone&&!run&&!dog&&!heavy&&!lock&&!apple&&!balai&&!gant&&state!=='shelter';
   const handle=cargo?-1:1;
   const winter=a.outfit==='winter',summer=a.outfit==='summer';
   const signature=a.signature??(tirage(person,679)<.14?'satchel':tirage(person,127)<.167?'cap':
@@ -308,8 +312,9 @@ function passant(a){
   const pull=act('pull'),wave=act('wave')+act('farewell'),talk=act('talk');
   const hunch=a.hunch??0,look=a.look??0,clock=a.time??0;
   const tempo=clock*(.91+.18*tirage(person,133))+turn*tirage(person,127);
+  const frotte=act('sweep'),balancement=frotte*Math.sin((clock-(a.waitingSince??clock))*2.87);
   const sniff=dog&&state==='dog'?.79+.21*Math.sin(tempo*1.93):0;
-  const free=cargo||dog||phone?-1:cover?-handle:
+  const free=cargo||dog||phone||gant?-1:cover?-handle:
     gesture==='point'&&look?Math.sign(look):gesture==='hold'?-a.side*a.faceX:
     tirage(person,134)<.75?1:-1;
   const pas=foulee(a),r=repos(a);
@@ -323,7 +328,7 @@ function passant(a){
   const torse=pas.shoulders-twist;
   const rock=r.roll+(1-act('wall'))*(shift*move*1.14+.047*look*listen-(cargo&&!heavy?.041:0)-.044*pull);
   const lean=mix(a.lean+(phone?.058:0)+.111*hunch+.059*watch+.066*listen+
-    .052*talk-.081*flinch+.051*pull+.047*sniff-.078*charge-.063*shield+r.lean,.394,squat);
+    .052*talk-.081*flinch+.051*pull+.047*sniff-.078*charge-.063*shield+r.lean+.075*frotte,.394,squat);
   const souffle=(.005+.004*(1-move))*Math.sin(tempo*1.78);
   const shoulder=hip+.478-lean*lean-.032*hunch-.146*squat+souffle;
   const hem=hip-(run?.023:summer?.036:winter?.216:.048)-
@@ -334,6 +339,18 @@ function passant(a){
   const epaule=s=>[rock+s*w*.87*Math.cos(torse),lean+s*w*.87*Math.sin(torse),
     shoulder-s*pas.roll*.66];
   g.rod(coat,epaule(-1),epaule(1),.101,.101,6);
+  let manche;
+  if(balai){
+    // Deux mains sur le même manche rigide. Au retour, le balai se relève.
+    const x=.29*(1-frotte)+.41*balancement;
+    const bas=[x,.22,.059+.11*(1-frotte)+.023*Math.abs(balancement)];
+    const dx=.28*(1-frotte)-.13*frotte+.093*balancement-x;
+    const haut=[x+dx,.239,bas[2]+Math.sqrt(1.39**2-dx**2-.019**2)];
+    manche=u=>bas.map((n,i)=>mix(n,haut[i],u));
+    g.rod(bag,bas,haut,.021,.017,5);
+    g.box(bag,...bas,.302,.084,.049);
+    g.box(fur,x,bas[1],bas[2]-.033,.321,.094,.051);
+  }
   for(const s of [-1,1]){
     const leg=legs[s<0?0:1];
     bottine(g,leg.foot);
@@ -366,6 +383,11 @@ function passant(a){
         }else if(watch){
           up=mix(up,.58,watch);low=mix(low,1.98,watch);
           out=mix(out,.088,watch);side=mix(side,-.867,watch);
+        }else if(point&&a.cercleActif){
+          // Présenter le compagnon avec la paume ouverte à hauteur de
+          // poitrine. Garder le coude près du corps quand on se croise.
+          up=mix(up,.31,point);low=mix(low,1.71,point);
+          out=mix(out,.29,point);side=mix(side,.18,point);
         }else if(invite||point||hold||shield){
           const sign=invite+point+hold+shield;
           up=mix(up,invite?.89:hold?1.26:shield?1.07:1.55,sign);
@@ -390,9 +412,12 @@ function passant(a){
     }
     let elbow=joint(root,.308,up,s*out);
     let hand=joint(elbow,.284,low,s*side);
-    const but=heavy?[loadX+s*.254,loadY,loadZ]:raised?[.129*s,.134,1.126]:
+    const but=gant&&s===free?cibleGant(a,hand,scale):
+      balai&&(s>0||frotte>0)?(s>0?manche(.637):
+      hand.map((x,i)=>mix(x,manche(.837)[i],frotte))):
+      heavy?[loadX+s*.254,loadY,loadZ]:raised?[(.129+.164*(1-(a.ouverture??1)))*s,.134+.144*(1-(a.ouverture??1)),1.126]:
       !load&&!leash&&!mobile&&!lock?viser(a,s,{rock,lean,w,shoulder,hip},hand):null;
-    if(but)[elbow,hand]=atteindre(root,but,s,heavy||raised?null:elbow,smooth(0,.67,strength));
+    if(but)[elbow,hand]=atteindre(root,but,s,heavy||raised||balai&&s>0?null:elbow,smooth(0,.67,strength));
     if(lock&&!load||apple&&s===free){
       const u=clock-a.episode?.at;
       const amount=lock?(a.grasp??1):smooth(gesture==='collect'?.48:1.84,
@@ -427,7 +452,7 @@ function passant(a){
   const dx=Math.sin(yaw),dy=Math.cos(yaw);
   const bend=(phone?.066:0)+.065*hunch+.083*watch+.085*act('nod')+
     .062*flinch+.049*pull+.069*sniff+.026*listen+.015*talk*Math.sin(tempo*3.47)+
-    .078*squat+.05*shield+.05*act('avert')+r.bend;
+    .078*squat+.05*shield+.05*act('avert')+.069*frotte+r.bend;
   const x=rock+.085*dx,y=lean+.034+.042*tirage(person,128)+.74*bend;
   const z=shoulder+.173-bend;
   g.oval(face,x+.037*dx,y+.031*dy,z-bend*.38,.102,.116,.14,5);
@@ -436,7 +461,7 @@ function passant(a){
     g.oval(hair,x-.11*dx,y-.11*dy,z-.044,.125,.076,.157,5);
   accessoire(g,signature,{x,y,z,dx,dy},{rock,lean,w,shoulder,hip,flow:swing,
     bagY:r.bagY,bagZ:r.bagZ});
-  if(cover)umbrella(g,handle,hunch);
+  if(cover)umbrella(g,handle,hunch,a.ouverture);
   return g.finish();
 }
 

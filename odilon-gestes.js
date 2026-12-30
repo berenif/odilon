@@ -4,6 +4,8 @@ import {tirage} from './odilon-hasard.js';
 import {clamp,smooth} from './odilon-stage.js';
 import {attention} from './odilon-regards.js';
 import {appuis,attendre} from './odilon-attente.js';
+import {saluer} from './odilon-cercle.js';
+import {attitude} from './odilon-imprevus.js';
 
 const encombrant=charge=>charge==='frame'||charge==='crate'||charge==='parcels';
 const enveloppe=u=>smooth(0,.24,u)*(1-smooth(.72,1,u));
@@ -51,6 +53,12 @@ export function reagir(p,walkers,t,dt,rain,cars){
   const surprise=temps(p,t,dt,rain);
   appuis(p,t,dt);
   p.gesture=undefined;p.expression=0;p.look=0;p.twist=0;
+  if(p.commerce?.tache==='balai'&&p.state==='shop'){
+    const mouvement=Math.sin((t-p.waitingSince)*2.87);
+    p.gesture='sweep';p.expression=smooth(0,.63,t-p.waitingSince)*smooth(0,.68,p.end-t);
+    p.look=.57*mouvement*p.expression;p.twist=.43*p.look;
+    return;
+  }
   if(surprise>0&&!p.episode&&!p.holding){
     p.gesture='flinch';p.expression=surprise;
     return;
@@ -73,6 +81,8 @@ export function reagir(p,walkers,t,dt,rain,cars){
     p.look=.24*p.expression*Math.sin(phrase*3.1);
     return;
   }
+  if(p.cercleActif&&saluer(p,walkers,t))return;
+  if((p.reactionRue||p.mission)&&attitude(p,t))return;
   if(attention(p,walkers,cars,t,rain)||p.across||p.turn||p.rejoin)return;
   if(attendre(p,t,rain))return;
   const waiting=p.state==='wait';
