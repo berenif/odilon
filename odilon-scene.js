@@ -251,7 +251,7 @@ export class Balcony {
     }
     c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);
   }
-  draw(life,{reduced=false,panorama=null,managed=false,cityTime=life.t,interval=0}={}){
+  draw(life,{reduced=false,paused=false,panorama=null,managed=false,cityTime=life.t,interval=0}={}){
     const start=performance.now(),{f,art,crow,ctx:c,r}=this;
     crow.select(this.quality.compact,this.quality.software);
     const pose=this.pose=life.sample(crow.bird,reduced);
@@ -302,7 +302,11 @@ export class Balcony {
     c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
     this.passage=null;
     if(!panorama){
-      if(live)this.street=live.street(c,f,weather,t,reduced,managed,this.quality.detail);
+      if(live){
+        const station=life.station;
+        this.street=live.street(c,f,weather,managed?t:life.now()/1000,reduced||paused,managed,
+          this.quality.detail,managed?undefined:life.w.seed,station?.enabled?station.report:undefined);
+      }
       if(!live){
         this.distance(c,f,weather,t,reduced);
         if(!reduced)quartier(c,f,art,weather,t);

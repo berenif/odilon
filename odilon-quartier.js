@@ -1,0 +1,189 @@
+// Une simulation pour les deux trottoirs, la file, les carrefours et les
+// passages. En amont du cadre, les retardataires restent dans la file.
+import {mix,smooth} from './odilon-stage.js';
+import {sun} from './odilon-soleil.js';
+import {typical} from './odilon-meteo.js';
+import {cle,tirage} from './odilon-hasard.js';
+import {section,signals} from './odilon-voie.js';
+import {activity,lengths,passing,phaseAt,signalAt,vehicle} from './odilon-trafic.js';
+import {departs} from './odilon-departs.js';
+import {pieton,avancerPietons} from './odilon-trottoir.js';
+import {vehicule,avancerTrafic,passageLibre} from './odilon-file.js';
+
+const dt=1/8;
+function meteo(sec,report){
+  const at=sec*1000,day=sun(at),local=typical(at,day);
+  const age=report?(at-report.at)/60000:-1;
+  const w=age>=0?1-smooth(20,80,age):0;
+  const snow=mix(local.snow,report?.snow??0,w);
+  const rain=(1-Math.exp(-.57*mix(local.rate,report?.rate??0,w)))*(1-smooth(.015,.23,snow));
+  return {...activity({...day,rain,snow}),rain};
+}
+
+function enter(a,t,walkers,cars){
+  if(a.type){
+    const last=cars.at(-1),v=a.v??238;
+    const gap=last?last.v-v-(lengths[a.type]+lengths[last.type])*.5:Infinity;
+    if(gap<Math.max(2,1.2*(last?.speed??0)))return false;
+    const car=vehicule(a);
+    if(gap<car.speed*2)car.speed=Math.min(car.speed,last.speed);
+    cars.push(car);
+  }else{
+    const dogX=a.kind==='dog'?a.x+.82*a.dir:undefined;
+    if(walkers.some(p=>p.side===a.side&&(
+      Math.abs(p.x-a.x)<1.15||p.kind==='dog'&&Math.abs(p.dogX-a.x)<.68||
+      dogX!=null&&(Math.abs(p.x-dogX)<.68||p.kind==='dog'&&Math.abs(p.dogX-dogX)<.68)
+    )))return false;
+    const p=pieton(a);
+    p.start=t;
+    const patience=tirage(p.person,796);
+    p.hesitation=.35+.7*patience+(tirage(p.id,797)<.09?1.64:0);
+    walkers.push(p);
+  }
+  return true;
+}
+
+// Avant l'orientation vers le bord, le conducteur ne connaît pas la
+// destination du marcheur. Un pas visible suffit pour préparer le freinage.
+function negotiate(walkers,cars,t){
+  const visible=[];
+  for(const p of walkers){
+    if(p.state==='intent'){
+      const s=signals.find(s=>Math.abs(p.x-s.crossing)<2);
+      if(s&&(phaseAt(t,s)<39||phaseAt(t,s)>62))continue;
+      p.ready??=t+p.hesitation;
+      const busy=walkers.some(q=>q!==p&&Math.abs(q.x-p.x)<.65&&
+        (q.state==='cross'||q.side!==p.side&&q.offset<.5));
+      if(!busy&&t>=p.ready&&passageLibre(cars,p.x))p.state='cross';
+    }
+    if(p.state==='cross'||p.state==='intent')visible.push(p);
+  }
+  return visible;
+}
+
+// Les voitures des rues transversales se présentent sur le rouge. Un
+// véhicule ou un marcheur encore dans le carrefour retarde leur départ.
+function carrefours(state,t,seed){
+  const {cars,walkers,flow,side}=state;
+  for(const s of signals){
+    const phase=phaseAt(t,s);
+    if(phase<43||phase>=67)continue;
+    const i=Math.floor((phase-43)/6);
+    const base=cle(seed,Math.floor((t-s.offset)/72)),id=cle(base,800+s.offset+i);
+    if(tirage(id,66)>flow.cars||phase<43+i*6+tirage(id,67)*1.5||
+       state.last.get(s)===id)continue;
+    if(side.some(a=>Math.abs(a.v-s.side)<1&&(t-a.at)*a.speed<24)||
+       cars.some(a=>Math.abs(a.v-s.side)<6||s.offset&&a.v>546)||
+       walkers.some(p=>Math.abs(p.x-s.side)<4))continue;
+    const dir=s.offset||tirage(id,68)<.5?1:-1;
+    const speed=(6.1+1.6*tirage(id,69))*flow.slow;
+    const v=s.side+.22*tirage(id,70);
+    side.push({id,at:t,dir,v,z:section(v).z,type:vehicle(id,flow),speed,angle:dir*Math.PI/2,brake:0});
+    state.last.set(s,id);
+  }
+  while(side.length&&t-side[0].at>7)side.shift();
+}
+
+function evolve(state,seed,report,agenda){
+  const t=state.next;
+  state.next+=dt;
+  const {cars,walkers,pending}=state;
+  const minute=Math.floor(t/60);
+  if(minute!==state.minute){
+    state.minute=minute;
+    state.flow=meteo(minute*60+30,report);
+    pending.push(...agenda(seed,minute));
+  }
+  for(let i=0;i<pending.length&&pending[i].at<=t;){
+    const a=pending[i];
+    if(enter(a,t,walkers,cars)||t-a.at>60)pending.splice(i,1);
+    else i++;
+  }
+  if(agenda===departs)carrefours(state,t,seed);
+  const crossings=negotiate(walkers,cars,t);
+  avancerTrafic(cars,crossings,t,dt,state.flow.slow);
+  avancerPietons(walkers,t,dt,state.flow.rain);
+  while(cars.length&&cars[0].v>575)cars.shift();
+  for(let i=walkers.length-1;i>=0;i--){
+    const p=walkers[i];
+    if(p.done||p.x>556&&p.dir>0||p.x<258&&p.dir<0)walkers.splice(i,1);
+  }
+}
+
+function walker(p,t){
+  const {x,y,faceX,faceY}=p;
+  const {z,centre,half}=section(x);
+  const paving=x>=361&&x<385||x>=455&&x<470||x>=551&&x<566?0:.14;
+  const exit=p.exitX===undefined?1:smooth(0,1.15,Math.abs(p.exitX-x));
+  const alpha=exit*smooth(0,.63,t-p.start)*(1-smooth(553,556,x));
+  return {...p,type:'walk',u:centre-y,v:x,z:z+paving*smooth(-.13,.37,Math.abs(y)-half),
+    angle:Math.atan2(-faceY,faceX),distance:p.step,speed:p.v,preferred:p.speed,
+    alpha,time:t};
+}
+function poses(state){
+  const t=state.next;
+  const actors=[];
+  for(const car of state.cars){
+    if(car.v<272)continue;
+    const a={...car,z:section(car.v).z};
+    if(a.v>=554)Object.assign(a,passing(car,0));
+    actors.push(a);
+  }
+  for(const p of state.walkers)if(p.x>272)actors.push(walker(p,t));
+  for(const a of state.side){
+    const distance=(t-a.at)*a.speed;
+    if(distance<=24)actors.push({...a,u:11+a.dir*(distance-12),distance});
+  }
+  return actors;
+}
+
+// Deux bornes du pas, jamais d'extrapolation. Même appui et même
+// clignotant à l'instant demandé, quelle que soit la cadence du dessin.
+const dims=['u','v','z','x','y','step','dogX','dogY','distance','speed','pedal','alpha','time'];
+function interpolate(a,b,k){
+  const out={...a};
+  if(!b||!k)return out;
+  for(const key of dims)if(a[key]!=null&&b[key]!=null)out[key]=mix(a[key],b[key],k);
+  const angle=b.angle-a.angle;
+  out.angle+=Math.atan2(Math.sin(angle),Math.cos(angle))*k;
+  return out;
+}
+
+export function quartier(seed,agenda=departs){
+  let state,tick,begin,end,bulletin,upcoming;
+  function initial(anchor){
+    return {anchor,next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],last:new Map()};
+  }
+  return (time,weather,report)=>{
+    const at=Math.floor(time*8)/8;
+    // Fenêtres de reconstruction communes aux onglets, décalées selon le
+    // carnet. Les sept minutes précédentes incluent les files aux deux feux
+    // et les piétons partis la veille. Le coût ne dépend pas de l'absence.
+    const anchor=Math.floor((at+seed%180)/180)*180-seed%180;
+    if(!state||at<tick||anchor!==state.anchor||report?.at!==bulletin){
+      state=upcoming?.anchor===anchor&&report?.at===bulletin?upcoming:initial(anchor);
+      upcoming=null;
+      bulletin=report?.at;
+      begin=null;
+    }
+    if(tick!==at||!begin){
+      while(state.next<at)evolve(state,seed,report,agenda);
+      tick=at;
+      begin=poses(state);
+      evolve(state,seed,report,agenda);
+      end=new Map(poses(state).map(a=>[a.id,a]));
+      // Préparer le raccord par petits lots pendant l'observation. Aucun
+      // rattrapage de sept minutes sur une seule image en lecture continue.
+      if(at>=anchor+120){
+        upcoming??=initial(anchor+180);
+        for(let i=0;i<10&&upcoming.next<upcoming.anchor;i++)evolve(upcoming,seed,report,agenda);
+      }
+    }
+    const actors=begin.map(a=>{
+      const b=interpolate(a,end.get(a.id),(time-at)*8);
+      if(b.type==='walk')b.umbrella=smooth(.03,.38,weather.rain-.54*tirage(b.person,507));
+      return b;
+    });
+    return {actors,signals:signals.map(s=>signalAt(time,s)),time};
+  };
+}
