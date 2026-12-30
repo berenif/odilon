@@ -2,7 +2,7 @@
 
 ## Prise et architecture
 
-Le projet vient du [Laboratoire Humain](https://github.com/berenif/LaboratoireHumain). La vue de la rue Laffitte est une reconstitution depuis le toit du 19 boulevard des Italiens. L’intérieur de l’appartement est fictif.
+La vue de la rue Laffitte est une reconstitution depuis le toit du 19 boulevard des Italiens. L’intérieur de l’appartement est fictif.
 
 - Tangopaso, [Rue Laffitte depuis le Crédit Lyonnais](https://commons.wikimedia.org/wiki/File:Rue_Laffitte_from_Credit_Lyonnais_HQ.jpg) et [vue large de Montmartre](https://commons.wikimedia.org/wiki/File:Sacr%C3%A9-Coeur_from_Credit_Lyonnais_HQ.jpg), 25 novembre 2010. Domaine public. Repères de caméra, alignement, relevés de grain et de teinte.
 - © IGN, [BD TOPO®](https://www.data.gouv.fr/datasets/bd-topo-r), [RGE ALTI®](https://www.data.gouv.fr/datasets/rge-alti-r), [MNS LiDAR HD](https://www.data.gouv.fr/datasets/mns-lidar-hd) et [nuages de points LiDAR HD](https://www.data.gouv.fr/datasets/nuages-de-points-lidar-hd). Mission 22LHDKE des 2 et 3 mars 2023, extraction du 29 décembre 2026, [Licence Ouverte 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0). Emprises, altitudes, relief et visibilité recalés dans le repère du toit. Voir la [notice géographique](https://github.com/berenif/odilon/blob/main/blender/geo/laffitte/README.md).
@@ -16,7 +16,7 @@ Les premières prises Cycles de la fenêtre servent aux montants, au rideau et �
 - Luc Viatour, [Paris by night, basilique du Sacré-Cœur de Montmartre](https://commons.wikimedia.org/wiki/File:Paris_by_night_-_Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre.jpg), 17 octobre 2009, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
 - Pierre Blaché, [Basilica of the Sacred Heart of Paris](https://commons.wikimedia.org/wiki/File:Basilica_of_the_Sacred_Heart_of_Paris,_11_January_2020.jpg), 11 janvier 2020, [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - Recadrage, alignement et étalonnage des adaptations photographiques de nuit et d’heure bleue sous [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Les autres éléments gardent leurs propres attributions.
-- Les éléments de chambre ont été adaptés avec OpenAI ImageGen. Les textures d’Odilon et les objets viennent du projet initial. Cris, bruits d’ailes et ambiances de rue et de pluie produits avec OpenAI Sound. Les films de contrôle sont silencieux.
+- Les éléments de chambre ont été adaptés avec OpenAI ImageGen. Cris, bruits d’ailes et ambiances de rue et de pluie produits avec OpenAI Sound. Les films de contrôle sont silencieux.
 - La corneille est un modèle articulé en temps réel. Les véhicules, cyclistes, passants et parapluies sont construits dans les [sources de la rue](https://github.com/berenif/odilon/blob/main/blender/rue/README.md). Les déplacements, les phases des feux, les foyers allumés et l’éclairage des monuments suivent des hypothèses d’animation.
 
 ## Soleil, météo et vérifications facultatives

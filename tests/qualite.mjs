@@ -12,7 +12,7 @@ const site=new URL(process.env.ODILON_SITE??'docs/',root);
 const standalone='https://autonome.invalid/Odilon.html';
 const pictures=new URL('dist/controle/qualite/',root);
 const now=Date.UTC(2026,5,21,12);
-const state=p=>p.evaluate(()=>window.__lhPresence.state);
+const state=p=>p.evaluate(()=>window.__odilon.state);
 const driver=await chromium.launch();
 const record=process.argv.includes('--vues');
 if(record)await mkdir(pictures,{recursive:true});
@@ -50,7 +50,7 @@ async function session({disk,software=false}){
   await p.clock.setFixedTime(now);
   const enter=async()=>{
     await p.goto(disk?standalone:base);
-    await p.waitForFunction(()=>window.__lhPresence?.state.ready||window.__lhPresence?.state.failed);
+    await p.waitForFunction(()=>window.__odilon?.state.ready||window.__odilon?.state.failed);
     const s=await state(p);
     assert(s.ready&&!s.failed);
     await p.keyboard.press('g');
@@ -91,7 +91,7 @@ async function session({disk,software=false}){
         if(!window.fault)throw Error('WEBGL_lose_context indisponible');
         window.fault.loseContext();
       });
-      await p.waitForFunction(()=>window.__lhPresence.state.quality.fallback);
+      await p.waitForFunction(()=>window.__odilon.state.quality.fallback);
       const lost=await state(p);
       assert.equal(lost.renderer,'Canvas 2D');
       assert(lost.quality.compact&&lost.quality.mode==='ultra');
@@ -99,7 +99,7 @@ async function session({disk,software=false}){
       still(ultra,lost);
       await snap('secours');
       await p.evaluate(()=>window.fault.restoreContext());
-      await p.waitForFunction(()=>!window.__lhPresence.state.quality.fallback);
+      await p.waitForFunction(()=>!window.__odilon.state.quality.fallback);
       const restored=await state(p);
       assert.equal(restored.renderer,'WebGL2');
       assert.deepEqual(restored.quality,ultra.quality);
@@ -112,7 +112,7 @@ async function session({disk,software=false}){
     const normal=await state(p);
     assert(!normal.reduced&&normal.settings.quality==='ultra');
     await p.keyboard.press('Escape');
-    await p.waitForFunction(t=>window.__lhPresence.state.t>t,normal.t);
+    await p.waitForFunction(t=>window.__odilon.state.t>t,normal.t);
     const again=await enter();
     assert(!again.reduced&&again.quality.mode==='ultra');
     await list.selectOption('auto');

@@ -11,7 +11,8 @@ const report=(time,data)=>readWeather(bulletinAt(time,data),time);
 const close=(a,b,tol=.000001)=>assert(Math.abs(a-b)<tol,a+' ≠ '+b);
 const memory=()=>{
   const values=new Map();
-  return {getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+  return {get length(){return values.size},key:i=>[...values.keys()][i]??null,
+    getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
 };
 
 test('Un seul service, toit fixe et aucune donnée de visite',async()=>{
@@ -114,6 +115,21 @@ test('Averse, coupure, simulation, retour du beau temps et séchage différenci�
   const water=moisture(damp,t+14*min,prior);
   assert(water.metal<water.stone&&water.stone<water.road&&water.road<1);
   assert.deepEqual(moisture(water,t+14*min,prior),water);
+});
+
+test('Hors ligne, le bulletin et l’humidité sont repris une fois sous la clé d’Odilon',()=>{
+  const db=memory(),storage=()=>db,now=()=>start+min;
+  const key='ancien/odilon-meteo-v1',water={at:start,stone:.6,road:.7,metal:.4};
+  const raw=JSON.stringify({data:bulletinAt(start,shower),water});
+  db.setItem(key,raw);
+  const station=new Station({now,storage,online:false});
+  assert.equal(station.status().source,'cache');
+  assert.deepEqual(station.water,water);
+  station.water.stone=.3;
+  station.remember();
+  assert.equal(weatherKey,'odilon-meteo-v1');
+  assert.equal(new Station({now,storage,online:false}).water.stone,.3);
+  assert.equal(db.getItem(key),raw);
 });
 
 test('Un arrêt de plusieurs minutes conserve l’eau et le dernier bulletin séparément du carnet',async()=>{

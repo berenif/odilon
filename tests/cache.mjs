@@ -46,10 +46,10 @@ try{
     errors.push(url);
     return route.abort();
   });
-  const state=()=>page.evaluate(()=>window.__lhPresence.state);
+  const state=()=>page.evaluate(()=>window.__odilon.state);
   async function waitLight(){
     await page.waitForFunction(angle=>{
-      const s=window.__lhPresence?.state;
+      const s=window.__odilon?.state;
       return s?.ready&&s.light.ready&&Math.abs(s.light.elevation-angle)<.001;
     },sun(time).altitude);
     const s=await state();
@@ -101,7 +101,7 @@ try{
   stopped=false;
   await c.setOffline(false);
   await page.waitForFunction(()=>{
-    const s=window.__lhPresence.state;
+    const s=window.__odilon.state;
     return s.station.source==='live'&&!s.light.coarse&&!s.light.waiting;
   });
   const restored=await waitLight();

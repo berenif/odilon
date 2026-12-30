@@ -24,8 +24,8 @@ try{
   },{key:worldKey,world,url});
   const clock=ms=>context.clock.setFixedTime(start+ms);
   const snapshot=async(page,ms)=>{
-    await page.waitForFunction(time=>window.__lhPresence?.state.street?.time===time,(start+ms)/1000);
-    const {cars,walking,riding,signals,time}=await page.evaluate(()=>window.__lhPresence.state.street);
+    await page.waitForFunction(time=>window.__odilon?.state.street?.time===time,(start+ms)/1000);
+    const {cars,walking,riding,signals,time}=await page.evaluate(()=>window.__odilon.state.street);
     return {cars,walking,riding,signals,time};
   };
   await clock(0);
@@ -42,7 +42,7 @@ try{
   await b.reload();
   assert.deepEqual(await snapshot(b,3000),await snapshot(a,3000));
   await a.keyboard.press('p');
-  await a.waitForFunction(()=>window.__lhPresence.state.paused);
+  await a.waitForFunction(()=>window.__odilon.state.paused);
   await clock(21000);
   await a.setViewportSize({width:1040,height:700});
   const later=await snapshot(b,21000);
@@ -50,7 +50,7 @@ try{
   await a.keyboard.press('p');
   assert.deepEqual(await snapshot(a,21000),later);
   await a.emulateMedia({reducedMotion:'reduce'});
-  await a.waitForFunction(()=>window.__lhPresence.state.reduced);
+  await a.waitForFunction(()=>window.__odilon.state.reduced);
   await clock(3621000);
   const after=await snapshot(b,3621000);
   assert.deepEqual(await snapshot(a,21000),later);

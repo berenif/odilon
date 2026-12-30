@@ -1,10 +1,10 @@
 import {clamp,hideout,objects,place,rail} from './odilon-stage.js';
 import {hash,sun} from './odilon-paris.js';
 import {goods,routines} from './odilon-intentions.js';
+import {previousEntry} from './odilon-stockage.js';
 
-export const worldKey='laboratoire-humain/odilon-balcon-v2';
-export const formerKey='laboratoire-humain/odilon-v1';
-export const firstKey='laboratoire-humain/presence-v1';
+export const worldKey='odilon-balcon-v2';
+export const formerKey='odilon-v1';
 const count=n=>Number.isSafeInteger(n)?clamp(n,0,1e6):0;
 const date=n=>Number.isSafeInteger(n)&&n>=0&&n<=8.64e15?n:0;
 const num=(n,base,lo=0,hi=1)=>Number.isFinite(n)?clamp(n,lo,hi):base;
@@ -81,7 +81,7 @@ function bond(w,raw){
   b.first=date(raw?.first)||b.first;
   b.last=date(raw?.last)||b.last;
   b.history=list(raw?.history,18).filter(p=>date(p?.at)&&
-    ['visite','regard','caresse','main','salut','geste'].includes(p.kind)).map(({kind,at})=>({kind,at}));
+    ['visite','regard'].includes(p.kind)).map(({kind,at})=>({kind,at}));
 }
 function remember(w,kind,now){
   const b=w.bond;
@@ -92,24 +92,16 @@ export function notice(w,now){
   remember(w,'regard',now);
   w.bond.trust+=.042*(1-w.bond.trust);
 }
-// Seules les rencontres et les préférences compatibles traversent la fenêtre.
-// Les deux carnets d'origine restent intacts, y compris après un effacement.
-function inherit(w,data,old){
-  if(data?.version===1&&data.bond&&date(data.saved)){
-    bond(w,data.bond);
-    settings(w,data.settings);
-    w.preferred=sign(data.bond.side);
-    if(data.items?.noix){
-      const o=w.items.noisette;
-      Object.assign(o,placeOf(data.items.noix,o));
-    }
-  }else if(old&&date(old.saved)&&count(old.visits)){
-    const map={stroke:'caresse',palm:'main',handshake:'salut',lift:'geste'};
-    const history=list(old.moments,15).map(m=>({kind:map[m?.kind],at:m?.at}));
-    bond(w,{visits:old.visits,history,first:history.at(-1)?.at,
-      trust:Math.max(w.bond.trust,num(old.relationship?.confidence,0),num(old.traits?.trust,0))});
-    w.preferred=old.lesson?.body===16||old.traits?.preference<0?-1:1;
-  }else return;
+// Reprendre les souvenirs compatibles du premier carnet d’Odilon sans le modifier.
+function inherit(w,data){
+  if(data?.version!==1||!data.bond||!date(data.saved))return;
+  bond(w,data.bond);
+  settings(w,data.settings);
+  w.preferred=sign(data.bond.side);
+  if(data.items?.noix){
+    const o=w.items.noisette;
+    Object.assign(o,placeOf(data.items.noix,o));
+  }
   w.bond.visits++;
   w.bond.last=w.saved;
   remember(w,'visite',w.saved);
@@ -262,13 +254,14 @@ export class BalconyMemory {
     try{
       const db=storage();
       this.raw=db.getItem(worldKey);
-      const saved=readWorld(this.raw,now);
+      // Garder dans raw la valeur de la clé actuelle pour détecter les écritures concurrentes.
+      const saved=readWorld(this.raw??previousEntry(db,worldKey),now);
       if(saved){
         // À la réouverture, retrouver l'heure de Paris, même après une nuit.
         saved.paused=false;
         this.absent=absence(saved,now);
         this.world=saved;
-      }else if(this.raw===null)inherit(this.world,parse(db.getItem(formerKey)),parse(db.getItem(firstKey)));
+      }else if(this.raw===null)inherit(this.world,parse(db.getItem(formerKey)??previousEntry(db,formerKey)));
     }catch{this.persistent=false}
   }
   refresh(now,{playing=false}={}){

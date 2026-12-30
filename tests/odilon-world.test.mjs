@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BalconyMemory,absence,arrive,createWorld,firstKey,formerKey,notice,readTask,readWorld,
+  BalconyMemory,absence,arrive,createWorld,formerKey,notice,readTask,readWorld,
   settle,whereabouts,worldKey
 } from '../docs/odilon-world.js';
 import {frameOf,objects,place} from '../docs/odilon-stage.js';
@@ -12,7 +12,8 @@ const hour=3600000,at=(day,h,m=0)=>Date.UTC(2026,1,day,h-1,m),now=at(2,11);
 const fresh=()=>createWorld(now);
 const storage=()=>{
   const data=new Map();
-  return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+  return {get length(){return data.size},key:i=>[...data.keys()][i]??null,
+    getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
 };
 const checkPlaces=w=>{
   for(const key of objects){
@@ -103,7 +104,8 @@ test('Un an loin du balcon laisse des traces bornées et garde la confiance',()=
   assert(a.recent.length>0&&a.recent.length<=5);
   assert.notDeepEqual(a.items,old.items);
   checkPlaces(a);
-  assert(!/hunger|health|score|danger|punition|caresse/.test(JSON.stringify(a)));
+  assert(!/hunger|health|score|danger|punition/.test(JSON.stringify(a)));
+  assert(a.bond.history.every(m=>['visite','regard'].includes(m.kind)));
   assert.deepEqual(roundTrip(a),a);
 });
 
@@ -143,23 +145,14 @@ test('Trace de cache, dégagement et arrêt au milieu du transport',()=>{
   }
 });
 
-test('Les anciens carnets conservent leurs octets et ne transfèrent que les souvenirs compatibles',()=>{
+test('Seuls les souvenirs compatibles du premier carnet d’Odilon sont repris',()=>{
   const db=storage();
-  const first={visits:13,saved:now-34000,relationship:{confidence:.78},traits:{trust:.84},
-    hunger:1,energy:0,defeat:true,lesson:{body:16},moments:[
-      {kind:'stroke',at:now-41000},{kind:'handshake',at:now-46000},{kind:'failed',at:now-51000}]};
   const former={version:1,saved:now-30000,bond:{visits:21,trust:.91,side:-1,
-    history:[{kind:'caresse',at:now-44000},{kind:'lune',at:now-81000}]},
+    history:[{kind:'regard',at:now-44000},{kind:'lune',at:now-81000}]},
     items:{noix:{x:.8,z:.17,seat:'loge'}},left:1,spot:{x:.7,z:-.2},
     settings:{sound:false,contrast:true,motion:'oui',descriptions:true}};
-  db.setItem(firstKey,JSON.stringify(first));
-  const memory=new BalconyMemory(now,()=>db);
-  const a=memory.world;
-  assert.equal(a.bond.visits,14);
-  assert.equal(a.bond.trust,.84);
-  assert.deepEqual(a.bond.history.map(h=>h.kind),['visite','caresse','salut']);
-  assert.equal(a.preferred,-1);
-  db.setItem(formerKey,JSON.stringify(former));
+  const key='ancien/'+formerKey;
+  db.setItem(key,JSON.stringify(former));
   const second=new BalconyMemory(now,()=>db);
   assert.equal(second.absent,null);
   const b=second.world;
@@ -167,18 +160,50 @@ test('Les anciens carnets conservent leurs octets et ne transfèrent que les sou
   assert.equal(b.bond.trust,.91);
   assert.equal(b.items.noisette.x,.8);
   assert.deepEqual(b.settings,{...former.settings,quality:'auto'});
-  assert.deepEqual(b.bond.history.map(h=>h.kind),['visite','caresse']);
+  assert.equal(b.preferred,-1);
+  assert.deepEqual(b.bond.history.map(h=>h.kind),['visite','regard']);
   assert(second.save(now));
-  for(const w of [a,b]){
-    checkPlaces(w);
-    assert(!/energy|hunger|defeat|loge|lune|spot|cuillere/.test(JSON.stringify(w)));
-  }
+  checkPlaces(b);
+  assert(!/loge|lune|spot/.test(JSON.stringify(b)));
   const third=new BalconyMemory(now,()=>db);
   assert.equal(third.absent,0);
   assert.equal(third.world.bond.visits,22);
   assert.deepEqual(third.world,b);
-  assert.equal(db.getItem(firstKey),JSON.stringify(first));
-  assert.equal(db.getItem(formerKey),JSON.stringify(former));
+  assert.equal(db.getItem(key),JSON.stringify(former));
+});
+
+test('Le carnet du balcon change de clé sans perdre les réglages ni annuler un effacement',()=>{
+  const db=storage(),key='ancien/odilon-balcon-v2',w=fresh();
+  w.settings.localWeather=true;
+  w.settings.sound=false;
+  w.bond.visits=12;
+  notice(w,now);
+  const old=structuredClone(w);
+  old.bond.history.push({kind:'main',at:now-12000});
+  db.setItem(key,JSON.stringify(old));
+  const a=new BalconyMemory(now,()=>db),b=new BalconyMemory(now,()=>db);
+  assert.deepEqual(a.world,w);
+  assert(a.save(now));
+  assert.equal(worldKey,'odilon-balcon-v2');
+  assert.deepEqual(JSON.parse(db.getItem(worldKey)),w);
+  assert(!b.save(now));
+  a.world=fresh();
+  assert(a.save(now));
+  assert.deepEqual(new BalconyMemory(now,()=>db).world,a.world);
+  assert.equal(db.getItem(key),JSON.stringify(old));
+});
+
+test('Aucune lecture des valeurs étrangères ou de carnets ambigus sur la même origine',()=>{
+  const db=storage(),reads=[],get=db.getItem;
+  db.getItem=key=>{reads.push(key);return get(key)};
+  for(const key of ['autre/jeu-v1','ancien/archives/'+worldKey,'a/'+worldKey,'b/'+worldKey]){
+    db.setItem(key,JSON.stringify(fresh()));
+  }
+  const memory=new BalconyMemory(now,()=>db);
+  assert.equal(memory.absent,null);
+  assert.deepEqual(reads,[worldKey,formerKey]);
+  assert(memory.save(now));
+  assert.equal(db.length,5);
 });
 
 test('Une écriture concurrente ne remplace ni les réglages ni un effacement ailleurs',()=>{
@@ -205,7 +230,7 @@ test('Une écriture concurrente ne remplace ni les réglages ni un effacement ai
 test('Les entrées inconnues, les dates invalides et le stockage privé restent inoffensifs',()=>{
   for(const data of ['[]','null','[','3','{"version":2}',' '.repeat(40000)])assert(!readWorld(data,now));
   const w=fresh();
-  w.bond={visits:-22,trust:16,history:[{kind:'caresse',at:1e28},null,{}]};
+  w.bond={visits:-22,trust:16,history:[{kind:'regard',at:1e28},null,{}]};
   w.items.noisette={active:true,x:601,z:-83};
   w.items.brindille=null;
   w.pending={kind:'constructor',id:'feuille',dest:place(.2,.3),carrying:true};

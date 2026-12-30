@@ -37,8 +37,8 @@ async function cover(){
     for(const [k,value] of values)localStorage.setItem(k,JSON.stringify(value));
   },[[worldKey,world],[weatherKey,report]]);
   await page.goto(new URL('dist/Odilon.html',root).href);
-  await page.waitForFunction(()=>window.__lhPresence?.state.ready);
-  const {sleeping,station}=await page.evaluate(()=>window.__lhPresence.state);
+  await page.waitForFunction(()=>window.__odilon?.state.ready);
+  const {sleeping,station}=await page.evaluate(()=>window.__odilon.state);
   assert(sleeping&&station.source==='cache');
   const image=await page.locator('#presence').evaluate(el=>el.toDataURL('image/png').split(',')[1]);
   const photo=await sharp(Buffer.from(image,'base64')).resize(1600,900)

@@ -113,9 +113,6 @@ select { background: #1e272c; border-radius: 5px; border: 1px solid var(--border
 p { font-size: .88rem; line-height: 1.58; margin: 0 0 13px }
 kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
 #souvenirs button, #reload { border: 1px solid var(--border); border-radius: 5px; margin: 0 0 14px; padding: 5px 13px; font-size: .86rem }
-footer { border-top: 1px solid var(--border); display: flex; justify-content: center; padding-top: 7px }
-footer a { display: flex; align-items: center; justify-content: center; min-width: 140px; gap: 9px; font-weight: 550; color: var(--accent) }
-footer svg { width: 19px }
 #statut:empty { display: none }
 #error { position: absolute; top: 50%; left: 50%; width: min(90vw, 340px); transform: translate(-50%,-50%); padding: 24px; background: var(--slate); text-align: center }
 @media (max-height: 440px) {
@@ -125,7 +122,6 @@ footer svg { width: 19px }
   .actions { margin-bottom: 8px }
   .actions button { padding: 6px 2px; gap: 5px }
   summary { line-height: 43px }
-  footer { padding-top: 0 }
 }
 @media (forced-colors: active) {
   #fixture canvas { visibility: hidden }

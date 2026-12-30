@@ -29,7 +29,7 @@ async function watch([view,width,height,deviceScaleFactor],[sky,h,m]){
     if(initial)localStorage.setItem(key,JSON.stringify(initial));
   },{stamp,initial,key:worldKey});
   await page.goto(base);
-  await page.waitForFunction(()=>window.__lhPresence?.state.ready);
+  await page.waitForFunction(()=>window.__odilon?.state.ready);
   const started=Date.now();
   const data=await page.evaluate(async()=>{
     const canvas=document.querySelector('#presence');
@@ -45,7 +45,7 @@ async function watch([view,width,height,deviceScaleFactor],[sky,h,m]){
       frames.push(time);
       if(time<next)continue;
       next=time+200;
-      const s=window.__lhPresence.state;
+      const s=window.__odilon.state;
       if(s.failed||s.reading||s.paused||s.away||s.audio!=='silencieux')throw new Error('Prise interrompue');
       const k=[s.site,s.intention,s.action,s.carry].join('/');
       if(k!==current){

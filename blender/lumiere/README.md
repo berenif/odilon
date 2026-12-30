@@ -84,7 +84,7 @@ rayonnements direct normal et diffus.
   Sept directions de pluie donnent l’abri de chaque surface. Vent, soleil,
   température et humidité modulent le séchage. Le film d’eau se fragmente
   sur les aspérités de la rue. L’état de ces réserves et le dernier bulletin
-  sont conservés à part dans `laboratoire-humain/odilon-meteo-v1`, si le
+  sont conservés à part dans `odilon-meteo-v1`, si le
   navigateur autorise le stockage.
 
 La transmission vaut `0,05^(distance / visibilité)`, selon le seuil de 5 %

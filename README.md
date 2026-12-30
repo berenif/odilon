@@ -1,6 +1,6 @@
 # Le balcon d’Odilon
 
-[Observer Odilon](https://berenif.github.io/odilon/) · [Atelier scientifique](https://berenif.github.io/LaboratoireHumain/)
+[Observer Odilon](https://berenif.github.io/odilon/)
 
 [![Odilon endormi face au Sacré-Cœur](docs/balcon.jpg)](https://berenif.github.io/odilon/)
 
@@ -10,7 +10,7 @@ Pour ouvrir la version autonome, lancer **Odilon.html** dans un navigateur réce
 
 Pour examiner le [cadrage de la rue Laffitte](blender/cadrage/README.md), lancer **npm run cadrage** puis ouvrir **dist/camera/Cadrage.html**. L’étude superpose la photographie et les contours de la maquette dans la fenêtre d’Odilon, sur ordinateur et sur téléphone. Elle fonctionne hors ligne, indépendamment du calendrier des visites.
 
-Pour examiner [l’architecture et les matières](blender/architecture/README.md) dans ce même cadre, lancer **npm run architecture** puis ouvrir **dist/architecture/Architecture.html**. Cliquer sur la rue pour comparer les ombres, la pierre, le verre et les toits. L’atelier inclut la vue en plâtre, le cliché de 2010 et les mesures de contrôle.
+Pour examiner [l’architecture et les matières](blender/architecture/README.md) dans ce même cadre, lancer **npm run architecture** puis ouvrir **dist/architecture/Architecture.html**. Cliquer sur la rue pour comparer les ombres, la pierre, le verre et les toits. L’étude inclut la vue en plâtre, le cliché de 2010 et les mesures de contrôle.
 
 Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouvrir **Odilon.html** puis **G → Météo à Paris**. La fenêtre indique l’heure du bulletin, le vent, la visibilité, le lever et le coucher du soleil. L’option **Recevoir la météo de Paris** permet de choisir la simulation locale.
 
@@ -154,11 +154,11 @@ Le premier clic ou toucher active le son. Odilon ne suit pas le curseur. Le bout
 | S | Activer ou couper le son |
 | F | Activer ou quitter le plein écran, selon le navigateur |
 
-L’accessibilité comprend les mouvements réduits, le contraste renforcé et des descriptions pour lecteur d’écran. L’Atelier s’ouvre dans un onglet séparé.
+L’accessibilité comprend les mouvements réduits, le contraste renforcé et des descriptions pour lecteur d’écran.
 
 La lumière et le rythme d’Odilon suivent **Europe/Paris**, où que se trouve le navigateur. Les [estimations Open-Meteo](https://open-meteo.com/en/docs) sont demandées pour le toit du 19 boulevard des Italiens. Aucune géolocalisation du visiteur. Les nuages, les rafales, la chute des gouttes et le séchage sont simulés sur l’appareil. Un bulletin qui vieillit laisse progressivement place à une météo locale. Le dernier bulletin et l’humidité sont conservés à part.
 
-Les visites, les trouvailles et les réglages sont conservés dans le stockage local du navigateur. Les anciens souvenirs compatibles sont repris lorsqu’ils sont disponibles sur la même origine. Le carnet peut être effacé depuis **Vie à la fenêtre**.
+Le navigateur conserve les visites, les trouvailles et les réglages dans le stockage local sous la clé `odilon-balcon-v2`. À la première ouverture, le balcon reprend les anciens carnets compatibles d’Odilon disponibles sur la même origine. Le carnet peut être effacé depuis **Vie à la fenêtre**.
 
 ## Tests et fichier hors ligne
 
@@ -200,7 +200,7 @@ Après ces vérifications, `npm run bilan` assemble les vues, le graphique des t
 
 Sur un poste Linux sans les bibliothèques nécessaires aux navigateurs, utiliser `npx playwright install --with-deps chromium firefox webkit` pour l’installation.
 
-Le contrôle des commandes sert les fichiers locaux à l’adresse simulée du projet et intercepte le lien vers l’Atelier. Il vérifie le son, les gestes tactiles, le clavier, les mouvements réduits, le passage en paysage et la conservation des réglages.
+Le contrôle des commandes sert les fichiers locaux à l’adresse simulée du projet. Il vérifie le panneau des réglages, le son, les gestes tactiles, le clavier, les mouvements réduits, le passage en paysage et la conservation des réglages.
 
 Les essais de météo utilisent des bulletins inventés. Le contrôle du cache arrête la desserte HTTP, rouvre le balcon en septembre et en novembre puis rétablit le réseau. Les vues et planches se trouvent dans `dist/lumiere/`.
 
@@ -216,7 +216,7 @@ Avec `npm run test:browser -- --observe`, Chromium observe aussi le balcon penda
 
 [Sources, adaptations et licences des éléments du balcon](references/credits.md)
 
-Le balcon est issu de [Laboratoire Humain](https://github.com/berenif/LaboratoireHumain). La corneille est animée en trois dimensions en temps réel, avec un rendu WebGL 2 ou Canvas 2D. Photographie de Paris par Tangopaso, domaine public. Relief et bâti © IGN, BD TOPO®, RGE ALTI® et MNS LiDAR HD, décembre 2026, Licence Ouverte 2.0. Les éléments de chambre ont été adaptés avec OpenAI ImageGen. Les textures de la corneille et les objets proviennent du projet initial. Les cris, les bruits d’ailes et les ambiances de rue et de pluie ont été produits avec OpenAI Sound.
+La corneille est animée en trois dimensions en temps réel, avec un rendu WebGL 2 ou Canvas 2D. Photographie de Paris par Tangopaso, domaine public. Relief et bâti © IGN, BD TOPO®, RGE ALTI® et MNS LiDAR HD, décembre 2026, Licence Ouverte 2.0. Les éléments de chambre ont été adaptés avec OpenAI ImageGen. Les cris, les bruits d’ailes et les ambiances de rue et de pluie ont été produits avec OpenAI Sound.
 
 - [Open-Meteo](https://open-meteo.com/) pour les estimations adaptées au jeu, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Le service gratuit est prévu pour un [usage non commercial](https://open-meteo.com/en/terms).
 - Pour la comparaison facultative dans le carnet, [prévisions archivées](https://open-meteo.com/en/docs/historical-forecast-api) et [rayonnement satellitaire DWD, EUMETSAT MTG](https://open-meteo.com/en/docs/satellite-radiation-api) via Open-Meteo. Les calculs de biais et d’écart sont propres à cette étude.

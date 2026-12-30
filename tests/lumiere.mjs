@@ -24,12 +24,12 @@ const study=isolated?'https://fichier.invalid/Lumiere.html':two.href;
 const results=[],minute=60000,initial=Date.UTC(2026,8,14,16,15);
 const file=async name=>readFile(new URL(name,docs),'utf8');
 const frames=process.argv.includes('--vues'),quick=process.argv.includes('--quick');
-const state=p=>p.evaluate(()=>window.__lhPresence.state);
+const state=p=>p.evaluate(()=>window.__odilon.state);
 const close=(a,b,tol=1e-4)=>assert(Math.abs(a-b)<tol,a+' ≠ '+b);
 const error=e=>String(e).slice(0,320);
 const enter=async(p,url)=>{
   await p.goto(url,{waitUntil:'domcontentloaded'});
-  await p.waitForFunction(()=>window.__lhPresence?.state.ready||window.__lhPresence?.state.failed);
+  await p.waitForFunction(()=>window.__odilon?.state.ready||window.__odilon?.state.failed);
   assert((await state(p)).ready);
 };
 const ready=p=>p.waitForFunction(()=>document.querySelector('#stage')?.getAttribute('aria-busy')==='false');
@@ -71,7 +71,7 @@ async function live(browser,disk){
     const request=window.fetch;
     window.fetch=function(resource,options){
       if(resource===url&&window.weatherStartedReady===undefined)
-        window.weatherStartedReady=window.__lhPresence?.state.ready===true;
+        window.weatherStartedReady=window.__odilon?.state.ready===true;
       return request.call(this,resource,options);
     };
   },weatherURL);
@@ -79,7 +79,7 @@ async function live(browser,disk){
     t=initial+delta*minute;
     await p.clock.setFixedTime(t);
     const hour=sun(t).h;
-    await p.waitForFunction(hour=>Math.abs(window.__lhPresence.state.weather.h-hour)<.00001,hour);
+    await p.waitForFunction(hour=>Math.abs(window.__odilon.state.weather.h-hour)<.00001,hour);
     return state(p);
   };
   await c.route(/^https?:/,async route=>{
@@ -110,10 +110,10 @@ async function live(browser,disk){
     assert.equal(policy.split(';')[0],"connect-src "+(disk?'':"'self' ")+'https://api.open-meteo.com/v1/forecast');
     output.modeCalcul=first.light.mode;
     releaseFirst();
-    await p.waitForFunction(()=>window.__lhPresence.state.station.source==='live');
+    await p.waitForFunction(()=>window.__odilon.state.station.source==='live');
     const rain=await move(5);
     assert(rain.weather.rain>.94&&rain.weather.wet>.95);
-    await p.waitForFunction(()=>window.__lhPresence.state.light.visibility===2550);
+    await p.waitForFunction(()=>window.__odilon.state.light.visibility===2550);
     await p.keyboard.press('g');
     await sel(p,'#meteo summary').click();
     assert.match(await content(p,'#actualisation'),/18:15/);
@@ -123,7 +123,7 @@ async function live(browser,disk){
       await sel(p,'#reglages').screenshot({path:fileURLToPath(new URL('meteo.png',images))});
     await p.keyboard.press('Escape');
     await c.setOffline(true);
-    await p.waitForFunction(()=>!window.__lhPresence.state.station.online);
+    await p.waitForFunction(()=>!window.__odilon.state.station.online);
     const lost=await move(50);
     assert.equal(lost.station.source,'cache');
     close(lost.station.weight,.5);
@@ -133,7 +133,7 @@ async function live(browser,disk){
     assert.equal(fallback.station.weight,0);
     assert.equal(calls,1);
     await c.setOffline(false);
-    await p.waitForFunction(()=>window.__lhPresence.state.station.source==='live');
+    await p.waitForFunction(()=>window.__odilon.state.station.source==='live');
     const connection=await state(p);
     assert.equal(connection.station.at,t);
     for(const key of ['visibility','wet','clouds','rain','altitude'])
@@ -143,7 +143,7 @@ async function live(browser,disk){
     assert.equal(clear.weather.rain,0);
     const dry=await move(95);
     assert(dry.weather.zinc<dry.weather.wet&&dry.weather.wet<dry.weather.road);
-    await p.waitForFunction(()=>window.__lhPresence.state.light.visibility===32000);
+    await p.waitForFunction(()=>window.__odilon.state.light.visibility===32000);
     assert.equal((await state(p)).light.error,null);
     assert.equal(await p.evaluate(()=>window.geoCount),0);
     assert.equal(calls,2);
@@ -166,7 +166,7 @@ async function live(browser,disk){
       for(const [width,height] of [[1920,540],[1280,540],[390,844],[1600,900]]){
         const serial=(await state(p)).light.serial;
         await p.setViewportSize({width,height});
-        await p.waitForFunction(n=>window.__lhPresence.state.light.serial>n,serial);
+        await p.waitForFunction(n=>window.__odilon.state.light.serial>n,serial);
         const rect=await sel(p,'#presence').boundingBox();
         const f=frameOf(Math.round(rect.width),Math.round(rect.height));
         const {x}=cadrage(f),sensor=region(f);
@@ -211,7 +211,7 @@ async function disconnected(browser){
       await p.clock.setFixedTime(t);
       const s=sun(t);
       await p.waitForFunction(([h,yearDay])=>{
-        const w=window.__lhPresence.state.weather;
+        const w=window.__odilon.state.weather;
         return w.yearDay===yearDay&&Math.abs(w.h-h)<.00001;
       },[s.h,s.yearDay]);
       const b=await state(p);

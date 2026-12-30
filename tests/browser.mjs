@@ -14,20 +14,19 @@ const standalone=new URL('dist/Odilon.html',root);
 const isolated=process.argv.includes('--https');
 const offline=isolated?'https://fichier.invalid/Odilon.html':standalone.href;
 const base='https://berenif.github.io/odilon/';
-const atelier='https://berenif.github.io/LaboratoireHumain/';
 const noon=Date.UTC(2026,4,22,10,5);
-const state=page=>page.evaluate(()=>window.__lhPresence.state);
+const state=page=>page.evaluate(()=>window.__odilon.state);
 async function open(page,url){
   await page.goto(url);
   if(url===base+'presence.html')await page.waitForURL(base);
-  await page.waitForFunction(()=>window.__lhPresence?.state.ready||window.__lhPresence?.state.failed);
+  await page.waitForFunction(()=>window.__odilon?.state.ready||window.__odilon?.state.failed);
   const s=await state(page);
   assert(s.ready&&!s.failed&&s.automatic);
   return s;
 }
 
 // La page et ses modules doivent fonctionner dans le sous-répertoire du projet.
-// Servir les vrais fichiers sous leurs URL publiques et intercepter aussi les onglets.
+// Servir les vrais fichiers sous leurs URL publiques.
 async function session(browser,disk=false,reduced=false){
   const viewport=disk?{width:1280,height:800}:{width:390,height:844};
   const context=await browser.newContext({locale:'fr-FR',viewport,hasTouch:true,deviceScaleFactor:1.5,
@@ -36,7 +35,7 @@ async function session(browser,disk=false,reduced=false){
   context.on('page',page=>page.on('pageerror',err=>errors.push(err.message.slice(0,200))));
   context.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url().slice(0,140)])});
   await context.route(/^https?:/,route=>{
-    const request=route.request(),url=request.url();
+    const url=route.request().url();
     if(isolated&&disk&&url===offline)return route.fulfill({path:fileURLToPath(standalone)});
     if(url===weatherURL)return route.abort();
     if(!disk&&url.startsWith(base)){
@@ -47,8 +46,6 @@ async function session(browser,disk=false,reduced=false){
           headers:{'X-Content-Type-Options':'nosniff'}});
       }
     }
-    if(!disk&&url===atelier&&request.isNavigationRequest())
-      return route.fulfill({contentType:'text/html',body:'<title>Atelier</title>'});
     errors.push('Requête imprévue '+url.slice(0,180));
     return route.abort();
   });
@@ -67,7 +64,7 @@ async function controls(browser,disk){
     assert.equal(await page.title(),'Le balcon d’Odilon');
     // Le regard spontané à l’ouverture peut modifier le carnet jusqu’à
     // 0,21 + 1,73 s. Mesurer ensuite le seul effet du geste sur la fenêtre.
-    await page.waitForFunction(()=>window.__lhPresence.state.t>2);
+    await page.waitForFunction(()=>window.__odilon.state.t>2);
     const entry=await state(page);
     // Le port Windows de WebKit fourni avec Playwright peut être livré
     // sans Web Audio. Vérifier alors le repli silencieux après le geste.
@@ -80,24 +77,20 @@ async function controls(browser,disk){
       assert(!muted.ambienceReady&&!muted.failed);
       console.log('WebKit Windows sans Web Audio · repli silencieux vérifié');
     }else{
-      await page.waitForFunction(()=>window.__lhPresence.state.audio==='prêt'&&window.__lhPresence.state.ambienceReady);
+      await page.waitForFunction(()=>window.__odilon.state.audio==='prêt'&&window.__odilon.state.ambienceReady);
     }
     await page.mouse.move(entry.head.x,entry.head.y);
     assert.deepEqual((await state(page)).bond,entry.bond);
     await page.tap('#fixture');
     assert((await state(page)).reading);
-    assert.equal(await page.locator('#atelier').getAttribute('href'),atelier);
+    // Les seuls liens du panneau sont les sources et licences dans les détails.
+    assert.equal(await page.locator('#reglages a:not(details a)').count(),0);
+    assert.equal(await page.locator('#reglages a:visible').count(),0);
     await page.tap('#sound');
     assert.equal((await state(page)).settings.sound,false);
     if(disk)await page.keyboard.press('Escape');
-    else{
-      const [tab]=await Promise.all([context.waitForEvent('page'),page.click('#atelier')]);
-      await tab.waitForLoadState('domcontentloaded');
-      assert.equal(tab.url(),atelier);
-      await tab.close();
-      await page.bringToFront();
-    }
-    await page.waitForFunction(()=>!window.__lhPresence.state.reading);
+    else await page.tap('#close');
+    await page.waitForFunction(()=>!window.__odilon.state.reading);
     await page.keyboard.press('p');
     assert((await state(page)).paused);
     await page.keyboard.press('p');
@@ -108,7 +101,7 @@ async function controls(browser,disk){
       for(const path of files){
         if(path==='balcon-sw.js')continue; // vérifié sur un serveur local avec les Service Workers activés
         if(path.startsWith('controle/')){
-          assert(!requested.has(path),'Atelier chargé dans le jeu · '+path);
+          assert(!requested.has(path),'Outil de contrôle chargé dans le jeu · '+path);
           continue;
         }
         if(path.startsWith('lumiere/')&&path.endsWith('.webp'))continue;
@@ -136,7 +129,7 @@ async function observe(browser){
     await page.clock.install({time:noon});
     const first=await open(page,base);
     assert(first.head&&!first.absent&&!first.sleeping&&!first.reduced);
-    await page.waitForFunction(()=>window.__lhPresence.state.t>=120,null,{polling:500,timeout:240000});
+    await page.waitForFunction(()=>window.__odilon.state.t>=120,null,{polling:500,timeout:240000});
     const last=await state(page);
     const kinds=new Set(last.finished.filter(row=>row.at<=120).map(row=>row.kind));
     console.log('Deux minutes sans intervention ·',Array.from(kinds).join(', '));
