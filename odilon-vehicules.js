@@ -4,7 +4,8 @@ import {lengths} from './odilon-trafic.js';
 // Les feux font partie des carrosseries. Les mêmes cotes servent aux reflets.
 export const materials={paint:0,glass:1,rubber:2,steel:3,tail:4,plate:5,headlamp:6,
   brake:7,sign:8,indicator:9,coat:10,boots:11,hair:12,face:13,cloth:14,lining:15,bag:16,
-  indicatorLeft:17,fur:18,screen:19};
+  indicatorLeft:17,fur:18,screen:19,collar:20,neck:21,
+  brow:22,lips:23,fold:24,trim:25,socket:26,beard:27,iris:28,lid:29,lock:30,reverse:31};
 const {paint,glass,rubber,steel,tail,plate,headlamp,brake,sign,indicator,indicatorLeft}=materials;
 
 export function bodywork(type){

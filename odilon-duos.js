@@ -19,11 +19,16 @@ function parole(p,q,t,u,d,voix,entente){
   const amplitude=enveloppe(v,d)*entente;
   if(!amplitude||p.gesture)return;
   const vers=Math.sign(p.dir*(p.y-q.y));
-  const regard=enveloppe(v,voix?d*.66:d*.78)*entente;
+  // Dans une phrase longue, reprendre brièvement le contact après avoir
+  // regardé le chemin. Chacun a son propre délai de réponse.
+  const reprise=d>2.65&&tirage(p.person,1261)>.32;
+  const premier=enveloppe(v,reprise?1.32:voix?d*.66:d*.78);
+  const second=reprise?enveloppe(v-d+.96,.93):0;
+  const regard=(premier+.81*second)*entente;
   p.gesture=voix?'talk':'listen';
   p.look=vers*(voix?.82:.97)*regard;
-  p.twist=p.look*(voix?.48:.31);
-  p.expression=amplitude*(voix?.58+.23*Math.cos(v*6.2):.5-.18*Math.cos(v*4.6));
+  p.twist=p.look*(voix?.36:.24)*smooth(.12,.48,v);
+  p.expression=amplitude*(voix?smooth(.09,.42,v)*(.74+.12*Math.cos(v*5.2)):.5-.18*Math.cos(v*4.6));
   if(!p.duoSpoken&&p.resident&&q.resident){
     p.duoSpoken=true;
     rencontre(p,q,t,'talk');

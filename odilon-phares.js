@@ -8,7 +8,8 @@ import {tirage} from './odilon-hasard.js';
 
 const {tone}=cityKernel();
 const {paint,glass,rubber,steel,tail,plate,headlamp,brake,sign,indicator,coat,boots,hair,face,
-  cloth,lining,bag,indicatorLeft,fur,screen}=materials;
+  cloth,lining,bag,indicatorLeft,fur,screen,collar,neck,brow,lips,fold,trim,socket,beard,
+  iris,lid,lock,reverse}=materials;
 const linear=q=>[q>>16,q>>8&255,q&255].map(c=>(c/255)**2);
 const cars=[0xd4d3c9,0x29303c,0x404550,0xb0b3b0,0x365877,0x273b42,0x98312a,0x252731,
   0xaea694,0xdbdad4,0x898c92,0x76483f,0x39464d,0x344163].map(linear);
@@ -101,6 +102,20 @@ export function pigments(a){
   }else if(a.signal!=null&&a.colour==null&&type!=='taxi'){
     colours[paint]=type==='van'&&tirage(id,161)<.66?cars[0]:pick(lacquer,id+19);
   }
+  if(type==='walk'||type==='bike'||type==='kick'||type==='scooter'){
+    colours[collar]=colours[coat].map(v=>.52*v);
+    colours[neck]=colours[face].map(v=>.52*v);
+    colours[brow]=colours[face].map((v,i)=>.36*v+.15*colours[hair][i]);
+    colours[iris]=colours[face].map((v,i)=>.108*v+.16*colours[hair][i]);
+    colours[lid]=colours[face].map(v=>.64*v+.016);
+    colours[socket]=colours[face].map(v=>.69*v);
+    colours[lock]=colours[hair].map(v=>1.085*v+.002);
+    colours[reverse]=colours[cloth].map(v=>.61*v);
+    colours[beard]=colours[face].map((v,i)=>.39*v+.34*colours[hair][i]);
+    colours[lips]=colours[face].map((v,i)=>v*(i===0?.63:.36));
+    colours[fold]=colours[coat].map(v=>.76*v);
+    colours[trim]=colours[coat].map(v=>Math.min(1,1.12*v+.008));
+  }
   return colours;
 }
 
@@ -123,6 +138,9 @@ export function shadeFor(a,map,p,l,t){
   const turn=blinking(a,t)?a.signal??1:0;
   const [sx,sy,sz]=p.sun,[r,g,b]=p.sky;
   const shine=.63+.43*l.road;
+  // Depuis le trottoir, le ciel éclaire davantage le côté de la chaussée.
+  // Conserver le modelé des manches et des joues à l'ombre des immeubles.
+  const ciel=a.type==='walk'?.087*(a.side??-1):0;
   const shade=(mat,x,y,z)=>{
     let u=x*c+y*s,v=y*c-x*s;
     // Les surfaces sont à double face. Orienter la normale vers l'objectif.
@@ -130,7 +148,7 @@ export function shadeFor(a,map,p,l,t){
     const [red,green,blue]=colours[mat];
     const gloss=mat===paint||mat===glass||mat===steel;
     const overhead=Math.max(0,z),up=.205+.29*overhead;
-    const ambient=up*(mat===lining?.72:1);
+    const ambient=(up+ciel*u)*(mat===lining?.72:1);
     const key=sun*Math.max(0,sx*u+sy*v+sz*z);
     let local=.012*p.lamps,warm=0,cold=0;
     for(const l of lights){

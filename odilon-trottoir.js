@@ -4,7 +4,7 @@ import {tirage} from './odilon-hasard.js';
 import {section,sections,signals} from './odilon-voie.js';
 import {phaseAt} from './odilon-trafic.js';
 import {clamp,smooth} from './odilon-stage.js';
-import {lien,reagir} from './odilon-gestes.js';
+import {lien,reagir,orienter} from './odilon-gestes.js';
 import {observer,rencontre} from './odilon-regards.js';
 import {compagnons,accompagner} from './odilon-duos.js';
 import {ajuster} from './odilon-attente.js';
@@ -272,7 +272,12 @@ function along(p,walkers,t,dt,rain,near){
       }
       else if(occupied&&p.rappel)move(p,walkers,0,0,dt);
       else if(occupied)p.v=0;
-      else move(p,walkers,0,side*franchir(p,gap,dt),dt);
+      else{
+        move(p,walkers,0,side*franchir(p,gap,dt),dt);
+        // À la sortie, le regard se porte dans la future direction de la
+        // marche. Le dernier pied posé près du bord s'oriente déjà en biais.
+        if(p.rejoin)p.corner=p.faceY*dir*smooth(.64,0,Math.abs(target-p.offset));
+      }
       if(p.entering&&p.offset>=1.97)p.done=true;
       p.blocked=p.v<.02?p.blocked+dt:0;
       if(p.blocked>2&&arrived&&optional){
@@ -483,6 +488,7 @@ export function avancerPietons(walkers,t,dt,rain=0,cars=[]){
     // L'abri et la portière peuvent décaler l'origine après la création.
     // Le premier appui appartient au vrai départ, sans pas fictif jusque-là.
     if(p.gait==null){p.lastU=section(p.x).centre-p.y;p.lastV=p.x}
+    p.corner=0;
     reagir(p,walkers,t,dt,rain,cars);
   }
   compagnons(walkers,t,dt,rain,wide);
@@ -513,5 +519,8 @@ export function avancerPietons(walkers,t,dt,rain=0,cars=[]){
       pause(p,walkers,t,rain);
     }
   }
-  for(const p of walkers)if(!p.done)avancerAppuis(p,dt);
+  for(const p of walkers)if(!p.done){
+    avancerAppuis(p,dt);
+    orienter(p,t,dt);
+  }
 }

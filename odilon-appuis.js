@@ -18,7 +18,7 @@ export function allure(person){
     roulis:.009+.016*r(6),balancement:.032+.023*r(7),rebond:.017+.014*r(8),
     degagement:.057+.042*r(9),attaque:.17+.13*r(10),poussee:.57+.34*r(11),
     rythme:.38+.28*r(12),decalage:tour*r(13),accent:.018+.041*r(14),
-    demarrage:2.55+.45*r(15),repos:.038+.055*r(16)};
+    demarrage:2.55+.45*r(15),repos:.057+.064*r(16)};
 }
 
 export const poids=cargo=>cargo==='crate'?1:cargo==='parcels'?.84:cargo==='frame'?.68:
@@ -66,6 +66,7 @@ export function avancerAppuis(p,dt){
   if(distance>.003&&!backwards&&p.state!=='chat'&&!p.episode){
     const marche=Math.atan2(du,dv);
     souhait+=clamp(angle(marche-face),-.65,.65)*.64;
+    if(p.corner)souhait+=.89*p.corner*Math.abs(p.corner);
   }
   const depart=first?souhait:p.heading;
   const delta=clamp(angle(souhait-depart),-dt*4.8,dt*4.8);
@@ -92,7 +93,8 @@ export function avancerAppuis(p,dt){
   if(first){
     for(const s of [-1,1]){
       const age=fraction(phase-retard(style,s));
-      const lead=actif?portee(run,p.lengthStep)-age*p.lengthStep:s*style.repos;
+      const lead=actif?portee(run,p.lengthStep)-age*p.lengthStep:
+        s*style.dominant*style.repos*p.height/1.76;
       p[s===1?'rightFoot':'leftFoot']=poser(p,s,p.lastU,p.lastV,depart,phase-age,lead);
     }
   }
@@ -198,12 +200,14 @@ export function foulee(a){
   const rotation=Math.cos(t-.18)*move;
   const balance=a.balance??Math.sin((a.time??0)*1.07+style.decalage);
   const repos=(1-move)*balance;
-  const shift=style.balancement*(appui*(1+.08*style.dominant*appui)+repos*.96);
+  const shift=style.balancement*appui*(1+.08*style.dominant*appui)+
+    clamp((gauche.ankle[0]+droite.ankle[0])*.5,-.05,.05)*(1-move)+
+    clamp((droite.ankle[0]-gauche.ankle[0])*.42,0,.097)*repos;
   const pelvis=style.bassin*rotation*(1-.38*charge);
   const shoulders=-style.epaules*Math.cos(t-.51)*move*(1-.72*charge);
   const roll=style.roulis*(appui+.94*repos);
   const bounce=run?-.068*Math.cos(2*t-2.32):style.rebond*Math.cos(2*t-3.69);
-  const hip=.962+move*(bounce-(run?.073:.031))-.032*charge;
+  const hip=mix(.973,run?.889:.931,move)+move*bounce-.032*charge;
   return {style,gauche,droite,hip,pelvis,shoulders,roll,shift,swing,t,move,charge};
 }
 
