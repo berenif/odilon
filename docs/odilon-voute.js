@@ -43,7 +43,7 @@ export function weatherSky(source){
   const w=tile.width=source.naturalWidth,h=tile.height=source.naturalHeight;
   s.drawImage(source,0,0);
   const volume=s.getImageData(0,0,w,h).data;
-  let key='',travel=0,prior;
+  let key='',travel=0,prior,hour,day;
   // Deux canaux d'éclairement du même nuage. Son côté clair change avec
   // l'azimut, même si le mouvement des nuages est réduit.
   const texture=s.createImageData(w,h);
@@ -79,10 +79,14 @@ export function weatherSky(source){
     ctx.fillRect(f.left-1,0,f.right-f.left+2,height+1);
     const sig=[Math.round(l.altitude*3),Math.round(l.clouds*48),Math.round(fog*30),
       Math.round(l.rain*26),Math.round(l.snow*16),Math.round(l.azimuth*.3)].join('/');
-    if(key!==sig){paint(l,col);key=sig}
+    // En continu, de petites variations peuvent partager la même texture.
+    // Si l'horloge de Paris change à pose fixe, ou si on rembobine, le
+    // ciel doit prendre la teinte demandée sans hériter de la vue précédente.
+    const seek=t<prior||t===prior&&(l.h!==hour||l.yearDay!==day);
+    if(key!==sig||seek){paint(l,col);key=sig}
     const dt=t-(prior??t);
     if(!reduced&&dt>0&&dt<2)travel+=dt*(l.cross+.31*l.wind)/3052;
-    prior=t;
+    prior=t;hour=l.h;day=l.yearDay;
     const span=height*5.87;
     const offset=((l.travel??travel)/5.87+.44)%1;
     let left=x+(offset-.5)*span;

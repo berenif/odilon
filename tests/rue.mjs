@@ -23,7 +23,9 @@ try{
     const {parisView}=await import('./odilon-lumiere.js');
     const {illumination}=await import('./odilon-paris.js');
     const {cadrage}=await import('./odilon-optique.js');
-    const {signals,lens,sensor,streetBox}=await import('./odilon-voie.js');
+    const {signals,lens,sensor,streetBox,project}=await import('./odilon-voie.js');
+    const {traffic}=await import('./odilon-trafic.js');
+    const {bodywork}=await import('./odilon-vehicules.js');
     const view=await parisView();
     const f={left:0,right:640,seam:sensor.height};
     const offset=Math.round(cadrage(f).x-sensor.width/2);
@@ -80,11 +82,32 @@ try{
       await new Promise(resolve=>requestAnimationFrame(resolve));
     }
     live.stop();
+    // Suivre le même phare et son voisin de profil. Le capot passe devant
+    // les centres sans cacher les deux optiques entières. Mesurer les pixels
+    // qui accompagnent la voiture, pas un point fixe de la chaussée.
+    const crossing=traffic(),headlights=[];
+    for(let i=828;i<=842;i++){
+      const t=78003+i/25;
+      const car=crossing(t,wet).actors.find(a=>a.type==='compact'&&a.angle===-Math.PI/2&&
+        Math.abs(a.v-signals[0].side)<.25);
+      if(!car)throw Error('Traversée manquante');
+      const pos=project(car.u-bodywork(car.type).half,car.v,car.z+.625);
+      const {data}=draw(t);
+      const u=pos.x+cadrage(f).x-sensor.width/2-x-offset,v=pos.y-y;
+      let sum=0;
+      for(let j=Math.floor(v)-8;j<=v+8;j++)for(let k=Math.floor(u)-8;k<=u+8;k++){
+        if((j+.5-v)**2+(k+.5-u)**2>64)continue;
+        const n=(j*w+k)*4;
+        const l=(.2126*data[n]+.7152*data[n+1]+.0722*data[n+2])*data[n+3]/255;
+        sum+=Math.max(0,l-95);
+      }
+      headlights.push(Math.round(sum));
+    }
     const dry={...wet,road:0};
     await view.request(f,dry,{instant:true});
     const after=draw(56,dry);
     const report={green:green.colours,amber:amber.colours,stop:stop.colours,
-      fine,passes,overflow,seek,pause,hold,resume,motion:delta(stop,green),
+      fine,passes,headlights,overflow,seek,pause,hold,resume,motion:delta(stop,green),
       water:delta(after,stop),wetRed:red(stop),dryRed:red(after)};
     view.stop();
     return report;
@@ -92,6 +115,10 @@ try{
   const {green,amber,stop,overflow,seek,pause,hold,resume,motion,water,wetRed,dryRed}=result;
   console.log(result);
   const {fine}=result;
+  const {headlights}=result;
+  const average=headlights.reduce((a,b)=>a+b)/headlights.length;
+  assert(Math.min(...headlights)>.45*Math.max(...headlights),'Extinction parasite des phares');
+  assert(headlights.slice(1).every((v,i)=>Math.abs(v-headlights[i])<.4*average),'Clignotement de profil');
   assert.equal(result.passes.length,4);
   assert(result.passes.every(x=>x.changed===0&&x.red===x.reference));
   assert(fine.change>10&&fine.change<12000&&fine.back===0);

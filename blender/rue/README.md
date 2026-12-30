@@ -39,8 +39,10 @@ Aucun flux vidéo, suivi de véhicule ou relevé de présence n’intervient.
   [tampon de profondeur](../../docs/odilon-relief.js). L’activité de la
   rue ne consomme aucun tirage aléatoire du calendrier d’Odilon.
 - Les [phares et feux](../../docs/odilon-phares.js) répondent à la hauteur
-  du soleil, aux précipitations et à la visibilité. Le halo d’une source
-  cachée disparaît. [Sur l’asphalte](../../docs/odilon-asphalte.js), la
+  du soleil, aux précipitations et à la visibilité. Le halo suit la part
+  visible de la lentille. Quand le capot passe devant son centre de profil,
+  le reste de la lentille continue de briller. Une occlusion complète
+  éteint le halo. [Sur l’asphalte](../../docs/odilon-asphalte.js), la
   rétention d’eau calculée dans Cycles fragmente le reflet mobile. Elle
   disparaît plus vite sur les aspérités. Les ombres de contact ne passent
   pas sur les murs en pierre. Les reflets des sources mobiles et les
