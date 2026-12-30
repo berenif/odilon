@@ -1,4 +1,5 @@
 import {readWeather,Weather,weatherKey,weatherURL} from './odilon-meteo.js';
+import {previousEntry} from './odilon-stockage.js';
 
 const minute=60000;
 
@@ -23,7 +24,8 @@ export class Station extends Weather {
   restore(now){
     // Le cache météo ne porte aucune date de visite ni information de jeu.
     try{
-      const raw=this.storage().getItem(weatherKey);
+      const db=this.storage();
+      const raw=db.getItem(weatherKey)??previousEntry(db,weatherKey);
       if(!raw||raw.length>8192)return;
       const {data,water}=JSON.parse(raw);
       const report=readWeather(data,now);

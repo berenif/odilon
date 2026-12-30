@@ -11,7 +11,7 @@ const variables=['temperature_2m','relative_humidity_2m','precipitation','snowfa
 export const endpoint='https://api.open-meteo.com/v1/forecast';
 export const weatherURL=endpoint+'?latitude='+rooftop.lat+'&longitude='+rooftop.lon+
   '&current='+variables.join(',')+'&timeformat=unixtime&wind_speed_unit=ms&timezone=UTC&forecast_days=1';
-export const weatherKey='laboratoire-humain/odilon-meteo-v1';
+export const weatherKey='odilon-meteo-v1';
 const inRange=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
 
 export function readWeather(data,now){

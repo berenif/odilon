@@ -300,13 +300,11 @@ function visibility(leaving=false){
 window.addEventListener('pagehide',()=>visibility(true));
 window.addEventListener('pageshow',()=>visibility());
 document.addEventListener('visibilitychange',()=>visibility());
-// L’Atelier s’ouvre à part. La visibilité de l’onglet règle la pause et la reprise.
-$('atelier').addEventListener('click',()=>panel.close());
 visibility();
 
 // Copie publique en lecture seule. Pas de coordonnées du visiteur, de
 // commande de l'oiseau ni d'accès à son horloge ou à son générateur.
-window.__lhPresence={get state(){
+window.__odilon={get state(){
   if(!ready||failed)return {ready:false,failed};
   const {w,t,phase,task,current,carry,contacts,finished,summary,steps,trip,site,sleeping,absent}=life;
   const body=scene.pose;
