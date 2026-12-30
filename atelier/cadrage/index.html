@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141b1f">
+  <title>Odilon · Rue Laffitte</title>
+  <link rel="icon" href="../../docs/mark.svg">
+  <link rel="stylesheet" href="revue.css">
+</head>
+<body>
+  <div hidden>
+    <img id="jour" src="../../docs/odilon-jour.webp" alt="">
+    <img id="soleil" src="../../docs/odilon-soleil.webp" alt="">
+    <img id="aurore" src="../../docs/odilon-aurore.webp" alt="">
+    <img id="nuit" src="../../docs/odilon-nuit.webp" alt="">
+    <img id="pluie" src="../../docs/odilon-pluie.webp" alt="">
+    <img id="plumes" src="../../docs/odilon-plumes.webp" alt="">
+    <img id="poitrail" src="../../docs/odilon-poitrail.webp" alt="">
+    <img id="aile" src="../../docs/odilon-aile.webp" alt="">
+    <img id="trouvailles" src="../../docs/odilon-trouvailles.webp" alt="">
+    <img id="model" src="ville.webp" alt="">
+    <img id="reference" src="../../references/rue-laffitte.jpg" alt="">
+    <img id="outline" src="traces.webp" alt="">
+  </div>
+  <header>
+    <div class="brand">
+      <img src="../../docs/mark.svg" width="32" height="32" alt="Odilon">
+      <h1>Rue Laffitte</h1>
+      <span class="tag">Étude 01 · Cadrage</span>
+    </div>
+    <div class="choice" role="group" aria-label="Format de la fenêtre">
+      <button data-size="desktop" aria-pressed="true" aria-label="Écran, 1 600 par 900">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3M7 20h10"/></svg>
+        <span>1 600 × 900</span>
+      </button>
+      <button data-size="phone" aria-pressed="false" aria-label="Téléphone, 390 par 844">
+        <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 19h2"/></svg>
+        <span>390 × 844</span>
+      </button>
+    </div>
+    <div class="tools">
+      <button id="center" aria-label="Centrer la photographie" aria-pressed="false" title="Centrer la photographie (C)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg>
+        <span>Centrer</span>
+      </button>
+      <button id="info" aria-label="Repères et sources">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+        <span>Repères</span>
+      </button>
+      <button id="focus" aria-label="Agrandir la vue" title="Agrandir la vue (F)">
+        <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <figure id="stage">
+      <canvas id="presence" width="1600" height="900" tabindex="-1" role="img"
+        aria-label="Du boulevard des Italiens à la butte Montmartre" aria-describedby="caption"></canvas>
+      <p id="status" role="status">Ouverture de la fenêtre…</p>
+    </figure>
+    <button id="back" aria-label="Revenir à la comparaison" title="Revenir à la comparaison (Échap)">
+      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+    <p id="caption" aria-live="polite"></p>
+  </main>
+  <footer>
+    <div class="controls">
+      <div class="choice" role="group" aria-label="Vue depuis la fenêtre">
+        <button data-layer="before" aria-pressed="false">Avant</button>
+        <button data-layer="model" aria-pressed="true">Maquette</button>
+        <button data-layer="photo" aria-pressed="false">Photo</button>
+        <button data-layer="trace" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="m2 18 5-9 5 5 4-10 6 14"/><circle cx="7" cy="9" r="1.5"/><circle cx="16" cy="4" r="1.5"/></svg>
+          Tracé
+        </button>
+      </div>
+      <div class="blend">
+        <label for="mix">Photo</label>
+        <input id="mix" type="range" min="0" max="100" step="1" value="0" aria-label="Opacité de la photographie">
+        <output for="mix" id="amount">0 %</output>
+      </div>
+      <div class="choice" role="group" aria-label="Odilon">
+        <button data-bird="away" aria-pressed="false">Absent</button>
+        <button data-bird="perched" aria-pressed="true">Au bord</button>
+        <button data-bird="rest" aria-pressed="false">Au repos</button>
+        <button data-bird="cross" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z"/></svg>
+          <span id="action">Traversée</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+  <dialog id="notes" aria-labelledby="titre">
+    <form method="dialog">
+      <button aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </form>
+    <span class="tag">Odilon · Étude 01</span>
+    <h2 id="titre">Depuis le 19 boulevard des Italiens</h2>
+    <p>La maquette suit la rue Laffitte jusqu’au portique de Notre-Dame-de-Lorette.
+      Le dôme se détache à droite du campanile, à environ 1,8 km de la fenêtre.</p>
+    <section class="loupe" aria-label="Comparaison agrandie des repères">
+      <select id="site" aria-label="Repère à examiner"></select>
+      <canvas id="detail" width="960" height="540" role="img" aria-describedby="error"></canvas>
+      <div class="choice" role="group" aria-label="Vue agrandie">
+        <button data-detail="model" aria-pressed="false">Maquette</button>
+        <button data-detail="photo" aria-pressed="false">Photo</button>
+        <button data-detail="trace" aria-pressed="true">Tracé</button>
+      </div>
+      <p id="error" aria-live="polite"></p>
+      <p class="small" id="symbols">Sur le tracé, le cercle blanc marque le point relevé sur la photo et la croix jaune sa projection depuis la maquette.</p>
+    </section>
+    <dl>
+      <div><dt>Hauteur de rue visible</dt><dd>22 %</dd></div>
+      <div><dt>Photo dans l’ouverture sur écran</dt><dd>48 %</dd></div>
+      <div><dt>Altitude estimée de l’objectif</dt><dd>63,34 m NGF</dd></div>
+      <div><dt>Azimut depuis le nord</dt><dd>14,86°</dd></div>
+      <div><dt>Décalage horizontal de la photo</dt><dd id="shift"></dd></div>
+    </dl>
+    <p><b>Centrer</b> rétablit le cadrage symétrique de départ. Le cadrage proposé
+      réserve de la place à gauche pour Odilon au repos. Il reste fixe pendant sa traversée.</p>
+    <p>Avec <b>Tracé</b>, le relief du modèle se superpose à la photographie.
+      En orange apparaissent les contours à la distance des églises, en bleu les autres plans.
+      Le curseur fait varier la part de la photo au centre. Les côtés restent modélisés.</p>
+    <p>Les quatre angles de toit sont exclus du calcul de la caméra. Ils s’écartent de 2 à 10 pixels de
+      leur position photographiée sur l’écran de 1 600 × 900. L’appareil de 2010 n’a pas
+      été localisé sur place. Les façades et la lumière sont provisoires.</p>
+    <p class="small">Raccourcis clavier · 1 à 4 pour les vues, A pour l’absence, B pour le bord,
+      R pour le repos, espace pour la traversée. F agrandit la fenêtre. Échap revient à la comparaison.</p>
+    <p class="small">Photographies du 25 novembre 2010 dans le domaine public par Tangopaso,
+      <a href="https://commons.wikimedia.org/wiki/File:Rue_Laffitte_from_Credit_Lyonnais_HQ.jpg" target="_blank" rel="noreferrer">Rue Laffitte</a>
+      et <a href="https://commons.wikimedia.org/wiki/File:Sacr%C3%A9-Coeur_from_Credit_Lyonnais_HQ.jpg" target="_blank" rel="noreferrer">vue latérale</a>.
+      Dôme observé dans la <a href="https://www.timographie360.fr/visites/photo360/paris/montmartre/" target="_blank" rel="noreferrer">visite de Timographie360</a>.</p>
+    <p class="small">© IGN, BD TOPO, RGE ALTI et <a href="https://www.data.gouv.fr/datasets/nuages-de-points-lidar-hd" target="_blank" rel="noreferrer">LiDAR HD</a>,
+      mission 22LHDKE des 2 et 3 mars 2023, extraction du 29 décembre 2026, Licence Ouverte 2.0.
+      <a href="https://opendata.paris.fr/explore/dataset/plan-de-voirie-chaussees/" target="_blank" rel="noreferrer">Ville de Paris, plan de voirie</a> et signalisation tricolore, ODbL.</p>
+  </dialog>
+  <script type="module" src="revue.js"></script>
+</body>
+</html>

@@ -1,0 +1,564 @@
+{
+  "visible": [
+    {
+      "label": "Croix du dôme",
+      "depth": 1808.7884,
+      "error": 0.099
+    },
+    {
+      "label": "Croix du campanile",
+      "depth": 1860.0934,
+      "error": 0.03113
+    },
+    {
+      "label": "Château d’eau",
+      "depth": 1873.4196,
+      "error": 0.07544
+    },
+    {
+      "label": "Saint-Pierre de Montmartre",
+      "depth": 1800.9279,
+      "error": 0.04407
+    },
+    {
+      "label": "Flèche de Lorette",
+      "depth": 653.958,
+      "error": 0.09961
+    },
+    {
+      "label": "Corniche du clocher",
+      "depth": 650.0254,
+      "error": 0.00677
+    },
+    {
+      "label": "Fronton de Lorette",
+      "depth": 595.1024,
+      "error": 0.52673
+    },
+    {
+      "label": "Statue centrale",
+      "depth": 596.3765,
+      "error": 0.0072
+    },
+    {
+      "label": "Statue de droite",
+      "depth": 596.5436,
+      "error": 0.06726
+    },
+    {
+      "label": "Socle de la colonne à droite de l’axe",
+      "depth": 596.296,
+      "error": 0.94611
+    }
+  ],
+  "road": {
+    "count": 243,
+    "maxError": 0.64551,
+    "nearestMaxError": 3.15319,
+    "nearestExceptions": [
+      457,
+      458
+    ],
+    "tolerance": 1.5,
+    "last": 552,
+    "first": 310
+  },
+  "bounds": [
+    {
+      "label": "Croix du dôme",
+      "photo": [
+        1532,
+        577
+      ],
+      "error": 0.848
+    },
+    {
+      "label": "Croix du campanile",
+      "photo": [
+        1314,
+        620
+      ],
+      "error": 1.776
+    },
+    {
+      "label": "Flèche de Lorette",
+      "photo": [
+        1410,
+        2152
+      ],
+      "error": 0.36
+    },
+    {
+      "label": "Corniche du clocher",
+      "photo": [
+        1411,
+        2261
+      ],
+      "error": 1.506
+    },
+    {
+      "label": "Statue centrale",
+      "photo": [
+        1441,
+        2589
+      ],
+      "error": 4.305
+    },
+    {
+      "label": "Statue de droite",
+      "photo": [
+        1682,
+        2690
+      ],
+      "error": 0.755
+    },
+    {
+      "label": "Fronton",
+      "photo": [
+        1443,
+        2719
+      ],
+      "error": 3.281
+    },
+    {
+      "label": "Épi de zinc",
+      "photo": [
+        2965,
+        1813
+      ],
+      "error": 3.172
+    },
+    {
+      "label": "Sommet du cintre",
+      "photo": [
+        2731,
+        2212
+      ],
+      "error": 3.007
+    },
+    {
+      "label": "Vitre en retrait",
+      "photo": [
+        2724,
+        2426
+      ],
+      "error": 1.75
+    },
+    {
+      "label": "Balcon de fonte",
+      "photo": [
+        2622,
+        2998
+      ],
+      "error": 0.64
+    },
+    {
+      "label": "Angle de la terrasse",
+      "photo": [
+        2748,
+        2895
+      ],
+      "error": 3.003
+    },
+    {
+      "label": "Pignon ouest",
+      "photo": [
+        434,
+        1929
+      ],
+      "error": 0.337
+    },
+    {
+      "label": "Décrochement ouest",
+      "photo": [
+        1122,
+        2529
+      ],
+      "error": 0.812
+    }
+  ],
+  "camera": [
+    2.859232,
+    -12.466573,
+    63.337188,
+    14.85743165,
+    0.44984013,
+    0.92470897,
+    22626.646859
+  ],
+  "lights": [
+    {
+      "frame": 1,
+      "light": "jour",
+      "azimuth": 167.55,
+      "elevation": 39,
+      "vector": [
+        0.3406783640384674,
+        -0.6984941363334656,
+        0.6293203830718994
+      ],
+      "energy": 3.18
+    },
+    {
+      "frame": 2,
+      "light": "est",
+      "azimuth": 164.55,
+      "elevation": 17.5,
+      "vector": [
+        0.4623711407184601,
+        -0.8341396450996399,
+        0.30070579051971436
+      ],
+      "energy": 4.32
+    },
+    {
+      "frame": 3,
+      "light": "ouest",
+      "azimuth": 234.55,
+      "elevation": 17.5,
+      "vector": [
+        -0.6256946325302124,
+        -0.7197793126106262,
+        0.30070579051971436
+      ],
+      "energy": 4.32
+    }
+  ],
+  "resolution": [
+    4800,
+    2000
+  ],
+  "identicalGeometry": true,
+  "maxDiffuseError": 4.76837158203125e-7,
+  "regions": {
+    "entree": {
+      "count": 19935,
+      "reflectanceMaxError": 2.384185791015625e-7,
+      "reflectanceStd": 0.196434,
+      "direct": {
+        "east": 0.29050371050834656,
+        "west": 0.5109440088272095,
+        "change": 0.36800411343574524,
+        "brighter": 0.419011788312014,
+        "darker": 0.06932530724855782
+      },
+      "reflets": {
+        "east": 0.2743423879146576,
+        "west": 0.32329192757606506,
+        "change": 0.2896196246147156,
+        "brighter": 0.3613744670178079,
+        "darker": 0.20285929270127917
+      }
+    },
+    "colonnes": {
+      "count": 11050,
+      "reflectanceMaxError": 2.384185791015625e-7,
+      "reflectanceStd": 0.14148,
+      "direct": {
+        "east": 0.32950133085250854,
+        "west": 0.528660237789154,
+        "change": 0.5138753652572632,
+        "brighter": 0.45212669683257917,
+        "darker": 0.22778280542986426
+      },
+      "reflets": {
+        "east": 0.2398260235786438,
+        "west": 0.4205835461616516,
+        "change": 0.4192363917827606,
+        "brighter": 0.35013574660633484,
+        "darker": 0.17918552036199095
+      }
+    },
+    "lucarne": {
+      "count": 3264,
+      "reflectanceMaxError": 1.1920928955078125e-7,
+      "reflectanceStd": 0.039007,
+      "direct": {
+        "east": 0.19826163351535797,
+        "west": 1.0730756521224976,
+        "change": 0.8824940323829651,
+        "brighter": 0.9166666666666666,
+        "darker": 0.006740196078431373
+      },
+      "reflets": {
+        "east": 0.8558223843574524,
+        "west": 0.8587692975997925,
+        "change": 0.003158358857035637,
+        "brighter": 0,
+        "darker": 0
+      }
+    },
+    "pierre": {
+      "count": 25966,
+      "reflectanceMaxError": 2.682209014892578e-7,
+      "reflectanceStd": 0.104434,
+      "direct": {
+        "east": 0.5187147259712219,
+        "west": 0.8695079684257507,
+        "change": 0.6727940440177917,
+        "brighter": 0.671724562889933,
+        "darker": 0.19610259570207195
+      },
+      "reflets": {
+        "east": 0.34237268567085266,
+        "west": 0.6477070450782776,
+        "change": 0.47261664271354675,
+        "brighter": 0.6401833166448433,
+        "darker": 0.165755218362474
+      }
+    },
+    "fonte": {
+      "count": 8561,
+      "reflectanceMaxError": 2.384185791015625e-7,
+      "reflectanceStd": 0.059421,
+      "direct": {
+        "east": 0.21950934827327728,
+        "west": 0.48635333776474,
+        "change": 0.30734917521476746,
+        "brighter": 0.4049760541992758,
+        "darker": 0.026515593972666746
+      },
+      "reflets": {
+        "east": 0.28279823064804077,
+        "west": 0.3182169497013092,
+        "change": 0.05260894075036049,
+        "brighter": 0.006074056769069034,
+        "darker": 0.012848966242261417
+      }
+    },
+    "vitrage": {
+      "count": 19485,
+      "reflectanceMaxError": 1.7881393432617188e-7,
+      "reflectanceStd": 0.04422,
+      "direct": {
+        "east": 0.15414805710315704,
+        "west": 0.7610998153686523,
+        "change": 0.6104281544685364,
+        "brighter": 0.6573774698486015,
+        "darker": 0.001796253528355145
+      },
+      "reflets": {
+        "east": 0.5423498749732971,
+        "west": 0.5460232496261597,
+        "change": 0.00414313655346632,
+        "brighter": 0.00005132152938157557,
+        "darker": 0
+      }
+    },
+    "sousBalcon": {
+      "count": 3998,
+      "reflectanceMaxError": 2.384185791015625e-7,
+      "reflectanceStd": 0.040659,
+      "direct": {
+        "east": 0.3001737892627716,
+        "west": 0.9991713166236877,
+        "change": 0.7111560106277466,
+        "brighter": 0.8769384692346173,
+        "darker": 0.012756378189094548
+      },
+      "reflets": {
+        "east": 0.20956166088581085,
+        "west": 0.7398480176925659,
+        "change": 0.5351048707962036,
+        "brighter": 0.864432216108054,
+        "darker": 0.0012506253126563281
+      }
+    },
+    "ardoise": {
+      "count": 45595,
+      "reflectanceMaxError": 5.960464477539063e-8,
+      "reflectanceStd": 0.008724,
+      "direct": {
+        "east": 0.7738434076309204,
+        "west": 0.7832706570625305,
+        "change": 0.31138575077056885,
+        "brighter": 0.281763351244654,
+        "darker": 0.28792630770917865
+      },
+      "reflets": {
+        "east": 0.7711702585220337,
+        "west": 0.42977210879325867,
+        "change": 0.5337528586387634,
+        "brighter": 0.1127755236319772,
+        "darker": 0.3605658515188069
+      }
+    },
+    "zinc": {
+      "count": 10094,
+      "reflectanceMaxError": 5.960464477539063e-8,
+      "reflectanceStd": 0.011971,
+      "direct": {
+        "east": 0.8334400653839111,
+        "west": 0.8169206380844116,
+        "change": 0.42889857292175293,
+        "brighter": 0.31246284921735684,
+        "darker": 0.3381216564295621
+      },
+      "reflets": {
+        "east": 0.7715029716491699,
+        "west": 0.742057204246521,
+        "change": 0.9250515699386597,
+        "brighter": 0.2124034079651278,
+        "darker": 0.21656429562116108
+      }
+    },
+    "bureaux": {
+      "count": 1226942,
+      "reflectanceMaxError": 8.940696716308594e-8,
+      "reflectanceStd": 0.030121,
+      "direct": {
+        "east": 0.7546035051345825,
+        "west": 0.6619554162025452,
+        "change": 0.16929230093955994,
+        "brighter": 0.061420996265512146,
+        "darker": 0.07597017625935049
+      },
+      "reflets": {
+        "east": 0.15876999497413635,
+        "west": 0.15993452072143555,
+        "change": 0.00398468179628253,
+        "brighter": 0.0006340968032718743,
+        "darker": 0
+      }
+    },
+    "attique": {
+      "count": 540496,
+      "reflectanceMaxError": 2.5331974029541016e-7,
+      "reflectanceStd": 0.044961,
+      "direct": {
+        "east": 0.6263203620910645,
+        "west": 0.5311343669891357,
+        "change": 0.3142012655735016,
+        "brighter": 0.1897978893460821,
+        "darker": 0.2564773837364199
+      },
+      "reflets": {
+        "east": 0.9748085737228394,
+        "west": 0.9397943019866943,
+        "change": 0.050316501408815384,
+        "brighter": 0.000011100914715372547,
+        "darker": 0.005461650039963293
+      }
+    }
+  },
+  "render": [
+    7200,
+    3000
+  ],
+  "display": [
+    5760,
+    2400
+  ],
+  "loupe": {
+    "u": 632,
+    "v": 1584,
+    "factor": 1.25,
+    "width": 4000,
+    "height": 3030
+  },
+  "shadows": {
+    "views": {
+      "Écran · 1 600 × 900": [
+        -0.8821497054099028,
+        0.6701497221297106
+      ],
+      "Téléphone · 390 × 844": [
+        -0.33295552700743275,
+        0.12095553418344214
+      ]
+    },
+    "version": "4.5.9 LTS",
+    "packed": [
+      "//details-butte.jpg",
+      "//grain.png",
+      "//rue-laffitte.jpg"
+    ],
+    "church": {
+      "footprint": "BATIMENT0000000245190217",
+      "roof": 54.22,
+      "tower": 70.28,
+      "survey": 70.18
+    },
+    "road": {
+      "count": 243,
+      "maxError": 0.84669,
+      "surfaces": {
+        "Asphalte": 223,
+        "Fonte peinte": 13,
+        "Peinture de voirie": 7
+      }
+    },
+    "attic": {
+      "count": 17,
+      "maxError": 0.000023
+    },
+    "est": {
+      "vector": [
+        0.46237117052078247,
+        -0.8341397047042847,
+        0.30070576071739197
+      ],
+      "entrance": [
+        {
+          "column": 2,
+          "start": -5.2,
+          "end": -3.8
+        },
+        {
+          "column": 3,
+          "start": -1.1,
+          "end": 0.3
+        },
+        {
+          "column": 4,
+          "start": 3,
+          "end": 4.4
+        }
+      ],
+      "glass": {
+        "rays": 2898,
+        "unblocked": 266,
+        "fraction": 0.091787
+      },
+      "belowBalcony": {
+        "rays": 4690,
+        "unblocked": 1705,
+        "fraction": 0.363539
+      }
+    },
+    "ouest": {
+      "vector": [
+        -0.6256946921348572,
+        -0.719779372215271,
+        0.3007057309150696
+      ],
+      "entrance": [
+        {
+          "column": 1,
+          "start": -3.1,
+          "end": -1.5
+        },
+        {
+          "column": 2,
+          "start": 1,
+          "end": 2.6
+        },
+        {
+          "column": 3,
+          "start": 5.1,
+          "end": 6.7
+        }
+      ],
+      "glass": {
+        "rays": 2898,
+        "unblocked": 2817,
+        "fraction": 0.97205
+      },
+      "belowBalcony": {
+        "rays": 4690,
+        "unblocked": 4105,
+        "fraction": 0.875267
+      }
+    }
+  }
+}

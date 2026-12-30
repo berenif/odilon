@@ -8,7 +8,7 @@ import {frameOf,objects,place} from '../docs/odilon-stage.js';
 import {intention} from '../docs/odilon-intentions.js';
 import {sun} from '../docs/odilon-paris.js';
 
-const hour=3600000,at=(day,h,m=0)=>+new Date(2026,1,day,h,m),now=at(2,11);
+const hour=3600000,at=(day,h,m=0)=>Date.UTC(2026,1,day,h-1,m),now=at(2,11);
 const fresh=()=>createWorld(now);
 const storage=()=>{
   const data=new Map();
@@ -58,10 +58,10 @@ test('Le même abri de part et d’autre de minuit, y compris au nouvel an',()=>
   const w=fresh();
   let here=0,away=0;
   for(let i=0;i<365;i++){
-    const evening=+new Date(2026,0,i+1,23,41);
+    const evening=Date.UTC(2026,0,i+1,22,41);
     const start=whereabouts(w,evening);
-    assert.equal(whereabouts(w,+new Date(2026,0,i+2,0,9)),start);
-    assert.equal(whereabouts(w,+new Date(2026,0,i+2,4,0)),start);
+    assert.equal(whereabouts(w,Date.UTC(2026,0,i+2,-1,9)),start);
+    assert.equal(whereabouts(w,Date.UTC(2026,0,i+2,3,0)),start);
     if(start==='repos')here++;
     else if(start==='absent')away++;
   }
@@ -83,10 +83,9 @@ test('Vols diurnes reproductibles dans deux fenêtres, sans départ à la tombé
   }
   assert(here>230&&away>50&&flights>12);
   for(const d of [1,24,61,97,128,171,202,313]){
-    const midnight=at(d,0);
-    const {dawn,dusk}=sun(midnight);
-    for(const h of [dawn,dusk]){
-      const t=at(d,Math.floor(h),Math.floor(h%1*60));
+    const {sunrise,sunset}=sun(Date.UTC(2026,1,d,12));
+    for(const event of [sunrise,sunset]){
+      const t=Math.floor(event/60000)*60000;
       assert.equal(whereabouts(w,t),'balcon');
     }
   }
@@ -282,14 +281,14 @@ test('La première visite ne réduit jamais une sortie à quelques secondes',()=
 });
 
 test('Il garde la place où il s’est endormi jusqu’au matin, même le 1er janvier',()=>{
-  const evening=+new Date(2026,11,31,23,48);
+  const evening=Date.UTC(2026,11,31,22,48);
   const w=createWorld(evening);
   while(whereabouts(w,evening)!=='repos')w.seed++;
   w.mode='repos';
   // Il peut avoir lui-même choisi un autre endroit que le point d’arrivée.
   w.bird={x:-.217,z:-.28,site:'pierre',face:1};
   const {bird,items}=structuredClone(w);
-  for(const time of [+new Date(2027,0,1,0,22),+new Date(2027,0,1,4,36)]){
+  for(const time of [Date.UTC(2027,0,1,-1,22),Date.UTC(2027,0,1,3,36)]){
     absence(w,time);
     assert.equal(w.mode,'repos');
     assert.deepEqual(w.bird,bird);

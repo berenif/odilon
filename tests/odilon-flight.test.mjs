@@ -5,7 +5,7 @@ import {createCrow} from '../docs/odilon-model.js';
 import {frameOf,hideout} from '../docs/odilon-stage.js';
 import {createWorld} from '../docs/odilon-world.js';
 
-const now=()=>+new Date(2026,4,22,10,5);
+const now=()=>Date.UTC(2026,4,22,8,5);
 function transit(kind,face,wind){
   const w=createWorld(now());
   w.bird.face=face;

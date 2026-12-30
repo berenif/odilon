@@ -19,7 +19,7 @@ function project(mesh,{s,feet}){
 }
 
 test('Les doigts restent à plat sur le bord de la pierre, même pendant le demi-tour',()=>{
-  const now=()=>+new Date(2026,4,22,10,5);
+  const now=()=>Date.UTC(2026,4,22,8,5);
   for(const compact of [true,false]){
     const rig=createCrow(undefined,{compact});
     const toes=['doigts gauches','doigts droits'].map(name=>rig.root.getObjectByName(name));

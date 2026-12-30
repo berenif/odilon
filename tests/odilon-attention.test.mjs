@@ -6,7 +6,7 @@ import {createCrow} from '../docs/odilon-model.js';
 import {frameOf} from '../docs/odilon-stage.js';
 import {createWorld} from '../docs/odilon-world.js';
 
-const now=()=>+new Date(2026,4,22,10,5);
+const now=()=>Date.UTC(2026,4,22,8,5);
 const rig=createCrow(undefined,{compact:true});
 function scene(face=1,frame=frameOf(1672,941)){
   const world=createWorld(now()),sounds=[],lines=[];

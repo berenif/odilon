@@ -5,7 +5,7 @@ import {createCrow} from '../docs/odilon-model.js';
 import {frameOf} from '../docs/odilon-stage.js';
 import {createWorld} from '../docs/odilon-world.js';
 
-const now=()=>+new Date(2026,1,7,12,10);
+const now=()=>Date.UTC(2026,1,7,11,10);
 const rig=createCrow(undefined,{compact:true});
 function crossing(site,face){
   const w=createWorld(now()),hits=[];

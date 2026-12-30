@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; worker-src blob:">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141b1f">
+  <title>Odilon · Lumière et météo</title>
+  <link rel="icon" href="../../docs/mark.svg">
+  <link rel="stylesheet" href="atelier.css">
+</head>
+<body>
+  <div hidden>
+    <img id="jour" src="../../docs/odilon-jour.webp" alt="">
+    <img id="soleil" src="../../docs/odilon-soleil.webp" alt="">
+    <img id="aurore" src="../../docs/odilon-aurore.webp" alt="">
+    <img id="nuit" src="../../docs/odilon-nuit.webp" alt="">
+    <img id="pluie" src="../../docs/odilon-pluie.webp" alt="">
+    <img id="plumes" src="../../docs/odilon-plumes.webp" alt="">
+    <img id="poitrail" src="../../docs/odilon-poitrail.webp" alt="">
+    <img id="aile" src="../../docs/odilon-aile.webp" alt="">
+    <img id="trouvailles" src="../../docs/odilon-trouvailles.webp" alt="">
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+      <symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2m-1-8v-.1"/></symbol>
+      <symbol id="display" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1.6"/></symbol>
+      <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="1.8"/><path d="M11 19h2"/></symbol>
+      <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+      <symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" d="M7.5 4.5v15l12-7.5Z"/></symbol>
+      <symbol id="hold" viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 5h3v14h-3ZM14.5 5h3v14h-3Z"/></symbol>
+    </svg>
+  </div>
+  <header>
+    <h1>Odilon <span>Lumière et météo</span></h1>
+    <nav id="tracks" aria-label="Études de lumière">
+      <button data-seq="pluie" aria-pressed="true">Après l’averse</button>
+      <button data-seq="brume" aria-pressed="false">Brume</button>
+      <button data-seq="juin" aria-pressed="false">Juin</button>
+      <button data-seq="decembre" aria-pressed="false">Décembre</button>
+    </nav>
+    <div class="tools">
+      <div class="formats" role="group" aria-label="Format">
+        <button data-format="desktop" title="Paysage · 1 600 × 900" aria-label="Paysage"><svg><use href="#display"/></svg></button>
+        <button data-format="phone" title="Portrait · 390 × 844" aria-label="Portrait"><svg><use href="#phone"/></svg></button>
+      </div>
+      <button id="bird" aria-pressed="true" aria-label="Afficher Odilon" title="Afficher ou cacher Odilon · O"><svg><use href="#eye"/></svg></button>
+      <button id="full" aria-label="Vue seule" title="Vue seule · F"><svg><use href="#expand"/></svg></button>
+      <button id="info" aria-label="Repères et sources" title="Repères et sources" aria-haspopup="dialog"><svg><use href="#more"/></svg></button>
+    </div>
+  </header>
+  <main id="stage" aria-busy="true">
+    <canvas id="presence" width="1600" height="900" aria-label="La rue Laffitte depuis le balcon d’Odilon" role="img"></canvas>
+    <button id="back" title="Retrouver les commandes · Échap" aria-label="Retrouver les commandes"><svg><use href="#cross"/></svg></button>
+    <span id="status" role="status">Ouverture de la fenêtre…</span>
+  </main>
+  <footer>
+    <div class="reading">
+      <div class="where"><time id="hour">16:00</time><span>Paris · <span id="date">14 septembre</span></span></div>
+      <p class="weather"><span id="condition"></span><span id="link">Reconstitution</span></p>
+      <dl>
+        <div><dt id="firstLabel">Soleil</dt><dd id="first"></dd></div>
+        <div><dt id="secondLabel">Visibilité</dt><dd id="second"></dd></div>
+        <div><dt id="thirdLabel">Zinc mouillé</dt><dd id="third"></dd></div>
+        <div><dt id="lastLabel">Chaussée</dt><dd id="last"></dd></div>
+      </dl>
+    </div>
+    <div class="sequence">
+      <button id="play" aria-label="Lire la séquence" title="Lecture · Espace" disabled><svg><use href="#start"/></svg></button>
+      <div class="scrub">
+        <div class="axis">
+          <div class="track" aria-hidden="true"></div>
+          <input type="range" id="position" min="0" max="1" step="any" value="0" aria-label="Heure de Paris">
+        </div>
+        <div id="stops" role="group" aria-label="Moments de la séquence"></div>
+      </div>
+    </div>
+  </footer>
+  <dialog id="notes" aria-labelledby="titre">
+    <button id="close" aria-label="Fermer" autofocus><svg><use href="#cross"/></svg></button>
+    <small>Rue Laffitte · Paris · Étude 03</small>
+    <h2 id="titre">La lumière au fil des heures</h2>
+    <p>Cette étude rejoue des conditions inventées en 2026 avec la caméra et les bâtiments des deux premières études. Elle fonctionne sans réseau et ne touche pas aux souvenirs d’Odilon. Pour suivre le temps actuel à Paris, ouvrez <strong>Odilon.html</strong>.</p>
+    <h3>Après l’averse</h3>
+    <p>Le dernier bulletin avant la coupure de 18 h 20 date de 18 h 15. Il pleut sur la rue. La simulation locale prend peu à peu le relais. À 19 h 36, la connexion revient pendant l’éclaircie. Observez le toit de zinc et les reflets sous les lampes. Les pourcentages indiquent la fraction du film d’eau restant sur chaque surface exposée.</p>
+    <h3>Brume</h3>
+    <p>Faites varier la visibilité en gardant la lumière fixe. Les chiffres donnent le contraste conservé à 100 m, à Notre-Dame-de-Lorette et au Sacré-Cœur dans une brume uniforme. Le bulletin ne donne pas la hauteur du brouillard.</p>
+    <h3>Solstices</h3>
+    <p>Comparez la longueur de l’ombre d’une cheminée de 1 m sur un toit horizontal libre. En juin, la lumière du matin atteint le rebord. À midi solaire, la façade de la fenêtre abrite la corneille et la pierre d’en face lui renvoie la lumière du soleil.</p>
+    <p>La hauteur du linteau est déduite du cadre. Son débord est estimé à 12 cm. La hauteur de la plupart des consoles d’éclairage est estimée à 6,4 m. Les intérieurs sont des évocations.</p>
+    <h3>Au clavier</h3>
+    <p>Espace lance ou suspend la lecture. Les flèches passent d’un repère à l’autre ou règlent finement le curseur lorsqu’il a le focus. F isole la vue et O masque ou rétablit Odilon.</p>
+    <details>
+      <summary>Sources et crédits</summary>
+      <p>Photographies de la rue Laffitte par <a href="https://commons.wikimedia.org/wiki/File:Rue_Laffitte_from_Credit_Lyonnais_HQ.jpg">Tangopaso</a>, domaine public. Relief et bâti © IGN, BD TOPO, RGE ALTI, MNS et LiDAR HD, décembre 2026, Licence Ouverte 2.0. Chaussées, signalisation et <a href="https://opendata.paris.fr/explore/dataset/eclairage-public/">éclairage public de Paris</a>, ODbL.</p>
+      <p>Éphémérides selon les équations de Meeus, conventions <a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html">NOAA</a>. Portée optique selon le guide de l’<a href="https://www.weather.gov/media/epz/mesonet/CWOP-WMO8.pdf#page=214">OMM</a> avec un seuil de 5 %. Les bulletins de l’étude sont fictifs. L’application utilise les estimations d’<a href="https://open-meteo.com/">Open-Meteo</a> adaptées sous <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p>Les images de l’encadrement d’origine associent des vues de Luc Viatour et Pierre Blaché, adaptation sous <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>. Les liens ouvrent les sources en ligne.</p>
+    </details>
+  </dialog>
+  <script type="module" src="atelier.js"></script>
+</body>
+</html>

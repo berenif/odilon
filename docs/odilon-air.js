@@ -101,8 +101,8 @@ function foliage(g,t,l){
   for(let j=0;j<stems.length;j++){
     const {x0,y0,dx,dy,bow,z,r,blades}=stems[j];
     const lag=.0015*y0+.16*j%1.13;
-    const wind=gustAt(t-lag,l.wind);
-    const air=wind*.51+.33*gustAt(t-lag-.17,l.wind)+.16*gustAt(t-lag-.42,l.wind);
+    const wind=gustAt(t-lag,l.wind,l.turbulence);
+    const air=wind*.51+.33*gustAt(t-lag-.17,l.wind,l.turbulence)+.16*gustAt(t-lag-.42,l.wind,l.turbulence);
     const flex=(air+.079*sin(t*(1.9+j*.047)+j*3.1))*(1+.14*l.rain);
     const side=(j%3===0?1:-1);
     const xPull=flex*(Math.abs(dy)*.133+Math.abs(dx)*.042);
@@ -125,7 +125,7 @@ function foliage(g,t,l){
       g.beginPath();g.moveTo(a.x,a.y-r*.2);g.lineTo(b.x,b.y-r*.19);g.stroke();a=b;
     }
     for(const b of blades){
-      const force=.46*wind+.54*gustAt(t-lag-b.a*.37-.107*b.side,l.wind);
+      const force=.46*wind+.54*gustAt(t-lag-b.a*.37-.107*b.side,l.wind,l.turbulence);
       blade(g,point(b.a),b,force,t,l,z,k);
     }
   }
@@ -142,7 +142,8 @@ function cloth(image,t,light){
     const v=y/h;
     const delay=.37+v*.83;
     const phase=t-delay;
-    const wave=gustAt(phase,wind)*.47+gustAt(phase-.47,wind)*.35+gustAt(phase-.86,wind)*.18;
+    const wave=gustAt(phase,wind,light.turbulence)*.47+gustAt(phase-.47,wind,light.turbulence)*.35+
+      gustAt(phase-.86,wind,light.turbulence)*.18;
     const strain=(.29+v*.78)*(wave+.147*sin(2.07*phase+v*1.7));
     const edge=139+19*v+strain*33+6.6*sin(.92*t-3.1*v+.48*wave);
     const lateral=9.4*v+strain*26;

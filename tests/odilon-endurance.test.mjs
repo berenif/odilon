@@ -44,7 +44,7 @@ function check(life,reduce){
 
 test('Un mois de visites, de départs, de changements d’écran et de retours imprévus',()=>{
   const random=randomSource(176584987);
-  let civil=+new Date(2026,1,7,8),now=()=>civil;
+  let civil=Date.UTC(2026,1,7,7),now=()=>civil;
   let w=createWorld(now());
   const phases=new Set(),routines=new Set(),locations=new Set();
   for(let visit=0;visit<128;visit++){
@@ -80,7 +80,9 @@ test('Un mois de visites, de départs, de changements d’écran et de retours i
 
 test('À un rythme irrégulier, on observe le jour, le coucher, le sommeil et le réveil',()=>{
   const random=randomSource(16047);
-  const started=+new Date(2026,10,6,16,30),w=createWorld(started);
+  // Le 6 novembre, à 16 h 30 à Paris il ne reste qu'une vingtaine de
+  // minutes avant les dernières sorties. Observer une heure de plein jour.
+  const started=Date.UTC(2026,10,6,14,30),w=createWorld(started);
   let civil=started,now=()=>civil;
   while(whereabouts(w,started+8*3600000)!=='repos')w.seed++;
   const l=new Odilon(w,frames[2],{now,random});

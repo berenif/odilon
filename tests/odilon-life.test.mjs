@@ -8,7 +8,7 @@ import {frameOf,hideout,place} from '../docs/odilon-stage.js';
 import {randomSource} from '../docs/odilon-feathers.js';
 import {timeOutside} from '../docs/odilon-paris.js';
 
-const noon=+new Date(2026,1,7,12,10),now=()=>noon;
+const noon=Date.UTC(2026,1,7,11,10),now=()=>noon;
 const rig=createCrow(),desktop=frameOf(1366,800),mobile=frameOf(360,780);
 const wet={...timeOutside(noon),rain:.92};
 const dry={...wet,rain:0};
@@ -38,7 +38,7 @@ test('144 observations de deux minutes sans aucun geste, au moins trois intentio
   const seen=new Set(),variants=new Set();
   for(const [h,m] of [[9,11],[11,29],[14,50],[17,17]]){
     for(let i=0;i<36;i++){
-      const started=+new Date(2026,1,1+i%19,h,m);
+      const started=Date.UTC(2026,1,1+i%19,h-1,m);
       let civil=started;
       const w=createWorld(civil);
       const l=new Odilon(w,i%2?desktop:mobile,{random:randomSource(i*197+h),now:()=>civil});

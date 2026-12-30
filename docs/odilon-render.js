@@ -7,7 +7,7 @@ import {createPigeon} from './odilon-pigeon.js';
 import {featherAtlas,atlasWidth,atlasHeight} from './odilon-feathers.js';
 import {clamp} from './odilon-stage.js';
 
-// Soleil et fenêtre à gauche, coupole du ciel, lumière diffuse de la
+// Soleil dans les axes de la fenêtre, coupole du ciel, lumière diffuse de la
 // pierre. Les reflets glissent sur la kératine, les rémiges et la cornée.
 // L’atlas et le tampon final sont tous deux exprimés en sRGB.
 function coat(sheet){
@@ -18,22 +18,24 @@ function coat(sheet){
   skin.needsUpdate=true;
   return new ShaderMaterial({
     side:DoubleSide,
-    uniforms:{direct:{value:1},sky:{value:1},amber:{value:0},wet:{value:0},night:{value:0},mist:{value:0},atlas:{value:skin}},
+    uniforms:{direct:{value:1},sky:{value:1},amber:{value:0},wet:{value:0},night:{value:0},
+      ray:{value:[-.69,.67,.26]},bounce:{value:0},mist:{value:0},atlas:{value:skin}},
     vertexShader:`
     attribute vec3 dye;
     attribute float finish;
     varying vec3 pigment;
     varying vec3 highlight;
     varying vec2 coord;
-    uniform float direct,sky,amber,wet,night,mist;
+    uniform float direct,sky,amber,wet,night,mist,bounce;
+    uniform vec3 ray;
     void main(){
       vec3 n=normalize(normalMatrix*normal);
-      float key=max(0.,dot(n,vec3(-.69,.67,.26)));
+      float key=max(0.,dot(n,ray));
       float fill=max(0.,dot(n,vec3(.39,.62,.68)));
       float back=max(0.,dot(n,vec3(.26,.83,-.47)));
       float grazing=1.-min(1.,abs(n.z));
       float fresnel=grazing*grazing*grazing;
-      float warm=pow(max(0.,dot(n,vec3(-.65,.64,.41))),9.);
+      float warm=pow(max(0.,dot(n,normalize(ray+vec3(0.,.04,.18)))),9.);
       float reflection=pow(max(0.,dot(n,vec3(.32,.68,.66))),12.);
       float floorLight=max(0.,.29*n.x-.85*n.y+.28*n.z);
       float occlusion=.61+.39*smoothstep(-1.,46.,(modelMatrix*vec4(position,1.)).y);
@@ -44,6 +46,8 @@ function coat(sheet){
         vec3 ambient=vec3(.27,.26,.27)+vec3(.40,.447,.475)*sky;
         ambient+=vec3(.32,.33,.32)*key*direct+vec3(.18,.115,.063)*floorLight*sky;
         ambient+=vec3(.15,.193,.26)*fill*sky+vec3(.32,.21,.12)*key*amber;
+        ambient+=vec3(.153,.132,.107)*(back+.57*floorLight)*bounce;
+        shine+=vec3(.052,.047,.034)*fresnel*back*bounce;
         float orange=warm*.33+fresnel*key*.21;
         shine+=vec3(.123,.125,.129)*orange*direct+vec3(.14,.099,.063)*orange*amber;
         shine+=vec3(.081,.096,.117)*(back*(.38+.14*fresnel)+reflection*.36)*sky*ref;
@@ -59,10 +63,10 @@ function coat(sheet){
         // Le ciel éclaire les barbes tournées vers le haut et la droite.
         // Le retour plus chaud de la pièce atteint le flanc côté fenêtre.
         float blue=night*(.66*fill*fill+.34*back);
-        float bounce=night*max(0.,dot(n,vec3(-.84,-.23,.47)));
-        ambient+=vec3(.17,.28,.40)*blue+vec3(.125,.108,.088)*bounce;
+        float room=night*max(0.,dot(n,vec3(-.84,-.23,.47)));
+        ambient+=vec3(.17,.28,.40)*blue+vec3(.125,.108,.088)*room;
         shine+=vec3(.029,.047,.069)*ref*(blue+.32*night*reflection);
-        shine+=vec3(.021,.015,.010)*bounce*bounce;
+        shine+=vec3(.021,.015,.010)*room*room;
         tint*=ambient*vec3(.78,.733,.69)*(1.-wet*.088);
       }else if(finish<3.5){
         tint*=vec3(.255,.24,.23)+vec3(.323,.346,.379)*sky+vec3(.25,.23,.21)*key*direct
@@ -117,11 +121,13 @@ function software(art,extent,sheet){
   const tw=small.width,th=small.height;
   const tex=mini.getImageData(0,0,tw,th).data;
   const stride=11;
-  function project(mesh,s,direct,sky,amber,wet,night,mist){
+  function project(mesh,s,direct,sky,amber,wet,night,mist,ray,wall){
     const {position,normal:ns,dye,finish,uv}=mesh.geometry.attributes;
     const n=position.count,M=mesh.matrixWorld.elements,N=normal.getNormalMatrix(mesh.matrixWorld).elements;
     if(!vertices||vertices.length<n*stride)vertices=new Float32Array(n*stride);
     const V=vertices;
+    const [rx,ry,rz]=ray;
+    const gloss=1/Math.hypot(rx,ry+.04,rz+.18);
     for(let i=0;i<n;i++){
       const j=i*3,k=i*stride;
       const x=position.array[j],y=position.array[j+1],z=position.array[j+2];
@@ -132,11 +138,11 @@ function software(art,extent,sheet){
       let u=N[0]*a+N[3]*b+N[6]*d,v=N[1]*a+N[4]*b+N[7]*d,w=N[2]*a+N[5]*b+N[8]*d;
       const l=1/(Math.sqrt(u*u+v*v+w*w)||1);
       u*=l;v*=l;w*=l;
-      const key=max(0,-.69*u+.67*v+.26*w);
+      const key=max(0,rx*u+ry*v+rz*w);
       const fill=max(0,.39*u+.62*v+.68*w);
       const back=max(0,.26*u+.83*v-.47*w);
       const gr=1-Math.min(1,Math.abs(w)),edge=gr*gr*gr;
-      const spot=max(0,-.65*u+.64*v+.41*w),sq=spot*spot,quad=sq*sq;
+      const spot=max(0,(rx*u+(ry+.04)*v+(rz+.18)*w)*gloss),sq=spot*spot,quad=sq*sq;
       const warm=quad*quad*spot;
       const glint=max(0,.32*u+.68*v+.66*w),pow4=glint*glint*glint*glint;
       const shine=pow4*pow4*pow4;
@@ -148,9 +154,10 @@ function software(art,extent,sheet){
       if(f<1.5){
         const ref=(f===1?1.17:1)*(1+wet*.27),q=key*direct,warmKey=key*amber;
         const blue=night*(.66*fill*fill+.34*back),bounce=night*max(0,-.84*u-.23*v+.47*w);
-        R*=.27+.40*sky+.32*q+.18*foot*sky+.15*fill*sky+.32*warmKey+.17*blue+.125*bounce;
-        G*=.26+.447*sky+.33*q+.115*foot*sky+.193*fill*sky+.21*warmKey+.28*blue+.108*bounce;
-        B*=.27+.475*sky+.32*q+.063*foot*sky+.26*fill*sky+.12*warmKey+.40*blue+.088*bounce;
+        const facing=(back+.57*foot)*wall;
+        R*=.27+.40*sky+.32*q+.18*foot*sky+.15*fill*sky+.32*warmKey+.17*blue+.125*bounce+.153*facing;
+        G*=.26+.447*sky+.33*q+.115*foot*sky+.193*fill*sky+.21*warmKey+.28*blue+.108*bounce+.132*facing;
+        B*=.27+.475*sky+.32*q+.063*foot*sky+.26*fill*sky+.12*warmKey+.40*blue+.088*bounce+.107*facing;
         const absorption=1-wet*.088;
         R*=.78*absorption;G*=.733*absorption;B*=.69*absorption;
         const orange=warm*.33+edge*key*.21;
@@ -163,6 +170,7 @@ function software(art,extent,sheet){
         const streak=max(0,-.26*u+.78*v+.565*w),cube=streak*streak*streak,sheen=cube*cube;
         const oil=sky*sheen*sheen*(1+wet*(sheen-1))*ref*(f===1?1:.57);
         const light=key*key*edge*sky;
+        r+=.052*edge*back*wall;g+=.047*edge*back*wall;h+=.034*edge*back*wall;
         r+=.058*oil+.037*light;g+=.079*oil+.044*light;h+=.102*oil+.058*light;
       }else if(f<3.5){
         const q=key*direct,env=sky*fill,a=key*amber;
@@ -233,7 +241,7 @@ function software(art,extent,sheet){
     }
   }
   const layers=[];
-  return (s,direct,sky,amber,wet,night,mist)=>{
+  return (s,direct,sky,amber,wet,night,mist,ray,wall)=>{
     const w=Math.ceil(s*extent.w),h=Math.ceil(s*extent.h);
     if(w!==width||h!==height){
       c.width=width=w;c.height=height=h;
@@ -250,7 +258,7 @@ function software(art,extent,sheet){
     });
     layers.sort((a,b)=>b.matrixWorld.elements[14]-a.matrixWorld.elements[14]);
     for(const mesh of layers){
-      project(mesh,s,direct,sky,amber,wet,night,mist);
+      project(mesh,s,direct,sky,amber,wet,night,mist,ray,wall);
       const I=mesh.geometry.index.array;
       for(let i=0;i<I.length;i+=3)triangle(I[i]*stride,I[i+1]*stride,I[i+2]*stride);
     }
@@ -332,11 +340,12 @@ export function crowRenderer(onChange,art){
       const wet=light.wet??light.rain;
       const amber=(light.warm*(1-wet*.51))*(1-night*(.79+.18*clamp(x)));
       const direct=sunlit*(.97-.55*light.soleil);
+      const ray=light.keyDirection??[-.69,.67,.26],wall=light.bounce??0;
       if(!webgl||lost){
         simplify();
         draw??=software({root:scene},extent,sheet);
         const scale=clamp(ratio*1.04,bird.spread?.34:.83,bird.spread?.68:1.18);
-        return draw(wide?scale/1.5:scale,direct,sky,amber,wet,night,mist);
+        return draw(wide?scale/1.5:scale,direct,sky,amber,wet,night,mist,ray,wall);
       }
       const scale=bird.spread?clamp(ratio,.36,compact?.72:1.55):compact?
         (economy?clamp(ratio*1.04,.92,1.26):clamp(ratio*.96,.82,1.3)):
@@ -346,6 +355,8 @@ export function crowRenderer(onChange,art){
       const w=Math.round(pixels.w*scale),h=Math.round(pixels.h*scale);
       if(target.width!==w||target.height!==h)webgl.setSize(w,h,false);
       paint.uniforms.direct.value=direct;
+      paint.uniforms.ray.value=ray;
+      paint.uniforms.bounce.value=wall;
       paint.uniforms.sky.value=sky;
       paint.uniforms.amber.value=amber;
       paint.uniforms.wet.value=wet;

@@ -6,7 +6,7 @@ import {V} from '../docs/odilon-feathers.js';
 import {ankleDepth,frameOf} from '../docs/odilon-stage.js';
 import {createWorld} from '../docs/odilon-world.js';
 
-const now=()=>+new Date(2026,1,7,12,10);
+const now=()=>Date.UTC(2026,1,7,11,10);
 const origin=mesh=>V().setFromMatrixPosition(mesh.matrixWorld);
 const screen=(q,p)=>V(q.feet.x+p.x*q.s,q.feet.y-p.y*q.s,0);
 function crossing(site,face,jump){

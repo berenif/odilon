@@ -1,4 +1,8 @@
 import {Balcony,balconyImages} from './odilon-scene.js';
+import {parisView} from './odilon-lumiere.js';
+import {illumination} from './odilon-paris.js';
+import {Station} from './odilon-station.js';
+import {bulletin} from './odilon-bulletin.js';
 import {Odilon} from './odilon-life.js';
 import {BalconyMemory,createWorld,worldKey,absence} from './odilon-world.js';
 import {frameOf} from './odilon-stage.js';
@@ -18,10 +22,23 @@ let paused=false,away=false,failed=false,ready=false;
 let request,previous,painted=0,lastSave=0,observed=false;
 const running=()=>ready&&!failed&&!away&&!paused&&!panel.open;
 const standardMemory=$('memoire').textContent;
+const station=new Station({enabled:!settings().localWeather,online:navigator.onLine!==false,
+  change:showWeather});
+function showWeather(){
+  if(!panel.open)return;
+  for(const [id,value] of Object.entries(bulletin(station,Date.now()))){
+    if($(id).textContent!==value)$(id).textContent=value;
+  }
+}
+function connect(){
+  station.connect(navigator.onLine!==false);
+  if(!away&&!failed)station.poll();
+}
+for(const event of ['online','offline'])window.addEventListener(event,connect);
 
 // Le bouton reste joignable au clavier et au toucher. Aucun événement
 // de pointeur n'est transmis à la corneille.
-let dimTimer;
+let dimTimer,bulletinClock;
 function revealControls(){
   button.classList.remove('idle');
   clearTimeout(dimTimer);
@@ -44,7 +61,7 @@ const effects=(name,x,gain)=>audio.play(name,x,gain);
 // Une actualisation ou un bref changement d’onglet prolonge la même observation.
 const arrival=gap=>gap==null||gap>=4;
 function visit(observe){
-  const next=new Odilon(memory.world,f,{observe,sound:effects,notify:announce});
+  const next=new Odilon(memory.world,f,{observe,station,sound:effects,notify:announce});
   // En rentrant, le balcon peut être vide ou endormi sans qu'aucune
   // nouvelle action ne déclenche la description de la scène.
   if(settings().descriptions)announce(next.summary);
@@ -53,6 +70,9 @@ function visit(observe){
 }
 function syncControls(){
   const cfg=settings();
+  station.setEnabled(!cfg.localWeather);
+  $('direct').checked=station.enabled;
+  showWeather();
   document.body.classList.toggle('paused',paused);
   document.body.classList.toggle('contrast',cfg.contrast);
   $('pause').querySelector('span').textContent=paused?'Reprendre':'Pause';
@@ -73,6 +93,8 @@ function syncControls(){
 function fail(error){
   if(failed)return;
   failed=true;
+  station.cancel();
+  scene?.paris?.stop();
   cancelAnimationFrame(request);
   audio.mute(true);
   button.disabled=true;
@@ -98,6 +120,7 @@ function save(){
     syncControls();
     repaint();
   }
+  if(away||now-station.saved>=30000)station.remember(now);
   lastSave=now;
 }
 function tick(time){
@@ -116,7 +139,9 @@ function tick(time){
       repaint();
       painted=time;
     }
-    if(Date.now()-lastSave>=5000)save();
+    const now=Date.now();
+    if(now-lastSave>=5000)save();
+    station.poll(now);
     if(running())request=requestAnimationFrame(tick);
   }catch(e){fail(e)}
 }
@@ -167,6 +192,11 @@ function open(){
   if(!ready||failed||panel.open)return;
   $('confirm').hidden=true;$('forget').hidden=false;
   panel.showModal();
+  bulletinClock=setInterval(()=>{
+    if(away)return;
+    station.poll();
+    showWeather();
+  },15000);
   clock();
   repaint();
 }
@@ -188,6 +218,7 @@ panel.addEventListener('click',e=>{
   if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)panel.close();
 });
 panel.addEventListener('close',()=>{
+  clearInterval(bulletinClock);
   if(!away){clock();repaint()}
 });
 for(const key of ['motion','contrast','descriptions']){
@@ -198,6 +229,13 @@ for(const key of ['motion','contrast','descriptions']){
     save();repaint();
   };
 }
+$('direct').onchange=()=>{
+  if($('direct').checked)delete settings().localWeather;
+  else settings().localWeather=true;
+  syncControls();
+  connect();
+  save();
+};
 $('forget').onclick=()=>{
   $('confirm').hidden=false;$('forget').hidden=true;$('cancel').focus();
 };
@@ -235,6 +273,7 @@ function visibility(leaving=false){
   if(hidden===away)return;
   away=hidden;
   if(away){
+    station.cancel();
     save();
   }else if(ready){
     const now=Date.now(),fresh=memory.refresh(now);
@@ -244,6 +283,8 @@ function visibility(leaving=false){
     if(!observed||fresh||gap>=60||mode!==memory.world.mode)life=visit(!paused&&returned);
     else if(!paused&&returned)life.windowOpened();
     observed=true;
+    station.setEnabled(!settings().localWeather);
+    connect();
     resize();
     save();
   }
@@ -267,7 +308,9 @@ window.__lhPresence={get state(){
     action:trip?.kind??(current?.jump?'jump':current?.go?'walk':current?.reach?current.mode:current?.sound??'pose'),
     site,sleeping,absent,waking:!!life.waking,mode:w.mode,
     bird:absent?null:w.bird,head:body?.head??null,feet:body?.feet??null,tip:body?.tip??null,
-    eye:body?.eye??null,steps,weather:scene.weather,ambience:audio.room.map(track=>!!track.voice),
+    eye:body?.eye??null,steps,weather:scene.weather,station:station.status(),light:scene.paris.status,
+    direct:scene.foreground?.direct,bounce:scene.foreground?.bounce,
+    ambience:audio.room.map(track=>!!track.voice),
     ambienceReady:audio.room.every(track=>!!track.buffer),
     contacts,finished,carry,items:w.items,bond:w.bond,unfinished:w.pending,cache:w.cache,
     settings:settings(),reduced:reduced(),storage:memory.persistent,
@@ -275,11 +318,14 @@ window.__lhPresence={get state(){
 }};
 
 try{
-  const pictures=await balconyImages();
+  if(!away)station.poll();
+  const redraw=()=>{if(ready)requestAnimationFrame(repaint)};
+  const [pictures,paris]=await Promise.all([balconyImages(),parisView({redraw})]);
   $('button-face').getContext('2d').drawImage(pictures.bits.bouton,0,0,160,160);
-  scene=new Balcony(canvas,pictures,()=>requestAnimationFrame(repaint));
+  scene=new Balcony(canvas,pictures,redraw,paris);
   observed=!away;
   life=visit(observed&&arrival(memory.absent));
+  await paris.request(f,illumination(life.weather,0),{instant:true});
   shortcuts(panel,()=>ready&&!failed&&!away,shortcut);
   resize();
   if(!failed){

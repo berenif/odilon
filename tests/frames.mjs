@@ -9,6 +9,7 @@ import {chromium} from 'playwright';
 import {writeFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+import {bulletinAt,shower} from './bulletins.mjs';
 const quick=process.argv.includes('--quick'),software=process.argv.includes('--canvas');
 const root=new URL('../docs/',import.meta.url);
 const dir=new URL('../dist/inspection'+(software?'-canvas':'')+'/',import.meta.url);
@@ -37,6 +38,9 @@ for(const [view,viewport] of Object.entries(views)){
   await page.goto(sceneUrl);
   const config=await page.evaluate(async()=>{
     const {Balcony,balconyImages}=await import('./odilon-scene.js');
+    const {parisView}=await import('./odilon-lumiere.js');
+    const {illumination}=await import('./odilon-paris.js');
+    const {Weather,readWeather}=await import('./odilon-meteo.js');
     const {Odilon}=await import('./odilon-life.js');
     const {createWorld}=await import('./odilon-world.js');
     const {randomSource}=await import('./odilon-feathers.js');
@@ -45,8 +49,8 @@ for(const [view,viewport] of Object.entries(views)){
     const {paintTraces}=await import('./odilon-props.js');
     const canvas=document.querySelector('#presence');
     const f=frameOf(innerWidth,innerHeight);
-    const art=await balconyImages();
-    const scene=new Balcony(canvas,art,()=>{});
+    const [art,paris]=await Promise.all([balconyImages(),parisView()]);
+    const scene=new Balcony(canvas,art,()=>{},paris);
     scene.resize(f);
     const {w,h,left=0,right=w}=f;
     const apertureLeft=left,apertureRight=right;
@@ -72,12 +76,15 @@ for(const [view,viewport] of Object.entries(views)){
     };
     const carryStamp=(life,pose)=>{
       stamps.length=0;
-      for(const front of [false,true])paintTraces(trace,f,life,art.bits,pose,front,false,scene.weather);
+      for(const front of [false,true])paintTraces(trace,f,life,art.bits,pose,front,false,scene.foreground);
       return stamps[0];
     };
     const fps=24,names=['landing','pickup','turn','empty'];
-    window.inspect=(hour,minute,kind)=>{
-      const stamp=+new Date(2026,4,22,hour,minute);
+    window.inspect=async(stamp,kind,bulletin)=>{
+      const station=new Weather(stamp);
+      station.report=readWeather(bulletin,stamp);
+      const wet=station.report.rate>0?.95:0;
+      station.water={at:stamp,stone:wet,metal:wet,road:wet};
       const world=createWorld(stamp),sounds=[];
       const lip={x:-.5,z:0,site:'fer',face:1};
       const landing=kind==='landing',pickup=kind==='pickup',turn=kind==='turn',empty=kind==='empty';
@@ -87,7 +94,7 @@ for(const [view,viewport] of Object.entries(views)){
       Object.assign(world.items.noisette,{x:.296,z:-.18,active:true});
       Object.assign(world.items.brindille,{x:-.7,z:.05,active:true});
       let life;
-      life=new Odilon(world,f,{now:()=>stamp,random:randomSource(71129),observe:false,sound:name=>sounds.push({name,t:life.t})});
+      life=new Odilon(world,f,{now:()=>stamp,station,random:randomSource(71129),observe:false,sound:name=>sounds.push({name,t:life.t})});
       life.check=Infinity;
       const n=landing||pickup?24:12;
       if(landing){
@@ -126,9 +133,11 @@ for(const [view,viewport] of Object.entries(views)){
       };
       let previous=null,slip=0,error=null,skylightStep=0,skyAbsStep=0,sky0=null,edge=Infinity,propEdge=Infinity,slips=0;
       let turning=0,guide=null,silhouetteEdge=Infinity;
+      await paris.request(f,illumination(life.weather,life.t),{instant:true,t:life.t});
+      if(paris.status.error)throw Error(paris.status.error);
       for(let i=0;i<n;i++){
         if(i){life.check=Infinity;life.update(1/fps)}
-        scene.draw(life);
+        scene.draw(life,{managed:true});
         const pose=scene.pose;
         const row={frame:i,t:life.t,carry:life.carry??null,traces:life.contacts.length,compact:scene.crow.compact};
         if(pose){
@@ -216,7 +225,9 @@ for(const [view,viewport] of Object.entries(views)){
     if(quick&&condition!=='day')continue;
     for(const action of ['landing','pickup','turn','empty']){
       const prefix=view+'-'+condition+'-'+action;
-      const {data,captures,sheet}=await page.evaluate(args=>window.inspect(...args),[hour,minute,action]);
+      const stamp=Date.UTC(2026,4,22,hour-2,minute);
+      const report=bulletinAt(stamp,condition==='rain'?shower:{});
+      const {data,captures,sheet}=await page.evaluate(args=>window.inspect(...args),[stamp,action,report]);
       await save(prefix+'-sheet.png',sheet);
       for(const [key,png] of Object.entries(captures))await save(prefix+'-'+key+'.png',png);
       log.push({view,condition,hour,minute,config,...data});

@@ -8,7 +8,7 @@ import {V} from '../docs/odilon-feathers.js';
 import {frameOf} from '../docs/odilon-stage.js';
 import {createWorld} from '../docs/odilon-world.js';
 
-const now=()=>+new Date(2026,4,22,10,5);
+const now=()=>Date.UTC(2026,4,22,8,5);
 const rig=createCrow(undefined,{compact:true});
 function start(face=1){
   const w=createWorld(now());

@@ -6,7 +6,7 @@ import {V} from '../docs/odilon-feathers.js';
 import {frameOf} from '../docs/odilon-stage.js';
 import {createWorld} from '../docs/odilon-world.js';
 
-const now=()=>+new Date(2026,4,22,9,5);
+const now=()=>Date.UTC(2026,4,22,7,5);
 const origin=node=>V().setFromMatrixPosition(node.matrixWorld);
 function transit(kind,compact,face,wind,variation){
   const world=createWorld(now());

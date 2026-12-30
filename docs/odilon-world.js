@@ -23,10 +23,8 @@ const defaults=()=>({
 const placeOf=(o,p)=>({x:num(o?.x,p.x,-.92,.92),z:num(o?.z,p.z,-.92,.92)});
 const birdOf=(o,p)=>({...placeOf(o,p),face:sign(o?.face),site:rail(o??p)?'fer':'pierre'});
 
-function restDate({d,h,dawn}){
-  const n=new Date(d);
-  if(h<dawn)n.setDate(d.getDate()-1);
-  return n.getFullYear()*372+n.getMonth()*31+n.getDate();
+function restDate({yearDay,yesterday,h,dawn}){
+  return h<dawn?yesterday:yearDay;
 }
 // Un même oiseau a le même emploi du temps dans deux onglets. On retrouve
 // la tranche en cours directement, sans rejouer les jours manqués.
@@ -68,6 +66,8 @@ export function createWorld(now){
   return w;
 }
 function settings(w,raw){
+  // L'absence de préférence dans les anciens carnets suit le temps de Paris.
+  if(raw?.localWeather===true)w.settings.localWeather=true;
   if(['auto','oui','non'].includes(raw?.motion))w.settings.motion=raw.motion;
   w.settings.sound=raw?.sound!==false;
   w.settings.contrast=raw?.contrast===true;
@@ -263,7 +263,7 @@ export class BalconyMemory {
       this.raw=db.getItem(worldKey);
       const saved=readWorld(this.raw,now);
       if(saved){
-        // À la réouverture, retrouver l'heure locale, même après une nuit.
+        // À la réouverture, retrouver l'heure de Paris, même après une nuit.
         saved.paused=false;
         this.absent=absence(saved,now);
         this.world=saved;

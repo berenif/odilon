@@ -9,7 +9,7 @@ import {pigeonPose} from '../docs/odilon-visite.js';
 import {createPigeon} from '../docs/odilon-pigeon.js';
 import {Box3} from '../docs/vendor/three.module.min.js';
 
-const now=()=>+new Date(2026,5,15,14),f=frameOf(1600,900);
+const now=()=>Date.UTC(2026,5,15,12),f=frameOf(1600,900);
 const rig=createCrow(undefined,{compact:true});
 function balcon(seed=1){
   const w=createWorld(now()),sons=[];

@@ -5,7 +5,7 @@ import {wingAt} from '../docs/odilon-profils.js';
 import {frameOf} from '../docs/odilon-stage.js';
 
 const frame=frameOf(1600,900);
-const june={...timeOutside(+new Date(2026,5,15,14)),wind:.43,rain:0,wet:0};
+const june={...timeOutside(Date.UTC(2026,5,15,12)),wind:.43,rain:0,wet:0};
 const evening={...june,h:june.dusk+.47};
 const february={...june,calendar:215};
 const sample=(t,sky=june,f=frame)=>passage(t,sky,f);

@@ -1,0 +1,169 @@
+@font-face {
+  font-family: Inter;
+  src: url("../../docs/vendor/inter.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+:root {
+  color-scheme: dark;
+  background: #141b1f;
+  color: #f1efe6;
+  font: 14px/1.45 Inter, sans-serif;
+  --line: #c6d9df24;
+  --pale: #d3ded9;
+  --gold: #e1c096;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+button, input { font: inherit; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent }
+button {
+  background: transparent;
+  color: #d7dede;
+  border: 0;
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 8px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 510;
+  white-space: nowrap;
+}
+button:hover { background: #ffffff10; color: white }
+button[aria-pressed=true] { background: var(--pale); color: #1b262a }
+button:disabled { opacity: .43; cursor: default }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 14px clamp(16px, 3.2vw, 72px);
+  border-bottom: 1px solid var(--line);
+}
+.brand, .tools, .choice, .controls, .blend { display: flex; align-items: center }
+.brand { gap: 12px }
+h1, h2 { font: normal 26px/1.1 Georgia, serif; margin: 0; letter-spacing: -.025em }
+.tag { color: var(--gold); font-weight: 580; font-size: 10px; text-transform: uppercase; letter-spacing: .13em }
+.brand .tag { border-left: 1px solid var(--line); padding-left: 16px; margin-left: 4px }
+.tools { justify-self: end; gap: 5px }
+.choice { gap: 1px; border: 1px solid var(--line); background: #10171b; padding: 3px; border-radius: 9px }
+main { position: relative; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: clamp(10px,2.4vh,30px) 2vw 0 }
+figure { margin: 0; min-height: 0; display: grid; place-items: center; position: relative }
+#presence {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: contain;
+  box-shadow: 0 11px 33px #040b1063;
+  background: #202a30;
+  border-radius: 3px;
+  user-select: none;
+}
+#caption, #status { font-size: 12.5px; text-align: center; margin: 0; color: #b7c5c8 }
+#presence:focus { outline: none }
+#caption { padding: 13px 0; min-height: 44px }
+#status { position: absolute }
+footer { border-top: 1px solid var(--line); padding: 14px 12px 17px }
+.controls { justify-content: center; gap: clamp(12px, 2.8vw, 52px) }
+[data-bird=cross] { min-width: 8.7em }
+.blend { gap: 12px; color: #c2cec9; font-size: 12px }
+input { accent-color: var(--gold); width: clamp(95px, 12vw, 232px); height: 19px }
+output { min-width: 43px; font-variant-numeric: tabular-nums }
+dialog {
+  color: #e7ece9;
+  background: #1c282e;
+  border: 1px solid #ffffff25;
+  border-radius: 14px;
+  max-width: min(94vw, 550px);
+  max-height: 88dvh;
+  padding: clamp(20px, 3vw, 34px);
+}
+dialog::backdrop { background: #070f15bb }
+dialog form { position: sticky; top: -10px; height: 0; z-index: 1 }
+dialog form button { position: absolute; top: -10px; right: -10px; background: #1c282e }
+dialog form button:hover { background: #35474f }
+dialog h2 { margin: 14px 0 }
+.loupe { padding-block: 14px; border-block: 1px solid var(--line) }
+.loupe select {
+  display: block; width: 100%; font: inherit; color: inherit;
+  background: #10171b; border: 1px solid var(--line); border-radius: 6px; padding: 8px;
+}
+#detail { display: block; margin-block: 8px; width: 100%; border-radius: 4px }
+.loupe button { flex: 1; padding-inline: 5px }
+#error { color: var(--gold); font-variant-numeric: tabular-nums; margin: 10px 0 0; font-size: 13px }
+#symbols { margin: 6px 0 0 }
+dl { margin: 1.3em 0; font-size: 13px }
+dl div { display: flex; justify-content: space-between; gap: 8px; padding: .5em 0; border-top: 1px solid var(--line) }
+dd { color: var(--gold); margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums }
+.small { font-size: 12px; color: #bbc8c9; margin-bottom: 0 }
+a { color: #f0dfc7 }
+#back { display: none; position: absolute; top: 10px; right: 10px; background: #162128b8; color: white }
+body.focus { grid-template-rows: minmax(0,1fr); background: #0c1114 }
+body.focus main { padding: 0 }
+body.focus #presence { border-radius: 0 }
+body.focus header, body.focus footer, body.focus #caption { display: none }
+body.focus #back { display: flex }
+@media(max-width: 1080px) {
+  .brand .tag { display: none }
+  button { padding: 8px 10px }
+  .controls { gap: 14px }
+}
+@media(max-width: 910px) {
+  header { padding: 9px 14px }
+  .controls { flex-wrap: wrap; gap: 8px 14px }
+  .blend { order: 2; justify-content: center; width: 100% }
+  input { width: min(55vw, 260px) }
+  footer { padding: 10px }
+}
+@media(max-width: 710px) {
+  .tools span, button[data-size] span { display: none }
+  .tools { gap: 0 }
+  .brand { gap: 7px }
+  h1 { font-size: 21px }
+  button { font-size: 12px; min-height: 35px }
+  [data-size] { padding: 8px 13px }
+  header { grid-template-columns: 1fr auto auto; gap: 8px }
+  #caption { line-height: 1.35; font-size: 11.5px; padding: 8px 6px; min-height: 48px }
+  .controls .choice { width: min(100%, 364px) }
+  [data-bird=cross] { min-width: 7.5em }
+  .controls button { flex: 1; padding: 6px 5px; gap: 4px }
+  .controls svg { width: 15px }
+  .blend { order: 0; width: 90%; min-height: 28px }
+  main { padding-top: 10px }
+  .blend output { min-width: 38px }
+}
+@media(max-width: 410px) {
+  h1 { font-size: 18px }
+  .brand img { display: none }
+  .controls svg { display: none }
+  [data-bird=cross] { min-width: 6.3em }
+}
+@media(max-width: 350px) {
+  header { gap: 4px; padding-inline: 5px }
+  [data-size], .tools button { padding: 6px }
+}
+@media(max-height: 550px) and (orientation: landscape) {
+  .brand .tag, .tools span, .blend, #caption { display: none }
+  header, footer { padding: 4px 10px }
+  button { font-size: 11.5px; min-height: 28px; padding: 3px 7px }
+  .controls .choice { width: auto }
+  .controls { gap: 5px; flex-wrap: nowrap }
+  main { padding-top: 3px; padding-bottom: 3px }
+}
+@media(max-width: 530px) and (orientation: landscape) {
+  .controls { flex-wrap: wrap }
+  .controls svg { display: none }
+  [data-bird=cross] { min-width: 6.3em }
+  .controls button { padding: 4px }
+}

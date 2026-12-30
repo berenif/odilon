@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141b1f">
+  <title>Odilon · Architecture et matières</title>
+  <link rel="icon" href="../../docs/mark.svg">
+  <link rel="stylesheet" href="atelier.css">
+</head>
+<body>
+  <div hidden>
+    <img id="jour" src="../../docs/odilon-jour.webp" alt="">
+    <img id="soleil" src="../../docs/odilon-soleil.webp" alt="">
+    <img id="aurore" src="../../docs/odilon-aurore.webp" alt="">
+    <img id="nuit" src="../../docs/odilon-nuit.webp" alt="">
+    <img id="pluie" src="../../docs/odilon-pluie.webp" alt="">
+    <img id="plumes" src="../../docs/odilon-plumes.webp" alt="">
+    <img id="poitrail" src="../../docs/odilon-poitrail.webp" alt="">
+    <img id="aile" src="../../docs/odilon-aile.webp" alt="">
+    <img id="trouvailles" src="../../docs/odilon-trouvailles.webp" alt="">
+    <img id="vue-jour" data-src="jour.webp" alt="">
+    <img id="vue-est" data-src="est.webp" alt="">
+    <img id="vue-ouest" data-src="ouest.webp" alt="">
+    <img id="vue-brume" data-src="brume.webp" alt="">
+    <img id="vue-platre-jour" data-src="platre-jour.webp" alt="">
+    <img id="vue-platre-est" data-src="platre-est.webp" alt="">
+    <img id="vue-platre-ouest" data-src="platre-ouest.webp" alt="">
+    <img id="vue-loupe-jour" data-src="loupe-jour.webp" alt="">
+    <img id="vue-loupe-est" data-src="loupe-est.webp" alt="">
+    <img id="vue-loupe-ouest" data-src="loupe-ouest.webp" alt="">
+    <img id="vue-loupe-platre-jour" data-src="loupe-platre-jour.webp" alt="">
+    <img id="vue-loupe-platre-est" data-src="loupe-platre-est.webp" alt="">
+    <img id="vue-loupe-platre-ouest" data-src="loupe-platre-ouest.webp" alt="">
+    <img id="vue-direct-est" data-src="direct-est.webp" alt="">
+    <img id="vue-direct-ouest" data-src="direct-ouest.webp" alt="">
+    <img id="vue-diffus" data-src="diffus.webp" alt="">
+    <img id="vue-contours" data-src="contours.webp" alt="">
+    <img id="vue-photo" data-src="../../references/rue-laffitte.jpg" alt="">
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="ar" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 5l1.42 1.4m11.3 11.3L19 19M19 5l-1.42 1.4m-11.3 11.3L4.9 19"/></symbol>
+      <symbol id="low" viewBox="0 0 24 24"><path d="M2 18h20m-16 3h12M7 15c0-7 10-7 10 0M12 4v3M5 8l2 2m12-2-2 2M2 14h2m16 0h2"/></symbol>
+    </svg>
+  </div>
+  <header>
+    <div class="brand">
+      <img src="../../docs/mark.svg" width="36" height="36" alt="Odilon">
+      <div>
+        <h1>Rue Laffitte</h1>
+        <div class="sub">02 <span>·</span> Architecture et matières</div>
+      </div>
+    </div>
+    <div class="switch layers" role="group" aria-label="Vue">
+      <button data-layer="material" aria-pressed="true" aria-keyshortcuts="1">Matières</button>
+      <button data-layer="clay" aria-pressed="false" aria-keyshortcuts="2">Plâtre</button>
+      <button data-layer="photo" aria-pressed="false" aria-keyshortcuts="3">Photo</button>
+      <button data-layer="outline" aria-pressed="false" aria-keyshortcuts="4">Contours</button>
+    </div>
+    <div class="tools">
+      <div class="switch formats" role="group" aria-label="Format de la fenêtre">
+        <button data-size="desktop" aria-pressed="true" aria-label="Écran, 1 600 par 900" title="Écran · 1 600 × 900">
+          <svg viewBox="0 0 24 24"><rect x="2.25" y="4" width="19.5" height="13" rx="1.8"/><path d="M12 17v3M7 20h10"/></svg>
+        </button>
+        <button data-size="phone" aria-pressed="false" aria-label="Téléphone, 390 par 844" title="Téléphone · 390 × 844">
+          <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 19h2"/></svg>
+        </button>
+      </div>
+      <button id="info" class="icon" aria-label="Repères et sources" title="Repères et sources" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 7.7v.35"/></svg>
+      </button>
+      <button id="full" class="icon" aria-label="Masquer les commandes" title="Plein cadre · F" aria-keyshortcuts="f">
+        <svg><use href="#expand"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="stage">
+    <canvas id="presence" tabindex="0" aria-label="Vue du balcon vers Notre-Dame-de-Lorette et le Sacré-Cœur. Cliquer sur un bâtiment pour le comparer."></canvas>
+    <p id="status" role="status">Ouverture de la fenêtre…</p>
+    <button id="back" class="icon" aria-label="Afficher les commandes" title="Retour · Échap"><svg><use href="#close"/></svg></button>
+  </main>
+  <footer>
+    <div class="sky switch" role="group" aria-label="Lumière de contrôle">
+      <button data-sky="jour" aria-pressed="true" title="Jour voilé"><svg><use href="#day"/></svg>Jour</button>
+      <button data-sky="est" aria-pressed="false" title="Soleil bas · 164,55°"><svg><use href="#low"/></svg>Sud-est</button>
+      <button data-sky="ouest" aria-pressed="false" title="Soleil bas · 234,55°"><svg><use href="#low"/></svg>Sud-ouest</button>
+      <button data-sky="brume" aria-pressed="false" title="Jour voilé avec brume plus dense">
+        <svg viewBox="0 0 24 24"><path d="M4 6h12M7 10h14M3 14h14M6 18h13"/></svg>Brume
+      </button>
+    </div>
+    <div class="pose">
+      <label class="picker">
+        <span class="over">Odilon</span>
+        <select id="bird" aria-label="Position d’Odilon">
+          <option value="perched">Perché</option>
+          <option value="rest">Au repos</option>
+          <option value="away">Absent</option>
+          <option value="cross">Traversée</option>
+        </select>
+        <svg><use href="#down"/></svg>
+      </label>
+      <button id="play" class="icon" aria-label="Faire marcher Odilon" title="Traversée · Espace">
+        <svg viewBox="0 0 24 24"><path id="playpath" d="M7 4.5v15l12-7.5Z"/></svg>
+      </button>
+    </div>
+    <button id="compare" aria-haspopup="dialog" aria-keyshortcuts="d" class="accent">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M7 10l-2 2 2 2m10-4 2 2-2 2"/></svg>
+      Comparer les détails
+    </button>
+    <div id="caption" role="status" class="read"></div>
+  </footer>
+  <dialog id="detail" aria-labelledby="zone-name">
+    <div class="compare-top">
+      <span class="eyebrow" id="resolution">Détails</span>
+      <div class="steps">
+        <button id="prev" class="icon" aria-label="Détail précédent" aria-keyshortcuts="ArrowLeft"><svg><use href="#ar"/></svg></button>
+        <label class="picker">
+          <select id="spot" aria-label="Bâtiment à observer"></select>
+          <svg><use href="#down"/></svg>
+        </label>
+        <button id="next" class="icon" aria-label="Détail suivant" aria-keyshortcuts="ArrowRight"><svg><use href="#ar"/></svg></button>
+      </div>
+      <div class="tools">
+        <button id="overlay" aria-label="Superposer les vues" aria-pressed="false" aria-keyshortcuts="S" aria-controls="pair" title="Superposer les vues · S">
+          <svg viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6m6 0h6V5h-6M6 12h3m6 0h3"/></svg><span>Superposer</span>
+        </button>
+        <button id="leave" class="icon" aria-label="Fermer la comparaison" title="Retour · Échap" autofocus><svg><use href="#close"/></svg></button>
+      </div>
+    </div>
+    <div id="comparisons" role="group" aria-label="Comparer deux vues" class="switch">
+      <button data-mode="light" aria-pressed="true">Soleil bas</button>
+      <button data-mode="model" aria-pressed="false">Volume</button>
+      <button data-mode="photo" aria-pressed="false">Photo</button>
+      <button data-mode="air" aria-pressed="false">Brume</button>
+      <button data-mode="direct" aria-pressed="false">Éclairement</button>
+      <button data-mode="surface" aria-pressed="false">Couleur</button>
+    </div>
+    <div id="pair">
+      <figure><canvas id="left" width="1104" height="974"></canvas><figcaption id="first"></figcaption></figure>
+      <figure><canvas id="right" width="1104" height="974"></canvas><figcaption id="second"></figcaption></figure>
+      <div id="divider" tabindex="0" role="slider" aria-label="Part de la première image" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden>
+        <svg viewBox="0 0 24 24"><path d="m9 8-4 4 4 4m6-8 4 4-4 4"/></svg>
+      </div>
+    </div>
+    <div class="legend">
+      <div>
+        <h2 id="zone-name">Notre-Dame-de-Lorette</h2>
+        <p id="look" aria-live="polite"></p>
+      </div>
+      <div class="zoom">
+        <button class="icon" id="minus" aria-label="Éloigner"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="reset" title="Rétablir le détail" aria-label="Rétablir le détail">1×</button>
+        <button class="icon" id="plus" aria-label="Rapprocher"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="notes" aria-labelledby="titre">
+    <div class="top">
+      <h2 id="titre">Repères de la rue Laffitte</h2>
+      <button class="icon" aria-label="Fermer les repères" id="close-notes" autofocus><svg><use href="#close"/></svg></button>
+    </div>
+    <article>
+      <p>Depuis le toit du 19 boulevard des Italiens, la rue mène au portique de Notre-Dame-de-Lorette. En haut de la butte, la croix à gauche surmonte le campanile. Celle de droite couronne le dôme du Sacré-Cœur.</p>
+      <h3>Comparer</h3>
+      <p>Choisissez <strong>Matières</strong> ou <strong>Plâtre</strong>, puis un éclairage. Les deux soleils bas ont la même hauteur de 17,5°. Leurs azimuts sont de 164,55° et 234,55°. Ils éclairent la ville. La fenêtre et la corneille gardent la lumière de l’étude de cadrage.</p>
+      <p>Un clic sur un bâtiment ouvre les deux vues au même endroit. Faites glisser l’une des images pour déplacer la loupe. Les flèches changent de sujet. Pour zoomer, écartez deux doigts ou utilisez la molette ou les touches + et −. <strong>Superposer</strong> (S) place les deux vues dans un seul cadre. Déplacez le trait à la main ou avec les flèches pour passer de l’une à l’autre. <strong>Échap</strong> ramène au balcon.</p>
+      <p><strong>Photo</strong> conserve la hauteur entière du cliché de 2010. Les côtés restent modélisés. Le garde-corps du photographe appartient au cliché, la fenêtre d’Odilon a son propre appui. <strong>Contours</strong> dessine les changements de profondeur du modèle, en orange sur les deux églises et l’angle du boulevard, en bleu sur les autres volumes.</p>
+      <h3>Même caméra, mêmes surfaces</h3>
+      <p id="proof"></p>
+      <details>
+        <summary>Toit et clocher de Notre-Dame-de-Lorette</summary>
+        <p id="levels"></p>
+      </details>
+      <details>
+        <summary>Ombres du portique et de la lucarne</summary>
+        <p id="rays"></p>
+        <p>Pour isoler les saillies, ce test lance des rayons vers le centre du soleil et s’arrête au bâtiment observé. Les vues en couleur tiennent aussi compte du voisinage, de la taille du soleil et de la lumière réfléchie.</p>
+      </details>
+      <p>À gauche, le parapet clair et le mur-rideau ont été calés avec une seconde vue. Les travées, ornements et plantations hors de la photo principale sont des interprétations. La circulation et la lumière en temps réel restent à étudier.</p>
+      <details>
+        <summary>Écarts des contours dans le format choisi</summary>
+        <table>
+          <thead><tr><th>Repère</th><th>Écart</th></tr></thead>
+          <tbody id="marks"></tbody>
+        </table>
+        <p>Distance entre un repère de la photographie et le bord visible le plus proche de la pièce correspondante en 3D. Cette mesure locale ne couvre pas l’ensemble des façades.</p>
+      </details>
+      <details>
+        <summary>Clavier</summary>
+        <p>1 à 4 pour les vues, D pour comparer, F pour le plein cadre. A masque Odilon, P le pose sur le bord, R le montre au repos. La barre d’espace commande la traversée.</p>
+      </details>
+      <details>
+        <summary>Relevés et crédits</summary>
+        <p>Tangopaso, <a href="https://commons.wikimedia.org/wiki/File:Rue_Laffitte_from_Credit_Lyonnais_HQ.jpg">Rue Laffitte</a> et <a href="https://commons.wikimedia.org/wiki/File:Sacr%C3%A9-Coeur_from_Credit_Lyonnais_HQ.jpg">vue large</a>, 25 novembre 2010, domaine public. La première vue fournit le grain d’enduit, de calcaire, d’ardoise et les détails locaux de la butte.</p>
+        <p>© IGN, BD TOPO, RGE ALTI, MNS et <a href="https://www.data.gouv.fr/datasets/nuages-de-points-lidar-hd">LiDAR HD</a> 22LHDKE, mars 2023, extraction du 29 décembre 2026, <a href="https://www.data.gouv.fr/pages/legal/licences/etalab-2-0">Licence Ouverte 2.0</a>. Ville de Paris, <a href="https://opendata.paris.fr/explore/dataset/plan-de-voirie-chaussees/">chaussées</a> et <a href="https://opendata.paris.fr/explore/dataset/signalisation-tricolore/">signalisation</a>, <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>.</p>
+        <p>Repères d’architecture de <a href="https://artculturefoi.paris/decouvrir-les-eglises-de-paris/notre-dame-de-lorette/">Notre-Dame-de-Lorette</a>, du <a href="https://commons.wikimedia.org/wiki/File:PA00088905_-_%C3%89glise_Notre-Dame-de-Lorette%2C_Paris_%28detail_fronton%29.jpg">fronton</a>, du <a href="https://www.sacre-coeur-montmartre.com/decouvrir/patrimoine-et-art-sacre/la-coupole/">Sacré-Cœur</a> et du <a href="https://www.timographie360.fr/visites/photo360/paris/montmartre/">panorama du campanile</a>. Les liens ouvrent les sources en ligne.</p>
+      </details>
+    </article>
+  </dialog>
+  <script type="module" src="atelier.js"></script>
+</body>
+</html>

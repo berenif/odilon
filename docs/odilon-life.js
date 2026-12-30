@@ -119,7 +119,7 @@ function roost(a,t,seed,side,waking,k){
 // Une fenêtre n'est pas une souris. Le seul geste susceptible d'être
 // remarqué est l'arrivée d'une personne après une vraie absence.
 export class Odilon {
-  constructor(w,frame,{now=Date.now,random=Math.random,sound=()=>{},notify=()=>{},observe=true}={}){
+  constructor(w,frame,{now=Date.now,random=Math.random,sound=()=>{},notify=()=>{},observe=true,station}={}){
     this.w=w;this.frame=frame;this.now=now;this.random=random;this.notify=notify;this.sound=sound;
     this.t=0;
     this.steps=0;
@@ -138,7 +138,8 @@ export class Odilon {
     this.doze=12+random()*34;
     this.streetAt=8+random()*17;
     this.attention=null;
-    this.weather=timeOutside(this.now());
+    this.station=station;
+    this.weather=timeOutside(this.now(),station);
     if(!this.absent)Object.assign(w.bird,frame.safe(w.bird,w.bird.face));
     if(w.pending){
       const p=readTask(w.pending);
@@ -668,6 +669,10 @@ export class Odilon {
   }
   update(dt,reduced=false){
     if(!(dt>0&&Number.isFinite(dt)))return;
+    // Un bulletin peut modifier rapidement le contraste lors d’une éclaircie.
+    // Échantillonner le fondu une seule fois par image, même si le mouvement
+    // de la corneille demande plusieurs pas de simulation.
+    if(this.station)this.weather=timeOutside(this.now(),this.station);
     for(let n=0;n<dt;n+=.032)this.tick(Math.min(.032,dt-n),reduced);
   }
   tick(dt,reduced){
@@ -675,8 +680,9 @@ export class Odilon {
     const {t,w}=this;
     if(t>=this.check){
       this.check=t+.8;
-      this.weather=timeOutside(this.now());
-      const target=arrive(w,this.now());
+      const now=this.now();
+      if(!this.station)this.weather=timeOutside(now);
+      const target=arrive(w,now);
       if(!this.task&&!this.trip&&!this.attention&&!this.guest&&target!==w.mode)this.transition(target);
     }
     this.neighbours(dt,reduced);
@@ -895,7 +901,7 @@ export class Odilon {
     a.near=Math.cos(a.turn)<0?-1:1;
     a.preenWrist=(a.preenWrist??a.preenWing)*k;
     a.preenWing*=k;
-    a.gust=reduce?0:gustAt(t,this.weather.wind)*(1-.66*this.weather.wet)
+    a.gust=reduce?0:gustAt(t,this.weather.wind,this.weather.turbulence)*(1-.66*this.weather.wet)
       *(1-a.flight)*(1-a.stretch)*(1-.53*a.preen);
     if(this.current?.reach&&this.reach){
       const r=this.reach,b=this.project(this.current.reach,this.current.anchor);

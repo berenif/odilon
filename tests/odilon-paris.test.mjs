@@ -8,14 +8,14 @@ import {timeOutside,passage} from '../docs/odilon-paris.js';
 import {frameOf} from '../docs/odilon-stage.js';
 import {createWorld} from '../docs/odilon-world.js';
 
-const now=()=>+new Date(2026,1,1,14);
+const now=()=>Date.UTC(2026,1,1,13);
 const frame=frameOf(1280,800);
 const full=createCrow(),lite=createCrow(undefined,{compact:true});
 
 test('Les vues du même quartier se raccordent selon la saison et l’heure locale',()=>{
   let wet=0,dry=0;
   for(const month of [0,3,6,9]){
-    const at=m=>+new Date(2026,month,17,0,m);
+    const at=m=>Date.UTC(2026,month,17,month===0?-1:-2,m);
     let last=timeOutside(at(0));
     for(let i=1;i<=1440;i++){
       const light=timeOutside(at(i));
@@ -33,7 +33,7 @@ test('Les vues du même quartier se raccordent selon la saison et l’heure loca
     assert.deepEqual(timeOutside(at(6*60+17)),timeOutside(at(6*60+17)));
   }
   assert(wet>0&&dry>0);
-  assert(timeOutside(+new Date(2026,6,17,19)).night<timeOutside(+new Date(2026,0,17,19)).night);
+  assert(timeOutside(Date.UTC(2026,6,17,17)).night<timeOutside(Date.UTC(2026,0,17,18)).night);
 });
 
 test('Le bord extérieur et le milieu de l’appui de fenêtre restent sur la pierre à toute échelle',()=>{
@@ -117,7 +117,7 @@ test('Les yeux suivent la volée, sauf la nuit, en plein effort ou en mouvement 
   assert(passage(t).visible&&!passage(0).visible);
   assert.equal(passage(t).sign,-passage(t+71).sign);
   const look=(hour,reduced=false,held=false)=>{
-    const clock=()=>+new Date(2026,1,1,hour);
+    const clock=()=>Date.UTC(2026,1,1,hour-1);
     const w=createWorld(clock());
     if(!hour)w.mode='repos';
     const life=new Odilon(w,frame,{now:clock,random:randomSource(12),observe:false});

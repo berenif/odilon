@@ -29,7 +29,10 @@ jobs:
       - run: |
           test -s docs/index.html
           test -f docs/.nojekyll
+          npm ci --no-audit --no-fund
           npm test
+          npm run offline
+          npm run lumiere
 
   publish:
     name: Mettre en ligne sur GitHub Pages

@@ -2,11 +2,19 @@
 
 [Observer Odilon](https://berenif.github.io/odilon/) · [Atelier scientifique](https://berenif.github.io/LaboratoireHumain/)
 
-[![Odilon endormi face au Sacré-Cœur](docs/montmartre.jpg)](https://berenif.github.io/odilon/)
+[![Odilon endormi face au Sacré-Cœur](docs/balcon.jpg)](https://berenif.github.io/odilon/)
 
 À la fenêtre du boulevard des Italiens, la rue Laffitte mène le regard jusqu’à Montmartre. La corneille peut descendre sur la pierre, emporter une brindille, quitter le cadre ou s’endormir. La vue reste fixe pendant ses absences.
 
 Pour ouvrir la version autonome, lancer **Odilon.html** dans un navigateur récent. Depuis les sources, **npm run offline** recrée ce fichier dans **dist/** sans lancer Blender.
+
+Pour examiner le [cadrage de la rue Laffitte](blender/cadrage/README.md), lancer **npm run cadrage** puis ouvrir **dist/camera/Cadrage.html**. L’étude superpose la photographie et les contours de la maquette dans la fenêtre d’Odilon, sur ordinateur et sur téléphone. Elle fonctionne hors ligne, indépendamment du calendrier des visites.
+
+Pour examiner [l’architecture et les matières](blender/architecture/README.md) dans ce même cadre, lancer **npm run architecture** puis ouvrir **dist/architecture/Architecture.html**. Cliquer sur la rue pour comparer les ombres, la pierre, le verre et les toits. L’atelier inclut la vue en plâtre, le cliché de 2010 et les mesures de contrôle.
+
+Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouvrir **Odilon.html** puis **G → Météo à Paris**. La fenêtre indique l’heure du bulletin, le vent, la visibilité, le lever et le coucher du soleil. L’option **Recevoir la météo de Paris** permet de choisir la simulation locale.
+
+Pour rejouer **Après l’averse**, lancer **npm run lumiere** et ouvrir **dist/lumiere/Lumiere.html**. La réglette traverse une averse, une interruption des bulletins et le retour des éclaircies avant la nuit. **Brume**, **Juin** et **Décembre** permettent de comparer les distances et les ombres sans modifier le carnet. Ces reconstitutions sont indépendantes de la météo en direct.
 
 ## Les voisins d’Odilon
 
@@ -76,21 +84,29 @@ Les [recherches sur les extrémités d’aile du choucas](https://pmc.ncbi.nlm.n
 
 ## Le vent à la fenêtre
 
-Le navigateur anime le plan en temps réel. Deux couches de nuages passent derrière la silhouette de la butte. Une même rafale infléchit les branches de l’olivier, soulève la feuille sur la pierre, froisse les plumes et atteint le rideau avec retard. Les brins de vapeur s’élèvent au-dessus des toits. La nuit, Odilon respire dans son aile, se tasse sur ses pattes et entrouvre quelquefois un œil. Ces mouvements viennent des articulations de la corneille.
+Le navigateur anime le plan en temps réel. Les nuages défilent derrière la butte. Leur côté éclairé dépend de la direction du soleil. Une même rafale infléchit les branches de l’olivier, soulève la feuille sur la pierre, froisse les plumes et atteint le rideau avec retard. La nuit, Odilon respire dans son aile, se tasse sur ses pattes et entrouvre quelquefois un œil. Ces mouvements viennent des articulations de la corneille.
 
-La touche **P** suspend la scène. L’option de mouvement réduit fige les nuages, les fenêtres et la végétation, atténue les gestes de la corneille et conserve le passage des heures. Dans le plan interactif, un premier geste active les sons.
+La touche **P** suspend la scène. L’option de mouvement réduit arrête les gouttes, les déplacements des nuages et le mouvement de la végétation, atténue les gestes de la corneille et conserve le passage des heures. Dans le plan interactif, un premier geste active les sons.
 
-**node tests/atmosphere.mjs** mesure séparément les variations dans les nuages, les feuillages, le rideau, les appartements et le plumage. Le contrôle observe aussi la pierre du dôme et vérifie la pause et la réduction des mouvements.
+Les [contrôles de lumière](blender/lumiere/README.md) comparent les ombres, la brume et la pluie dans le jeu. **node tests/atmosphere.mjs** conserve le contrôle des animations de la prise d’origine.
 
-## La ville dans Blender
+## La lumière sur la ville
 
-La vue de Montmartre reprend le cadrage de [la photographie de la rue Laffitte](https://commons.wikimedia.org/wiki/File:Rue_Laffitte_from_Credit_Lyonnais_HQ.jpg). Le [point de vue](https://www.google.com/maps/search/?api=1&query=48.871058,2.336817) est celui de la terrasse du Crédit lyonnais. L’appartement au premier plan est une fiction. La distance calculée au centre du dôme est de 1 795 mètres.
+Le [modèle de la rue Laffitte](blender/architecture/README.md) s’étend depuis les toits proches jusqu’à Montmartre. La caméra calée sur la photographie de Tangopaso ne se déplace pas. Blender prépare le relief, les normales, la lumière réfléchie et les sources du soir. Le navigateur calcule la position du soleil et retrouve les intervalles pendant lesquels chaque surface est exposée. Un nuage adoucit les ombres sur les toits, l’appui et les plumes. La pierre sous un balcon reçoit moins d’eau qu’une toiture exposée.
+
+Dans **Lumiere.blend**, les images 1 à 2 200 suivent l’après-midi et le soir. Les cinq suivantes comparent les solstices et trois portées de visibilité. Le [mode d’emploi](blender/lumiere/README.md) décrit le rapport entre le rendu de travail sous Cycles et la fenêtre du jeu.
+
+## Les prises d’origine dans Blender
+
+Les cinq prises ci-dessous servent encore aux montants, au rideau et au calcaire du premier plan. La ville visible entre les montants vient du modèle de la rue Laffitte.
+
+La première vue de Montmartre reprend le cadrage de [la photographie de la rue Laffitte](https://commons.wikimedia.org/wiki/File:Rue_Laffitte_from_Credit_Lyonnais_HQ.jpg). Le [point de vue](https://www.google.com/maps/search/?api=1&query=48.871058,2.336817) est celui de la terrasse du Crédit lyonnais. L’appartement au premier plan est une fiction. La distance calculée au centre du dôme est de 1 795 mètres.
 
 Le fichier **Montmartre.blend**, enregistré dans Blender 4.5.9 LTS, contient deux scènes. **01 · La fenêtre** réunit le calcaire, les lumières, les bords de la fenêtre et la ville. F12 lance le rendu fixe de nuit. **02 · Rue Laffitte** donne accès aux volumes de la rue et de la butte. Le mode Solide et la touche 0 du pavé numérique permettent de sortir de la caméra et d’examiner les maillages. Le texte « À lire · Odilon » intégré au fichier donne plus de détails.
 
 La photographie de Tangopaso est projetée sur les surfaces de la ville à partir de la position de référence. Elle impose une perspective téléobjectif. La caméra de premier plan reste à 40 mm et f/5,6. La mise au point se fait à 3,34 m sur l’appui en calcaire. Le garde-corps est supprimé et la focale de la vue lointaine est réduite de 10 %. Odilon peut se tenir sur le bord extérieur ou avancer sur la pierre. La clé interne « fer » correspond désormais au bord extérieur et permet de conserver les anciennes sauvegardes. La projection est faite pour ce plan fixe. Déplacer librement la caméra révèle des étirements et des faces cachées simplifiées. Le mode Solide permet d’étudier ces volumes indépendamment de la photographie.
 
-Le navigateur mélange cinq rendus Cycles du même point de vue. Les gouttes, la pluie, les ombres, les objets, le plumage et le mouvement de la corneille sont pilotés séparément. La lumière de seize appartements varie à l’intérieur des vitres repérées sur la photo. Une silhouette peut passer ou un rideau se fermer. Les vues de nuit et d’heure bleue combinent les prises réelles de Luc Viatour et Pierre Blaché. Le projet web contient déjà les rendus nécessaires.
+Le premier montage du balcon mélangeait cinq rendus Cycles du même point de vue. Les gouttes, la pluie, les ombres, les objets, le plumage et le mouvement de la corneille sont pilotés séparément. Les animations de seize appartements dans les vitres du cliché restent disponibles pour le contrôle des anciennes prises. Les vues de nuit et d’heure bleue combinent les prises réelles de Luc Viatour et Pierre Blaché. Le projet web contient déjà les rendus nécessaires.
 
 La nuit, le campanile, le grand dôme et une partie du porche viennent de [Paris by night – Basilique du Sacré-Cœur de Montmartre](https://commons.wikimedia.org/wiki/File:Paris_by_night_-_Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre.jpg) de Luc Viatour, pris le 17 octobre 2009 à 21 h 38 dans l’axe de la rue Laffitte. Le tirage Wikimedia Commons de 1 920 × 2 606 pixels est fourni sous le nom `laffitte-nuit.jpg`, sous [licence CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Les immeubles proches masquent la partie droite de la basilique sur cette photo.
 
@@ -98,7 +114,7 @@ Les toits, le ciel et le petit dôme à droite viennent de [Basilica of the Sacr
 
 Les vues sont prises dans des conditions et depuis des hauteurs différentes. Blender recadre chaque image à échelle uniforme, aligne le clocher et le dôme sur le cliché de jour et corrige la couleur et l’exposition. Les adaptations photographiques de la vue nocturne et de l’heure bleue sont diffusées sous [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Les droits sur les autres éléments du projet restent ceux de leurs auteurs.
 
-## Refaire les prises fixes
+## Refaire les prises fixes d’origine
 
 Depuis la racine des sources, avec Node 22.8 ou plus récent et Blender 4.5 disponible dans le chemin de recherche, lancer les commandes ci-dessous. Le dossier de sortie doit rester le même pendant ces opérations. Un processeur graphique OptiX est utilisé s’il est disponible.
 
@@ -128,32 +144,40 @@ Le premier clic ou toucher active le son. Odilon ne suit pas le curseur. Le bout
 
 L’accessibilité comprend les mouvements réduits, le contraste renforcé et des descriptions pour lecteur d’écran. L’Atelier s’ouvre dans un onglet séparé.
 
-La lumière suit l’heure locale. Le vent et la pluie sont simulés sur l’appareil, sans géolocalisation. Les visites, les trouvailles et les réglages sont conservés dans le stockage local du navigateur. Les anciens souvenirs compatibles sont repris lorsqu’ils sont disponibles sur la même origine. Le carnet peut être effacé depuis **Vie à la fenêtre**.
+La lumière et le rythme d’Odilon suivent **Europe/Paris**, où que se trouve le navigateur. Les [estimations Open-Meteo](https://open-meteo.com/en/docs) sont demandées pour le toit du 19 boulevard des Italiens. Aucune géolocalisation du visiteur. Les nuages, les rafales, la chute des gouttes et le séchage sont simulés sur l’appareil. Un bulletin qui vieillit laisse progressivement place à une météo locale. Le dernier bulletin et l’humidité sont conservés à part.
+
+Les visites, les trouvailles et les réglages sont conservés dans le stockage local du navigateur. Les anciens souvenirs compatibles sont repris lorsqu’ils sont disponibles sur la même origine. Le carnet peut être effacé depuis **Vie à la fenêtre**.
 
 ## Tests et fichier hors ligne
 
-Avec Node.js 22.8 ou plus récent, sans paquet à installer, lancer les commandes suivantes à la racine du dépôt.
+Avec Node.js 22.8 ou plus récent, lancer les commandes suivantes à la racine du dépôt.
 
 ```sh
+npm ci
 npm test
 npm run offline
 ```
 
-Les tests couvrent les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La seconde commande rassemble le jeu dans `dist/Odilon.html`. Ce fichier s’ouvre directement dans un navigateur récent. Seuls les liens vers l’Atelier, les photographies et leur licence nécessitent une connexion.
+Les tests couvrent les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La dernière commande rassemble le jeu dans `dist/Odilon.html`. Ce fichier s’ouvre directement dans un navigateur récent. Tous les mois de l’année sont inclus. Le direct et les liens externes nécessitent une connexion. Sur un site HTTPS, un navigateur compatible peut aussi rouvrir le balcon hors ligne après une première visite complète.
 
 ### Vérification dans les navigateurs
 
-Playwright est facultatif. Pour vérifier le site et le fichier autonome avec Chromium, Firefox et WebKit, exécuter les commandes suivantes.
+Pour vérifier le site et le fichier autonome avec Chromium, Firefox et WebKit, exécuter les commandes suivantes.
 
 ```sh
-npm ci
 npx playwright install chromium firefox webkit
 npm run test:browser
+npm run test:lumiere -- --vues
+npm run test:cache
+npm run test:nuages
+npm run epreuve:lumiere
 ```
 
 Sur un poste Linux sans les bibliothèques nécessaires aux navigateurs, utiliser `npx playwright install --with-deps chromium firefox webkit` pour l’installation.
 
-Le test sert les fichiers locaux à l’adresse simulée du projet et intercepte le lien vers l’Atelier. Il vérifie le son, les gestes tactiles, le clavier, les mouvements réduits, le passage en paysage et la conservation des réglages.
+Le contrôle des commandes sert les fichiers locaux à l’adresse simulée du projet et intercepte le lien vers l’Atelier. Il vérifie le son, les gestes tactiles, le clavier, les mouvements réduits, le passage en paysage et la conservation des réglages.
+
+Les essais de météo utilisent des bulletins inventés. Le contrôle du cache arrête la desserte HTTP, rouvre le balcon en septembre et en novembre puis rétablit le réseau. Les vues et planches se trouvent dans `dist/lumiere/`.
 
 Sous Windows, si le navigateur WebKit de Playwright ne fournit pas `AudioContext`, le test vérifie que le balcon reste utilisable en silence. Chromium et Firefox vérifient le décodage des sons.
 
@@ -167,5 +191,7 @@ Avec `npm run test:browser -- --observe`, Chromium observe aussi le balcon penda
 
 Le balcon est issu de [Laboratoire Humain](https://github.com/berenif/LaboratoireHumain). La corneille est animée en trois dimensions en temps réel, avec un rendu WebGL 2 ou Canvas 2D. Photographie de Paris par Tangopaso, domaine public. Relief et bâti © IGN, BD TOPO®, RGE ALTI® et MNS LiDAR HD, décembre 2026, Licence Ouverte 2.0. Les éléments de chambre ont été adaptés avec OpenAI ImageGen. Les textures de la corneille et les objets proviennent du projet initial. Les cris, les bruits d’ailes et les ambiances de rue et de pluie ont été produits avec OpenAI Sound.
 
+- [Open-Meteo](https://open-meteo.com/) pour les estimations adaptées au jeu, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Le service gratuit est prévu pour un [usage non commercial](https://open-meteo.com/en/terms).
+- Ville de Paris, chaussées, signalisation et [éclairage public](https://opendata.paris.fr/explore/dataset/eclairage-public/), [ODbL](https://opendatacommons.org/licenses/odbl/).
 - Three.js r180, [licence MIT](docs/vendor/three-LICENSE.txt).
 - Inter, [SIL Open Font License 1.1](docs/vendor/inter-LICENSE.txt).

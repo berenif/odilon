@@ -68,7 +68,7 @@ export function pigeonPose(visit,t,f,weather){
   const {spot,sign,seed,touch,lift}=visit;
   const at=t-touch,out=t-lift,goal=f.at(spot);
   const a=clamp(-at/approach),b=clamp(out/departure);
-  const breeze=gustAt(t,weather.wind)*sign;
+  const breeze=gustAt(t,weather.wind,weather.turbulence)*sign;
   const yaw=.32+.89*f.portrait;
   const inFlight=1-smooth(-.38,.06,at),away=smooth(-.06,.22,out);
   const flight=inFlight+away;

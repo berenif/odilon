@@ -4,6 +4,7 @@ import {readdir} from 'node:fs/promises';
 import {sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium,firefox,webkit} from 'playwright';
+import {weatherURL} from '../docs/odilon-meteo.js';
 import {whereabouts,worldKey} from '../docs/odilon-world.js';
 
 const docs=new URL('../docs/',import.meta.url);
@@ -11,7 +12,7 @@ const files=new Set((await readdir(docs,{recursive:true})).map(name=>name.replac
 const offline=new URL('../dist/Odilon.html',import.meta.url).href;
 const base='https://berenif.github.io/odilon/';
 const atelier='https://berenif.github.io/LaboratoireHumain/';
-const noon=+new Date(2026,4,22,12,5);
+const noon=Date.UTC(2026,4,22,10,5);
 const state=page=>page.evaluate(()=>window.__lhPresence.state);
 async function open(page,url){
   await page.goto(url);
@@ -33,6 +34,7 @@ async function session(browser,disk=false,reduced=false){
   context.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url().slice(0,140)])});
   await context.route(/^https?:/,route=>{
     const request=route.request(),url=request.url();
+    if(url===weatherURL)return route.abort();
     if(!disk&&url.startsWith(base)){
       const name=url.slice(base.length)||'index.html';
       if(files.has(name)&&name!=='vendor'){
@@ -59,7 +61,9 @@ async function controls(browser,disk){
     if(disk)await context.setOffline(true);
     assert(first.head&&first.feet&&first.reduced);
     assert.equal(await page.title(),'Le balcon d’Odilon');
-    await page.waitForFunction(()=>window.__lhPresence.state.t>1.3);
+    // Le regard spontané à l’ouverture peut modifier le carnet jusqu’à
+    // 0,21 + 1,73 s. Mesurer ensuite le seul effet du geste sur la fenêtre.
+    await page.waitForFunction(()=>window.__lhPresence.state.t>2);
     const entry=await state(page);
     // Le port Windows de WebKit fourni avec Playwright peut être livré
     // sans Web Audio. Vérifier alors le repli silencieux après le geste.
@@ -95,7 +99,11 @@ async function controls(browser,disk){
     await page.keyboard.press('p');
     assert(!(await state(page)).paused);
     if(!disk){
+      for(const map of ['nuages','ciel','versants','relief'])assert(requested.has('lumiere/'+map+'.webp'));
+      assert(Array.from(requested).filter(p=>p.startsWith('lumiere/soleil-')).length<=4);
       for(const path of files){
+        if(path==='balcon-sw.js')continue; // vérifié sur un serveur local avec les Service Workers activés
+        if(path.startsWith('lumiere/')&&path.endsWith('.webp'))continue;
         if(silent&&path.endsWith('.mp3'))continue;
         if(/\.(?:js|css|mp3|webp)$/.test(path))assert(requested.has(path),path);
       }
@@ -148,7 +156,7 @@ async function observe(browser){
     const away=next(noon+3*3600000,'absent');
     await returnAt(away,'absent',2);
     await returnAt(next(away+5*60000,'balcon'),'balcon',3);
-    const night=next(+new Date(2026,4,22,23,48),'repos',86400000);
+    const night=next(Date.UTC(2026,4,22,21,48),'repos',86400000);
     const roost=await returnAt(night,'repos',4);
     const later=await returnAt(night+24*60000,'repos',5);
     assert.deepEqual(later.bird,roost.bird);

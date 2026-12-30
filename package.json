@@ -7,6 +7,17 @@
     "node": ">=22.8"
   },
   "scripts": {
+    "lumiere": "node scripts/lumiere.mjs",
+    "epreuve:lumiere": "node scripts/epreuve-lumiere.mjs",
+    "test:cache": "node tests/cache.mjs",
+    "test:nuages": "node tests/photometrie.mjs",
+    "test:lumiere": "node scripts/offline.mjs && node scripts/lumiere.mjs && node tests/lumiere.mjs",
+    "architecture": "node scripts/architecture.mjs",
+    "matieres": "node scripts/matieres.mjs",
+    "test:architecture": "node scripts/architecture.mjs && node tests/architecture.mjs",
+    "cadrage": "node scripts/cadrage.mjs",
+    "maquette": "node scripts/maquette.mjs",
+    "test:cadrage": "node scripts/cadrage.mjs && node tests/cadrage.mjs",
     "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
     "test:browser": "node scripts/offline.mjs && node tests/browser.mjs",
     "offline": "node scripts/offline.mjs"
