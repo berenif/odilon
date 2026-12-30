@@ -18,6 +18,10 @@ Pour rejouer **Après l’averse**, lancer **npm run lumiere** et ouvrir **dist/
 
 Pour observer [la circulation et les éclairages du soir](blender/rue/README.md), choisir **Rue** dans **Lumiere.html**. La séquence suit les feux, les cyclistes et les piétons pendant 72 secondes sous la pluie. Dans **Odilon.html**, le trafic et les horaires des fenêtres sont simulés à l’heure de Paris. Les phares se reflètent sur la chaussée à mesure qu’elle se mouille.
 
+**G → Réglages → Qualité visuelle** permet de choisir **Auto** ou **Ultra**. Auto allège d’abord les ombres et les reflets lointains quand le dessin ralentit. Ultra conserve les détails au plus haut niveau pris en charge, y compris pendant l’envol. Ce choix reste sur l’appareil. Les mouvements réduits se règlent séparément.
+
+Le [carnet d’essais](https://berenif.github.io/odilon/controle/) propose une épreuve de deux minutes sur l’appareil utilisé, un contrôle du retour de WebGL et des références pour comparer la lumière à Paris. Le [protocole](references/controle.md) décrit les mesures, la lecture des résultats et les essais hors ligne.
+
 ## Les voisins d’Odilon
 
 Les pigeons bisets passent en petits groupes au-dessus de la rue. Un faucon crécerelle peut s’immobiliser face au vent, ouvrir la queue et repartir en oblique. De fin avril à fin août, les martinets noirs décrivent de grandes courbes entre deux séries de battements. D’avril à octobre, une pipistrelle commune peut surgir à la tombée du jour.
@@ -98,6 +102,8 @@ Le [modèle de la rue Laffitte](blender/architecture/README.md) s’étend depui
 
 Dans **Lumiere.blend**, les images 1 à 2 200 suivent l’après-midi et le soir. Les cinq suivantes comparent les solstices et trois portées de visibilité. Le [mode d’emploi](blender/lumiere/README.md) décrit le rapport entre le rendu de travail sous Cycles et la fenêtre du jeu.
 
+Dans [**Rue.blend**](blender/rue/README.md), la même prise accompagne 69 mobiles et 15 véhicules en stationnement pendant 1 800 images. Les trajectoires, les cycles des feux, les fenêtres et les sources sont modifiables dans Blender.
+
 ## Les prises d’origine dans Blender
 
 Les cinq prises ci-dessous servent encore aux montants, au rideau et au calcaire du premier plan. La ville visible entre les montants vient du modèle de la rue Laffitte.
@@ -173,6 +179,15 @@ npm run test:lumiere -- --vues
 npm run test:rue
 npm run test:cache
 npm run test:nuages
+npm run test:qualite -- --vues
+npm run test:gestes
+npm run test:gestes -- --canvas
+npm run test:heures
+npm run test:continuite
+npm run test:traversees
+npm run test:controle
+npm run test:charge -- --bascule
+npm run test:charge
 npm run epreuve:lumiere
 ```
 
@@ -192,9 +207,12 @@ Avec `npm run test:browser -- --observe`, Chromium observe aussi le balcon penda
 
 ## Crédits
 
+[Sources, adaptations et licences des éléments du balcon](references/credits.md)
+
 Le balcon est issu de [Laboratoire Humain](https://github.com/berenif/LaboratoireHumain). La corneille est animée en trois dimensions en temps réel, avec un rendu WebGL 2 ou Canvas 2D. Photographie de Paris par Tangopaso, domaine public. Relief et bâti © IGN, BD TOPO®, RGE ALTI® et MNS LiDAR HD, décembre 2026, Licence Ouverte 2.0. Les éléments de chambre ont été adaptés avec OpenAI ImageGen. Les textures de la corneille et les objets proviennent du projet initial. Les cris, les bruits d’ailes et les ambiances de rue et de pluie ont été produits avec OpenAI Sound.
 
 - [Open-Meteo](https://open-meteo.com/) pour les estimations adaptées au jeu, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Le service gratuit est prévu pour un [usage non commercial](https://open-meteo.com/en/terms).
+- Pour la comparaison facultative dans le carnet, [prévisions archivées](https://open-meteo.com/en/docs/historical-forecast-api) et [rayonnement satellitaire DWD, EUMETSAT MTG](https://open-meteo.com/en/docs/satellite-radiation-api) via Open-Meteo. Les calculs de biais et d’écart sont propres à cette étude.
 - Ville de Paris, chaussées, signalisation et [éclairage public](https://opendata.paris.fr/explore/dataset/eclairage-public/), [ODbL](https://opendatacommons.org/licenses/odbl/).
 - Three.js r180, [licence MIT](docs/vendor/three-LICENSE.txt).
 - Inter, [SIL Open Font License 1.1](docs/vendor/inter-LICENSE.txt).

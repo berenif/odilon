@@ -86,11 +86,24 @@
         <p id="actualisation"></p>
       </section>
       <label>Recevoir la météo de Paris <input id="direct" type="checkbox" checked></label>
-      <p>Le soleil et la vie d’Odilon suivent l’heure de Paris. Seule l’adresse fixe du toit sert à la météo. Aucune géolocalisation.</p>
+      <p>Le soleil suit l’heure de Paris. La couverture nuageuse, la visibilité et la lumière directe et diffuse règlent les ombres et la brume. La pluie mouille la rue, les toits et l’appui, qui sèchent chacun à leur rythme.</p>
+      <p>Seules les coordonnées fixes du toit servent à la météo. Aucune géolocalisation.</p>
       <p>Estimations <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
         adaptées à la scène (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).
         Les nuages, les rafales, la circulation et les horaires d’éclairage sont simulés. Sans bulletin récent, la simulation locale prend le relais.</p>
     </details>
+    <details id="qualite">
+      <summary>Qualité visuelle <span id="niveau"></span></summary>
+      <label>Niveau de détail
+        <select id="quality" aria-describedby="modes">
+          <option value="auto">Auto</option>
+          <option value="ultra">Ultra</option>
+        </select>
+      </label>
+      <p id="modes"><strong>Auto</strong> adoucit d’abord les ombres et les reflets lointains pour garder le vol fluide. Les détails reviennent progressivement.</p>
+      <p><strong>Ultra</strong> garde les contours des toits, le plumage et les reflets les plus fins. Ce mode utilise plus de mémoire et peut ralentir le vol.</p>
+    </details>
+    <p id="secours" role="status"></p>
     <details id="access">
       <summary>Accessibilité</summary>
       <label>Mouvements

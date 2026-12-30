@@ -1,3 +1,4 @@
+import {closeImages,parallel,transfer} from './odilon-fil.js';
 import {cadrage} from './odilon-optique.js';
 import {hash} from './odilon-vent.js';
 import {sensor,streetBox} from './odilon-voie.js';
@@ -38,11 +39,11 @@ function renderer(){
     paving.develop(map,p);
     dirty=true;
   }
-  function render(weather,t){
+  function render(weather,t,detail){
     if(!map)return;
-    if(!dirty&&frame&&t===frame.time)return last;
+    if(!dirty&&frame&&t===frame.time&&last.status.detail===detail)return last;
     frame=simulate(t,weather);
-    paving.begin(weather,p,frame.time,dirty);
+    paving.begin(weather,p,detail,dirty);
     let cars=0,walking=0,riding=0;
     function draw(a){
       const walk=a.type==='walk',bike=a.type==='bike'||a.type==='scooter';
@@ -68,7 +69,7 @@ function renderer(){
     paving.finish(frame.signals);
     buffer.print();
     paving.lights(buffer);
-    const status={cars,walking,riding,signals:frame.signals,time:frame.time};
+    const status={cars,walking,riding,signals:frame.signals,time:frame.time,detail};
     return last={road:paving.road,water:weather.road>.005?paving.water:null,
       paper:buffer.paper,halos:paving.halos,status};
   }
@@ -77,86 +78,14 @@ function renderer(){
 
 // Le balcon peut confier le travail de profondeur à un autre fil. Un seul
 // instant en cours, sans file d'images à rattraper après une pause.
-const layers=['road','water','paper','halos'];
-function closeImages(frame){
-  if(frame)for(const name of layers)frame[name]?.close?.();
-}
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
   const job=renderer();
   self.onmessage=({data})=>{
     if(data.pixels)return job.develop(data.pixels,data.p);
-    const frame=job.render(data.weather,data.time);
-    const result={status:frame.status},images=[];
-    for(const name of layers)if(frame[name]){
-      result[name]=frame[name].transferToImageBitmap();
-      images.push(result[name]);
-    }
-    self.postMessage(result,images);
+    const {status,...images}=job.render(data.weather,data.time,data.detail);
+    transfer(status,images);
   };
   self.postMessage(null);
-}
-
-// Les workers n'héritent pas de la table d'imports du document. Dans la
-// page autonome, résoudre uniquement les dépendances embarquées de la rue.
-function moduleURL(url,urls){
-  const prefix='data:text/javascript;base64,';
-  if(!url.startsWith(prefix))return url;
-  if(urls.has(url))return urls.get(url);
-  const bytes=Uint8Array.from(atob(url.slice(prefix.length)),c=>c.charCodeAt(0));
-  const source=new TextDecoder().decode(bytes).replace(/\bfrom\s*['"](odilon\/odilon-[a-z]+\.js)['"]/g,
-    (_,name)=>'from "'+moduleURL(import.meta.resolve(name),urls)+'"');
-  const resolved=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-  urls.set(url,resolved);
-  return resolved;
-}
-
-function parallel(){
-  if(!globalThis.OffscreenCanvas?.prototype.transferToImageBitmap)return;
-  const urls=new Map();
-  let worker,busy=false,ready=false,latest;
-  function release(){
-    for(const url of urls.values())URL.revokeObjectURL(url);
-    urls.clear();
-  }
-  function discard(){
-    closeImages(latest);
-    latest=null;
-  }
-  function stop(){
-    worker?.terminate();
-    worker=null;
-    release();
-    discard();
-  }
-  try{
-    worker=new Worker(moduleURL(import.meta.url,urls),{type:'module',name:'Passants'});
-    worker.onmessage=({data})=>{
-      if(!data){
-        release();
-        ready=true;
-        return;
-      }
-      discard();
-      busy=false;
-      latest=data;
-    };
-    worker.onerror=e=>{e.preventDefault();stop()};
-    worker.onmessageerror=stop;
-  }catch{stop();return}
-  function develop(pixels,p){
-    worker?.postMessage({pixels,p});
-  }
-  function take(weather,time){
-    if(!worker||!ready)return;
-    const frame=latest;
-    latest=null;
-    if(!busy){
-      busy=true;
-      worker.postMessage({weather,time});
-    }
-    return frame;
-  }
-  return {develop,take,stop,get running(){return !!worker}};
 }
 
 export function streetView(animate=false){
@@ -165,13 +94,13 @@ export function streetView(animate=false){
     pixels=map;
     light=p;
     dirty=true;
-    helper?.develop(map,p);
+    helper?.send({pixels:map,p});
   }
   function drop(){
     closeImages(shown);
     shown=null;
   }
-  function draw(c,f,weather,t,reduced=false,managed=false){
+  function draw(c,f,weather,t,reduced=false,managed=false,detail=1){
     if(!pixels)return;
     // L'heure à l'ouverture décale les passages. Seul le temps d'observation
     // les fait ensuite avancer. Le replay a une origine fixe et peut reculer.
@@ -180,28 +109,40 @@ export function streetView(animate=false){
     else if(frozen!=null){epoch=frozen-t;frozen=null}
     const time=managed?t:frozen??t+epoch;
     if(animate&&helper===undefined&&!managed&&!reduced&&shown){
-      helper=parallel()??null;
-      helper?.develop(pixels,light);
+      helper=parallel(import.meta.url,'Passants')??null;
+      helper?.send({pixels,p:light});
     }
     const live=helper?.running&&!managed&&!reduced;
-    if(live&&previous!==time){
-      const next=helper.take(weather,time);
+    const lapse=time-previous;
+    let advanced=false;
+    // Une image lente du navigateur n'est pas en soi une panne du worker.
+    // Accepter la réponse à la demande précédente pendant le temps de
+    // cette image. Après une vraie interruption, reprendre en synchrone.
+    if(live&&lapse>0&&lapse<=.55){
+      const next=helper.take({weather,time,detail});
       // Un dessin de secours a pu dépasser une réponse tardive. Ne pas
       // remonter la file d'une image à l'arrivée de cette réponse.
-      if(next&&next.status.time<=time&&(!shown||next.status.time>=shown.status.time)){
+      if(next&&next.status.time<=time&&(!shown||next.status.time>=shown.status.time)&&
+        (detail<1||next.status.detail===1)){
+        advanced=next.status.time>shown?.status.time;
         drop();
         shown=next;
       }else closeImages(next);
     }
-    if(!live||!shown||Math.abs(shown.status.time-time)>.16){
+    const refine=detail===1&&shown&&shown.status.detail!==1;
+    const late=shown&&lapse!==0&&(time<shown.status.time||
+      time-shown.status.time>Math.min(.55,.16+(advanced?lapse:0)));
+    if(!live||!shown||refine||late){
       local??=renderer();
       if(dirty){local.develop(pixels,light);dirty=false}
+      const at=refine&&previous===time?shown.status.time:time;
       drop();
-      shown=local.render(weather,time);
+      shown=local.render(weather,at,detail);
+      shown.local=true;
     }
     previous=time;
     compose(c,f,shown);
-    return {...shown.status,mode:live?'worker':'canvas'};
+    return {...shown.status,mode:shown.local?'canvas':'worker'};
   }
   function stop(){
     helper?.stop();

@@ -93,7 +93,12 @@ summary { line-height: 48px; list-style: none }
 summary::-webkit-details-marker { display: none }
 summary::after { float: right; content: '+'; color: var(--accent); padding-right: 5px; font-size: 1.25rem }
 [open] > summary::after { content: '−' }
-#heure { color: var(--accent); margin-left: .4em; font-size: .88rem; font-variant-numeric: tabular-nums }
+#heure, #niveau { color: var(--accent); margin-left: .4em; font-size: .88rem; font-variant-numeric: tabular-nums }
+#secours:empty { display: none }
+#secours { color: var(--accent); font-size: .83rem }
+#qualite p { font-size: .83rem }
+#qualite strong { color: var(--accent); font-weight: 580 }
+#qualite label { margin-bottom: 6px }
 #meteo section { padding: 14px; border-radius: 7px; background: #10191d85; margin: 0 0 4px }
 #ciel { margin: 0 0 5px; font-size: .99rem; font-weight: 560 }
 #meteo section p { font-variant-numeric: tabular-nums; margin: 1px 0 }

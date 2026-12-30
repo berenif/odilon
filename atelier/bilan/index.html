@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+  <title>Odilon · Rue Laffitte</title>
+  <link rel="icon" href="MARK_SVG">
+  <style>
+    @font-face{font-family:Inter;src:url('INTER_FONT') format('woff2');font-weight:100 900;font-display:swap}
+    :root{background:#12191f;color:#e8e6db;color-scheme:dark;font:16px/1.6 Inter,system-ui,sans-serif;--muted:#a9b5b7;--green:#bfdece;--line:#34444c;--gold:#e4c69a}
+    *{box-sizing:border-box}
+    body{margin:0 auto;padding:0 clamp(16px,4vw,60px);max-width:1512px}
+    a{color:var(--green);text-underline-offset:.2em}
+    a:hover,summary:hover{color:white}
+    header,header a,hgroup,.options,.captions,nav,.range,.links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    header,hgroup,.captions,.options{justify-content:space-between}
+    header{padding:24px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+    header a{text-decoration:none}
+    header>a{color:inherit;font-weight:600;gap:10px}
+    hgroup{margin:clamp(24px,4vw,54px) 0 28px;align-items:flex-end}
+    h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.04;margin:0;text-wrap:balance}
+    h1{font-size:clamp(3rem,6.1vw,6.8rem);letter-spacing:-.043em}
+    h2{font-size:clamp(2rem,4vw,3.8rem);letter-spacing:-.032em}
+    h3{font-size:clamp(1.38rem,2.1vw,2.1rem);margin:.6em 0}
+    p{margin:0 0 1.1em;color:#c3cecd}
+    hgroup p{max-width:31rem;margin:0}
+    .kicker{color:var(--gold);font-size:.73rem;letter-spacing:.13em;text-transform:uppercase;font-weight:540;margin-bottom:12px}
+    .options{margin:0 0 16px}
+    .choices{display:flex;gap:5px;flex-wrap:wrap}
+    button{min-height:44px;background:transparent;color:var(--green);border:1px solid var(--line);border-radius:8px;padding:8px 15px;font:550 .866rem/1.5 Inter,system-ui,sans-serif;cursor:pointer}
+    button:hover{background:#26363b}
+    button[aria-pressed=true]{color:#10221e;background:var(--green);border-color:transparent}
+    :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    figure{margin:0;min-width:0}
+    .pair{display:grid;grid-template-columns:1600fr 416fr;gap:clamp(6px,1vw,14px)}
+    .pair img{width:100%;height:auto;display:block;border-radius:4px;background:#1f272c;object-fit:contain}
+    .pair img:first-child{aspect-ratio:16/9}
+    .pair img:last-child{aspect-ratio:390/844}
+    figcaption,.muted,.captions{color:var(--muted);font-size:.855rem}
+    .captions,figcaption{margin-top:11px}
+    output,.data,table,time,.chips{font-variant-numeric:tabular-nums}
+    #when,#time{color:var(--gold);white-space:nowrap;font-size:.96rem}
+    section,footer{margin-top:clamp(42px,5.3vw,78px);padding-top:clamp(34px,4.6vw,65px);border-top:1px solid var(--line)}
+    section>p{max-width:58rem}
+    .intro{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:24px 0 14px}
+    .range{padding:13px 0 4px}
+    .range label{font-size:.9rem}
+    input[type=range]{accent-color:var(--green);cursor:pointer;flex:1;min-width:110px;margin:0;height:35px}
+    .cut{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,44px)}
+    .strip{display:flex;gap:3px;align-items:flex-start}
+    .strip img{width:0;height:auto;min-width:0;flex:1 1 0;object-fit:contain;background:#3b4a57}
+    .strip:first-child img{background:#161c20}
+    .detail{padding-top:21px}
+    .detail img{border-radius:3px}
+    .scroll{overflow-x:auto;margin:22px 0 12px}
+    table{width:100%;border-collapse:collapse;font-size:.885rem;text-align:right;white-space:nowrap}
+    th,td{padding:13px 15px;border-bottom:1px solid var(--line);font-weight:440}
+    th{font-weight:560}
+    thead th{color:#b4c6c7;font-size:.79rem}
+    th:first-child{text-align:left;padding-left:0}
+    td:last-child,th:last-child{padding-right:0}
+    td.highlight{color:var(--green);font-weight:620}
+    .guide{margin:26px 0 18px;font-size:.94rem}
+    .guide strong{color:var(--green);font-weight:580}
+    details{padding:14px 0;border-bottom:1px solid var(--line)}
+    summary{color:var(--green);cursor:pointer;font-size:.94rem}
+    details p{margin:14px 0 6px;font-size:.88rem;max-width:65rem}
+    footer{padding-bottom:54px}
+    .links{margin-top:24px;font-size:.88rem}
+    .foot{font-size:.825rem;color:var(--muted);margin:18px 0 0}
+    [hidden]{display:none!important}
+    @media(max-width:850px){
+      .intro,.cut{grid-template-columns:1fr;gap:8px}
+      header{padding:18px 0}
+      hgroup p{max-width:42rem}
+      .captions{gap:4px}
+      .pair{grid-template-columns:1fr}
+      .pair img:last-child{width:min(55%,310px);margin:8px auto 0}
+      nav{gap:12px;font-size:.8rem}
+      button{font-size:.84rem;padding:8px 10px}
+      .range{gap:9px}
+      hgroup{margin-bottom:20px}
+      .options{margin-bottom:10px}
+      .cut{margin-top:15px}
+    }
+    @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="https://berenif.github.io/odilon/"><img src="MARK_SVG" alt="" width="34" height="34"><span lang="fr">Le balcon d’Odilon</span></a>
+    <nav aria-label="Review"><a href="#hours">Hourly views</a><a href="#flight">Movement</a><a href="#speed">Performance</a><a href="#sources">Evidence</a></nav>
+  </header>
+  <main>
+    <hgroup>
+      <div><p class="kicker">Paris · Street activity and light</p><h1>Rue Laffitte</h1></div>
+      <p>One fixed camera looks toward Montmartre. Follow the traffic below Notre-Dame-de-Lorette, then watch the dome and the windows on the hill after sunset.</p>
+    </hgroup>
+    <div class="options">
+      <div class="choices" id="weather" role="group" aria-label="Lighting">
+        <button data-key="jour">Daylight</button><button data-key="couvert">Overcast</button>
+        <button data-key="pluie">Rainy dusk</button><button data-key="nuit">Night</button>
+      </div>
+      <output id="when"></output>
+    </div>
+    <figure>
+      <div class="pair" id="hero"></div>
+      <figcaption class="captions"><span>Desktop 1,600 × 900 and portrait 390 × 844 · Simulated weather</span><span id="counts"></span></figcaption>
+    </figure>
+    <section id="hours">
+      <div class="kicker">01 · Light</div>
+      <h2>Two days in Paris</h2>
+      <div class="intro">
+        <p>Choose the solstice and move through all 24 Paris hours. The air stays at 14 °C and 59% humidity with 22% cloud, 28.5 km visibility and 3.1 m/s wind.</p>
+        <p>Odilon holds his pose. Every view samples second 51 of the street simulation. Sun direction, irradiance, traffic density and window schedules follow the calendar.</p>
+      </div>
+      <div class="options">
+        <div class="choices" id="month" role="group" aria-label="Season">
+          <button data-key="06">21 June 2026</button><button data-key="12">21 December 2026</button>
+        </div>
+        <output id="time" for="slider"></output>
+      </div>
+      <figure>
+        <div class="pair" id="hourly"></div>
+        <div class="range"><label for="slider">00 h</label><input id="slider" type="range" min="0" max="23" value="8" aria-label="Hour in Paris"><span>23 h</span></div>
+        <figcaption id="sun" class="data"></figcaption>
+      </figure>
+      <div class="cut">
+        <figure>
+          <h3>Chimney faces</h3>
+          <div class="strip" id="flues"></div>
+          <figcaption>70 minutes after sunrise, solar noon and 70 minutes before sunset. The masonry and the roof outline stay in place.</figcaption>
+          <p class="detail muted" id="paving"></p>
+        </figure>
+        <figure>
+          <h3>The dome at dusk</h3>
+          <div class="strip" id="dome"></div>
+          <figcaption>30 minutes before sunset, sunset, then 15, 30 and 60 minutes later. These crops show the city layer before the animated sky is added.</figcaption>
+          <p class="detail muted" id="lamp"></p>
+        </figure>
+      </div>
+      <p class="muted" id="damp"></p>
+    </section>
+    <section id="flight">
+      <div class="kicker">02 · Movement</div>
+      <h2>The same street, five poses</h2>
+      <div class="intro">
+        <p>Compare the edge of the sill and the same line of cars as Odilon changes support. The vertical view crops the sides and keeps the dome in frame.</p>
+        <p>These are posed views of the animation model. Frame times below come from separate real-time runs.</p>
+      </div>
+      <div class="options">
+        <div class="choices" id="poses" role="group" aria-label="Bird pose">
+          <button data-key="perche">Perched</button><button data-key="marche">Walking</button><button data-key="saut">Hopping</button><button data-key="vol">In flight</button><button data-key="absent">Away</button>
+        </div>
+      </div>
+      <div class="pair" id="action"></div>
+    </section>
+    <section id="speed">
+      <div class="kicker">03 · Quality</div>
+      <h2>Rainy rush hour</h2>
+      <div class="intro guide">
+        <p><strong>Auto</strong> is the default for new and older saves. It softens distant reflections and shadows first. If pressure continues, it can simplify the feathers and use Canvas 2D for the bird. Detail returns as rendering recovers.</p>
+        <p><strong>Ultra</strong> maintains fine roof edges, reflections, shadows and the detailed bird while WebGL is available. The added graphics work can cost frames. The choice is saved locally, independently of reduced motion.</p>
+      </div>
+      <p id="device"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Performance measurements">
+        <table>
+          <thead><tr><th>View and mode</th><th>Start</th><th>Peak PSS</th><th>FPS</th><th>Median</th><th>95th</th><th>Flight median</th><th>Longest</th><th>&gt;100 ms</th><th>Missed peaks</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <p class="muted">Each run lasts two minutes from 19:18 in Paris on 19 October 2026, with a fixed rainy forecast and five scheduled departures and returns. The narrow layout is browser emulation. A physical phone and a hardware GPU still need verification.</p>
+      <p class="guide" id="recovery"></p>
+      <details>
+        <summary>How to read the measurements</summary>
+        <p>Start is elapsed time to the first composed view plus two animation frame callbacks on a local server. It includes local navigation and engine setup. Peak PSS sums proportional memory across browser processes on Linux, sampled every 2.5 seconds. It includes the browser itself. All frame figures are in milliseconds. The 95th percentile, longest interval and counts above 100 ms include visible stalls.</p>
+        <p>Missed peaks compare drawn poses with a reference sampled at 100 Hz. A peak requires a visible raised wing for at least 30 ms, excluding glides. It is a proxy for missed poses. The script cannot count frames presented by a physical display. Use the <a href="https://berenif.github.io/odilon/controle/">French test page</a> to repeat both runs and the WebGL recovery exercise on a device.</p>
+      </details>
+      <details>
+        <summary>What stays fixed</summary>
+        <p>The web renderer shares the same camera, geometry, projection, sun and fog between both modes. Ultra allows higher-density drawing buffers. The street uses the same simulated clock and paths. No camera player drives the scene. The full PNG captures retain the native pixel sizes. This album uses smaller WebP copies for browsing.</p>
+      </details>
+    </section>
+    <footer id="sources">
+      <div class="kicker">04 · Evidence and credits</div>
+      <h2>What the view can show</h2>
+      <div class="intro">
+        <p>Survey data supports building footprints, heights and the skyline. The foreground apartment is fictional. Hidden façades, ornament, some side bays, stairs, lamp heights and private lighting schedules involve interpretation. The reference photograph and the LiDAR survey are thirteen years apart.</p>
+        <p>Weather inputs in the illustrated checks are fixed simulations. Live Open-Meteo and historical satellite responses are separate checks. No calibration from webcam brightness was applied.</p>
+      </div>
+      <details>
+        <summary>Compare with Paris by hand</summary>
+        <p>Use the original players for <a href="https://www.skylinewebcams.com/fr/webcam/france/ile-de-france/paris/tour-eiffel.html">Eiffel Tower and Invalides</a> and <a href="https://www.skylinewebcams.com/fr/webcam/france/ile-de-france/paris/le-sacre-coeur-de-montmartre.html">Sacré-Cœur</a> at the same Paris time as the balcony. Check latency, cloud cover, haze, shadow softness and the first visible illumination of the dome. Each camera has its own exposure and line of sight. See <a href="https://www.skylinewebcams.com/en/terms-of-use.html">Skyline’s terms</a>. Automated extraction requires written permission. Check the original provider’s terms for any other feed.</p>
+        <p>The <a href="https://berenif.github.io/odilon/controle/">separate comparison tool</a> requests current rooftop weather and, on demand, matches archived model estimates against DWD satellite data at the same UTC second. The DWD grid covers about 2.5 km per sample and arrives around 20 minutes late. It is used only for historical comparisons. This album contains no empirical readings from those services.</p>
+      </details>
+      <details>
+        <summary>Sources and adaptation</summary>
+        <p>Camera references by Tangopaso, public domain. Building and terrain data © IGN, BD TOPO, RGE ALTI and LiDAR HD, December 2026, under Licence Ouverte 2.0. Roads, signs and lighting © Ville de Paris under ODbL. The earlier night and blue-hour photographic adaptations credit Luc Viatour and Pierre Blaché under CC BY-SA 2.0. The game adds the window frame and the bird in the browser.</p>
+        <p>Live estimates from <a href="https://open-meteo.com/">Open-Meteo</a> and optional <a href="https://open-meteo.com/en/docs/historical-forecast-api">archived forecasts</a> and <a href="https://open-meteo.com/en/docs/satellite-radiation-api">DWD and EUMETSAT satellite estimates</a> via Open-Meteo, CC BY 4.0. Rendering uses Three.js under MIT and Inter under SIL OFL 1.1. Original project assets, room imagery and optional sound are credited in the <a href="https://github.com/berenif/odilon/blob/main/references/credits.md">source notes</a>.</p>
+      </details>
+      <div class="links"><a href="https://berenif.github.io/odilon/">Open Odilon</a><a href="https://berenif.github.io/odilon/controle/">Test a device</a><a href="https://github.com/berenif/odilon/blob/main/references/controle.md">Review protocol</a><a href="https://github.com/berenif/odilon/blob/main/blender/rue/README.md">Editable scene</a></div>
+      <p class="foot">All views and measurements in this album are embedded. Opening an external link requires a connection.</p>
+    </footer>
+  </main>
+  <script type="application/json" id="dataset"><!--RESULTS--></script>
+  <script type="text/plain" id="ofl"><!--OFL--></script>
+  <script>
+    const data=JSON.parse(document.getElementById('dataset').textContent);
+    const el=id=>document.getElementById(id);
+    const qty=(n,d=0)=>n.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+    const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    const rep=(name,t)=>{el(name).textContent=t};
+    function photo(src,alt){
+      const img=new Image();
+      img.src=src;img.alt=alt;
+      return img;
+    }
+    function pair(id,view,name){
+      el(id).replaceChildren(photo(view[1600],name+' · desktop'),photo(view[390],name+' · portrait'));
+    }
+    function tabs(id,initial,draw){
+      const controls=Array.from(el(id).children);
+      function set(key){
+        for(const b of controls)b.setAttribute('aria-pressed',String(b.dataset.key===key));
+        draw(key,controls.find(b=>b.dataset.key===key).textContent);
+      }
+      for(const b of controls)b.onclick=()=>set(b.dataset.key);
+      set(initial);
+    }
+    tabs('weather','pluie',(key,name)=>{
+      const v=data.views[key],s=v.street;
+      pair('hero',v,name);
+      rep('when',fmt.format(new Date(v.at))+' · Paris');
+      rep('counts',s.cars+' vehicles · '+s.riding+' riders · '+s.walking+' pedestrians');
+    });
+    tabs('poses','vol',(key,name)=>pair('action',data.gestures[key],name));
+    let season;
+    function hour(){
+      const key=season+'-'+String(el('slider').value).padStart(2,'0');
+      const v=data.views[key],time=fmt.format(new Date(v.at));
+      pair('hourly',v,time);
+      rep('time',time+' · Paris');
+      rep('sun','Sun elevation '+qty(v.altitude,1)+'° · '+qty(v.rooms)+' active evening circuits · '+v.street.cars+' vehicles on the road');
+    }
+    el('slider').oninput=hour;
+    tabs('month','06',key=>{
+      season=key;
+      hour();
+      const m=Number(key),parts=data.closeups[m],sample=data.days.find(day=>day.month===m);
+      for(const [id,names] of [['flues',['est','midi','ouest']],['dome',['coucher--30','coucher-0','coucher-15','coucher-30','coucher-60']]])
+        el(id).replaceChildren(...names.map(tag=>photo(parts[tag],tag)));
+      rep('paving',qty(sample.same)+' of '+qty(sample.noon.paving.count)+' sampled pavement pixels remained in direct shade at all three times.');
+      const time=sample.dusk.half.slice(-8);
+      rep('lamp','Simulated floodlights reached half power at '+time+' Paris time. The 211 dusk samples kept stone detail, with no clipped highlights or added light outside the skyline.');
+    });
+    rep('damp','As the shower clears at 20:00 in the September replay, the model retains '+qty(data.clearing.metal*100,1)+'% wetness on metal, '+qty(data.clearing.stone*100,1)+'% on stone and '+qty(data.clearing.road*100,1)+'% on the road. These are simulated surface values.');
+    const paths=new Set(data.modes.map(row=>row.initial.renderer));
+    rep('device','Chromium '+data.browser+' · '+data.machine+' · '+(Array.from(paths).every(s=>s.includes('SwiftShader'))?'SwiftShader software graphics':Array.from(paths).join(' · ')));
+    for(const {mode,initial,summary:s,peakPss} of data.modes){
+      const tr=document.createElement('tr');
+      const [w,h,dpr]=initial.screen;
+      const name=(mode==='auto'?'Auto':'Ultra')+' · '+qty(w)+' × '+h+' @'+dpr+'×';
+      const cells=[name,qty(initial.navigation/1000,1)+' s',peakPss?qty(peakPss/1048576)+' MiB':'—',qty(s.fps,1),
+        qty(s.frame.p50,1),qty(s.frame.p95,1),qty(s.flight.p50,1),qty(s.frame.max,1),qty(s.frame.over100),s.missed+' / '+s.highStrokes];
+      for(const [i,t] of cells.entries()){
+        const c=document.createElement(i?'td':'th');c.textContent=t;
+        if(!i)c.scope='row';
+        if(i===3||i===6)c.className='highlight';
+        tr.append(c);
+      }
+      el('results').append(tr);
+    }
+    const match=data.switches.every(s=>s.restored);
+    rep('recovery','At '+data.switches[0].at+' seconds, a mode change, WebGL interruption and recovery preserved the bird pose and street time in both layouts. '+(match?'The restored Ultra screenshots matched their originals byte for byte.':'The restored poses matched. Small rendering differences remained in the screenshots.'));
+  </script>
+</body>
+</html>

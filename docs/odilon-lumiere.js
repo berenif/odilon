@@ -158,9 +158,10 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
   let band;
   let shown,last,waiting=0,stamp=-Infinity,serial=0,error=null,change=0;
   let next=null,blending=false,tick=0,duration=.86,previousLight;
-  const scratch=canvas(1,1);
+  const scratch=canvas(1,1),prints=new WeakMap();
   function paint(frame,pixels,old){
     const c=old??canvas(frame.w,frame.height);
+    if(prints.has(c))prints.get(c).key=null;
     if(c.width!==frame.w)c.width=frame.w;
     c.getContext('2d').putImageData(new ImageData(pixels,frame.w,frame.height),0,0);
     return c;
@@ -230,34 +231,55 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
   }
   function draw(ctx,f,light,t,reduced){
     tick=t;
+    const filter=ctx.imageSmoothingQuality;
+    // Les nuages glissent lentement. Ne pas recalculer la réduction du
+    // capteur et de ses arêtes à chaque infime déplacement du ciel.
+    ctx.imageSmoothingQuality='low';
     sky(ctx,f,light,t,reduced);
+    ctx.imageSmoothingQuality=filter;
     if(!shown)return;
     const {x,height}=cadrage(f),{crop}=shown;
     const k=height/crop.height;
     const l=x+(crop.x0-crop.width*.5)*k;
     const amount=blending?clamp((t-change)/duration):1;
-    const width=crop.w*k;
-    if(amount>=1||!last){
-      ctx.drawImage(shown.canvas,l,0,width,height+.01);
-      blending=false;
-      return;
-    }
-    // Addition prémultipliée. Deux plans de brume ne s'opacifient pas
-    // mutuellement pendant le fondu.
     const dpr=ctx.getTransform().a;
-    const w=Math.ceil(width*dpr),h=Math.ceil(height*dpr);
-    if(scratch.width!==w||scratch.height!==h){scratch.width=w;scratch.height=h}
-    const c=scratch.getContext('2d');
-    c.clearRect(0,0,w,h);
-    c.globalCompositeOperation='lighter';
-    c.globalAlpha=1-amount;
-    c.drawImage(last.canvas,0,0,w,h);
-    c.globalAlpha=amount;
-    c.drawImage(shown.canvas,0,0,w,h);
-    ctx.drawImage(scratch,l,0,width,height+.01);
+    const left=Math.floor(l*dpr),dx=l*dpr-left;
+    const width=crop.w*k*dpr,high=(height+.01)*dpr;
+    const w=Math.ceil(width+dx),h=Math.ceil(high);
+    const key=[dx,width,high,filter].join('/');
+    function print(source){
+      let copy=prints.get(source);
+      if(copy?.key===key)return copy.sheet;
+      const sheet=copy?.sheet??canvas(w,h);
+      if(sheet.width!==w||sheet.height!==h){sheet.width=w;sheet.height=h}
+      const c=sheet.getContext('2d');
+      c.clearRect(0,0,w,h);
+      c.imageSmoothingQuality=filter;
+      c.drawImage(source,dx,0,width,high);
+      prints.set(source,{key,sheet});
+      return sheet;
+    }
+    let result=print(shown.canvas);
+    if(amount<1&&last){
+      // Même position fractionnaire aux deux extrémités du fondu.
+      // Addition prémultipliée pour conserver la couverture de la brume.
+      if(scratch.width!==w||scratch.height!==h){scratch.width=w;scratch.height=h}
+      const c=scratch.getContext('2d');
+      c.clearRect(0,0,w,h);
+      c.globalCompositeOperation='lighter';
+      c.globalAlpha=1-amount;
+      c.drawImage(print(last.canvas),0,0);
+      c.globalAlpha=amount;
+      c.drawImage(result,0,0);
+      result=scratch;
+    }else blending=false;
+    ctx.save();
+    ctx.scale(1/dpr,1/dpr);
+    ctx.drawImage(result,left,0);
+    ctx.restore();
   }
   return {request,update,draw,street:street.draw,stop(){render.stop();street.stop()},
-    get serial(){return serial},
+    get serial(){return serial},get blending(){return blending},
     get status(){
       if(!shown)return {ready:false};
       const {canvas,...fields}=shown;

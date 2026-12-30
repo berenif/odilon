@@ -1,0 +1,137 @@
+// Plan fixe avec cinq positions d'Odilon. Le film est un tirage image par
+// image à 25 i/s. Les mesures de temps réel se font dans tests/charge.mjs.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {fileURLToPath} from 'node:url';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {film} from './tirage.mjs';
+
+const root=new URL('../',import.meta.url),site=new URL(process.env.ODILON_SITE??'docs/',root);
+const out=new URL('dist/controle/gestes/',root);
+const base='https://mouvement.invalid/odilon/';
+const movie=process.argv.includes('--film');
+const software=process.argv.includes('--canvas');
+const browser=await chromium.launch();
+const log=[];
+await mkdir(out,{recursive:true});
+try{
+  for(const [width,height] of [[1600,900],[390,844]]){
+    const viewport=width+'x'+height;
+    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(String(e).slice(0,200)));
+    await page.route(/^https?:/,r=>{
+      const url=r.request().url();
+      if(!url.startsWith(base)){errors.push(url);return r.abort()}
+      const path=url.slice(base.length)||'index.html';
+      if(path==='presence.js')return r.fulfill({contentType:'text/javascript',body:''});
+      return r.fulfill({path:fileURLToPath(new URL(path,site))});
+    });
+    if(software)await page.addInitScript(()=>{
+      const get=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(k,...args){
+        return k==='webgl2'?null:get.call(this,k,...args);
+      };
+    });
+    await page.goto(base);
+    await page.evaluate(async()=>{
+      const {Balcony,balconyImages}=await import('./odilon-scene.js');
+      const {parisView}=await import('./odilon-lumiere.js');
+      const {illumination}=await import('./odilon-paris.js');
+      const {Odilon}=await import('./odilon-life.js');
+      const {createWorld}=await import('./odilon-world.js');
+      const {randomSource}=await import('./odilon-feathers.js');
+      const {frameOf}=await import('./odilon-stage.js');
+      const {exercise}=await import('./controle/charge.js');
+      const {rushHour}=await import('./controle/pointe.js');
+      const [art,city]=await Promise.all([balconyImages(),parisView()]);
+      const f=frameOf(innerWidth,innerHeight),canvas=document.querySelector('#presence');
+      const scene=new Balcony(canvas,art,()=>{},city);
+      scene.resize(f,'ultra');
+      const t=51,{at,light}=rushHour(t);
+      await city.request(f,illumination(light,t),{instant:true,t});
+      const image=()=>canvas.toDataURL('image/png').split(',')[1];
+      window.take=kind=>{
+        const w=createWorld(at);
+        w.seed=71129;
+        w.mode=kind==='absent'?'absent':'balcon';
+        w.bird={x:-.36,z:0,site:'fer',face:1};
+        const life=new Odilon(w,f,{now:()=>at,random:randomSource(w.seed),observe:false});
+        life.weather=light;
+        life.delay=life.check=life.streetAt=Infinity;
+        if(kind==='vol'){
+          life.t=t-.615;
+          life.startTrip('depart');
+        }else if(kind==='marche'||kind==='saut'){
+          const hop=kind==='saut';
+          life.task={kind:hop?'descente':'marche'};
+          life.sequence=[hop?{jump:{x:.08,z:.24,site:'pierre'},pose:{}}:
+            {go:{x:.27,z:0},pose:{},slow:true,face:1}];
+          life.advance();
+          let found=false;
+          for(let i=0;i<800;i++){
+            life.update(.01);
+            if(hop?life.current?.jump&&life.elapsed/life.current.time>.524:
+              life.path?.spin===1&&life.sample(scene.crow.bird).a.feet?.some(k=>k.lift>8)){
+              found=true;
+              break;
+            }
+          }
+          if(!found)throw Error('Pose introuvable · '+kind);
+        }
+        life.weather=light;
+        life.t=t;
+        scene.draw(life,{managed:true});
+        const pose=scene.pose;
+        return {kind,frame:city.status.crop,street:scene.street,feet:pose?.feet,tip:pose?.tip,
+          head:pose?.head,toes:pose?.toes,lift:pose?.a.feet?.map(a=>a.lift),
+          air:pose?.air,renderer:scene.crow.renderer,image:image()};
+      };
+      const advance=exercise(f);
+      window.film=async index=>{
+        const time=2+index/25;
+        const life=advance(time);
+        if(index%25===0)await city.request(f,illumination(life.weather,time),{instant:index===0,t:time});
+        if(city.status.error||city.status.coarse)throw Error(city.status.error??'Grille de secours');
+        scene.draw(life,{managed:true});
+        return {image:image(),at:scene.street.time,pose:life.trip?.kind??(life.absent?'absent':'appui')};
+      };
+    });
+    const suffix=viewport+(software?'-2d':'');
+    let first;
+    for(const kind of ['perche','marche','saut','vol','absent']){
+      const {image,...data}=await page.evaluate(kind=>window.take(kind),kind);
+      first??=data;
+      assert.deepEqual(data.frame,first.frame);
+      assert.deepEqual(data.street,first.street);
+      assert.equal(data.renderer,software?'Canvas 2D':'WebGL2');
+      if(kind==='absent')assert.equal(data.head,undefined);
+      else{
+        assert.equal(!!data.air,kind==='saut'||kind==='vol');
+        for(const p of [data.feet,data.head,data.tip,...data.toes])
+          assert(p.x>0&&p.x<width&&p.y>0&&p.y<height,kind+' · '+suffix+' · '+JSON.stringify(p));
+      }
+      if(kind==='marche')assert(data.lift.some(v=>v>8));
+      log.push({viewport,...data});
+      await writeFile(new URL(kind+'-'+suffix+'.png',out),Buffer.from(image,'base64'));
+    }
+    console.log(suffix,'· perche, marche, saut, vol et absence OK');
+    if(movie&&width===1600){
+      const encoder=film(new URL('../Envol'+(software?'-2d':'')+'.mp4',out));
+      const poses=new Set();
+      try{
+        for(let i=0;i<375;i++){
+          const {image,at,pose}=await page.evaluate(index=>window.film(index),i);
+          assert.equal(at,2+i/25);
+          await encoder.frame(image);
+          poses.add(pose);
+          if(i%50===0)console.log(i,'/ 375 ·',pose);
+        }
+      }finally{await encoder.end()}
+      assert.deepEqual(poses,new Set(['appui','depart','absent','retour']));
+    }
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
+  await writeFile(new URL('mesures'+(software?'-2d':'')+'.json',out),JSON.stringify(log,null,2)+'\n');
+}finally{await browser.close()}

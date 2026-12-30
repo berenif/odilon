@@ -77,7 +77,12 @@ function syncControls(){
   document.body.classList.toggle('contrast',cfg.contrast);
   $('pause').querySelector('span').textContent=paused?'Reprendre':'Pause';
   button.setAttribute('aria-label',paused?'Reprendre l’observation':'Réglages');
-  $('motion').value=cfg.motion;
+  for(const name of ['motion','quality'])$(name).value=cfg[name];
+  if(scene?.f&&scene.quality.mode!==cfg.quality)resize(true);
+  $('niveau').textContent=$('quality').selectedOptions[0].textContent;
+  $('secours').textContent=scene?.fallback?
+    'Mode de secours Canvas 2D. Votre choix est conservé. Les détails reviendront dès que WebGL sera disponible.':
+    scene?.quality.software?'Auto utilise temporairement Canvas 2D pour préserver le mouvement.':'';
   for(const name of ['contrast','descriptions'])$(name).checked=cfg[name];
   audio.enabled=cfg.sound;
   audio.mute(!running());
@@ -94,7 +99,7 @@ function fail(error){
   if(failed)return;
   failed=true;
   station.cancel();
-  scene?.paris?.stop();
+  scene?.stop();
   cancelAnimationFrame(request);
   audio.mute(true);
   button.disabled=true;
@@ -102,11 +107,11 @@ function fail(error){
   $('reload').focus();
   console.error(error);
 }
-function repaint(){
+function repaint(interval=0){
   if(!scene||!life||failed||away)return;
   try{
     const previous=scene.passage;
-    scene.draw(life,{reduced:reduced()});
+    scene.draw(life,{reduced:reduced(),interval});
     if(scene.passage&&previous!==scene.passage)announce(neighbours[scene.passage]);
     audio.outside(scene.weather);
   }catch(e){fail(e)}
@@ -136,7 +141,7 @@ function tick(time){
     // deux lorsque la fréquence de l'écran est exactement de 60 Hz.
     const interval=1000/(reduced()?15:60)-.9;
     if(time-painted>=interval){
-      repaint();
+      repaint(painted?time-painted:0);
       painted=time;
     }
     const now=Date.now();
@@ -148,18 +153,19 @@ function tick(time){
 function clock(){
   cancelAnimationFrame(request);
   previous=null;
+  painted=0;
   syncControls();
   if(running())request=requestAnimationFrame(tick);
 }
-function resize(){
+function resize(force=false){
   const next=size();
-  if(scene?.f&&next.w===f.w&&next.h===f.h&&scene.density===devicePixelRatio){
+  if(force!==true&&scene?.f&&next.w===f.w&&next.h===f.h&&scene.density===devicePixelRatio){
     repaint();
     return;
   }
   f=next;
   life?.setFrame(f);
-  scene?.resize(f);
+  scene?.resize(f,settings().quality);
   repaint();
 }
 function togglePause(){
@@ -221,12 +227,13 @@ panel.addEventListener('close',()=>{
   clearInterval(bulletinClock);
   if(!away){clock();repaint()}
 });
-for(const key of ['motion','contrast','descriptions']){
+for(const key of ['motion','quality','contrast','descriptions']){
   $(key).onchange=()=>{
-    settings()[key]=key==='motion'?$(key).value:$(key).checked;
+    settings()[key]=$(key).tagName==='SELECT'?$(key).value:$(key).checked;
     if(key==='descriptions')announce(settings().descriptions?life.summary:'',true);
     syncControls();
-    save();repaint();
+    save();
+    if(key!=='quality')repaint();
   };
 }
 $('direct').onchange=()=>{
@@ -254,7 +261,7 @@ for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEven
 for(const name of ['pointerdown','keydown'])window.addEventListener(name,()=>{
   if(!away&&settings().sound)audio.unlock();
 },{capture:true,passive:true});
-prefers.addEventListener('change',repaint);
+prefers.addEventListener('change',()=>repaint());
 window.addEventListener('resize',resize);
 window.addEventListener('storage',e=>{
   if(!ready||away||e.key!==worldKey&&e.key!==null)return;
@@ -285,7 +292,7 @@ function visibility(leaving=false){
     observed=true;
     station.setEnabled(!settings().localWeather);
     connect();
-    resize();
+    resize(scene?.fallback);
     save();
   }
   clock();
@@ -313,12 +320,17 @@ window.__lhPresence={get state(){
     ambience:audio.room.map(track=>!!track.voice),
     ambienceReady:audio.room.every(track=>!!track.buffer),
     contacts,finished,carry,items:w.items,bond:w.bond,unfinished:w.pending,cache:w.cache,
-    settings:settings(),reduced:reduced(),storage:memory.persistent,street:scene?.street,
+    settings:settings(),quality:scene.status,reduced:reduced(),storage:memory.persistent,street:scene.street,
     audio:audio.failed?'indisponible':audio.buffer?'prêt':'silencieux'});
 }};
 
 try{
-  const redraw=()=>{if(ready)requestAnimationFrame(repaint)};
+  const redraw=()=>{if(ready&&!running())requestAnimationFrame(()=>repaint())};
+  const graphics=()=>{
+    if(!ready)return;
+    resize(true);
+    syncControls();
+  };
   const [pictures,paris]=await Promise.all([balconyImages(),parisView({redraw,animate:true})]);
   $('button-face').getContext('2d').drawImage(pictures.bits.bouton,0,0,160,160);
   observed=!away;
@@ -326,7 +338,7 @@ try{
   // Lancer les premières couches de la ville pendant la construction du
   // plumage. Ne pas décompter ce travail du délai de réponse de la station.
   const first=paris.request(f,illumination(life.weather,0),{instant:true});
-  scene=new Balcony(canvas,pictures,redraw,paris);
+  scene=new Balcony(canvas,pictures,graphics,paris);
   await first;
   if(!away)station.poll();
   shortcuts(panel,()=>ready&&!failed&&!away,shortcut);

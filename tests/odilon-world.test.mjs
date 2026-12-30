@@ -166,7 +166,7 @@ test('Les anciens carnets conservent leurs octets et ne transfèrent que les sou
   assert.equal(b.bond.visits,22);
   assert.equal(b.bond.trust,.91);
   assert.equal(b.items.noisette.x,.8);
-  assert.deepEqual(b.settings,former.settings);
+  assert.deepEqual(b.settings,{...former.settings,quality:'auto'});
   assert.deepEqual(b.bond.history.map(h=>h.kind),['visite','caresse']);
   assert(second.save(now));
   for(const w of [a,b]){

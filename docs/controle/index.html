@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.open-meteo.com/v1/forecast https://historical-forecast-api.open-meteo.com/v1/forecast https://satellite-api.open-meteo.com/v1/archive; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141b1f">
+  <meta name="referrer" content="no-referrer">
+  <title>Odilon · Carnet d’essais</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="controle.css">
+</head>
+<body>
+  <div hidden>
+    <img id="jour" src="../odilon-jour.webp" alt="">
+    <img id="soleil" src="../odilon-soleil.webp" alt="">
+    <img id="aurore" src="../odilon-aurore.webp" alt="">
+    <img id="nuit" src="../odilon-nuit.webp" alt="">
+    <img id="pluie" src="../odilon-pluie.webp" alt="">
+    <img id="plumes" src="../odilon-plumes.webp" alt="">
+    <img id="poitrail" src="../odilon-poitrail.webp" alt="">
+    <img id="aile" src="../odilon-aile.webp" alt="">
+    <img id="trouvailles" src="../odilon-trouvailles.webp" alt="">
+  </div>
+  <main>
+    <header>
+      <a class="wordmark" href="../"><img src="../mark.svg" alt="" width="31" height="31"> Le balcon d’Odilon</a>
+      <span>Paris <time id="clock"></time></span>
+    </header>
+    <h1>Carnet d’essais</h1>
+    <p class="lead">Rue Laffitte, depuis le 19 boulevard des Italiens. Le balcon garde ses réglages et ses souvenirs pendant les essais.</p>
+    <section>
+      <div class="num">01</div>
+      <div>
+        <h2>Envol sous la pluie</h2>
+        <p>19 h 18, un lundi d’octobre. Deux minutes de circulation simulée, cinq départs et cinq retours. Gardez cette page visible, sans changer l’orientation.</p>
+        <div class="row"><button id="auto">Lancer en Auto</button><button id="ultra">Lancer en Ultra</button></div>
+        <p class="small">Auto allège les reflets et ombres au loin si le dessin ralentit. Ultra conserve le plus haut niveau de détail disponible. Comparez les battements d’ailes et les reflets des phares au même passage.</p>
+        <details>
+          <summary>Essayer la perte de WebGL en vol</summary>
+          <p>Un passage de 18 secondes change la qualité, interrompt le contexte WebGL du dessin et demande sa restauration. Le test signale les étapes que le navigateur a pu effectuer.</p>
+          <button id="switch">Tester la reprise</button>
+        </details>
+        <div role="status" id="results"></div>
+      </div>
+    </section>
+    <section>
+      <div class="num">02</div>
+      <div>
+        <h2>La lumière à Paris</h2>
+        <p>Ouvrez les vues dans les lecteurs de Skyline, à la même heure que <a href="../" target="_blank" rel="noopener noreferrer">le balcon</a>. Relevez l’heure de Paris dans chaque lecteur et tout décalage. Comparez les nuages, la brume, la netteté des ombres et l’instant où le dôme du Sacré-Cœur s’éclaire.</p>
+        <nav>
+          <a href="https://www.skylinewebcams.com/fr/webcam/france/ile-de-france/paris/tour-eiffel.html" target="_blank" rel="noopener noreferrer">Tour Eiffel et Invalides <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 11 1 M2 1h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+          <a href="https://www.skylinewebcams.com/fr/webcam/france/ile-de-france/paris/le-sacre-coeur-de-montmartre.html" target="_blank" rel="noopener noreferrer">Sacré-Cœur <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 11 1 M2 1h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        </nav>
+        <p class="small">Les points de vue et l’exposition diffèrent. Aucune luminosité du lecteur ne règle la rue. Observation manuelle uniquement. Respectez les <a href="https://www.skylinewebcams.com/en/terms-of-use.html" target="_blank" rel="noopener noreferrer">conditions de Skyline</a> et celles du diffuseur d’origine pour tout autre flux.</p>
+        <button id="now">Lire le bulletin du toit</button>
+        <output id="report"></output>
+      </div>
+    </section>
+    <section>
+      <div class="num">03</div>
+      <div>
+        <h2>Clair et couvert</h2>
+        <p>Avril 2026 à 48,870943° N, 2,336815° E. Le calcul du balcon reçoit les prévisions archivées et compare les flux instantanés au satellite à la même seconde UTC.</p>
+        <button id="past">Comparer les archives</button>
+        <output id="archive"></output>
+        <details>
+          <summary>Méthode et sources</summary>
+          <p>Le soleil doit dépasser 20° de hauteur. On retient les trois premières heures consécutives ou plus d’un ciel clair (≤ 15 % de nuages), puis le premier épisode couvert (≥ 90 %), indépendamment des écarts. Le fichier réunit également les statistiques de tous les épisodes admissibles.</p>
+          <p>Le rayonnement direct arrive perpendiculairement aux rayons du soleil. Le diffus se mesure sur un plan horizontal. Les deux valeurs sont en W/m². Le produit DWD SIS v4 issu de MTG couvre environ 2,5 km par maille et paraît avec une vingtaine de minutes de retard. Il sert à relire le passé.</p>
+          <p>Sources <a href="https://open-meteo.com/en/docs/historical-forecast-api">Open-Meteo, archives de prévision</a> et <a href="https://open-meteo.com/en/docs/satellite-radiation-api">DWD et EUMETSAT via Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Les données sont filtrées, rapprochées et résumées ici.</p>
+        </details>
+      </div>
+    </section>
+    <footer>
+      <p>Les mesures restent sur cet appareil. Seuls les boutons météo interrogent <a href="https://open-meteo.com/">Open-Meteo</a>, aux coordonnées fixes du toit.</p>
+      Vue de Tangopaso, domaine public. Relief et bâti © IGN, décembre 2026, Licence Ouverte 2.0. Voirie et lampes © Ville de Paris, ODbL.
+      <a href="https://github.com/berenif/odilon/blob/main/references/credits.md">Crédits et licences</a>
+    </footer>
+  </main>
+  <div id="stage" hidden>
+    <canvas id="presence" role="img" aria-label="Odilon sur le balcon pendant l’heure de pointe"></canvas>
+    <div class="bar"><span id="counter"></span><button id="stop">Arrêter</button></div>
+  </div>
+  <script type="module" src="controle.js"></script>
+</body>
+</html>

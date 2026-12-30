@@ -273,51 +273,69 @@ export function crowRenderer(onChange,art){
   const scene=new Scene(),extent={...crowExtent};
   const camera=new OrthographicCamera(-extent.w/2,extent.w/2,extent.top,extent.top-extent.h,.1,1400);
   camera.position.z=700;
-  let webgl,lost=false,draw,economy=false,pigeon;
+  let webgl,lost=false,draw,economy=false,pigeon,disposed=false;
   const wingExtent={w:948,h:642,top:414};
-  try{
+  function interrupted(event){
+    event.preventDefault();
+    lost=true;
+    onChange();
+  }
+  function returned(){
+    lost=false;
+    onChange();
+  }
+  // Un contexte refusé à l'ouverture ne reçoit jamais contextrestored.
+  // Retenter sur la même surface au retour dans l'onglet ou au réglage.
+  function connect(){
+    if(webgl||disposed)return;
     const options={alpha:true,antialias:true,powerPreference:'low-power'};
     // Le lissage multi-échantillon ralentit surtout la copie de la 3D
     // vers le décor quand le rendu est logiciel. Dans ce cas, garder
     // une image légèrement suréchantillonnée et lisser à la réduction.
-    let gl=target.getContext('webgl2',{...options,failIfMajorPerformanceCaveat:true});
-    if(!gl){
-      options.antialias=false;
-      gl=target.getContext('webgl2',options);
-      economy=!!gl;
-    }
-    if(gl){
+    try{
+      let gl=target.getContext('webgl2',{...options,failIfMajorPerformanceCaveat:true});
+      if(!gl){
+        options.antialias=false;
+        gl=target.getContext('webgl2',options);
+      }
+      if(!gl)return;
+      economy=!options.antialias;
       webgl=new WebGLRenderer({canvas:target,context:gl,...options});
-      target.addEventListener('webglcontextlost',event=>{
-        event.preventDefault();
-        lost=true;
-        onChange();
-      });
-      target.addEventListener('webglcontextrestored',()=>{
-        lost=false;
-        onChange();
-      });
-    }
-  }catch{webgl=null}
-  let compact=!webgl;
-  const bird=createCrow(paint,{compact});
-  scene.add(bird.root);
-  // Même squelette et mêmes cibles sur les appareils lents. Lorsque la
-  // composition n'arrive pas à suivre, remplacer uniquement les surfaces.
-  function simplify(){
-    if(compact)return;
-    const lite=createCrow(paint,{compact:true});
-    const meshes=[];
-    lite.root.traverse(m=>{if(m.isMesh)meshes.push(m.geometry)});
-    let index=0;
-    bird.root.traverse(m=>{
-      if(!m.isMesh)return;
-      m.geometry.dispose();
-      m.geometry=meshes[index++];
-    });
-    compact=true;
+      target.addEventListener('webglcontextlost',interrupted);
+      target.addEventListener('webglcontextrestored',returned);
+    }catch{webgl=null}
   }
-  return {bird,target,extent,simplify,get compact(){return compact},get renderer(){return webgl&&!lost?'WebGL2':'Canvas 2D'},
+  connect();
+  // Conserver avec chaque maillage ses rémiges déformables et ses attaches.
+  // Les deux partagent l'atlas. Seul l'oiseau actif entre dans la scène.
+  let compact,bird,detailed,lite,local=false;
+  function prepare(){
+    return lite??=createCrow(paint,{compact:true});
+  }
+  function select(economise,useCPU=false){
+    local=useCPU;
+    const simple=!webgl||lost||economise;
+    if(simple===compact)return;
+    if(bird)scene.remove(bird.root);
+    compact=simple;
+    bird=compact?prepare():(detailed??=createCrow(paint));
+    scene.add(bird.root);
+  }
+  function dispose(){
+    if(disposed)return;
+    disposed=true;
+    target.removeEventListener('webglcontextlost',interrupted);
+    target.removeEventListener('webglcontextrestored',returned);
+    for(const rig of [pigeon,lite,detailed])rig?.root.traverse(o=>o.geometry?.dispose());
+    paint.uniforms.atlas.value.dispose();
+    paint.dispose();
+    webgl?.dispose();
+    if(webgl&&!lost)webgl.forceContextLoss();
+  }
+  select(false);
+  return {target,extent,select,prepare,connect,dispose,get bird(){return bird},
+    get compact(){return compact},get fallback(){return !webgl||lost},
+    get renderer(){return webgl&&!lost&&!local?'WebGL2':'Canvas 2D'},
     get pigeon(){
       if(!pigeon){
         pigeon=createPigeon(paint);
@@ -341,10 +359,9 @@ export function crowRenderer(onChange,art){
       const amber=(light.warm*(1-wet*.51))*(1-night*(.79+.18*clamp(x)));
       const direct=sunlit*(.97-.55*light.soleil);
       const ray=light.keyDirection??[-.69,.67,.26],wall=light.bounce??0;
-      if(!webgl||lost){
-        simplify();
+      if(!webgl||lost||local){
         draw??=software({root:scene},extent,sheet);
-        const scale=clamp(ratio*1.04,bird.spread?.34:.83,bird.spread?.68:1.18);
+        const scale=clamp(ratio*1.04,bird.spread?(local?.195:.34):.83,bird.spread?.68:1.18);
         return draw(wide?scale/1.5:scale,direct,sky,amber,wet,night,mist,ray,wall);
       }
       const scale=bird.spread?clamp(ratio,.36,compact?.72:1.55):compact?

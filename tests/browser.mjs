@@ -7,9 +7,12 @@ import {chromium,firefox,webkit} from 'playwright';
 import {weatherURL} from '../docs/odilon-meteo.js';
 import {whereabouts,worldKey} from '../docs/odilon-world.js';
 
-const docs=new URL('../docs/',import.meta.url);
+const root=new URL('../',import.meta.url);
+const docs=new URL(process.env.ODILON_SITE??'docs/',root);
 const files=new Set((await readdir(docs,{recursive:true})).map(name=>name.replaceAll(sep,'/')));
-const offline=new URL('../dist/Odilon.html',import.meta.url).href;
+const standalone=new URL('dist/Odilon.html',root);
+const isolated=process.argv.includes('--https');
+const offline=isolated?'https://fichier.invalid/Odilon.html':standalone.href;
 const base='https://berenif.github.io/odilon/';
 const atelier='https://berenif.github.io/LaboratoireHumain/';
 const noon=Date.UTC(2026,4,22,10,5);
@@ -34,6 +37,7 @@ async function session(browser,disk=false,reduced=false){
   context.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url().slice(0,140)])});
   await context.route(/^https?:/,route=>{
     const request=route.request(),url=request.url();
+    if(isolated&&disk&&url===offline)return route.fulfill({path:fileURLToPath(standalone)});
     if(url===weatherURL)return route.abort();
     if(!disk&&url.startsWith(base)){
       const name=url.slice(base.length)||'index.html';
@@ -103,6 +107,10 @@ async function controls(browser,disk){
       assert(Array.from(requested).filter(p=>p.startsWith('lumiere/soleil-')).length<=4);
       for(const path of files){
         if(path==='balcon-sw.js')continue; // vérifié sur un serveur local avec les Service Workers activés
+        if(path.startsWith('controle/')){
+          assert(!requested.has(path),'Atelier chargé dans le jeu · '+path);
+          continue;
+        }
         if(path.startsWith('lumiere/')&&path.endsWith('.webp'))continue;
         if(silent&&path.endsWith('.mp3'))continue;
         if(/\.(?:js|css|mp3|webp)$/.test(path))assert(requested.has(path),path);
@@ -166,7 +174,7 @@ async function observe(browser){
   }finally{await context.close()}
 }
 
-for(const engine of [chromium,firefox,webkit]){
+for(const engine of process.argv.includes('--chromium')?[chromium]:[chromium,firefox,webkit]){
   const browser=await engine.launch();
   try{
     await controls(browser,false);

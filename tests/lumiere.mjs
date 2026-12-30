@@ -12,11 +12,15 @@ import {weatherURL,weatherKey} from '../docs/odilon-meteo.js';
 import {worldKey} from '../docs/odilon-world.js';
 import {bulletinAt,shower} from './bulletins.mjs';
 
-const root=new URL('../',import.meta.url),docs=new URL('docs/',root);
+const root=new URL('../',import.meta.url),docs=new URL(process.env.ODILON_SITE??'docs/',root);
 const release=new URL('dist/lumiere/',root),images=new URL('vues/',release);
 const base='https://odilon.invalid/odilon/';
-const standalone=new URL('dist/Odilon.html',root).href;
-const study=new URL('Lumiere.html',release).href;
+// Permet aussi de vérifier les mêmes octets isolés sur un navigateur
+// administré qui refuse les navigations file:. Les autres accès sont bloqués.
+const isolated=process.argv.includes('--https');
+const one=new URL('dist/Odilon.html',root),two=new URL('Lumiere.html',release);
+const standalone=isolated?'https://fichier.invalid/Odilon.html':one.href;
+const study=isolated?'https://fichier.invalid/Lumiere.html':two.href;
 const results=[],minute=60000,initial=Date.UTC(2026,8,14,16,15);
 const file=async name=>readFile(new URL(name,docs),'utf8');
 const frames=process.argv.includes('--vues'),quick=process.argv.includes('--quick');
@@ -37,6 +41,10 @@ async function context(browser,{mobile=false,storage=true,local=false}={}){
     viewport:mobile?{width:390,height:844}:{width:1600,height:900},
     deviceScaleFactor:mobile?2:1,timezoneId:mobile?'Asia/Tokyo':'Pacific/Honolulu',hasTouch:mobile});
   const p=await c.newPage(),errors=[];
+  if(isolated){
+    await p.route(standalone,r=>r.fulfill({path:fileURLToPath(one)}));
+    await p.route(study,r=>r.fulfill({path:fileURLToPath(two)}));
+  }
   p.setDefaultTimeout(45000);
   p.on('pageerror',e=>errors.push(error(e)));
   await p.addInitScript(({local,storage})=>{

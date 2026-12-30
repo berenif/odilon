@@ -3,7 +3,10 @@ import {sun} from '../../docs/odilon-soleil.js';
 import {clamp,mix} from '../../docs/odilon-stage.js';
 import {Weather,conditions} from '../../docs/odilon-meteo.js';
 
-const minute=60000,rad=Math.PI/180;
+import {report,dry,rushHour} from '../../docs/controle/pointe.js';
+export {rushHour};
+
+const minute=60000;
 const start=Date.UTC(2026,8,14,14);
 const summer=sun(Date.UTC(2026,5,21,12));
 const winter=sun(Date.UTC(2026,11,21,12));
@@ -43,22 +46,7 @@ function minutes(k){
   return mix(b,d,(k-a)/(c-a));
 }
 
-function report(at,clouds,visibility,transmission,diffuse,rate,cross){
-  const sin=Math.max(0,Math.sin(rad*sun(at).altitude));
-  const dni=sin===0?0:1020*Math.exp(-.145/Math.max(.038,sin))*transmission;
-  return {at,temperature:16+sin*8-3*clouds,humidity:57+37*clouds,
-    clouds,low:clouds*(.42+.36*clouds),visibility,speed:Math.hypot(cross,2.3),
-    gust:Math.abs(cross)*1.61+2.6,cross,along:2.3,rate,snow:0,dni,dhi:diffuse*Math.sqrt(sin),
-    code:rate>.05?63:clouds>.68?3:1};
-}
-
 const copy=w=>Object.assign(Object.create(Weather.prototype),w);
-function dry(at){
-  const w=new Weather(at);
-  w.water={at,stone:0,metal:0,road:0};
-  return w;
-}
-
 function history(){
   const w=dry(start),store=[];
   for(let m=0;m<=324;m++){
@@ -101,15 +89,6 @@ function solstice(k,date){
   const w=dry(at);
   w.report=report(at,.245,32800,.985,153,0,2.6);
   return {at,link:'Ciel dégagé',light:conditions(at,w)};
-}
-
-// Un cycle complet, sans accélérer les passants ni les clignotants.
-// Les horaires et les conditions du soir sont inventés pour la comparaison.
-export function rushHour(seconds){
-  const at=Date.UTC(2026,9,19,17,18)+Math.round(seconds*1000),w=dry(at);
-  w.report=report(at,.731,12800,.064,104,1.33,2.1);
-  w.water={at,stone:.574,metal:.79,road:.967};
-  return {at,link:'Circulation simulée',light:conditions(at,w)};
 }
 
 export const sequences={

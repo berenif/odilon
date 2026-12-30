@@ -1,11 +1,13 @@
 // Trois profondeurs autour de la fenêtre. Un même vent entraîne les tiges,
 // le limbe des feuilles, puis, avec retard, le tissu de la chambre.
 import {clamp,mix,smooth} from './odilon-stage.js';
-import {gustAt,hash} from './odilon-paris.js';
+import {gustAt,hash} from './odilon-vent.js';
+import {closeImages,parallel,transfer} from './odilon-fil.js';
 
 const {sin,cos,PI}=Math;
 const rgb=(r,g,b)=>'rgb('+Math.round(r)+','+Math.round(g)+','+Math.round(b)+')';
 function surface(w,h){
+  if(typeof document==='undefined')return new OffscreenCanvas(w,h);
   const c=document.createElement('canvas');c.width=w;c.height=h;return c;
 }
 
@@ -166,24 +168,60 @@ function cloth(image,t,light){
   }
 }
 
-export function embrasure(){
+function paint(){
   const branches=surface(535,696),g=branches.getContext('2d');
   const linen=surface(102,284),weave=linen.getContext('2d');
   const image=weave.createImageData(linen.width,linen.height);
-  let frame=-1;
-  return (ctx,f,light,t,reduced)=>{
+  return ({time,light,showLinen})=>{
+    g.clearRect(0,0,branches.width,branches.height);
+    g.save();g.scale(1.55,1.55);foliage(g,time,light);g.restore();
+    if(showLinen){
+      cloth(image,time,light);weave.putImageData(image,0,0);
+    }
+    return {branches,linen:showLinen?linen:null};
+  };
+}
+
+if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
+  const job=paint();
+  self.onmessage=({data})=>transfer({time:data.time},job(data));
+  self.postMessage(null);
+}
+
+export function embrasure(){
+  let helper,local,shown,frame,previous;
+  function replace(next){
+    closeImages(shown);
+    shown=next;
+  }
+  function draw(ctx,f,light,t,reduced,animate=false,hz=60){
     const {left,unit,portrait,y0,h}=f;
     const time=reduced?0:t;
     const showLinen=left/unit>29;
-    const key=[Math.floor(time*60),light.key,showLinen].join('/');
+    const key=[Math.floor(time*hz),light.key,showLinen].join('/');
     if(frame!==key){
-      frame=key;
-      g.clearRect(0,0,branches.width,branches.height);
-      g.save();g.scale(1.55,1.55);foliage(g,time,light);g.restore();
-      if(showLinen){
-        cloth(image,time,light);weave.putImageData(image,0,0);
+      const params={time,light,showLinen};
+      if(animate&&!reduced&&helper===undefined&&shown)
+        helper=parallel(import.meta.url,'Fenêtre')??null;
+      const live=animate&&!reduced&&helper?.running;
+      const lapse=time-previous;
+      let advanced=false;
+      if(live&&lapse>0&&lapse<=.55){
+        const next=helper.take(params);
+        if(next&&!!next.linen===showLinen&&next.status.time<=time&&next.status.time>=shown.status.time){
+          advanced=next.status.time>shown.status.time;
+          replace(next);
+        }else closeImages(next);
       }
+      if(!live||!shown||!!shown.linen!==showLinen||time<shown.status.time||
+          time-shown.status.time>Math.min(.55,.26+(advanced?lapse:0))){
+        local??=paint();
+        replace({...local(params),status:{time}});
+      }
+      previous=time;
+      frame=key;
     }
+    const {branches,linen}=shown;
     ctx.save();
     // À la verticale on ne voit que la pointe de la première branche.
     const z=unit*mix(1,.7,portrait);
@@ -198,5 +236,7 @@ export function embrasure(){
       ctx.drawImage(linen,left-196*unit,y0,219.3*unit,941*unit);
       ctx.restore();
     }
-  };
+  }
+  draw.stop=()=>{helper?.stop();replace(null)};
+  return draw;
 }

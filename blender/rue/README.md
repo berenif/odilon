@@ -69,6 +69,45 @@ pour les sources de veille. Le relevé actuel distingue 669 groupes du soir,
 plusieurs fenêtres proches. Ces nombres ne donnent pas un décompte de foyers
 réels. Aucune lumière n’est ajoutée aux pixels de ciel.
 
+## Rue.blend · 72 secondes à 25 images par seconde
+
+Le fichier se lit dans Blender 4.5.9 LTS, sans exécuter de script à
+l’ouverture. La vue caméra montre le capteur entier. Les deux tracés de
+la collection 08 définissent les ouvertures ordinateur et téléphone.
+L’image 1 correspond à 19 h 18 à Paris, l’image 1 276 au passage des
+reflets à 51 secondes. La dernière image est 1 800.
+
+La collection 10 contient les sources du soir, la 11 les véhicules garés,
+la 12 la file et le trafic transversal et la 13 les piétons. Les 69 mobiles
+ont chacun leurs courbes de déplacement. Les clés de forme animent les
+pas et le pédalage. Pour isoler le passage d’un phare, suivre le véhicule
+dans la collection 12, puis ses deux sources et les matériaux de ses feux.
+Les 96 surfaces vitrées animées se rattachent aux circuits par projection.
+Les six lentilles reprennent les phases des deux feux de la rue.
+
+Le tirage Cycles utilise AgX. Les rebonds, la brume et la réponse du verre
+diffèrent du compositing Web. L’encadrement intérieur, l’oiseau et les
+gouttes au premier plan vivent dans le navigateur. Les deux versions
+partagent les positions de la rue, les courbes de lumière et la caméra.
+
+Partir du [fichier architectural](../architecture/README.md) dans
+`dist/architecture/` et de la passe `interieurs.exr` préparée par
+[pieces.py](../lumiere/pieces.py) dans `dist/calcul/`. Si la passe est
+déjà présente, commencer à la deuxième ligne.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python blender/lumiere/pieces.py -- dist/calcul
+node scripts/rue.mjs dist/calcul
+blender -b --factory-startup --disable-autoexec dist/architecture/Architecture.blend --python-exit-code 1 --python blender/rue/animation.py -- dist/calcul dist/rue/Rue.blend
+blender -b --factory-startup --disable-autoexec dist/rue/Rue.blend --python-exit-code 1 --python blender/rue/verifier_rue.py -- dist/calcul --detail
+```
+
+Le contrôle rouvre la scène, vérifie l’empreinte des bâtiments et du
+capteur, les deux fenêtres de cadrage, les positions dans le temps,
+les poses articulées et les images embarquées. Il écrit ses mesures dans
+`dist/calcul/controle-rue.json`. L’option `--detail` produit le tirage
+rapproché de la chaussée à l’image 1 276.
+
 ## Vérification et provenance
 
 **npm test** compare la projection au modèle photographique, les distances
