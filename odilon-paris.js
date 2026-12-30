@@ -1,55 +1,23 @@
-// Saison et temps civil locaux. Vue fixe sur Montmartre, sans GPS ni requête.
+// Une vue immobile. Horloge de Paris, estimation de la météo et mouvements locaux.
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {fraction,hash,noise} from './odilon-vent.js';
 import {flock} from './odilon-faune.js';
 export {gustAt,hash} from './odilon-vent.js';
 export {passage} from './odilon-faune.js';
 
-export function sun(now){
-  const d=new Date(now),m=d.getMonth(),day=d.getDate();
-  const season=Math.cos(((m+(day-1)/30.44)-5.67)*2*Math.PI/12);
-  const h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600+d.getMilliseconds()/3600000;
-  // Deux crépuscules en heure locale, y compris les très longues journées d'été.
-  const dawn=7.21-1.42*season, dusk=19.46+2.01*season;
-  const phase=h<dawn-.46||h>=dusk+.75?'nuit':h<12?'matin':h<dusk-1.72?'après-midi':'soir';
-  return {d,season,h,dawn,dusk,phase,yearDay:d.getFullYear()*372+m*31+day};
-}
-// Une brève histoire du front de pluie, en heure civile. L'eau ne
-// s'évapore pas à l'arrêt des gouttes, même après fermeture de la page.
-const humidity=m=>noise(m/68+.265)*.7+noise(m/31)*.3;
-export function timeOutside(now){
-  const {d,h,season,dawn,dusk,phase}=sun(now);
-  const calendar=(d.getMonth()+1)*100+d.getDate();
-  const high=Math.min(h-dawn,dusk-h);
-  const day=smooth(.44,2.38,high);
-  const night=1-smooth(-1.04,-.24,high);
-  const soleil=smooth(-.32,.48,high)*(1-day);
-  const blue=clamp(1-night-soleil-day);
-  const minute=now/60000;
-  const rain=smooth(.53,.81,humidity(minute)+.06*blue-.045*day);
-  let wet=rain;
-  for(let i=1;i<=16;i++){
-    const m=minute-i*3;
-    wet=Math.max(wet,smooth(.53,.81,humidity(m)+.06*blue-.045*day)*Math.exp(-i*(.087+.049*day)));
-  }
-  const wind=noise(minute/8.2+86)*2-1;
-  const clouds=clamp(.17+.51*noise(minute/18)+rain*.45);
-  const sky=(1.03*day+.82*soleil+.54*blue+.32*night)*(1-.13*rain);
-  const sunlit=(.63*day+soleil+.07*blue)*(1-rain)*(1-.26*clouds);
-  const warm=soleil*.81+blue*.12+.09*night;
-  const street=.42+.64*day+.53*soleil+.51*blue;
-  const wetDay=(day+.43*soleil+.045*blue)*rain;
-  const key=[day,soleil,night,wetDay,rain,wet].map(x=>Math.round(x*255)).join('/');
-  return {h,dawn,dusk,season,phase,calendar,day,night,soleil,blue,sky,sunlit,warm,rain,wet,wetDay,wind,clouds,street,key};
-}
+export {sun} from './odilon-soleil.js';
+export {conditions as timeOutside} from './odilon-meteo.js';
 
 // Même occultation pour les reflets du ciel, les ombres et le plumage.
 // L'horloge de l'action se fige pendant la pause, donc le nuage aussi.
 export function illumination(light,t){
   const drift=noise(.034*t+1.61)+.5*noise(.073*t+11.15);
-  const shade=smooth(.21,1.31,drift)*light.clouds*(1-light.night);
-  return {...light,shade,sky:light.sky*(1-.12*shade),sunlit:light.sunlit*(1-.72*shade),
-    warm:light.warm*(1-.43*shade)};
+  const passage=smooth(.41,1.19,drift);
+  const shade=passage*light.clouds*(1-light.night);
+  const wind=clamp(light.wind+(noise(.38*t+.16)-.5)*.8*(light.gustiness??0),-1,1);
+  const sunlit=light.sunlit*(1-.91*shade);
+  return {...light,wind,shade,sky:light.sky*(1-.145*shade),sunlit,
+    warm:light.warm*(1-.46*shade)};
 }
 
 // Les cinq rendus Cycles partagent la même caméra et la même géométrie.
@@ -74,7 +42,7 @@ function limestone(){
   return surface;
 }
 
-export function photograph(c,f,images,light){
+export function photograph(c,f,images,light,trimOnly=false){
   const {unit:u,x0,y0,left,right,seam,w,h}=f;
   let cache=exposures.get(images);
   if(!cache){
@@ -105,7 +73,7 @@ export function photograph(c,f,images,light){
   // Recadrer la ville sans la comprimer sur les écrans très larges.
   // Seul le calcaire au bas de la fenêtre garde une hauteur proportionnelle.
   const sourceHeight=Math.min(904,(seam-y0)/u);
-  c.drawImage(sheet,0,0,1672,sourceHeight,x0,y0,1672*u,seam-y0+.5);
+  if(!trimOnly)c.drawImage(sheet,0,0,1672,sourceHeight,x0,y0,1672*u,seam-y0+.5);
   c.drawImage(sheet,0,904,1672,37,x0,seam,1672*u,h-seam+.5);
   c.globalAlpha=.26*light.sky;
   c.drawImage(cache.grit,x0,seam,1672*u,h-seam);
@@ -118,7 +86,7 @@ export function photograph(c,f,images,light){
   c.fillRect(0,0,left,h);
   c.fillRect(right,0,w-right,h);
   c.beginPath();c.rect(left,0,right-left,h);c.clip();
-  if(light.rain>.001){
+  if(!trimOnly&&light.rain>.001){
     const fog=c.createLinearGradient(0,0,0,h);
     fog.addColorStop(0,'#1c2a43');fog.addColorStop(.52,'#556775');
     fog.addColorStop(.76,'#17202b');fog.addColorStop(1,'#17232d');
@@ -185,11 +153,26 @@ export function clouds(c,f,light,t){
 }
 
 export function showers(c,f,light,t,front){
-  const {rain,wind,sky,night}=light;
-  if(rain<.005)return;
+  const {rain,wind,sky,night,snow}=light;
   const {w,h,sy}=f;
+  if(snow>.004){
+    c.save();
+    c.fillStyle='#f6fbff';
+    const flakes=Math.ceil(Math.min(1.48,w/h)*(front?28:160)*snow);
+    for(let i=0;i<flakes;i++){
+      const n=i+(front?1753:906),k=hash(n),z=front?1.12+k*.44:.3+.51*k;
+      const a=t*(.117+.206*z)+hash(4*n+3),v=fraction(a);
+      const y=v*(front?h:f.seam);
+      const x=w*fraction(hash(73*n+Math.floor(a))+.23*wind*v+.031*Math.sin(t*.86+9*n));
+      const radius=Math.max(.56,sy*z*(1.64+.57*Math.sin(n+1.85*t)));
+      c.globalAlpha=Math.min(1,snow*5)*(.17+.46*k)*(.69+.31*sky);
+      c.beginPath();c.ellipse(x,y,radius,radius*1.17,.77,0,Math.PI*2);c.fill();
+    }
+    c.restore();
+  }
+  if(rain<.005)return;
   const n=Math.ceil(Math.min(1.48,w/h)*(front?29:149)*rain);
-  const drift=wind*.14-.044;
+  const drift=wind*.26;
   c.save();
   c.strokeStyle=night>.5?'#b5c8de':'#f0f7ff';
   c.lineCap='round';
@@ -201,7 +184,7 @@ export function showers(c,f,light,t,front){
     const step=Math.floor(t0);
     const v=fraction(t0);
     const y=v*(front?h:f.seam);
-    const x=(hash(k*91+87*step)*1.36-.18)*w+drift*y;
+    const x=w*fraction(hash(k*91+87*step)+drift*y/w);
     const len=(16+12*r)*sy*z;
     c.globalAlpha=(front?.13:.245)*Math.min(1,rain*4)*(.25+.75*sky)*(.44+.51*r);
     c.lineWidth=Math.max(.45,sy*z);

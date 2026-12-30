@@ -1,0 +1,215 @@
+// Éclairage de la ville à objectif fixe. Les directions et les normales
+// sont exprimées dans les axes de prise.json, les portées en mètres.
+import {clamp,mix,smooth} from './odilon-stage.js';
+import {rooftop} from './odilon-soleil.js';
+import {axes} from './odilon-optique.js';
+
+const camera=axes();
+const rad=Math.PI/180;
+const arc=d=>Math.acos(-Math.tan(rooftop.lat*rad)*Math.tan(d*rad))/rad;
+export const transmission=(distance,visibility)=>Math.exp(Math.log(.05)*distance/visibility);
+export const declination=k=>(k-6)*3.91;
+export function courses(d){
+  const pos=clamp(6+d/3.91,0,12),lo=Math.min(11,Math.floor(pos));
+  return {lo,hi:lo+1,part:pos-lo};
+}
+
+// Conserver la distance signée à l'entrée et à la sortie du soleil.
+// L'unité est le degré d'angle horaire, quelle que soit la longueur du jour.
+function boundary(light,i){
+  const span=arc(declination(i)),step=span*2/255;
+  const edge=new Float32Array(256);
+  const h=light.angle*mix(1,span/arc(light.declination),1-smooth(0,8,light.altitude));
+  for(let k=0;k<256;k++)edge[k]=h-(k*step-span);
+  return edge;
+}
+
+export function exposure(light){
+  const {altitude:h,azimuth,clouds,shade,visibility,rain,snow,wet,zinc,road,dhi,
+    sunlit,night,blue,soleil}=light;
+  const a=rad*(azimuth-rooftop.street),b=rad*h;
+  const sun=[Math.sin(a)*Math.cos(b),Math.cos(a)*Math.cos(b),Math.sin(b)];
+  const {lo,hi,part}=courses(light.declination);
+  const penumbra=.55+.86*clouds+3.33*shade+2.6*rain;
+  const veil=clamp(.17+clouds*.59+.64*rain+.33*shade);
+  const sunset=(1-smooth(1,28,h))*(1-.74*clouds);
+  const direct=1.53*sunlit**.79*smooth(-.3,1.17,h);
+  const ambient=mix(.76,1.22,smooth(-1,23,h))*(1-.07*clouds-.28*rain-.16*shade+.22*clamp(dhi/200));
+  const strength=mix(.128+.027*clouds,ambient,smooth(-8.1,7.6,h)**1.18);
+  const sky=[strength*(1.025-.35*blue-.35*night+.045*soleil),
+    strength*(1.009-.076*blue-.084*night),strength*(1.02+.72*blue+.56*night-.023*soleil)];
+  const beam=[direct*(1.07+.15*sunset),direct*(.92-.32*sunset),direct*(.802-.56*sunset)];
+  const evening=1-smooth(-5.3,1.72,h);
+  // Les deux circuits sont de la lumière additionnelle, jamais un changement
+  // de point de vue. Les fenêtres du soir s'atténuent avant la nuit profonde.
+  const localHour=light.h<4?light.h+24:light.h;
+  const occupation=(1-smooth(21.3,25.9,localHour))*smooth(5.62,8.35,localHour);
+  const lamps=evening*(1.17+.91*night);
+  const rooms=(1-smooth(-4.3,6.1,h))*(.54+.89*night+.33*soleil)*occupation;
+  return {camera,sky,beam,sun,low:boundary(light,lo),high:boundary(light,hi),part,penumbra,
+    lo,hi,visibility,veil,night,lamps,rooms,sunset,wet,zinc,road,snow,shade,rain,
+    stream:Math.sin(light.angle*.43+4.3*shade),time:light.h};
+}
+
+// Petit noyau pur, exécuté dans un Worker ou par bandes en cas de repli.
+// Chaque tableau d'entrée est un recadrage 1:1, sans filtrage des indices.
+// Le ciel mobile sous la ville fournit la lumière diffusée par la brume.
+export function cityKernel(){
+  const {abs,exp,min,max,sqrt}=Math;
+  const limit=x=>min(1,max(0,x));
+  const sq=x=>x*x;
+  const curve=new Uint8ClampedArray(32768),linear=new Float32Array(256),emit=new Float32Array(256);
+  const contrast=new Float32Array(256),spark=new Float32Array(256);
+  for(let i=0;i<256;i++){
+    linear[i]=sq(i/255);
+    emit[i]=(exp(i*6/255)-1)*.01;
+  }
+  for(let i=0;i<curve.length;i++){
+    const x=i/4096;
+    curve[i]=Math.round(255*min(1,1.13*sqrt(x/(x+.585))-.075+.076*exp(-135*x)));
+  }
+  const tone=x=>curve[min(32767,max(0,x*4096+.5))|0];
+  const distance=(a,b,j,lut)=>{
+    const one=min(lut[a[j]],-lut[a[j+1]]);
+    const two=b[j]?min(lut[a[j+2]],-lut[b[j]]):-40;
+    const three=b[j+2]?min(lut[b[j+1]],-lut[b[j+2]]):-40;
+    return a[j+1]?max(one,two,three):-40;
+  };
+  function lightThrough(a,b,c,d,j,p){
+    const t=distance(a,b,j,p.low),u=distance(c,d,j,p.high);
+    // Interpolation des bords proches. Limiter la portée de l'interpolation
+    // quand un petit intervalle s'ouvre ou disparaît entre deux saisons.
+    const delta=p.penumbra;
+    const m=delta*1.25+3.04;
+    const v=max(-m,min(m,t))*(1-p.part)+max(-m,min(m,u))*p.part;
+    const x=limit(.5+.5*v/delta);
+    return x*x*(3-2*x);
+  }
+  // Sur le site rouvert sans réseau dans une saison absente du cache,
+  // interpoler l'éclairement obtenu, jamais les octets qui codent les heures.
+  function annual(crop,p,...layers){
+    const {w,x0,width,height}=crop;
+    if(layers.every(m=>m.length===w*height*4))return null;
+    const cols=width/8,rows=height/8,size=cols*rows;
+    function reduce(layer){
+      if(layer.length===size*4)return layer;
+      const out=new Uint8ClampedArray(size*4);
+      for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+        const k=4*((y*8+4)*w+min(w-1,max(0,x*8+4-x0)));
+        const j=(x+cols*y)*4;
+        out[j]=layer[k];out[j+1]=layer[k+1];out[j+2]=layer[k+2];
+      }
+      return out;
+    }
+    const [a,b,c,d]=layers.map(reduce);
+    const grid=new Float32Array(size);
+    for(let i=0;i<size;i++)grid[i]=lightThrough(a,b,c,d,i*4,p);
+    return (x,y)=>{
+      const u=max(0,min(cols-1,(x+x0-3.5)/8)),v=max(0,min(rows-1,(y-3.5)/8));
+      const i=min(cols-2,u|0),j=min(rows-2,v|0),k=i+j*cols;
+      const upper=grid[k]+(u-i)*(grid[k+1]-grid[k]);
+      const lower=grid[k+cols]+(u-i)*(grid[k+cols+1]-grid[k+cols]);
+      return upper+(v-j)*(lower-upper);
+    };
+  }
+  function prepare(p){
+    for(let i=0;i<256;i++){
+      const path=(i/5.45)**2;
+      contrast[i]=exp(-2.995732274*path/p.visibility);
+      spark[i]=exp(-2.09*path/p.visibility);
+    }
+  }
+  function render(maps,p,crop,out,start,end){
+    const {w,x0,height,width}=crop;
+    const {ciel:base,mur:pig=base,versants:tilt,relief:geo,veille:lamp,logement:room,eau}=maps;
+    const near=maps['soleil-'+p.lo+'-0'],other=maps['soleil-'+p.lo+'-1'];
+    const high=maps['soleil-'+p.hi+'-0'],second=maps['soleil-'+p.hi+'-1'];
+    const {night,rooms,lamps,sky,beam,sun}=p;
+    const [sx,sy,sz]=sun;
+    const daytime=beam[0]>.0001&&near&&high&&other&&second;
+    const soft=daytime&&annual(crop,p,near,other,high,second);
+    const dark=lamps>.00001&&lamp,interior=rooms>.00001&&room;
+    const wetX=width*.44|0,wetW=(width*.58|0)-wetX,wetY=height-(height*.37|0);
+    const {forward,right,down,focus}=p.camera;
+    const scale=1/(height*focus);
+    for(let y=start;y<end;y++){
+      const v=(y+.5-.5*height)*scale;
+      const vx=forward[0]+down[0]*v,vy=forward[1]+down[1]*v,vz=forward[2]+down[2]*v;
+      for(let x=0,j=4*w*y;x<w;x++,j+=4){
+        const z=geo[j],cover=geo[j+2];
+        if(!cover||z===0)continue;
+        const id=geo[j+1]%100;
+        const glass=(id>=24&&id<=29)||id===40;
+        const metal=(id>=12&&id<=14)||id===15||id===17||id===18;
+        const paving=id===31||id===32;
+        const lit=glass||id===30;
+        const sunOn=soft?soft(x,y):daytime?lightThrough(near,other,high,second,j,p):0;
+        // Normale comprimée sur un octaèdre (U,Z,-V).
+        let nx=(tilt[j]-128)/96,nz=(tilt[j+1]-128)/96;
+        const ny=abs(nx)+abs(nz)-1;
+        if(ny>0){
+          const u=nx;
+          nx=(nx<0?-1:1)*(1-abs(nz));
+          nz=(nz<0?-1:1)*(1-abs(u));
+        }
+        const inv=1/sqrt(nx*nx+ny*ny+nz*nz);
+        const facing=max(0,(nx*sx+ny*sy+nz*sz)*inv);
+        const horizontal=max(0,nz*inv);
+        const catchment=tilt[j+2]/255;
+        const water=catchment*(metal?p.zinc:paving?p.road:p.wet);
+        const soaked=1-water*(metal?.31:glass?.076:paving?.48:.244);
+        const glisten=glass||metal||id===19||water>.015;
+        let spec=0;
+        if(glisten&&sunOn>0){
+          const u=(x+x0+.5-.5*width)*scale;
+          const norm=1/sqrt(1+u*u+v*v);
+          const ax=sx-(vx+u*right[0])*norm,ay=sy-(vy+u*right[1])*norm,az=sz-(vz+u*right[2])*norm;
+          const half=max(0,(ax*nx+ay*ny+az*nz)*inv/sqrt(ax*ax+ay*ay+az*az+.000001));
+          const spread=glass?580:metal?54:24+80*water;
+          const intensity=glass?1.26:metal?.26+water*.64:id===19?.088:.057*water;
+          spec=half>.723?intensity*exp((half-1)*spread)*sunOn:0;
+        }
+        // Un même front traverse tous les plans. La part réfléchie du verre
+        // répond au ciel même lorsque le soleil est occulté par le linteau.
+        const bounce=1+(glass?.06:.14)*beam[0]*(.4+.6*horizontal);
+        const env=soaked*bounce*(glass?1+.24*p.veil+.047*p.stream:1);
+        const dir=soaked*sunOn*facing*(glass?.36:metal?1.27:1);
+        const frost=p.snow*catchment*horizontal*.16;
+        const reflection=spec+frost;
+        const sheen=water*(metal?.092:glass?.059:paving?.054:.012)*(.49+.51*horizontal)+
+          (glass?.028*night+.013*p.veil+.021*p.sunset:0);
+        let r=sky[0]*(linear[base[j]]*env+sheen*.72+frost)+beam[0]*(linear[pig[j]]*dir+reflection);
+        let g=sky[1]*(linear[base[j+1]]*env+sheen*.89+frost)+beam[1]*(linear[pig[j+1]]*dir+reflection);
+        let b=sky[2]*(linear[base[j+2]]*env+sheen+frost)+beam[2]*(linear[pig[j+2]]*dir+reflection);
+        let display=contrast[z];
+        if(dark||interior){
+          let lr=0,lg=0,lb=0;
+          if(dark){
+            lr=emit[lamp[j]];lg=emit[lamp[j+1]];lb=emit[lamp[j+2]];
+            if(paving&&eau&&water>.01&&y>=wetY&&x+x0>=wetX&&x+x0<wetX+wetW){
+              // Le film d'eau disparaît en premier sur les bosses de l'asphalte.
+              const i=4*((y-wetY)*wetW+x+x0-wetX);
+              const film=water*(1.68-.68*water);
+              const patches=limit((film+.9*eau[i+2]/255-.938)*3.4);
+              const wash=film*patches;
+              const highlight=(emit[eau[i]]+eau[i+1]/255*.977)*wash;
+              lr=lr*(1-wash)+highlight;
+              lg=lg*(1-wash)+highlight*.53;
+              lb=lb*(1-wash)+highlight*.219;
+            }
+            const energy=lamps*(id===11?1.69:id===30?.118+.142*limit(-ny*inv):1);
+            lr*=energy;lg*=energy;lb*=energy;
+          }
+          if(interior){
+            lr+=rooms*emit[room[j]];lg+=rooms*emit[room[j+1]];lb+=rooms*emit[room[j+2]];
+          }
+          if(lit)display+=(spark[z]-display)*limit(lr*8);
+          r+=lr;g+=lg;b+=lb;
+        }
+        out[j]=tone(r);out[j+1]=tone(g);out[j+2]=tone(b);
+        out[j+3]=cover*display;
+      }
+    }
+  }
+  return {prepare,render,lightThrough};
+}

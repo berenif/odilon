@@ -1,3 +1,4 @@
+import {ledgeLight,lightSill} from './odilon-fenetre.js';
 import {atmosphere} from './odilon-ciel.js';
 import {quartier} from './odilon-veille.js';
 import {embrasure} from './odilon-air.js';
@@ -104,7 +105,8 @@ function shadows(c,f,mask,extent,pose,light,reflection){
   if(elevation<1){
     // L'ombre du jour avance à mesure que le soleil descend.
     const strength=1-elevation;
-    project(.13+.33*soleil-.11*night,.128+.03*night,(.031+.34*sunlit)*strength);
+    if(light.projection)project(...light.projection,.44*sunlit*strength);
+    else project(.13+.33*soleil-.11*night,.128+.03*night,(.031+.34*sunlit)*strength);
     project(.016,.16,.069*strength);
     if(reflection){
       c.save();
@@ -149,12 +151,13 @@ function shadows(c,f,mask,extent,pose,light,reflection){
 }
 
 export class Balcony {
-  constructor(canvas,images,redraw){
+  constructor(canvas,images,redraw,paris=null){
+    this.paris=paris;
     this.canvas=canvas;
     this.ctx=canvas.getContext('2d',{alpha:false});
     this.art=images;
     this.wind=embrasure();
-    this.distance=atmosphere();
+    this.distance=paris?null:atmosphere();
     this.cost=0;
     this.crow=crowRenderer(redraw,images);
     this.shadow=buffer(236,168);
@@ -180,7 +183,8 @@ export class Balcony {
   expose(life,pose,light,reduced){
     const {crow,f,r}=this,{s,feet:{x,y},a}=pose;
     const distance=pose.air?smooth(.14,.81,1-s/f.scaleAtCenter):0;
-    const mist=distance*(.073+.102*light.rain);
+    const mist=distance*(this.paris?1-Math.exp(-2.996*clamp(3.49*(f.scaleAtCenter/s-1),0,100)/
+      light.visibility):.073+.102*light.rain);
     const far=s<f.scaleAtCenter*.42,mid=s<f.scaleAtCenter*.69;
     const ratio=r*f.scaleAtCenter*(far?.47:mid?.74:a.perch>.99?.96:1.04);
     const render=()=>crow.render(ratio,light,x/f.w,mist);
@@ -210,6 +214,7 @@ export class Balcony {
     const {crow,f,ctx:c,r}=this;
     const p=pigeonPose(life.guest,life.t,f,weather);
     const {x,y,s,air}=p,rig=crow.pigeon;
+    if(this.paris)weather=ledgeLight(weather,f,p);
     rig.pose(p);
     const screen=v=>({x:x+s*v.x,y:y-s*v.y});
     const toes=rig.feet().map(screen),claws=rig.claws().map(screen),head=screen(rig.head());
@@ -226,50 +231,74 @@ export class Balcony {
     }
     c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);
   }
-  draw(life,{reduced=false}={}){
+  draw(life,{reduced=false,panorama=null,managed=false,cityTime=life.t}={}){
     const start=performance.now(),{f,art,crow,ctx:c,r}=this;
     const pose=this.pose=life.sample(crow.bird,reduced);
     const weather=this.weather=illumination(life.weather,reduced?0:life.t);
     const {t}=life;
-    const phase=weather.key+'/'+(reduced?'fixe':Math.floor(t*2));
-    if(phase!==this.phase){
+    const live=!panorama&&this.paris;
+    const fore=this.foreground=live?ledgeLight(weather,f,pose):weather;
+    if(live&&!managed)live.update(f,weather,t,reduced);
+    const clock=reduced||panorama?'fixe':Math.floor(cityTime*(live?10:2));
+    const phase=weather.key+'/'+clock+'/'+(live?live.serial:'');
+    if(phase!==this.phase||this.panorama!==panorama){
       this.phase=phase;
+      this.panorama=panorama;
       const b=this.background.getContext('2d',{alpha:false});
       b.setTransform(r,0,0,r,0,0);
       b.imageSmoothingQuality='high';
-      photograph(b,f,art,weather);
-      if(!reduced)clouds(b,f,weather,t);
+      // Sur les limites fractionnaires de l’appui, la couverture partielle
+      // d’une vue d’étude ne doit pas laisser de trace dans la suivante.
+      if(live||panorama){
+        b.fillStyle='#101418';
+        b.fillRect(0,0,f.w+1,f.h+1);
+      }
+      photograph(b,f,art,weather,!!live);
+      // Ne laisser dépasser aucune ancienne toiture au bord de l'appui.
+      if(live||panorama){
+        b.save();
+        b.beginPath();b.rect(f.left,0,f.right-f.left,f.seam);b.clip();
+        if(live)live.draw(b,f,weather,cityTime,reduced);
+        else panorama(b,f);
+        b.restore();
+        if(live)lightSill(b,f,{...weather,bounce:fore.bounce});
+      }else if(!reduced)clouds(b,f,weather,t);
     }
     c.setTransform(1,0,0,1,0,0);
     c.drawImage(this.background,0,0);
     c.save();c.scale(r,r);
     c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
-    this.distance(c,f,weather,t,reduced);
-    if(!reduced)quartier(c,f,art,weather,t);
-    this.passage=city(c,f,weather,t,reduced)??null;
+    this.passage=null;
+    if(!panorama){
+      if(!live){
+        this.distance(c,f,weather,t,reduced);
+        if(!reduced)quartier(c,f,art,weather,t);
+      }
+      this.passage=city(c,f,weather,t,reduced)??null;
+    }
     c.restore();c.save();c.scale(r,r);
-    this.wind(c,f,weather,t,reduced);
+    this.wind(c,f,fore,t,reduced);
     c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
     this.pigeon=null;
-    if(life.guest&&!reduced)this.drawPigeon(life,weather);
+    if(life.guest&&!reduced&&!panorama)this.drawPigeon(life,weather);
     if(!reduced)showers(c,f,weather,t,false);
     if(pose){
       const {s,feet:{x,y}}=pose;
-      const skin=this.expose(life,pose,weather,reduced);
+      const skin=this.expose(life,pose,fore,reduced);
       const e=crow.extent;
       const reflection=!pose.air&&weather.wet>.06?this.reflection:null;
       const mask=pose.air&&y<f.mid-f.h*.38?this.penumbra:
         silhouette(this.shadow,this.penumbra,skin,reflection,e);
-      shadows(c,f,mask,e,pose,weather,reflection);
-      paintTraces(c,f,life,art.bits,pose,false,reduced,weather);
+      shadows(c,f,mask,e,pose,fore,reflection);
+      paintTraces(c,f,life,art.bits,pose,false,reduced,fore);
       c.imageSmoothingQuality='high';
       c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);
-      paintTraces(c,f,life,art.bits,pose,true,reduced,weather);
-      if(!crow.compact&&!pose.air){
+      paintTraces(c,f,life,art.bits,pose,true,reduced,fore);
+      if(!managed&&!crow.compact&&!pose.air){
         this.cost=clamp(this.cost+(performance.now()-start>31?1:-.5),0,8);
         if(this.cost===8)crow.simplify();
       }
-    }else paintTraces(c,f,life,art.bits,null,false,reduced,weather);
+    }else paintTraces(c,f,life,art.bits,null,false,reduced,fore);
     if(!reduced)showers(c,f,weather,t,true);
     c.restore();
   }

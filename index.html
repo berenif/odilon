@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.open-meteo.com/v1/forecast; worker-src 'self' blob:">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#11191f">
   <title>Le balcon d’Odilon</title>
@@ -10,7 +11,7 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="Le balcon d’Odilon">
   <meta property="og:description" content="Une corneille noire, une fenêtre ouverte sur Paris et le temps de regarder.">
-  <meta property="og:image" content="https://berenif.github.io/odilon/montmartre.jpg">
+  <meta property="og:image" content="https://berenif.github.io/odilon/balcon.jpg">
   <meta property="og:image:alt" content="Odilon se repose face au Sacré-Cœur illuminé.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg">
@@ -75,6 +76,21 @@
         <span>Plein écran</span>
       </button>
     </div>
+    <details id="meteo">
+      <summary>Météo à Paris <span id="heure"></span></summary>
+      <section aria-label="Temps à Paris">
+        <h2 id="ciel"></h2>
+        <p id="vent"></p>
+        <p id="horaires"></p>
+        <p id="origine"></p>
+        <p id="actualisation"></p>
+      </section>
+      <label>Recevoir la météo de Paris <input id="direct" type="checkbox" checked></label>
+      <p>Le soleil et la vie d’Odilon suivent l’heure de Paris. Seule l’adresse fixe du toit sert à la météo. Aucune géolocalisation.</p>
+      <p>Estimations <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+        adaptées à la scène (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).
+        Les nuages et les rafales sont simulés. Sans bulletin récent, la simulation locale prend le relais.</p>
+    </details>
     <details id="access">
       <summary>Accessibilité</summary>
       <label>Mouvements
@@ -98,9 +114,8 @@
       <p>Odilon est une corneille noire. Il peut remarquer votre arrivée à la fenêtre. Il sort en journée et passe la plupart de ses nuits ici.</p>
       <p>Les pigeons bisets traversent la rue en groupe. Parfois, l’un d’eux se pose sur le rebord. Odilon tourne la tête et le suit du regard quand il repart.</p>
       <p>Face au vent, un faucon crécerelle peut rester en vol sur place. À la belle saison, guettez les ailes en faux des martinets noirs et, au crépuscule, les virages d’une pipistrelle commune.</p>
-      <p>La lumière suit l’heure de votre appareil. La pluie est simulée sur place, sans géolocalisation.</p>
-      <p>Vue vers Montmartre depuis le boulevard des Italiens, Paris 2ᵉ. Photographie de la rue Laffitte par Tangopaso, domaine public, Wikimedia Commons. Relief et bâti © IGN, BD TOPO®, RGE ALTI® et LiDAR HD, décembre 2026 (Licence Ouverte 2.0).</p>
-      <p>La vue de nuit associe <a href="https://commons.wikimedia.org/wiki/File:Paris_by_night_-_Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre.jpg" target="_blank" rel="noopener noreferrer">Paris by night, de Luc Viatour</a>, et <a href="https://commons.wikimedia.org/wiki/File:Basilica_of_the_Sacred_Heart_of_Paris,_11_January_2020.jpg" target="_blank" rel="noopener noreferrer">Montmartre à l’heure bleue, de Pierre Blaché</a> (CC0). Recadrage, assemblage et étalonnage des vues de nuit et d’heure bleue sous <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a>.</p>
+      <p>Vue vers Montmartre depuis le boulevard des Italiens, Paris 2ᵉ. Photographie de la rue Laffitte par Tangopaso, domaine public, Wikimedia Commons. Relief et bâti © IGN, BD TOPO®, RGE ALTI®, MNS et LiDAR HD, décembre 2026 (Licence Ouverte 2.0). Chaussées, signalisation et <a href="https://opendata.paris.fr/explore/dataset/eclairage-public/" target="_blank" rel="noopener noreferrer">éclairage public</a> de la Ville de Paris (<a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">ODbL</a>).</p>
+      <p>Les images d’origine de la fenêtre associent <a href="https://commons.wikimedia.org/wiki/File:Paris_by_night_-_Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre.jpg" target="_blank" rel="noopener noreferrer">Paris by night, de Luc Viatour</a>, et <a href="https://commons.wikimedia.org/wiki/File:Basilica_of_the_Sacred_Heart_of_Paris,_11_January_2020.jpg" target="_blank" rel="noopener noreferrer">Montmartre à l’heure bleue, de Pierre Blaché</a> (CC0). Recadrage, assemblage et étalonnage des vues de nuit et d’heure bleue sous <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a>.</p>
       <p id="memoire">Ce navigateur conserve vos visites, les trouvailles d’Odilon et vos réglages. L’Atelier est indépendant.</p>
       <button id="forget">Effacer les souvenirs d’Odilon…</button>
       <div id="confirm" hidden>

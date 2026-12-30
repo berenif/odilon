@@ -1,0 +1,260 @@
+import {reserve} from './odilon-reserve.js';
+import {cadrage} from './odilon-optique.js';
+import {cityKernel,exposure} from './odilon-eclairement.js';
+import {weatherSky} from './odilon-voute.js';
+import {clamp} from './odilon-stage.js';
+
+export const sensor={width:3456,height:1440};
+export function region(f){
+  const {width,height}=sensor,{x}=cadrage(f);
+  const a=width*.5+height*(f.left-x)/f.seam;
+  const b=width*.5+height*(f.right-x)/f.seam;
+  const x0=Math.max(0,Math.floor(a)-2);
+  return {x0,w:Math.min(width,Math.ceil(b)+2)-x0,width,height};
+}
+function canvas(w,h){
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  return c;
+}
+
+export function sources(p){
+  const list=['relief','ciel','versants'];
+  if(p.beam[0]>.0001){
+    list.push('mur');
+    for(const k of [p.lo,p.hi])list.push('soleil-'+k+'-0','soleil-'+k+'-1');
+  }
+  if(p.lamps>.00001){
+    list.push('veille');
+    if(p.road>.002)list.push('eau');
+  }
+  if(p.rooms>.00001)list.push('logement');
+  return list;
+}
+
+async function read(id,image,crop){
+  const img=await image(id);
+  const {w,x0,height}=img.tile?{w:crop.width/8,height:crop.height/8}:
+    id==='eau'?{w:img.naturalWidth,x0:0,height:img.naturalHeight}:crop;
+  const buffer=canvas(w,height);
+  const c=buffer.getContext('2d',{alpha:false,willReadFrequently:true});
+  if(img.tile)c.drawImage(img,img.tile[0]*w,img.tile[1]*height,w,height,0,0,w,height);
+  else c.drawImage(img,x0,0,w,height,0,0,w,height);
+  const data=c.getImageData(0,0,w,height).data;
+  buffer.width=buffer.height=1;
+  img.removeAttribute('src');
+  return data;
+}
+
+function updateStore(maps,request){
+  for(const name in maps)if(!request.keep.includes(name))delete maps[name];
+  Object.assign(maps,request.add);
+}
+function workerLoop(kernel,update){
+  const maps={};
+  self.onmessage=({data})=>{
+    const {crop,p}=data;
+    update(maps,data);
+    const out=new Uint8ClampedArray(crop.w*crop.height*4);
+    kernel.prepare(p);
+    kernel.render(maps,p,crop,out,0,crop.height);
+    self.postMessage(out,[out.buffer]);
+  };
+}
+
+function thread(){
+  const url=URL.createObjectURL(new Blob(['(',workerLoop.toString(),')((',cityKernel.toString(),')(),',
+    updateStore.toString(),');'],{type:'text/javascript'}));
+  try{
+    // WebKit lit l'URL de manière différée. Attendre la première réponse
+    // avant de la libérer et garder le repli si le chargement échoue.
+    const worker=new Worker(url,{name:'Rue Laffitte'});
+    const job={worker,url};
+    worker.onerror=e=>{e.preventDefault();job.failed=true};
+    return job;
+  }catch{
+    URL.revokeObjectURL(url);
+    return null;
+  }
+}
+
+// Même calcul par bandes si le navigateur n'autorise pas les Workers.
+// Une aile continue à battre pendant la préparation de la lumière.
+async function local(kernel,maps,data){
+  const {p,crop}=data;
+  const out=new Uint8ClampedArray(crop.w*crop.height*4);
+  updateStore(maps,data);
+  kernel.prepare(p);
+  let t=performance.now();
+  for(let y=0;y<crop.height;y+=36){
+    kernel.render(maps,p,crop,out,y,Math.min(crop.height,y+36));
+    if(performance.now()-t>9){
+      await new Promise(resolve=>setTimeout(resolve,0));
+      t=performance.now();
+    }
+  }
+  return out;
+}
+
+function developer(image){
+  let job=thread(),kernel;
+  function release(){
+    if(job?.url)URL.revokeObjectURL(job.url);
+    if(job)job.url=null;
+  }
+  function stop(){
+    job?.worker.terminate();
+    release();
+    job=null;
+  }
+  let previous,loaded=[];
+  const maps={};
+  async function render(p,crop){
+    if(previous?.w!==crop.w||previous.x0!==crop.x0||previous.generation!==crop.generation)loaded=[];
+    const keep=sources(p),add={};
+    const todo=keep.filter(name=>!loaded.includes(name));
+    async function batch(){
+      while(todo.length){
+        const id=todo.pop();
+        add[id]=await read(id,image,crop);
+      }
+    }
+    await Promise.all([batch(),batch()]);
+    const data={add,keep,crop,p};
+    let pixels;
+    if(job){
+      const {worker}=job;
+      let timer;
+      try{
+        pixels=await new Promise((resolve,reject)=>{
+          if(job.failed)return reject();
+          timer=setTimeout(reject,8000);
+          worker.onmessage=e=>resolve(e.data);
+          worker.onerror=event=>{event.preventDefault();reject()};
+          worker.onmessageerror=reject;
+          worker.postMessage(data,Object.values(add).map(a=>a.buffer));
+        });
+        release();
+      }catch{
+        stop();
+        loaded=[];
+        return render(p,crop);
+      }finally{clearTimeout(timer)}
+    }else pixels=await local(kernel??=cityKernel(),maps,data);
+    previous=crop;
+    loaded=keep;
+    return pixels;
+  }
+  return {render,stop,get mode(){return job?'worker':'canvas'}};
+}
+
+export async function parisView({path='lumiere/',redraw=()=>{}}={}){
+  const store=reserve(path);
+  const render=developer(store.image),sky=weatherSky(await store.image('nuages'));
+  let band;
+  let shown,last,waiting=0,stamp=-Infinity,serial=0,error=null,change=0;
+  let next=null,blending=false,tick=0,duration=.86,previousLight;
+  const scratch=canvas(1,1);
+  function paint(frame,pixels,old){
+    const c=old??canvas(frame.w,frame.height);
+    if(c.width!==frame.w)c.width=frame.w;
+    c.getContext('2d').putImageData(new ImageData(pixels,frame.w,frame.height),0,0);
+    return c;
+  }
+  async function request(f,light,{instant=false,t=0,fade=.86}={}){
+    // Pendant un redimensionnement, laisser finir la passe en cours puis
+    // aller directement à la dernière taille demandée.
+    if(waiting){
+      next={f,light,instant,t,fade};
+      return;
+    }
+    const p=exposure(light),crop=region(f);
+    crop.generation=store.generation;
+    waiting=performance.now()||1;
+    stamp=t;
+    try{
+      const data=await render.render(p,crop);
+      const canvas=paint(crop,data,last?.canvas);
+      const same=crop.w===shown?.crop.w&&crop.x0===shown.crop.x0;
+      last=shown;
+      shown={canvas,crop,at:light.h,elevation:light.altitude,visibility:light.visibility,
+        layers:sources(p).length,coarse:store.coarse,ms:performance.now()-waiting};
+      error=null;
+      blending=!!same&&!instant;
+      previousLight=light;
+      band=p;
+      change=Math.max(t,tick);
+      duration=fade;
+      serial++;
+    }catch(e){
+      if(!shown)throw e;
+      error=String(e);
+      stamp=t+7;
+    }finally{
+      waiting=0;
+    }
+    if(next){
+      const latest=next;
+      next=null;
+      return request(latest.f,latest.light,latest);
+    }
+    redraw();
+  }
+  function update(f,light,t,reduced=false){
+    if(band&&!waiting)void store.prepare(band.lo,band.hi);
+    const crop=region(f);
+    const moved=shown&&(shown.crop.w!==crop.w||shown.crop.x0!==crop.x0);
+    if(waiting)return;
+    if(error&&t<stamp&&t>=stamp-9)return;
+    const reset=t<stamp-9||t<tick-.1;
+    const refine=shown?.crop.generation!==store.generation;
+    const delay=reduced?2.45:light.shade>.025||light.rain>.01?.99:1.55;
+    if(!moved&&!reset&&!refine&&t-stamp<delay)return;
+    // Quand le ciel et les ombres sont stables, le passage du temps seul
+    // ne justifie pas une nouvelle lecture de chaque pixel de la rue.
+    const a=previousLight,b=light;
+    if(!moved&&!reset&&!refine&&!error&&a&&t-stamp<30&&
+       (a.night===1&&b.night===1||Math.abs(a.angle-b.angle)<.033)&&
+       Math.abs(a.shade-b.shade)<.015&&Math.abs(a.sunlit-b.sunlit)<.009&&
+       Math.abs(a.dhi-b.dhi)<2&&Math.abs(a.rain-b.rain)<.012&&
+       Math.abs(a.clouds-b.clouds)<.014&&Math.abs(a.snow-b.snow)<.018&&
+       Math.abs(a.wet-b.wet)<.012&&Math.abs(a.road-b.road)<.012&&Math.abs(a.zinc-b.zinc)<.012&&
+       Math.abs(a.visibility/b.visibility-1)<.01)return;
+    void request(f,light,{t,instant:reduced||moved||reset});
+  }
+  function draw(ctx,f,light,t,reduced){
+    tick=t;
+    sky(ctx,f,light,t,reduced);
+    if(!shown)return;
+    const {x,height}=cadrage(f),{crop}=shown;
+    const k=height/crop.height;
+    const l=x+(crop.x0-crop.width*.5)*k;
+    const amount=blending?clamp((t-change)/duration):1;
+    const width=crop.w*k;
+    if(amount>=1||!last){
+      ctx.drawImage(shown.canvas,l,0,width,height+.01);
+      blending=false;
+      return;
+    }
+    // Addition prémultipliée. Deux plans de brume ne s'opacifient pas
+    // mutuellement pendant le fondu.
+    const dpr=ctx.getTransform().a;
+    const w=Math.ceil(width*dpr),h=Math.ceil(height*dpr);
+    if(scratch.width!==w||scratch.height!==h){scratch.width=w;scratch.height=h}
+    const c=scratch.getContext('2d');
+    c.clearRect(0,0,w,h);
+    c.globalCompositeOperation='lighter';
+    c.globalAlpha=1-amount;
+    c.drawImage(last.canvas,0,0,w,h);
+    c.globalAlpha=amount;
+    c.drawImage(shown.canvas,0,0,w,h);
+    ctx.drawImage(scratch,l,0,width,height+.01);
+  }
+  return {request,update,draw,stop:render.stop,
+    get serial(){return serial},
+    get status(){
+      if(!shown)return {ready:false};
+      const {canvas,...fields}=shown;
+      return {...fields,ready:true,serial,mode:render.mode,waiting:!!waiting,error};
+    }};
+}

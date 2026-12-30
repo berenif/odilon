@@ -47,7 +47,7 @@ function schedule(t,light,portrait){
 // restent continues aux transitions, y compris derrière les montants.
 function trajectory(event,t,light,aspect,i){
   const {kind,at,cycle,sign}=event;
-  const seed=cycle*17+i,wind=light.wind*sign,gust=gustAt(t-.12*i,light.wind)*sign;
+  const seed=cycle*17+i,wind=light.wind*sign,gust=gustAt(t-.12*i,light.wind,light.turbulence)*sign;
   const n=hash(seed+77),a=cycle*2.39;
   let x,y,slope,bank,yaw,flap,phase,size,hover=0;
   if(kind==='pigeon'){

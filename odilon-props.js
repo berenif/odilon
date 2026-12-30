@@ -1,3 +1,4 @@
+import {sillSun} from './odilon-fenetre.js';
 import {gustAt} from './odilon-paris.js';
 import {blend,clamp,ease,hideout,mix,objects,smooth} from './odilon-stage.js';
 
@@ -94,9 +95,10 @@ function shelter(ctx,f,life,art,bird,fore,reduced,light){
   const {cx,cy,y,s}=f.prop('noisette',p);
   const lift=hiding||finding?smooth(.14,.94,life.reach):0;
   if(fore!==!!(bird&&(lift>.001||y>bird.feet.y+6*s)))return;
-  const {night,blue,wet,sunlit,wind,shade:cloud}=light;
+  const {night,blue,wet,wind,shade:cloud}=light;
+  const sunlit=sillSun(light,f,cx,y);
   const shade=.2+.68*night+.26*blue+.11*wet+.08*cloud;
-  const gust=reduced?0:Math.abs(gustAt(life.t-.16,wind));
+  const gust=reduced?0:Math.abs(gustAt(life.t-.16,wind,light.turbulence));
   const air=(1-.81*wet)*smooth(.14,.79,gust);
   const flutter=-air*(.084+.071*Math.sin(life.t*12.2+.63*Math.sin(life.t*5.7)));
   const raised=.21-.064*Number(!!life.w.cache)*(1-lift);
@@ -129,7 +131,7 @@ function shelter(ctx,f,life,art,bird,fore,reduced,light){
 }
 
 export function paintTraces(ctx,frame,life,art,bird,fore,reduced,light){
-  const {night,blue,wet,soleil,sunlit,shade:cloud}=light;
+  const {night,blue,wet,soleil,shade:cloud}=light;
   // Les petites trouvailles sont souvent réduites à un dixième de la
   // planche. Filtrer les détails fins même pendant une rotation du bec.
   ctx.save();
@@ -139,19 +141,22 @@ export function paintTraces(ctx,frame,life,art,bird,fore,reduced,light){
     if(!p||fore!==(p.carried||!!bird&&p.y>bird.feet.y+6*p.s))continue;
     const {w,h,cx,cy,angle,carried}=p;
     const x=cx/frame.w;
+    const sunlit=carried?light.sunlit:sillSun(light,frame,cx,p.y);
+    const cast=(light.projection?.[0]??-1)*sunlit;
     const shadow=.46+.27*sunlit-.17*wet;
     if(!carried){
       const flat=id!=='noisette'&&id!=='cerneau';
       if(flat){
         const floor=cy+(id==='brindille'?1.31:1.75)*p.s;
         ctx.save();
-        ctx.translate(cx-p.s*(.9+sunlit*1.6),floor);
+        ctx.translate(cx+p.s*(-.9+cast*1.6),floor);
         ctx.rotate(angle);
         ctx.globalAlpha=shadow;
         ctx.drawImage(art[id+'Soft'],-w*.5,-h*.5,w,h);
         ctx.restore();
       }else{
-        haze(ctx,cx-w*.17,p.y-h*.04,w*(.9+.3*soleil),h*.39,'#1c150f',shadow*.7);
+        const projected=clamp(cast*.36,-1.47,1.47);
+        haze(ctx,cx+w*(projected-.08),p.y-h*.04,w*(.84+.3*soleil+Math.abs(projected)),h*.39,'#1c150f',shadow*.7);
         haze(ctx,cx,p.y-h*.06,w*.56,h*.17,'#0f0b0c',.91);
       }
     }
