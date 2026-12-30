@@ -4,6 +4,8 @@ import {hash} from './odilon-vent.js';
 import {tirage} from './odilon-hasard.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {section} from './odilon-voie.js';
+import {foulee,jambes} from './odilon-appuis.js';
+import {repos,viser} from './odilon-attente.js';
 
 const {paint,steel,glass,rubber,headlamp,tail,coat,boots,hair,face,bag,cloth,lining,fur,screen}=materials;
 const turn=Math.PI*2;
@@ -129,21 +131,15 @@ function person(type,phase,pack,cover,stop=false){
   return g.finish();
 }
 
-// Une foulée contient deux pas. Le talon reste au sol jusqu'à la poussée,
-// puis la pointe sert de pivot. La durée d'appui est inférieure à une
-// demi-foulée en course, ce qui donne deux suspensions par cycle.
-function shoe(phase,stride,run,move){
-  const u=phase-Math.floor(phase),contact=run?.37:.588;
-  const swing=smooth(contact,1,u);
-  const anchor=stride*((run?.162:.245)-u+swing)*move;
-  const air=run?Math.max(0,u-contact)/(1-contact):swing;
-  const rise=(run?.206:.076)*4*air*(1-air)*move;
-  const pitch=move*(.256*(1-smooth(0,.085,u)+smooth(.86,1,u))
-    -(run?1.103:.796)*smooth(contact*.71,contact+.061,u)*(1-smooth(contact+.12,.866,u)));
-  const c=Math.cos(pitch),s=Math.sin(pitch);
-  const heel=anchor-.072+.228*(pitch<0?1-c:0)-.052*s;
-  const z=rise+.052*c-.228*Math.min(s,0);
-  return {heel,z,toe:heel+.228*c,tip:z+.228*s};
+// L'arête inférieure garde le contact sur toute la largeur de la semelle.
+function bottine(g,{heel,toe,yaw,pitch}){
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  const a=Math.sin(pitch),b=Math.cos(pitch);
+  const point=([x,y,z],large,h)=>g.point(x+c*large-s*a*h,y-s*large-c*a*h,z+b*h);
+  const talon=[point(heel,-.049,0),point(heel,.049,0),point(heel,.046,.117),point(heel,-.046,.117)];
+  const bout=[point(toe,-.059,0),point(toe,.059,0),point(toe,.044,.067),point(toe,-.044,.067)];
+  g.join(talon,bout,rubber);
+  g.face(rubber,...talon);g.face(rubber,...bout);
 }
 
 function chien(g,a,hand,phase,scale){
@@ -234,11 +230,13 @@ function joint([x,y,z],length,pitch,spread){
 
 // Même articulation pour le cadenas et le fruit. Le coude se replie
 // vers l'extérieur quand la main se rapproche du buste.
-function atteindre(root,tip,s){
+function atteindre(root,tip,s,pole,poids=1){
   const delta=tip.map((v,i)=>v-root[i]),d=Math.hypot(...delta)||.001;
   const u=delta.map(v=>v/d),r=clamp(d,.051,.5919);
   const x=(r*r+.308*.308-.284*.284)/(2*r),h=Math.sqrt(.308*.308-x*x);
-  const axis=[.55*s,-.18,-.71],dot=axis.reduce((sum,v,i)=>sum+u[i]*v,0);
+  const axis=[.55*s,-.18,-.71];
+  if(pole)for(let i=0;i<3;i++)axis[i]=mix((pole[i]-root[i])/.308,axis[i],poids);
+  const dot=axis.reduce((sum,v,i)=>sum+u[i]*v,0);
   const normal=axis.map((v,i)=>v-u[i]*dot),length=Math.hypot(...normal)||1;
   return [root.map((v,i)=>v+x*u[i]+h*normal[i]/length),root.map((v,i)=>v+r*u[i])];
 }
@@ -250,7 +248,7 @@ function pomme(a,scale){
 }
 
 function accessoire(g,signature,head,body){
-  const {x,y,z,dx,dy}=head,{rock,lean,w,shoulder,hip,flow}=body;
+  const {x,y,z,dx,dy}=head,{rock,lean,w,shoulder,hip,flow,bagY,bagZ}=body;
   switch(signature){
     case 'bun':
       g.oval(cloth,x-.079*dx,y-.079*dy,z+.116,.099,.098,.041,5);
@@ -278,11 +276,11 @@ function accessoire(g,signature,head,body){
         [s*.144,lean+.112,shoulder-.308],.03,.024,4);
       break;
     case 'satchel':{
-      const side=-w-.021,shift=flow*.074;
+      const side=-w-.021,shift=flow*.074+bagY;
       for(const s of [-1,1])g.rod(bag,[rock+.139,lean+s*.088,shoulder+.029],
-        [side,-.056+s*.126+shift,hip+.041],.028,.026,4);
-      g.box(cloth,side,-.056+shift,hip-.073,.139,.312,.264);
-      g.box(lining,side-.059,-.056+shift,hip-.03,.041,.33,.15);
+        [side,-.056+s*.126+shift,hip+.041+bagZ],.028,.026,4);
+      g.box(cloth,side,-.056+shift,hip-.073+bagZ,.139,.312,.264);
+      g.box(lining,side-.059,-.056+shift,hip-.03+bagZ,.041,.33,.15);
       break;
     }
   }
@@ -300,7 +298,7 @@ function passant(a){
   const cover=a.umbrella>.35&&!phone&&!run&&!dog&&!heavy&&!lock&&!apple&&state!=='shelter';
   const handle=cargo?-1:1;
   const winter=a.outfit==='winter',summer=a.outfit==='summer';
-  const signature=a.signature??(tirage(person,127)<.167?'cap':
+  const signature=a.signature??(tirage(person,679)<.14?'satchel':tirage(person,127)<.167?'cap':
     !summer&&tirage(person,130)<.215?'scarf':kind==='walk'&&tirage(person,128)<.155?'pack':null);
   const gesture=a.gesture??(state==='chat'?'talk':null),strength=a.expression??1;
   const act=name=>gesture===name?strength:0;
@@ -314,40 +312,39 @@ function passant(a){
   const free=cargo||dog||phone?-1:cover?-handle:
     gesture==='point'&&look?Math.sign(look):gesture==='hold'?-a.side*a.faceX:
     tirage(person,134)<.75?1:-1;
-  const move=smooth(.015,.42,a.speed),stride=a.stride/scale;
-  const phase=a.distance/a.stride+(a.gaitOffset??0)+tirage(person,129);
-  const t=phase*turn,swing=move*Math.cos(t);
-  // Le poids passe d'un pied à l'autre pendant une attente. L'horloge
-  // et la distance ont des rôles distincts, même lors d'un arrêt complet.
-  const rest=(1-move)*Math.sin(tempo*1.14);
-  const rock=move*(.031+.105*a.arm)*Math.sin(t)+.031*rest+
-    .047*look*listen-(cargo&&!heavy?.025:0)-.044*pull;
-  const bounce=run?-.068*Math.cos(2*t-2.32):.024*Math.cos(2*t-3.69);
-  const hip=.966+move*(bounce-(run?.073:.028))-.068*flinch-(heavy?.029:0)-.531*squat;
-  const lean=mix(a.lean+(phone?.058:0)+.111*hunch+.059*watch+.066*listen+
-    .052*talk-.081*flinch+.051*pull+.047*sniff-(heavy?.043:0)-.063*shield,.394,squat);
-  const shoulder=hip+.478-lean*lean-.032*hunch-.146*squat;
+  const pas=foulee(a),r=repos(a);
+  const {t,swing,move,charge,shift}=pas;
   const w=a.width*.5/scale+(winter?.024:summer?-.012:0);
+  const lateral=shift-.032*(cargo&&!heavy?1:0)-.022*pull;
+  const recul=-.04*charge-.124*squat;
+  const {legs,hip}=jambes(pas,w,pas.hip+r.hip-.068*flinch-.531*squat,lateral,recul);
+  // Le bassin accompagne la jambe. La ceinture scapulaire lui répond un
+  // peu plus tard. La main chargée reste près du corps pour amortir le sac.
+  const torse=pas.shoulders-twist;
+  const rock=r.roll+(1-act('wall'))*(shift*move*1.14+.047*look*listen-(cargo&&!heavy?.041:0)-.044*pull);
+  const lean=mix(a.lean+(phone?.058:0)+.111*hunch+.059*watch+.066*listen+
+    .052*talk-.081*flinch+.051*pull+.047*sniff-.078*charge-.063*shield+r.lean,.394,squat);
+  const souffle=(.005+.004*(1-move))*Math.sin(tempo*1.78);
+  const shoulder=hip+.478-lean*lean-.032*hunch-.146*squat+souffle;
   const hem=hip-(run?.023:summer?.036:winter?.216:.048)-
     (run||summer?0:.192*tirage(person,125));
-  const loadY=lean+.327,loadZ=hip+.121;
-  g.rod(coat,[0,0,hem],[rock,lean,shoulder],w*(run?.72:.91),w*.93,7);
-  g.oval(coat,rock,lean,shoulder,w,.149,.092,5);
+  const loadX=.66*rock,loadY=lean+.338-.045*charge;
+  const loadZ=hip+.134-.051*charge-.013*move*Math.sin(t*2-.66);
+  g.rod(coat,[lateral,recul,hem],[rock,lean,shoulder],w*(run?.72:.91),w*.93,7);
+  const epaule=s=>[rock+s*w*.87*Math.cos(torse),lean+s*w*.87*Math.sin(torse),
+    shoulder-s*pas.roll*.66];
+  g.rod(coat,epaule(-1),epaule(1),.101,.101,6);
   for(const s of [-1,1]){
-    const foot=shoe(phase+(s<0?.5:0),stride,run,move);
-    const x=s*.097;
-    g.rod(rubber,[x,foot.heel,foot.z],[x,foot.toe,foot.tip],.052,.052,4);
-    const y=foot.heel*.69+foot.toe*.31,z=foot.z+.048;
-    const d=y-.029*s*swing,h=hip-z;
-    const bend=Math.sqrt(Math.max(.001,.441**2/(d*d+h*h)-.25));
-    const knee=[x+.44*rock,y-.5*d+bend*h,hip-.5*h+bend*d];
-    g.rod(boots,[x+rock,.029*s*swing,hip],knee,w*.416,w*.341,4);
-    g.rod(boots,knee,[x,y,z],w*.348,w*.231,4);
+    const leg=legs[s<0?0:1];
+    bottine(g,leg.foot);
+    g.rod(boots,leg.root,leg.knee,w*.416,w*.341,5);
+    g.rod(boots,leg.knee,leg.foot.ankle,w*.348,w*.231,5);
     const raised=cover&&s===handle,load=cargo&&!heavy&&s===1;
     const leash=dog&&s===1,mobile=phone&&s===1;
-    const drive=-a.arm*s*swing*(load||leash?.19:1);
-    const root=[rock+s*w*.87*Math.cos(twist),lean-.037*s*swing-s*w*.87*Math.sin(twist),
-      shoulder-(load?.05:0)];
+    const drive=-a.arm*s*move*Math.cos(t-.23)*(load||leash?.19:1)*(1-.32*charge)*
+      (1+s*pas.style.dominant*.063);
+    const root=epaule(s);
+    if(load)root[2]-=.044;
     let up=run?2.36*drive-.37:1.75*drive-.144;
     let low=up+(run?1.57:.439+.42*hunch),out=.194+.53*Math.abs(drive),side=-.09;
     if(leash){
@@ -391,10 +388,11 @@ function passant(a){
         side=mix(side,-.36,squat);
       }
     }
-    let elbow=heavy?[rock+s*.274,lean+.058,shoulder-.289]:
-      raised?[rock+s*.257,lean-.087,shoulder-.274]:joint(root,.308,up,s*out);
-    let hand=heavy?[rock+s*.254,loadY,loadZ]:raised?[.129*s,.134,1.126]:
-      joint(elbow,.284,low,s*side);
+    let elbow=joint(root,.308,up,s*out);
+    let hand=joint(elbow,.284,low,s*side);
+    const but=heavy?[loadX+s*.254,loadY,loadZ]:raised?[.129*s,.134,1.126]:
+      !load&&!leash&&!mobile&&!lock?viser(a,s,{rock,lean,w,shoulder,hip},hand):null;
+    if(but)[elbow,hand]=atteindre(root,but,s,heavy||raised?null:elbow,smooth(0,.67,strength));
     if(lock&&!load||apple&&s===free){
       const u=clock-a.episode?.at;
       const amount=lock?(a.grasp??1):smooth(gesture==='collect'?.48:1.84,
@@ -417,7 +415,7 @@ function passant(a){
       g.box(screen,x,y-.023,z+.061,.091,.012,.139);
     }
   }
-  if(heavy)colis(g,cargo,rock,loadY,loadZ);
+  if(heavy)colis(g,cargo,loadX,loadY,loadZ);
   if(apple&&a.episode.first){
     const [x,y,z]=apple;
     g.oval(tail,x,y,z,.081/scale,.077/scale,.077/scale,6);
@@ -425,18 +423,19 @@ function passant(a){
   }
   // Le regard entraîne le visage avant les épaules. Les cheveux et le
   // bord de la casquette permettent de lire le mouvement de dos aussi.
-  const yaw=1.02*look+twist+.39*act('look')*Math.sin(tempo*2.35)+.63*act('avert');
+  const yaw=1.02*look+twist-.16*pas.shoulders+.39*act('look')*Math.sin(tempo*2.35)+.63*act('avert');
   const dx=Math.sin(yaw),dy=Math.cos(yaw);
   const bend=(phone?.066:0)+.065*hunch+.083*watch+.085*act('nod')+
     .062*flinch+.049*pull+.069*sniff+.026*listen+.015*talk*Math.sin(tempo*3.47)+
-    .078*squat+.05*shield+.05*act('avert');
+    .078*squat+.05*shield+.05*act('avert')+r.bend;
   const x=rock+.085*dx,y=lean+.034+.042*tirage(person,128)+.74*bend;
   const z=shoulder+.173-bend;
   g.oval(face,x+.037*dx,y+.031*dy,z-bend*.38,.102,.116,.14,5);
   g.oval(hair,x-.036*dx,y-.036*dy,z+.046,.116,.129,.117,5);
   if(tirage(person,123)<.236&&signature!=='bun')
     g.oval(hair,x-.11*dx,y-.11*dy,z-.044,.125,.076,.157,5);
-  accessoire(g,signature,{x,y,z,dx,dy},{rock,lean,w,shoulder,hip,flow:swing});
+  accessoire(g,signature,{x,y,z,dx,dy},{rock,lean,w,shoulder,hip,flow:swing,
+    bagY:r.bagY,bagZ:r.bagZ});
   if(cover)umbrella(g,handle,hunch);
   return g.finish();
 }

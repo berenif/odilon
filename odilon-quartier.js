@@ -14,6 +14,7 @@ import {echanges} from './odilon-trajets.js';
 import {relever} from './odilon-souvenirs.js';
 import {programme} from './odilon-routines.js';
 import {immeubles} from './odilon-foyers.js';
+import {sol} from './odilon-appuis.js';
 
 const dt=1/8;
 function meteo(sec,report){
@@ -149,13 +150,12 @@ function evolve(state,seed,report,agenda,since){
 
 function walker(p,t){
   const {x,y,faceX,faceY}=p;
-  const {z,centre,half}=section(x);
-  const paving=x>=361&&x<385||x>=455&&x<470||x>=551&&x<566?0:.14;
+  const u=section(x).centre-y;
   const exit=p.entering?1-smooth(1.63,2.03,p.offset):
     p.toDoor||p.exitX===undefined?1:smooth(0,1.15,Math.abs(p.exitX-x));
   const alpha=exit*smooth(0,.63,t-p.start)*(1-smooth(553,556,x));
-  return {...p,type:'walk',u:centre-y,v:x,z:z+paving*smooth(-.13,.37,Math.abs(y)-half),
-    angle:Math.atan2(-faceY,faceX),distance:p.step,speed:p.v,preferred:p.speed,
+  return {...p,type:'walk',u,v:x,z:sol(u,x),
+    angle:p.heading??Math.atan2(-faceY,faceX),distance:p.step,speed:p.v,preferred:p.speed,
     alpha,time:t};
 }
 function poses(state){
@@ -178,11 +178,25 @@ function poses(state){
 // Deux bornes du pas, jamais d'extrapolation. Même appui et même
 // clignotant à l'instant demandé, quelle que soit la cadence du dessin.
 const dims=['u','v','z','x','y','step','dogX','dogY','distance','speed','pedal','alpha','time',
-  'expression','look','hunch','twist','fruitX','fruitY','fruitZ'];
+  'expression','look','hunch','twist','fruitX','fruitY','fruitZ','idlePhase','balance',
+  'load','cadence','lengthStep','gait','drive','rise','grasp','reach'];
 function interpolate(a,b,k){
   const out={...a};
-  if(!b||!k)return out;
+  if(!b)return out;
   for(const key of dims)if(a[key]!=null&&b[key]!=null)out[key]=mix(a[key],b[key],k);
+  // Un changement de pied peut tomber entre deux bornes de la simulation.
+  // Conserver l'empreinte précédente jusqu'à l'instant précis du contact.
+  if(a.type==='walk'){
+    out.previousGait=a.gait;
+    if(b.rightFoot!==a.rightFoot){
+      if(b.rightFoot.phase<=out.gait)out.rightFoot=b.rightFoot;
+      else out.nextRight=b.rightFoot;
+    }
+    if(b.leftFoot!==a.leftFoot){
+      if(b.leftFoot.phase<=out.gait)out.leftFoot=b.leftFoot;
+      else out.nextLeft=b.leftFoot;
+    }
+  }
   const angle=b.angle-a.angle;
   out.angle+=Math.atan2(Math.sin(angle),Math.cos(angle))*k;
   return out;

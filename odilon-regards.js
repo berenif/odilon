@@ -44,7 +44,7 @@ function reconnaitre(p,gens,cars,t,rain){
   for(const q of gens){
     if(q===p||q.done||q.across||!q.resident)continue;
     const bond=p.ties[q.resident];
-    if(!bond||p.leftTogether&&p.group===q.group)continue;
+    if(!bond||p.duoPartner===q.id||p.leftTogether&&p.group===q.group)continue;
     const dx=(q.x-p.x)*p.dir,d=Math.hypot(dx,q.y-p.y);
     const answer=q.greeted===p.id&&q.offered!=null&&t-q.offered<2.8;
     const known=p.greeted===q.id;

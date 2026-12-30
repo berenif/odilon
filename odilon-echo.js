@@ -21,8 +21,11 @@ export function sources(frame,weather){
       if(a.gesture==='pull')ajoute('chien'+id,'chien',u,v,z);
       if(a.state==='lock'||a.state==='unlock')ajoute(a.state+id,'chaine',u,v,z);
       if(a.receivedAt!=null)ajoute('caisse'+id,'caisse',u,v,z);
-      if(a.kind==='run'&&a.resident&&v<362)
-        ajoute('pas'+id+'-'+Math.floor(2*a.step/a.stride),'pas',u,v,z);
+      if(a.kind==='run'&&a.resident&&v<362){
+        const contact=a.leftFoot&&a.rightFoot?Math.max(a.leftFoot.phase,a.rightFoot.phase):
+          Math.floor(2*a.step/a.stride);
+        ajoute('pas'+id+'-'+contact,'pas',u,v,z);
+      }
     }else if(!a.parked){
       if(a.curbside||a.maneuver==='parked'){
         if(!a.rider)ajoute('portiere'+id,'portiere',u,v,z);

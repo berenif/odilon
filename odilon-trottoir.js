@@ -6,6 +6,9 @@ import {phaseAt} from './odilon-trafic.js';
 import {clamp,smooth} from './odilon-stage.js';
 import {lien,reagir} from './odilon-gestes.js';
 import {observer,rencontre} from './odilon-regards.js';
+import {compagnons,accompagner} from './odilon-duos.js';
+import {ajuster} from './odilon-attente.js';
+import {allure,avancerAppuis,poids} from './odilon-appuis.js';
 
 // Potelets et vitrines de blender/architecture/quartier.py. Dans les deux
 // passages étroits on ne double pas. La file côté chaussée s'écarte des
@@ -44,10 +47,12 @@ export function pieton(options){
   if(kind==='cross')goalX=crossing(goalX);
   if(kind==='meet')goalX+=.97*index;
   if(kind==='dog')goalX-=dir*.82;
-  const edge=section(x).half;
+  const {half:edge}=section(x);
   const offset=options.fromDoor?2.03:lane(x,side,dir);
   const p={...options,id,person,kind,index,dir,side,x,y:side*(edge+offset),
-    height,width,stride,speed,arm,lean,radius,step:0,v:speed,faceX:dir,faceY:0,
+    height,width,stride,speed,arm,lean,radius,step:0,v:options.fromDoor?0:speed,faceX:dir,faceY:0,
+    style:allure(person),load:poids(options.cargo??(kind==='groceries'?'shopping':null)),
+    launch:!!options.fromDoor,
     goalX,visited:goalX===undefined||(goalX-x)*dir<-.05,state:'walk',
     across:false,done:false,rejoin:!!options.fromDoor,turn:false,blocked:0,pass:null,slot:null,wait:18+12*trip(1),
     duration:kind==='meet'?12+13*trip(2):kind==='shelter'?10+13*trip(2):3+5*trip(2),
@@ -180,6 +185,24 @@ function move(p,walkers,dx,dy,dt){
   if(dog){p.dogX+=dogStep*scale;p.dogY+=leash*scale}
 }
 
+// L'élan commence au seuil, avant de rejoindre le flot. Intégrer la
+// rampe de vitesse sur la durée du pas évite de bondir ou de piétiner
+// juste avant le virage. Un passant qui cède le passage reprend son élan.
+function franchir(p,gap,dt){
+  if(!p.launch||!p.rejoin||gap>=0)return clamp(gap,-dt,dt);
+  if(!p.departure||p.v<.001){
+    const duration=Math.max(.375,Math.ceil(-gap/dt)*dt);
+    const ramp=Math.min(.76*duration,1.39/p.style.demarrage+.12*p.load);
+    p.departure={duration,ramp,remaining:-gap};
+  }
+  const {duration,ramp,remaining}=p.departure;
+  const avancer=t=>t<ramp?t*t/(2*ramp):t-ramp*.5;
+  const fin=avancer(duration);
+  const prog=(remaining+gap)/remaining*fin;
+  const t=prog<ramp*.5?Math.sqrt(Math.max(0,2*ramp*prog)):prog+ramp*.5;
+  return -Math.min(-gap,(avancer(t+dt)-prog)*remaining/fin);
+}
+
 function along(p,walkers,t,dt,rain,near){
   const {x,dir,side}=p;
   const own=lane(x,side,dir),other=lane(x,side,-dir);
@@ -209,7 +232,7 @@ function along(p,walkers,t,dt,rain,near){
         move(p,walkers,0,side*clamp(2.03-p.offset,0,dt),dt);
       }
       else if(occupied)p.v=0;
-      else move(p,walkers,0,side*clamp(gap,-dt,dt),dt);
+      else move(p,walkers,0,side*franchir(p,gap,dt),dt);
       if(p.entering&&p.offset>=1.97)p.done=true;
       p.blocked=p.v<.02?p.blocked+dt:0;
       if(p.blocked>2&&arrived&&optional){
@@ -220,7 +243,7 @@ function along(p,walkers,t,dt,rain,near){
     if(p.entering){p.done=true;return}
     p.turn=false;p.blocked=0;
     p.faceX=dir;p.faceY=0;
-    p.rejoin=false;
+    p.rejoin=false;p.launch=false;
     if(arrived){
       if(p.kind==='cross'){
         p.faceX=0;p.faceY=-side;p.across=true;
@@ -265,14 +288,7 @@ function along(p,walkers,t,dt,rain,near){
   }
 
   if(partner){
-    const lag=(x-partner.x)*dir;
-    const abreast=broad&&room&&Math.abs(lag)<2&&side*dir<0;
-    if(abreast&&p.index)target=1.99;
-    // L'ordre de sortie d'une porte peut être inversé. En file, c'est
-    // celui qui est effectivement devant qui attend, quel que soit l'index.
-    const preferred=abreast?(p.index?-.26:.26):lag>0?.95:-.95;
-    if(!abreast&&p.index&&lag>-.7&&p.offset>1.4)target=1.99;
-    speed=clamp(Math.min(speed,partner.speed*partner.effort)+.88*(preferred-lag),.41,speed*1.12);
+    ({target,speed}=accompagner(p,partner,own,speed));
   }else{
     if(!passer||(x-passer.x)*dir>1.25||!broad||oncoming)p.pass=null;
     if(p.pass==null&&room&&broad&&front&&p.kind==='run'&&speed>front.speed+.22&&(front.x-x)*dir<3.15){
@@ -362,7 +378,13 @@ function along(p,walkers,t,dt,rain,near){
 export function avancerPietons(walkers,t,dt,rain=0,cars=[]){
   const near=[];
   observer(walkers,cars,t,rain);
-  for(const p of walkers)if(!p.done)reagir(p,walkers,t,dt,rain,cars);
+  for(const p of walkers)if(!p.done){
+    // L'abri et la portière peuvent décaler l'origine après la création.
+    // Le premier appui appartient au vrai départ, sans pas fictif jusque-là.
+    if(p.gait==null){p.lastU=section(p.x).centre-p.y;p.lastV=p.x}
+    reagir(p,walkers,t,dt,rain,cars);
+  }
+  compagnons(walkers,t,dt,rain,wide);
   for(const p of walkers){
     if(p.done||p.episode||p.holding)continue;
     if(p.state==='walk')along(p,walkers,t,dt,rain,near);
@@ -380,6 +402,10 @@ export function avancerPietons(walkers,t,dt,rain=0,cars=[]){
         leave(p);
         p.rejoin=true;
       }
-    }else pause(p,walkers,t,rain);
+    }else{
+      ajuster(p,walkers,t,dt,move);
+      pause(p,walkers,t,rain);
+    }
   }
+  for(const p of walkers)if(!p.done)avancerAppuis(p,dt);
 }
