@@ -257,6 +257,14 @@ export class Balcony {
     const pose=this.pose=life.sample(crow.bird,reduced);
     const weather=this.weather=illumination(life.weather,reduced?0:life.t);
     const {t}=life;
+    if(managed){
+      // L'atelier peut déplacer le soleil avec une pose immobile. À 17 h 50
+      // en décembre, l'ancienne clef arrondit déjà la nuit à 100 % et
+      // laisserait le reflet du couchant sur les feuilles et le rideau.
+      if(t<=this.lastTake)weather.key+='/'+[weather.day,weather.soleil,weather.night,
+        weather.wetDay,weather.rain,weather.shade,weather.wind,weather.turbulence].join('/');
+      this.lastTake=t;
+    }
     const live=!panorama&&this.paris;
     const fore=this.foreground=live?ledgeLight(weather,f,pose):weather;
     if(live&&!managed)live.update(f,weather,t,reduced);

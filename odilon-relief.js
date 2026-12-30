@@ -93,13 +93,29 @@ export function relief(){
       triangle(3*faces[i],3*faces[i+1],3*faces[i+2],shade,faces[i+3],normals,n);
   }
 
-  function visible({x,y,depth},fixedOnly=false){
-    const i=floor((x-left)*sample),j=floor((y-top)*sample);
-    if(i<0||j<0||i>=width||j>=height)return false;
-    return (fixedOnly?fixed:z)[j*width+i]>depth-.12;
+  // Visibilité du disque lumineux. De profil, le bord du capot passe
+  // par le centre du phare. Un seul test de profondeur le ferait clignoter
+  // à chaque franchissement d'un demi-pixel. Intégrer la partie dégagée
+  // de la lentille, y compris derrière une voiture ou un passant.
+  function coverage({x,y,depth},radius){
+    const u=(x-left)*sample-.5,v=(y-top)*sample-.5;
+    const r=max(1.5,radius*sample),inv=1/(r*r);
+    const x0=ceil(u-r),x1=floor(u+r),y0=ceil(v-r),y1=floor(v+r);
+    if(x1<0||x0>=width||y1<0||y0>=height)return 0;
+    let open=0,total=0;
+    for(let j=y0;j<=y1;j++){
+      const line=1-(j-v)*(j-v)*inv;
+      for(let i=x0;i<=x1;i++){
+        const weight=line-(i-u)*(i-u)*inv;
+        if(weight<=0)continue;
+        total+=weight;
+        if(i>=0&&i<width&&j>=0&&j<height&&z[j*width+i]>depth-.12)open+=weight;
+      }
+    }
+    return open/total;
   }
   function print(){
     g.putImageData(picture,0,0);
   }
-  return {develop,clear,save,draw,print,visible,paper};
+  return {develop,clear,save,draw,print,coverage,paper};
 }

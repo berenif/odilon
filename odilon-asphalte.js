@@ -137,6 +137,9 @@ export function asphalt(){
     const h=type==='scooter'?.554:.692;
     const visibility=Math.exp(-2.09*(v+12)/view.visibility);
     const main=night*visibility*(type==='bike'?.28:1);
+    // Dans le virage, faire apparaître la vitre du phare et sa traînée
+    // au même rythme, avant que la voiture ne présente tout son profil.
+    const facing=main*(1-smooth(0,.24,c));
     // Deux lobes courts devant les pare-chocs, jusque dans la transversale.
     for(const side of w?[-w,w]:[0]){
       const x=u+side*c-l*s,y=v-side*s-l*c;
@@ -152,9 +155,9 @@ export function asphalt(){
       if(main<.008)continue;
       const X=u+side*c+l*s,Y=v-side*s+l*c;
       const front=project(X,Y,z+.625);
-      if(c<.12){
-        sources.push({pos:front,colour:white,size:pos.k*.115,power:main});
-        reflection(X,Y,z,.625,white,main);
+      if(facing>.004){
+        sources.push({pos:front,colour:white,size:pos.k*.115,power:facing});
+        reflection(X,Y,z,.625,white,facing);
       }
       for(const d of [3.1,7.44,12.41]){
         const q=project(X+d*s,Y+d*c,z);
@@ -180,9 +183,10 @@ export function asphalt(){
     c.clearRect(left,top,w,h);
     c.globalCompositeOperation='lighter';
     for(const {pos,colour,size,power,signal} of sources){
-      if(!buffer.visible(pos))continue;
-      flare(c,pos,colour,size,power);
-      if(signal)pool(c,pos.x,pos.y,size*.67,size*.67,'#fffada',power*.63);
+      const amount=power*buffer.coverage(pos,size);
+      if(amount<.004)continue;
+      flare(c,pos,colour,size,amount);
+      if(signal)pool(c,pos.x,pos.y,size*.67,size*.67,'#fffada',amount*.63);
     }
     for(const pos of lamps){
       const size=Math.sqrt(pos.n)*.736;
