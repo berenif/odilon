@@ -3,6 +3,8 @@
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {rooftop} from './odilon-soleil.js';
 import {axes} from './odilon-optique.js';
+import {colours} from './odilon-voute.js';
+import {circuits} from './odilon-horaires.js';
 
 const camera=axes();
 const rad=Math.PI/180;
@@ -39,15 +41,8 @@ export function exposure(light){
   const sky=[strength*(1.025-.35*blue-.35*night+.045*soleil),
     strength*(1.009-.076*blue-.084*night),strength*(1.02+.72*blue+.56*night-.023*soleil)];
   const beam=[direct*(1.07+.15*sunset),direct*(.92-.32*sunset),direct*(.802-.56*sunset)];
-  const evening=1-smooth(-5.3,1.72,h);
-  // Les deux circuits sont de la lumière additionnelle, jamais un changement
-  // de point de vue. Les fenêtres du soir s'atténuent avant la nuit profonde.
-  const localHour=light.h<4?light.h+24:light.h;
-  const occupation=(1-smooth(21.3,25.9,localHour))*smooth(5.62,8.35,localHour);
-  const lamps=evening*(1.17+.91*night);
-  const rooms=(1-smooth(-4.3,6.1,h))*(.54+.89*night+.33*soleil)*occupation;
-  return {camera,sky,beam,sun,low:boundary(light,lo),high:boundary(light,hi),part,penumbra,
-    lo,hi,visibility,veil,night,lamps,rooms,sunset,wet,zinc,road,snow,shade,rain,
+  return {camera,sky,beam,sun,horizon:colours(light).horizon,low:boundary(light,lo),high:boundary(light,hi),part,penumbra,
+    lo,hi,visibility,veil,night,...circuits(light),sunset,wet,zinc,road,snow,shade,rain,
     stream:Math.sin(light.angle*.43+4.3*shade),time:light.h};
 }
 
@@ -119,9 +114,9 @@ export function cityKernel(){
       spark[i]=exp(-2.09*path/p.visibility);
     }
   }
-  function render(maps,p,crop,out,start,end){
+  function render(maps,p,crop,out,start,end,street){
     const {w,x0,height,width}=crop;
-    const {ciel:base,mur:pig=base,versants:tilt,relief:geo,veille:lamp,logement:room,eau}=maps;
+    const {ciel:base,mur:pig=base,versants:tilt,relief:geo,veille:lamp,logement:room,eau,circuits:groups}=maps;
     const near=maps['soleil-'+p.lo+'-0'],other=maps['soleil-'+p.lo+'-1'];
     const high=maps['soleil-'+p.hi+'-0'],second=maps['soleil-'+p.hi+'-1'];
     const {night,rooms,lamps,sky,beam,sun}=p;
@@ -133,6 +128,7 @@ export function cityKernel(){
     const {forward,right,down,focus}=p.camera;
     const scale=1/(height*focus);
     for(let y=start;y<end;y++){
+      const block=street&&y>=crop.street.y&&y<crop.street.y+crop.street.h?crop.street:null;
       const v=(y+.5-.5*height)*scale;
       const vx=forward[0]+down[0]*v,vy=forward[1]+down[1]*v,vz=forward[2]+down[2]*v;
       for(let x=0,j=4*w*y;x<w;x++,j+=4){
@@ -156,6 +152,15 @@ export function cityKernel(){
         const facing=max(0,(nx*sx+ny*sy+nz*sz)*inv);
         const horizontal=max(0,nz*inv);
         const catchment=tilt[j+2]/255;
+        // Petite fenêtre de profondeur pour les objets mobiles. Séparer la
+        // pierre des trottoirs de celle des murs par la normale de Cycles.
+        if(block&&x+x0>=block.x&&x+x0<block.x+block.w){
+          const i=4*((y-block.y)*block.w+x+x0-block.x);
+          street[i]=z;
+          street[i+1]=id===1&&horizontal>.84?101:id;
+          street[i+2]=255*sunOn;
+          street[i+3]=eau?eau[4*((y-wetY)*wetW+x+x0-wetX)+2]:128;
+        }
         const water=catchment*(metal?p.zinc:paving?p.road:p.wet);
         const soaked=1-water*(metal?.31:glass?.076:paving?.48:.244);
         const glisten=glass||metal||id===19||water>.015;
@@ -197,11 +202,13 @@ export function cityKernel(){
               lg=lg*(1-wash)+highlight*.53;
               lb=lb*(1-wash)+highlight*.219;
             }
-            const energy=lamps*(id===11?1.69:id===30?.118+.142*limit(-ny*inv):1);
+            const gain=groups&&p.city?p.city[groups[j+2]]:1;
+            const energy=lamps*gain*(id===11?1.69:id===30?.118+.142*limit(-ny*inv):1);
             lr*=energy;lg*=energy;lb*=energy;
           }
           if(interior){
-            lr+=rooms*emit[room[j]];lg+=rooms*emit[room[j+1]];lb+=rooms*emit[room[j+2]];
+            const level=rooms*(groups&&p.homes?p.homes[groups[j]+(groups[j+1]<<8)]:1);
+            lr+=level*emit[room[j]];lg+=level*emit[room[j+1]];lb+=level*emit[room[j+2]];
           }
           if(lit)display+=(spark[z]-display)*limit(lr*8);
           r+=lr;g+=lg;b+=lb;
@@ -211,5 +218,5 @@ export function cityKernel(){
       }
     }
   }
-  return {prepare,render,lightThrough};
+  return {prepare,render,lightThrough,tone};
 }

@@ -68,7 +68,8 @@ try{
   const first=await enter(Date.UTC(2026,8,14,16,15));
   const paths=await page.evaluate(async()=>{
     // La première image arrive avant l'installation du service worker.
-    const expected=['index.html','presence.js','odilon-lumiere.js','lumiere/annee.webp'];
+    const expected=['index.html','presence.js','odilon-lumiere.js','odilon-rue.js',
+      'odilon-trafic.js','odilon-relief.js','lumiere/circuits.webp','lumiere/annee.webp'];
     const timeout=performance.now()+20000;
     while(performance.now()<timeout){
       const names=await caches.keys();

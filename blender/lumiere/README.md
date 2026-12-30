@@ -19,6 +19,7 @@ La touche **Espace** lance la lecture. On peut déplacer le curseur, sauter
 | Étude | À observer |
 | --- | --- |
 | Après l’averse | De 16 h à 21 h 24 le 14 septembre 2026. La pluie efface la butte, le zinc sèche avant la chaussée, les fenêtres reflètent encore le ciel au crépuscule. |
+| Rue | Cycle de 72 secondes sous la pluie à 19 h 18, le 19 octobre. Observer les deux carrefours, les phares et les reflets. |
 | Brume | Même instant à 16 h 45, visibilité réglable entre 450 m et 45 km. Comparer les bâtiments proches, le clocher et le Sacré-Cœur. |
 | Juin et décembre | La même vue de l’aube à la nuit. Vérifier la lumière du matin sur la pierre et la longueur de l’ombre d’une cheminée de 1 m à midi solaire. |
 
@@ -112,6 +113,7 @@ soleil. Le soir, les cartes d’émission et de reflets prennent le relais.
 | `soleil-N-0`, `soleil-N-1` | Trois plus longues plages de soleil par pixel, pour 13 déclinaisons et 255 instants entre l’horizon est et l’horizon ouest. |
 | `nuages` | Densité et deux directions d’éclairage du volume de nuages. |
 | `veille`, `logement` | Émissions, lumière réfléchie et éclairage de la ville à additionner au ciel déclinant. |
+| `circuits` | Groupes de fenêtres, éclairage des monuments et de la terrasse. |
 | `eau` | Reflets sur la chaussée, visibilité des foyers et irrégularités du revêtement. |
 | `horizon.js` | Hauteur angulaire des occultants autour de l’appui, par degré d’azimut. |
 
@@ -122,12 +124,12 @@ le navigateur exécute le même calcul par bandes. Le fondu additionne les
 couleurs prémultipliées pour garder la densité de brume pendant la transition.
 
 Les pièces visibles au premier plan proviennent de huit décors modélisés
-pour ce point de vue. Les fenêtres du soir et les sources de veille ont
-deux courbes d’intensité communes. Les positions et flux des 24 foyers de
+pour ce point de vue. Les deux passes d’émission se répartissent entre
+les [circuits de la quatrième étude](../rue/README.md). Les positions et flux des 24 foyers de
 la rue suivent le [relevé municipal](lampes.json). Un seul support a une
 hauteur renseignée, 7 m. Les 23 autres sont placés à 6,4 m par hypothèse.
-La circulation, les piétons et les emplois du temps individuels des pièces
-appartiennent à l’étude suivante.
+Les feux, la circulation et les horaires des fenêtres sont simulés.
+Leur animation dans le navigateur conserve la géométrie de cette étude.
 
 ### Fichier autonome et site
 

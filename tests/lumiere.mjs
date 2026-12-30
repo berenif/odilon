@@ -243,6 +243,17 @@ async function review(browser,mobile){
       await measure();
       await shot(n);
     }
+    await press('[data-seq="rue"]');
+    await measure();
+    assert.equal(await content(p,'#hour'),'19:18:00');
+    assert.equal(await content(p,'#first'),'Vert');
+    assert.equal(await content(p,'#second'),'Rouge');
+    await press('#stops button:nth-child(4)');
+    assert.equal(await content(p,'#first'),'Orange');
+    await press('#stops button:nth-child(5)');
+    assert.equal(await content(p,'#first'),'Rouge');
+    assert.equal(await content(p,'#second'),'Vert');
+    await shot('15-rue');
     await press('[data-seq="brume"]');
     assert.equal(await content(p,'#first'),'3 km');
     assert.match(await content(p,'#last'),/17/);

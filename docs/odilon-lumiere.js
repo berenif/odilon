@@ -3,8 +3,10 @@ import {cadrage} from './odilon-optique.js';
 import {cityKernel,exposure} from './odilon-eclairement.js';
 import {weatherSky} from './odilon-voute.js';
 import {clamp} from './odilon-stage.js';
+import {sensor,streetBox} from './odilon-voie.js';
+import {streetView} from './odilon-rue.js';
 
-export const sensor={width:3456,height:1440};
+export {sensor};
 export function region(f){
   const {width,height}=sensor,{x}=cadrage(f);
   const a=width*.5+height*(f.left-x)/f.seam;
@@ -24,10 +26,9 @@ export function sources(p){
     list.push('mur');
     for(const k of [p.lo,p.hi])list.push('soleil-'+k+'-0','soleil-'+k+'-1');
   }
-  if(p.lamps>.00001){
-    list.push('veille');
-    if(p.road>.002)list.push('eau');
-  }
+  if(p.rooms>.00001||p.lamps>.00001)list.push('circuits');
+  if(p.lamps>.00001)list.push('veille');
+  if(p.road>.002)list.push('eau');
   if(p.rooms>.00001)list.push('logement');
   return list;
 }
@@ -56,9 +57,10 @@ function workerLoop(kernel,update){
     const {crop,p}=data;
     update(maps,data);
     const out=new Uint8ClampedArray(crop.w*crop.height*4);
+    const street=new Uint8ClampedArray(crop.street.w*crop.street.h*4);
     kernel.prepare(p);
-    kernel.render(maps,p,crop,out,0,crop.height);
-    self.postMessage(out,[out.buffer]);
+    kernel.render(maps,p,crop,out,0,crop.height,street);
+    self.postMessage({out,street},[out.buffer,street.buffer]);
   };
 }
 
@@ -83,17 +85,18 @@ function thread(){
 async function local(kernel,maps,data){
   const {p,crop}=data;
   const out=new Uint8ClampedArray(crop.w*crop.height*4);
+  const street=new Uint8ClampedArray(crop.street.w*crop.street.h*4);
   updateStore(maps,data);
   kernel.prepare(p);
   let t=performance.now();
   for(let y=0;y<crop.height;y+=36){
-    kernel.render(maps,p,crop,out,y,Math.min(crop.height,y+36));
+    kernel.render(maps,p,crop,out,y,Math.min(crop.height,y+36),street);
     if(performance.now()-t>9){
       await new Promise(resolve=>setTimeout(resolve,0));
       t=performance.now();
     }
   }
-  return out;
+  return {out,street};
 }
 
 function developer(image){
@@ -148,9 +151,10 @@ function developer(image){
   return {render,stop,get mode(){return job?'worker':'canvas'}};
 }
 
-export async function parisView({path='lumiere/',redraw=()=>{}}={}){
+export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}){
   const store=reserve(path);
   const render=developer(store.image),sky=weatherSky(await store.image('nuages'));
+  const street=streetView(animate);
   let band;
   let shown,last,waiting=0,stamp=-Infinity,serial=0,error=null,change=0;
   let next=null,blending=false,tick=0,duration=.86,previousLight;
@@ -170,11 +174,13 @@ export async function parisView({path='lumiere/',redraw=()=>{}}={}){
     }
     const p=exposure(light),crop=region(f);
     crop.generation=store.generation;
+    crop.street=streetBox;
     waiting=performance.now()||1;
     stamp=t;
     try{
       const data=await render.render(p,crop);
-      const canvas=paint(crop,data,last?.canvas);
+      const canvas=paint(crop,data.out,last?.canvas);
+      street.develop(data.street,p);
       const same=crop.w===shown?.crop.w&&crop.x0===shown.crop.x0;
       last=shown;
       shown={canvas,crop,at:light.h,elevation:light.altitude,visibility:light.visibility,
@@ -213,7 +219,7 @@ export async function parisView({path='lumiere/',redraw=()=>{}}={}){
     // Quand le ciel et les ombres sont stables, le passage du temps seul
     // ne justifie pas une nouvelle lecture de chaque pixel de la rue.
     const a=previousLight,b=light;
-    if(!moved&&!reset&&!refine&&!error&&a&&t-stamp<30&&
+    if(!moved&&!reset&&!refine&&!error&&a&&t-stamp<30&&a.yearDay===b.yearDay&&Math.abs(a.h-b.h)<.009&&
        (a.night===1&&b.night===1||Math.abs(a.angle-b.angle)<.033)&&
        Math.abs(a.shade-b.shade)<.015&&Math.abs(a.sunlit-b.sunlit)<.009&&
        Math.abs(a.dhi-b.dhi)<2&&Math.abs(a.rain-b.rain)<.012&&
@@ -250,7 +256,7 @@ export async function parisView({path='lumiere/',redraw=()=>{}}={}){
     c.drawImage(shown.canvas,0,0,w,h);
     ctx.drawImage(scratch,l,0,width,height+.01);
   }
-  return {request,update,draw,stop:render.stop,
+  return {request,update,draw,street:street.draw,stop(){render.stop();street.stop()},
     get serial(){return serial},
     get status(){
       if(!shown)return {ready:false};

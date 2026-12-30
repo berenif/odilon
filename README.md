@@ -16,6 +16,8 @@ Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouv
 
 Pour rejouer **Après l’averse**, lancer **npm run lumiere** et ouvrir **dist/lumiere/Lumiere.html**. La réglette traverse une averse, une interruption des bulletins et le retour des éclaircies avant la nuit. **Brume**, **Juin** et **Décembre** permettent de comparer les distances et les ombres sans modifier le carnet. Ces reconstitutions sont indépendantes de la météo en direct.
 
+Pour observer [la circulation et les éclairages du soir](blender/rue/README.md), choisir **Rue** dans **Lumiere.html**. La séquence suit les feux, les cyclistes et les piétons pendant 72 secondes sous la pluie. Dans **Odilon.html**, le trafic et les horaires des fenêtres sont simulés à l’heure de Paris. Les phares se reflètent sur la chaussée à mesure qu’elle se mouille.
+
 ## Les voisins d’Odilon
 
 Les pigeons bisets passent en petits groupes au-dessus de la rue. Un faucon crécerelle peut s’immobiliser face au vent, ouvrir la queue et repartir en oblique. De fin avril à fin août, les martinets noirs décrivent de grandes courbes entre deux séries de battements. D’avril à octobre, une pipistrelle commune peut surgir à la tombée du jour.
@@ -168,6 +170,7 @@ Pour vérifier le site et le fichier autonome avec Chromium, Firefox et WebKit, 
 npx playwright install chromium firefox webkit
 npm run test:browser
 npm run test:lumiere -- --vues
+npm run test:rue
 npm run test:cache
 npm run test:nuages
 npm run epreuve:lumiere

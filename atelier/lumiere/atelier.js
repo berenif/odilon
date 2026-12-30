@@ -13,6 +13,7 @@ import {sceneAt,sequences} from './sequences.js';
 
 const $=id=>document.getElementById(id);
 const clock=new Intl.DateTimeFormat('fr-FR',{timeZone:zone,hour:'2-digit',minute:'2-digit'});
+const seconds=new Intl.DateTimeFormat('fr-FR',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const number=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});
 const metres=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const percent=n=>n>0&&n<.005?'< 1 %':Math.round(n*100)+' %';
@@ -26,7 +27,7 @@ const select=(key,value)=>{
 };
 let format=matchMedia('(orientation: portrait)').matches?'phone':'desktop';
 let frame,life,paris,scene,loadedFormat,standing,visible=true;
-let name='pluie',at=0,playing=false,request,last,previous;
+let name=location.hash==='#rue'?'rue':'pluie',at=0,playing=false,request,last,previous;
 let busy=false,pending,version=0,ready=false;
 
 function fit(){
@@ -72,6 +73,7 @@ function controls(){
   select('seq',name);
   $('date').textContent=data.date+' 2026';
   if(fog)label('Label','Visibilité','À 100 m','À 640 m','À 1,8 km');
+  else if(name==='rue')label('Label','Premier feu','Lorette','Visibilité','Chaussée');
   else if(name==='pluie')label('Label','Soleil','Visibilité','Zinc mouillé','Chaussée');
   else label('Label','Hauteur','Azimut','Ombre de 1 m','Appui');
   range.setAttribute('aria-label',fog?'Visibilité dans la rue':'Heure de Paris');
@@ -87,14 +89,18 @@ function controls(){
 }
 function describe(state,light){
   const {altitude:h,azimuth,visibility:v,zinc,road}=light;
-  const time=clock.format(state.at),fog=name==='brume';
+  const street=name==='rue',time=(street?seconds:clock).format(state.at),fog=name==='brume';
   $('hour').textContent=time;
   $('hour').dateTime=new Date(state.at).toISOString();
-  $('condition').textContent=fog?'Contraste conservé':name==='pluie'?
+  $('condition').textContent=fog?'Contraste conservé':street?'Pluie au crépuscule':name==='pluie'?
     description(light)+(light.rate>.05?' · '+number.format(light.rate)+' mm/h':''):
     'Ombre sur un toit horizontal';
   $('link').textContent=state.link;
   if(fog)label('',visibilityLabel(v),...[100,640,1800].map(d=>percent(transmission(d,v))));
+  else if(street){
+    const signals=scene.street?.signals??['—','—'];
+    label('',...signals.map(s=>s[0].toUpperCase()+s.slice(1)),visibilityLabel(v),percent(road));
+  }
   else if(name==='pluie')label('',deg(h),visibilityLabel(v),percent(zinc),percent(road));
   else{
     const goal=frame.at({x:-.54,z:0,site:'fer'});
@@ -178,7 +184,7 @@ function tick(time){
   if(at===1)return seek(1);
   const current=sceneAt(name,at);
   pose(current);
-  if(!busy&&time-previous>435){
+  if(!busy&&time-previous>(name==='rue'?7400:435)){
     previous=time;
     const ahead=Math.min(1,at+.41/duration);
     develop(sceneAt(name,ahead),prefers.matches);

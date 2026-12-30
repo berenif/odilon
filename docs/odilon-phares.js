@@ -1,0 +1,130 @@
+import {clamp,smooth} from './odilon-stage.js';
+import {hash} from './odilon-vent.js';
+import {cityKernel,transmission} from './odilon-eclairement.js';
+import {lamps,project} from './odilon-voie.js';
+import {indexOf,rgba} from './odilon-relief.js';
+import {materials} from './odilon-vehicules.js';
+
+const {tone}=cityKernel();
+const {paint,glass,rubber,steel,tail,plate,headlamp,brake,sign,indicator,coat,boots,hair,face,
+  cloth,lining,bag}=materials;
+const linear=q=>[q>>16,q>>8&255,q&255].map(c=>(c/255)**2);
+const cars=[0xd4d3c9,0x29303c,0x404550,0xb0b3b0,0x365877,0x273b42,0x98312a,0x252731,
+  0xaea694,0xdbdad4,0x898c92,0x76483f,0x39464d,0x344163].map(linear);
+const jackets=[0x3f4a61,0xaf8465,0x2a3641,0x703237,0x566367,0x273542,0x322c34,0xb69343,
+  0x405648,0x614843,0x7d8174,0x373245].map(linear);
+const fabrics=[0x903336,0x334563,0xb8883f,0x284943,0x343448,0x2e333c,0x605261,0x343a4b].map(linear);
+const skins=[0x885940,0xc79974,0xc49782,0xdbb596,0x684231,0xae7c62].map(linear);
+const pick=(palette,id)=>palette[Math.floor(hash(id)*palette.length)];
+const ink=[];
+ink[glass]=linear(0x263645);
+ink[rubber]=linear(0x171820);
+ink[steel]=linear(0x999ca2);
+ink[tail]=linear(0x8c1f1b);
+ink[plate]=linear(0xe4e1d2);
+ink[headlamp]=linear(0xb1b5b7);
+ink[brake]=linear(0x651b1c);
+ink[sign]=linear(0xe0dbb4);
+ink[indicator]=linear(0xb3381a);
+ink[boots]=linear(0x2b3140);
+ink[hair]=linear(0x3b2a25);
+ink[bag]=linear(0x413632);
+
+export function lightsOn(l){
+  return Math.max(1-smooth(-2.8,5.1,l.altitude),.68*l.rain,.66*l.snow,
+    .82*(1-smooth(500,3400,l.visibility)));
+}
+
+function sunshine(map,a){
+  const pos=project(a.u,a.v,a.z);
+  let numerator=0,weight=0;
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){
+    const k=4*indexOf(pos.x+i*3,pos.y+j);
+    if(k<0||k>=map.length||Math.abs((map[k]/5.45)**2-pos.depth)>12)continue;
+    numerator+=map[k+2];
+    weight+=255;
+  }
+  return weight?numerator/weight:0;
+}
+
+// Modulation locale par les foyers. Le reflet se déplace sur la carrosserie
+// quand la voiture sort de la zone éclairée, même quand le ciel est immobile.
+function lanterns(a,power){
+  const lights=[];
+  if(power<.0001)return lights;
+  for(const l of lamps){
+    const u=l.u-a.u,v=l.v-a.v,w=l.z-a.z-.94,d=u*u+v*v+w*w;
+    if(d>22*22)continue;
+    const r=1/Math.sqrt(d),x=u*r,y=v*r,z=w*r;
+    const energy=power*Math.min(1,56/d)*(1-smooth(112,484,d));
+    const k=1/Math.sqrt(2-2*y+.144*z+.0052);
+    lights.push({x,y,z,energy,hx:x*k,hy:(y-1)*k,hz:(z+.072)*k});
+  }
+  return lights;
+}
+
+export function shadeFor(a,map,p,l,t){
+  const {id,angle,type,parked}=a;
+  const lights=lanterns(a,p.lamps);
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const colour=cars[a.colour]??(type==='taxi'?cars[1]:type==='van'?cars[0]:pick(cars,id+19));
+  const colours=ink.slice();
+  colours[paint]=colour;
+  colours[coat]=pick(jackets,id+222);colours[face]=pick(skins,id+47);
+  colours[cloth]=colours[lining]=pick(fabrics,id-81);
+  const light=lightsOn(l),sun=sunshine(map,a),distance=a.v+12;
+  const display=transmission(distance,l.visibility),spark=Math.exp(-2.09*distance/l.visibility);
+  const alpha=(a.alpha??1)*display,opacity=Math.round((a.alpha??1)*255);
+  const [airR,airG,airB]=p.horizon;
+  const stop=parked?0:a.brake??0;
+  const tailPower=parked?0:.1+.78*light+2.55*stop;
+  const turn=!parked&&a.v>534&&a.angle>=0&&a.angle<1.43&&(t*1.52)%1<.48;
+  const [sx,sy,sz]=p.sun,[r,g,b]=p.sky;
+  const shine=.63+.43*l.road;
+  const shade=(mat,x,y,z)=>{
+    let u=x*c+y*s,v=y*c-x*s;
+    // Les surfaces sont à double face. Orienter la normale vers l'objectif.
+    if(v+.02*u-.073*z>0){u=-u;v=-v;z=-z}
+    const [red,green,blue]=colours[mat];
+    const gloss=mat===paint||mat===glass||mat===steel;
+    const overhead=Math.max(0,z),up=.205+.29*overhead;
+    const ambient=up*(mat===lining?.72:1);
+    const key=sun*Math.max(0,sx*u+sy*v+sz*z);
+    let local=.012*p.lamps,warm=0,cold=0;
+    for(const l of lights){
+      local+=l.energy*(.009+.094*Math.max(0,u*l.x+v*l.y+z*l.z));
+      if(gloss){
+        const spec=Math.max(0,u*l.hx+v*l.hy+z*l.hz);
+        warm+=l.energy*(.22*spec**24+.024*spec**5)*shine;
+      }
+    }
+    if(gloss){
+      const reflect=z*(-v+.072*z)*2-.072;
+      const lobe=clamp(.15+reflect*.86);
+      cold=(mat===glass?.31:mat===steel?.36:.102)*lobe*shine;
+    }
+    let R=(r*ambient+p.beam[0]*key+local)*red+r*cold*.74+warm;
+    let G=(g*ambient+p.beam[1]*key+local*.59)*green+g*cold*.89+warm*.59;
+    let B=(b*ambient+p.beam[2]*key+local*.27)*blue+b*cold+warm*.28;
+    let glow=0;
+    if(mat===tail||mat===brake){
+      glow=mat===brake?stop*1.63:tailPower;
+      R+=glow;G+=glow*.022;B+=glow*.009;
+    }else if(mat===headlamp&&!parked){
+      glow=.12+light*2.7;
+      R+=glow;G+=glow*.94;B+=glow*.78;
+    }else if(mat===indicator&&turn){
+      glow=2.1;R+=glow;G+=.57;B+=.035;
+    }else if(mat===sign&&!parked){
+      glow=.16+light*.61;R+=glow*.67;G+=glow;B+=glow*.69;
+    }else if(mat===plate&&!parked){
+      R+=light*.098;G+=light*.089;B+=light*.082;
+    }
+    // La brume entre le balcon et la rue reprend le fond de ciel. Un
+    // véhicule opaque doit encore cacher une bande blanche par temps de pluie.
+    const d=glow?spark:display;
+    return rgba(airR+(tone(R)-airR)*d+.5,airG+(tone(G)-airG)*d+.5,
+      airB+(tone(B)-airB)*d+.5,opacity);
+  };
+  return {shade,sun,alpha,tailPower,turn};
+}

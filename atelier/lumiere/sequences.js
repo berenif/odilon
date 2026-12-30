@@ -103,10 +103,22 @@ function solstice(k,date){
   return {at,link:'Ciel dégagé',light:conditions(at,w)};
 }
 
+// Un cycle complet, sans accélérer les passants ni les clignotants.
+// Les horaires et les conditions du soir sont inventés pour la comparaison.
+export function rushHour(seconds){
+  const at=Date.UTC(2026,9,19,17,18)+Math.round(seconds*1000),w=dry(at);
+  w.report=report(at,.731,12800,.064,104,1.33,2.1);
+  w.water={at,stone:.574,metal:.79,road:.967};
+  return {at,link:'Circulation simulée',light:conditions(at,w)};
+}
+
 export const sequences={
   pluie:{name:'Après l’averse',date:'14 septembre',duration:88,initial:0,
     stops:[[0,'Soleil'],[.19,'Nuages'],[.404,'Averse'],[.54,'Coupure'],[.69,'Éclaircie'],
       [.77,'Couchant'],[.88,'Heure bleue'],[1,'Nuit']],read:rain},
+  rue:{name:'La rue au crépuscule',date:'19 octobre',duration:72,initial:0,
+    stops:[[0,'Départ'],[.16,'Vélos'],[25/72,'Lorette'],[.5,'Orange'],
+      [42/72,'Traversée'],[51/72,'Reflets'],[61/72,'File'],[1,'Vert']],read:k=>rushHour(k*72)},
   brume:{name:'Dans la brume',date:'14 septembre',duration:26,initial:4/7,
     stops:vis.map((v,i)=>[i/7,v<1000?v+' m':(v/1000).toLocaleString('fr-FR')+' km']),read:fog},
   juin:{name:'Solstice de juin',date:'21 juin',duration:108,initial:.5,

@@ -116,6 +116,7 @@ dd { color: var(--pale); margin: 0; font-weight: 525 }
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px #b8c5c920;
 }
+[data-sequence="rue"] .track { background: linear-gradient(90deg,#67b7a3 49.8%,#eca753 50.2% 54%,#bd5743 54.4%) }
 [data-sequence="brume"] .track { background: linear-gradient(90deg,#939da2,#cad5db 50%,#6994bc) }
 :is([data-sequence="juin"],[data-sequence="decembre"]) .track { background: linear-gradient(90deg,#384961,#f6ba92 10%,#a7c7df 29%,#8dbee6,#a7c7df 71%,#f6ba92 90%,#384961) }
 input[type=range] { position: relative; width: 100%; height: 32px; border-radius: 5px; touch-action: pan-y }
@@ -141,7 +142,7 @@ dialog p { line-height: 1.58; margin: 5px 0 12px }
 details { border-top: 1px solid var(--rule); margin-top: 20px; font-size: .93rem }
 summary { line-height: 44px; color: var(--gold) }
 details a { color: inherit; text-underline-offset: .2em }
-@media(max-width: 1000px) {
+@media(max-width: 1080px) {
   h1 span { display: none }
   nav button { padding: 0 11px }
   .where { display: block }
@@ -186,7 +187,7 @@ details a { color: inherit; text-underline-offset: .2em }
 }
 @media(max-width: 380px) {
   :root { --side: 8px }
-  nav button { font-size: .79rem }
+  nav button { font-size: .75rem; min-width: 0; padding-inline: 1px }
   .where > span, #link, dt, #stops button { font-size: .71rem }
   .weather { font-size: .84rem }
   .reading { column-gap: 4px }

@@ -270,6 +270,7 @@ export class Balcony {
     c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
     this.passage=null;
     if(!panorama){
+      if(live)this.street=live.street(c,f,weather,t,reduced,managed);
       if(!live){
         this.distance(c,f,weather,t,reduced);
         if(!reduced)quartier(c,f,art,weather,t);

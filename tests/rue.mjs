@@ -1,0 +1,81 @@
+// Épreuve du calque mobile à la résolution de la prise, sans fond ni requête
+// distante. Les couleurs des feux sont lues au centre des lentilles projetées.
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+import {rushHour} from '../atelier/lumiere/sequences.js';
+
+const root=new URL('../docs/',import.meta.url),base='https://rue.invalid/';
+const browser=await chromium.launch();
+try{
+  const c=await browser.newContext({serviceWorkers:'block'});
+  const page=await c.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  await c.route(/^https?:/,r=>{
+    const url=r.request().url();
+    if(!url.startsWith(base)){errors.push(url);return r.abort()}
+    const path=url.slice(base.length);
+    if(!path)return r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8">'});
+    return r.fulfill({path:fileURLToPath(new URL(path,root))});
+  });
+  await page.goto(base);
+  const result=await page.evaluate(async light=>{
+    const {parisView}=await import('./odilon-lumiere.js');
+    const {illumination}=await import('./odilon-paris.js');
+    const {cadrage}=await import('./odilon-optique.js');
+    const {signals,lens,sensor,streetBox}=await import('./odilon-voie.js');
+    const view=await parisView();
+    const f={left:0,right:640,seam:sensor.height};
+    const offset=Math.round(cadrage(f).x-sensor.width/2);
+    const {x,y,w,h}=streetBox;
+    const canvas=document.createElement('canvas');
+    canvas.width=f.right;canvas.height=f.seam+20;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const wet=illumination(light,0);
+    await view.request(f,wet,{instant:true});
+    const draw=(time,l=wet,reduced=false,managed=true)=>{
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      const state=view.street(ctx,f,l,time,reduced,managed);
+      const colours=signals.map((s,i)=>{
+        const pos=lens(s,{rouge:2,orange:1,vert:0}[state.signals[i]]);
+        return Array.from(ctx.getImageData(Math.floor(pos.x+offset),Math.floor(pos.y),1,1).data);
+      });
+      return {colours,state,data:ctx.getImageData(x+offset,y,w,h).data};
+    };
+    const delta=(a,b)=>a.data.reduce((n,x,i)=>n+(x!==b.data[i]),0);
+    const red=a=>{
+      let n=0;
+      for(let j=0;j<a.data.length;j+=4)
+        if(a.data[j]>a.data[j+1]+24&&a.data[j+3]>16)n++;
+      return n;
+    };
+    const green=draw(8),amber=draw(37),stop=draw(56);
+    const outside=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    let overflow=0;
+    for(let i=3;i<outside.length;i+=4)if(outside[i]){
+      const u=(i>>2)%canvas.width-offset,v=(i>>2)/canvas.width|0;
+      if(u<x-1||u>=x+w+1||v<y-1||v>=f.seam)overflow++;
+    }
+    const seek=delta(amber,draw(37));
+    const pause=delta(stop,draw(56));
+    const freeze=draw(57,wet,true,false);
+    const hold=delta(freeze,draw(75,wet,true,false));
+    const resume=delta(freeze,draw(75,wet,false,false));
+    const dry={...wet,road:0};
+    await view.request(f,dry,{instant:true});
+    const after=draw(56,dry);
+    const report={green:green.colours,amber:amber.colours,stop:stop.colours,
+      overflow,seek,pause,hold,resume,motion:delta(stop,green),
+      water:delta(after,stop),wetRed:red(stop),dryRed:red(after)};
+    view.stop();
+    return report;
+  },rushHour(0).light);
+  const {green,amber,stop,overflow,seek,pause,hold,resume,motion,water,wetRed,dryRed}=result;
+  console.log(result);
+  assert.equal(overflow+seek+pause+hold+resume,0);
+  assert(motion>5000&&water>300&&wetRed>dryRed);
+  assert(green[0][1]>green[0][0]&&green[1][0]>green[1][1]);
+  assert(amber[0][0]>=amber[0][1]&&amber[0][1]>amber[0][2]);
+  assert(stop[0][0]>stop[0][1]&&stop[1][1]>stop[1][0]);
+  assert.deepEqual(errors,[]);
+}finally{await browser.close()}

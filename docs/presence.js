@@ -313,19 +313,22 @@ window.__lhPresence={get state(){
     ambience:audio.room.map(track=>!!track.voice),
     ambienceReady:audio.room.every(track=>!!track.buffer),
     contacts,finished,carry,items:w.items,bond:w.bond,unfinished:w.pending,cache:w.cache,
-    settings:settings(),reduced:reduced(),storage:memory.persistent,
+    settings:settings(),reduced:reduced(),storage:memory.persistent,street:scene?.street,
     audio:audio.failed?'indisponible':audio.buffer?'prêt':'silencieux'});
 }};
 
 try{
-  if(!away)station.poll();
   const redraw=()=>{if(ready)requestAnimationFrame(repaint)};
-  const [pictures,paris]=await Promise.all([balconyImages(),parisView({redraw})]);
+  const [pictures,paris]=await Promise.all([balconyImages(),parisView({redraw,animate:true})]);
   $('button-face').getContext('2d').drawImage(pictures.bits.bouton,0,0,160,160);
-  scene=new Balcony(canvas,pictures,redraw,paris);
   observed=!away;
   life=visit(observed&&arrival(memory.absent));
-  await paris.request(f,illumination(life.weather,0),{instant:true});
+  // Lancer les premières couches de la ville pendant la construction du
+  // plumage. Ne pas décompter ce travail du délai de réponse de la station.
+  const first=paris.request(f,illumination(life.weather,0),{instant:true});
+  scene=new Balcony(canvas,pictures,redraw,paris);
+  await first;
+  if(!away)station.poll();
   shortcuts(panel,()=>ready&&!failed&&!away,shortcut);
   resize();
   if(!failed){

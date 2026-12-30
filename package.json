@@ -10,6 +10,7 @@
     "lumiere": "node scripts/lumiere.mjs",
     "epreuve:lumiere": "node scripts/epreuve-lumiere.mjs",
     "test:cache": "node tests/cache.mjs",
+    "test:rue": "node tests/rue.mjs",
     "test:nuages": "node tests/photometrie.mjs",
     "test:lumiere": "node scripts/offline.mjs && node scripts/lumiere.mjs && node tests/lumiere.mjs",
     "architecture": "node scripts/architecture.mjs",
