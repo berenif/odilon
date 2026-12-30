@@ -62,16 +62,14 @@ async function live(browser,disk){
   const {c,p,errors}=await context(browser,{mobile:!disk});
   const engine=browser.browserType().name(),url=disk?standalone:base;
   const mode=disk?'fichier':'site';
-  let calls=0,t=initial,releaseFirst;
-  const gate=new Promise(resolve=>{releaseFirst=resolve});
+  let calls=0,t=initial;
   const output={engine,mode};
-  // Une machine lente peut consacrer tout le délai du bulletin à la
-  // première image. Vérifier l'ordre des deux opérations à toute cadence.
+  // Saisir l'état au départ de la requête. Retenir la réponse pendant les
+  // allers-retours de Playwright peut épuiser les neuf secondes de la station.
   await p.addInitScript(url=>{
     const request=window.fetch;
     window.fetch=function(resource,options){
-      if(resource===url&&window.weatherStartedReady===undefined)
-        window.weatherStartedReady=window.__odilon?.state.ready===true;
+      if(resource===url)window.firstWeatherRequest??=window.__odilon?.state??{ready:false};
       return request.call(this,resource,options);
     };
   },weatherURL);
@@ -89,7 +87,6 @@ async function live(browser,disk){
       assert.equal(req.method(),'GET');
       assert(!req.headers().referer);
       assert(!req.headers().cookie);
-      if(n===1)await gate;
       return route.fulfill({json:bulletinAt(t,n===1?shower:{}),headers:{'Access-Control-Allow-Origin':'*'}});
     }
     if(!disk&&u.startsWith(base)){
@@ -101,15 +98,14 @@ async function live(browser,disk){
   try{
     await p.clock.setFixedTime(t);
     await enter(p,url);
-    const first=await state(p);
+    const first=await p.evaluate(()=>window.firstWeatherRequest);
+    assert.equal(first?.ready,true);
     assert(first.station.pending&&first.light.ready);
-    assert.equal(await p.evaluate(()=>window.weatherStartedReady),true);
     assert.equal(first.weather.h,18.25);
     assert.equal(first.weather.offset,2);
     const policy=await sel(p,'meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
     assert.equal(policy.split(';')[0],"connect-src "+(disk?'':"'self' ")+'https://api.open-meteo.com/v1/forecast');
     output.modeCalcul=first.light.mode;
-    releaseFirst();
     await p.waitForFunction(()=>window.__odilon.state.station.source==='live');
     const rain=await move(5);
     assert(rain.weather.rain>.94&&rain.weather.wet>.95);
@@ -180,7 +176,7 @@ async function live(browser,disk){
     assert.deepEqual(errors,[]);
     results.push(output);
     console.log(engine,mode,'· attente, averse, coupure, séchage et option locale OK');
-  }finally{releaseFirst();await c.close()}
+  }finally{await c.close()}
 }
 
 async function beforeOffline(c,browser){
