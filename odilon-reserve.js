@@ -126,6 +126,6 @@ export function reserve(path){
       if(key===stamp){previous=undefined;retry=performance.now()+60000}
     }
   }
-  if(!inline)window.addEventListener('online',()=>{retry=0});
+  if(!inline&&path==='lumiere/')window.addEventListener('online',()=>{retry=0});
   return {image,prepare,get generation(){return generation},get coarse(){return coarse}};
 }

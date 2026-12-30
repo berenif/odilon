@@ -110,10 +110,19 @@ function person(type,phase,pack,cover){
 // La banque discrétise le mouvement des articulations, jamais le déplacement
 // dans la rue. Une roue et la visière restent fixes à l'arrêt.
 const bank=new Map();
-export function traveller(a){
+export const poseIndex=a=>a.speed<.1||a.type==='scooter'?6:
+  Math.round(24*(a.distance/(a.type==='walk'?1.39:4.7)+hash(a.id)))%24;
+export function traveller(a,angle=poseIndex(a)){
+  if(a.parked){
+    if(!bank.has(a.type)){
+      const g=new Volume();
+      cycle(g,a.type==='scooter');
+      bank.set(a.type,g.finish());
+    }
+    return bank.get(a.type);
+  }
   const walk=a.type==='walk',cover=walk&&a.umbrella>.35;
   const pack=a.type!=='scooter'&&hash(a.id+46)<.36;
-  const angle=a.speed<.1||a.type==='scooter'?6:Math.round(24*(a.distance/(walk?1.39:4.7)+hash(a.id)))%24;
   const key=[a.type,cover,pack,angle].join('/');
   if(!bank.has(key))bank.set(key,person(a.type,angle*turn/24,pack,cover));
   return bank.get(key);

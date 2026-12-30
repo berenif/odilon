@@ -4,6 +4,7 @@ import {quartier} from './odilon-veille.js';
 import {embrasure} from './odilon-air.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {crowRenderer} from './odilon-render.js';
+import {VisualQuality} from './odilon-qualite.js';
 import {pigeonPose} from './odilon-visite.js';
 import {haze,paintTraces,tiles} from './odilon-props.js';
 import {city,clouds,hash,illumination,photograph,showers} from './odilon-paris.js';
@@ -158,7 +159,7 @@ export class Balcony {
     this.art=images;
     this.wind=embrasure();
     this.distance=paris?null:atmosphere();
-    this.cost=0;
+    this.quality=new VisualQuality();
     this.crow=crowRenderer(redraw,images);
     this.shadow=buffer(236,168);
     this.penumbra=buffer(236,168);
@@ -166,16 +167,31 @@ export class Balcony {
     const g=this.penumbra.getContext('2d');
     if('filter' in g)g.filter='blur(3.35px)';
   }
-  resize(frame){
+  resize(frame,mode=this.quality.mode){
     this.f=frame;
     const {w,h}=frame;
     this.density=window.devicePixelRatio;
-    const canvasOnly=this.crow.renderer==='Canvas 2D';
-    const pixels=canvasOnly?1.77e6:3.55e6;
-    this.r=clamp(Math.min(this.density,Math.sqrt(pixels/(w*h))),.61,canvasOnly?2:2.56);
+    if(this.fallback)this.crow.connect();
+    const canvasOnly=this.crow.fallback;
+    if(this.fallback!==canvasOnly||mode!==this.quality.mode)this.quality.reset(mode);
+    this.fallback=canvasOnly;
+    const ultra=this.quality.mode==='ultra';
+    const pixels=canvasOnly?1.77e6:ultra?8.3e6:3.55e6;
+    this.r=clamp(Math.min(this.density,Math.sqrt(pixels/(w*h))),.61,canvasOnly?2:ultra?3:2.56);
     this.canvas.width=Math.round(w*this.r);this.canvas.height=Math.round(h*this.r);
-    this.background=buffer(this.canvas.width,this.canvas.height);
+    this.background??=buffer(1,1);
+    this.background.width=this.canvas.width;this.background.height=this.canvas.height;
     this.phase=null;
+  }
+  stop(){
+    if(this.warmed!=null)globalThis.cancelIdleCallback?.(this.warmed);
+    this.wind.stop();
+    this.paris?.stop();
+    this.crow.dispose();
+  }
+  get status(){
+    return {mode:this.quality.mode,detail:this.quality.detail,compact:this.crow.compact,software:this.quality.software,
+      fallback:this.fallback,width:this.canvas.width,height:this.canvas.height};
   }
   // Trois poses rapprochées pendant un battement rapide. Chaque plume
   // parcourt son propre arc. L'appui et l'horloge restent à l'instant
@@ -186,10 +202,14 @@ export class Balcony {
     const mist=distance*(this.paris?1-Math.exp(-2.996*clamp(3.49*(f.scaleAtCenter/s-1),0,100)/
       light.visibility):.073+.102*light.rain);
     const far=s<f.scaleAtCenter*.42,mid=s<f.scaleAtCenter*.69;
-    const ratio=r*f.scaleAtCenter*(far?.47:mid?.74:a.perch>.99?.96:1.04);
+    // En calcul logiciel allégé, dimensionner le petit plumage lointain
+    // à partir de sa taille projetée, sans toucher à la trajectoire.
+    const ratio=this.quality.software&&pose.air?Math.min(r*f.scaleAtCenter,1.22*s*r):
+      r*f.scaleAtCenter*(far?.47:mid?.74:a.perch>.99?.96:1.04);
     const render=()=>crow.render(ratio,light,x/f.w,mist);
     const opening=a.launch!=null&&a.launch>-.114&&a.launch<.04;
-    if(!life.trip||reduced||crow.compact||!opening&&(!pose.air||a.flight<.74||Math.abs(a.flex)<.2))return render();
+    if(!life.trip||reduced||crow.compact||this.quality.detail===0||
+      !opening&&(!pose.air||a.flight<.74||Math.abs(a.flex)<.2))return render();
     const exposure=this.exposure??=buffer(1,1);
     const b=exposure.getContext('2d');
     const delta=clamp(.00136/s,.00075,.0032)*(opening?.56:1);
@@ -231,15 +251,19 @@ export class Balcony {
     }
     c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);
   }
-  draw(life,{reduced=false,panorama=null,managed=false,cityTime=life.t}={}){
+  draw(life,{reduced=false,panorama=null,managed=false,cityTime=life.t,interval=0}={}){
     const start=performance.now(),{f,art,crow,ctx:c,r}=this;
+    crow.select(this.quality.compact,this.quality.software);
     const pose=this.pose=life.sample(crow.bird,reduced);
     const weather=this.weather=illumination(life.weather,reduced?0:life.t);
     const {t}=life;
     const live=!panorama&&this.paris;
     const fore=this.foreground=live?ledgeLight(weather,f,pose):weather;
     if(live&&!managed)live.update(f,weather,t,reduced);
-    const clock=reduced||panorama?'fixe':Math.floor(cityTime*(live?10:2));
+    // En pleine charge, espacer seulement les déplacements du fond stable.
+    // Un changement de lumière et son fondu gardent toujours leur cadence.
+    const steady=live&&!live.blending&&this.quality.detail===0;
+    const clock=reduced||panorama?'fixe':Math.floor(cityTime*(live?steady?3:10:2));
     const phase=weather.key+'/'+clock+'/'+(live?live.serial:'');
     if(phase!==this.phase||this.panorama!==panorama){
       this.phase=phase;
@@ -270,7 +294,7 @@ export class Balcony {
     c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
     this.passage=null;
     if(!panorama){
-      if(live)this.street=live.street(c,f,weather,t,reduced,managed);
+      if(live)this.street=live.street(c,f,weather,t,reduced,managed,this.quality.detail);
       if(!live){
         this.distance(c,f,weather,t,reduced);
         if(!reduced)quartier(c,f,art,weather,t);
@@ -278,13 +302,15 @@ export class Balcony {
       this.passage=city(c,f,weather,t,reduced)??null;
     }
     c.restore();c.save();c.scale(r,r);
-    this.wind(c,f,fore,t,reduced);
+    this.wind(c,f,fore,t,reduced,!!live&&!managed,this.quality.compact?20:60);
     c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
     this.pigeon=null;
     if(life.guest&&!reduced&&!panorama)this.drawPigeon(life,weather);
     if(!reduced)showers(c,f,weather,t,false);
+    let birdCost=0;
     if(pose){
       const {s,feet:{x,y}}=pose;
+      const birdStart=performance.now();
       const skin=this.expose(life,pose,fore,reduced);
       const e=crow.extent;
       const reflection=!pose.air&&weather.wet>.06?this.reflection:null;
@@ -294,13 +320,16 @@ export class Balcony {
       paintTraces(c,f,life,art.bits,pose,false,reduced,fore);
       c.imageSmoothingQuality='high';
       c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);
+      birdCost=performance.now()-birdStart;
       paintTraces(c,f,life,art.bits,pose,true,reduced,fore);
-      if(!managed&&!crow.compact&&!pose.air){
-        this.cost=clamp(this.cost+(performance.now()-start>31?1:-.5),0,8);
-        if(this.cost===8)crow.simplify();
-      }
     }else paintTraces(c,f,life,art.bits,null,false,reduced,fore);
     if(!reduced)showers(c,f,weather,t,true);
     c.restore();
+    if(!managed&&interval>0){
+      this.quality.observe(performance.now()-start,interval,reduced,birdCost);
+      if(this.quality.pressure&&this.warmed==null&&globalThis.requestIdleCallback){
+        this.warmed=requestIdleCallback(()=>crow.prepare());
+      }
+    }
   }
 }

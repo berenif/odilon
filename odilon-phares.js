@@ -63,22 +63,30 @@ function lanterns(a,power){
   return lights;
 }
 
-export function shadeFor(a,map,p,l,t){
-  const {id,angle,type,parked}=a;
-  const lights=lanterns(a,p.lamps);
-  const c=Math.cos(angle),s=Math.sin(angle);
+export function pigments(a){
+  const {id,type}=a;
   const colour=cars[a.colour]??(type==='taxi'?cars[1]:type==='van'?cars[0]:pick(cars,id+19));
   const colours=ink.slice();
   colours[paint]=colour;
   colours[coat]=pick(jackets,id+222);colours[face]=pick(skins,id+47);
   colours[cloth]=colours[lining]=pick(fabrics,id-81);
+  return colours;
+}
+
+export const blinking=(a,t)=>!a.parked&&a.v>534&&a.angle>=0&&a.angle<1.43&&(t*1.52)%1<.48;
+
+export function shadeFor(a,map,p,l,t){
+  const {angle,parked}=a;
+  const lights=lanterns(a,p.lamps);
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const colours=pigments(a);
   const light=lightsOn(l),sun=sunshine(map,a),distance=a.v+12;
   const display=transmission(distance,l.visibility),spark=Math.exp(-2.09*distance/l.visibility);
   const alpha=(a.alpha??1)*display,opacity=Math.round((a.alpha??1)*255);
   const [airR,airG,airB]=p.horizon;
   const stop=parked?0:a.brake??0;
   const tailPower=parked?0:.1+.78*light+2.55*stop;
-  const turn=!parked&&a.v>534&&a.angle>=0&&a.angle<1.43&&(t*1.52)%1<.48;
+  const turn=blinking(a,t);
   const [sx,sy,sz]=p.sun,[r,g,b]=p.sky;
   const shine=.63+.43*l.road;
   const shade=(mat,x,y,z)=>{

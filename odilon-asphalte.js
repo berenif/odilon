@@ -1,4 +1,4 @@
-import {clamp} from './odilon-stage.js';
+import {clamp,smooth} from './odilon-stage.js';
 import {project,lens,signals,streetBox} from './odilon-voie.js';
 import {lightsOn} from './odilon-phares.js';
 import {bodywork} from './odilon-vehicules.js';
@@ -47,7 +47,7 @@ export function asphalt(){
   halos.setTransform(2,0,0,2,-2*left,-2*top);
   const paving=ground.createImageData(w,h),puddles=film.createImageData(w,h);
   road.translate(-left,-top);water.translate(-left,-top);
-  let sources,lamps,view,p,t,night,wet;
+  let sources,lamps,view,p,night,wet,detail;
   function develop(map,a){
     const globes=[];
     for(let i=0;i<w*h;i++){
@@ -76,8 +76,8 @@ export function asphalt(){
     fixed.clearRect(0,0,w,h);
     fixed.drawImage(road.canvas,0,0);
   }
-  function begin(l,light,time,bake){
-    view=l;p=light;t=time;
+  function begin(l,light,fine,bake){
+    view=l;p=light;detail=fine;
     night=lightsOn(l);wet=l.road;
     road.clearRect(left,top,w,h);
     if(!bake)road.drawImage(fixed.canvas,left,top);
@@ -85,6 +85,9 @@ export function asphalt(){
     sources=[];
   }
 
+  // Fondre seulement la partie étroite de la pénombre et du reflet.
+  // Le foyer, le pied de l'ombre et le film d'eau ne se déplacent pas.
+  const softness=v=>(1-detail)*smooth(325,405,v);
   function shadow(a,shape,sun,alpha){
     const {u,v,z,type}=a,pos=project(u,v,z);
     const r=shape?1.31:type==='walk'?.357:.536;
@@ -94,8 +97,9 @@ export function asphalt(){
     const width=r+yaw*(shape?shape.half*1.23-r:0);
     const colour='#0b101a';
     // Occlusion de contact, puis direction du même soleil que les toits.
-    pool(road,pos.x,pos.y,width*k,depth*k,colour,alpha*.88);
-    pool(road,pos.x,pos.y,width*k*1.29,depth*k*1.85,colour,alpha*.43);
+    const soft=a.parked?0:softness(v);
+    if(soft<1)pool(road,pos.x,pos.y,width*k,depth*k,colour,alpha*.88*(1-soft));
+    pool(road,pos.x,pos.y,width*k*(1.29-.11*soft),depth*k*(1.85-.37*soft),colour,alpha*(.43+.51*soft));
     if(sun*view.sunlit<.03)return;
     const [x,y,h]=p.sun,d=height/Math.max(.16,h);
     const q=project(u-x*d,v-y*d,z);
@@ -117,8 +121,9 @@ export function asphalt(){
     if(wet<.005)return;
     const pos=project(u,v,z-height);
     const k=pos.k,spread=Math.min(1.7,.74+height*.48);
-    pool(water,pos.x,pos.y,.308*k,spread*k,colour,.52*strength);
-    pool(water,pos.x,pos.y,.138*k,spread*k*.81,colour,.81*strength);
+    const soft=softness(v);
+    pool(water,pos.x,pos.y,(.308-.044*soft)*k,spread*k,colour,(.52+.42*soft)*strength);
+    if(soft<1)pool(water,pos.x,pos.y,.138*k,spread*k*.81,colour,.81*(1-soft)*strength);
   }
   function actor(a,material){
     const {type,u,v,z,angle}=a;
