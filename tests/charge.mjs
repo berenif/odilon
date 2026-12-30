@@ -123,6 +123,8 @@ for(const [width,height,deviceScaleFactor] of sizes){
         const {summary}=result;
         console.log(tag,summary,peakPss);
         assert(summary.elapsed>=seconds*1000&&summary.takeoffs&&summary.returns);
+        assert(summary.street?.n>0&&summary.street.n<=summary.frame.n);
+        assert(result.samples.every(k=>k.lag>=0&&k.street>=0));
         if(mode==='ultra'&&!initial.quality.fallback){
           assert.equal(summary.compact,0);
           assert(result.samples.every(k=>k.detail===1));

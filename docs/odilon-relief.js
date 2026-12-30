@@ -58,7 +58,9 @@ export function relief(){
     for(let y=y0;y<=y1;y++){
       let b=(x0-ax)*dx+(y-ay)*dy,c=(x0-ax)*ex+(y-ay)*ey;
       for(let pos=y*width+x0,end=y*width+x1;pos<=end;pos++,b+=dx,c+=ex){
-        if(b<0||c<0||b+c>1)continue;
+        if(b<0){if(dx<=0)break;continue}
+        if(c<0){if(ex<=0)break;continue}
+        if(b+c>1){if(dx+ex>0)break;continue}
         const d=az+b*db+c*dc;
         if(d>z[pos])continue;
         pixel??=shade(mat,normals[n],normals[n+1],normals[n+2]);

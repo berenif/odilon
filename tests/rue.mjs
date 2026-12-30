@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {rushHour} from '../atelier/lumiere/sequences.js';
 
-const root=new URL('../docs/',import.meta.url),base='https://rue.invalid/';
+const root=new URL(process.env.ODILON_SITE??'docs/',new URL('../',import.meta.url)),base='https://rue.invalid/';
 const browser=await chromium.launch();
 try{
   const c=await browser.newContext({serviceWorkers:'block'});
@@ -33,9 +33,9 @@ try{
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     const wet=illumination(light,0);
     await view.request(f,wet,{instant:true});
-    const draw=(time,l=wet,reduced=false,managed=true,detail=1)=>{
+    const draw=(time,l=wet,reduced=false,managed=true,detail=1,scene=view)=>{
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      const state=view.street(ctx,f,l,time,reduced,managed,detail);
+      const state=scene.street(ctx,f,l,time,reduced,managed,detail);
       const colours=signals.map((s,i)=>{
         const pos=lens(s,{rouge:2,orange:1,vert:0}[state.signals[i]]);
         return Array.from(ctx.getImageData(Math.floor(pos.x+offset),Math.floor(pos.y),1,1).data);
@@ -64,11 +64,27 @@ try{
     const freeze=draw(57,wet,true,false);
     const hold=delta(freeze,draw(75,wet,true,false));
     const resume=delta(freeze,draw(75,wet,false,false));
+    // Vérifier plusieurs transferts successifs. Le changement de propriétaire
+    // du bitmap ne doit effacer ni la transformation ni les feux de la rue.
+    const live=await parisView({animate:true});
+    await live.request(f,wet,{instant:true});
+    const passes=[];
+    let before=-Infinity;
+    for(let i=0;i<240&&passes.length<4;i++){
+      const a=draw(51+i*.001,wet,false,false,1,live);
+      if(a.state.mode==='worker'&&a.state.time>before){
+        const b=draw(a.state.time);
+        passes.push({t:a.state.time,changed:delta(a,b),red:red(a),reference:red(b)});
+        before=a.state.time;
+      }
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    }
+    live.stop();
     const dry={...wet,road:0};
     await view.request(f,dry,{instant:true});
     const after=draw(56,dry);
     const report={green:green.colours,amber:amber.colours,stop:stop.colours,
-      fine,overflow,seek,pause,hold,resume,motion:delta(stop,green),
+      fine,passes,overflow,seek,pause,hold,resume,motion:delta(stop,green),
       water:delta(after,stop),wetRed:red(stop),dryRed:red(after)};
     view.stop();
     return report;
@@ -76,6 +92,8 @@ try{
   const {green,amber,stop,overflow,seek,pause,hold,resume,motion,water,wetRed,dryRed}=result;
   console.log(result);
   const {fine}=result;
+  assert.equal(result.passes.length,4);
+  assert(result.passes.every(x=>x.changed===0&&x.red===x.reference));
   assert(fine.change>10&&fine.change<12000&&fine.back===0);
   assert.deepEqual({...fine.soft,detail:1},fine.full);
   assert.equal(overflow+seek+pause+hold+resume,0);

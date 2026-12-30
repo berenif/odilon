@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; media-src data:">
   <title>Odilon · Rue Laffitte</title>
   <link rel="icon" href="MARK_SVG">
   <style>
@@ -38,6 +38,9 @@
     .pair img{width:100%;height:auto;display:block;border-radius:4px;background:#1f272c;object-fit:contain}
     .pair img:first-child{aspect-ratio:16/9}
     .pair img:last-child{aspect-ratio:390/844}
+    .films{display:grid;grid-template-columns:22fr 9fr;gap:14px;margin-top:1.75rem}
+    .films video{display:block;width:100%;height:auto;background:#0f1519;border-radius:4px}
+    .films figcaption{line-height:1.5}
     figcaption,.muted,.captions{color:var(--muted);font-size:.855rem}
     .captions,figcaption{margin-top:11px}
     output,.data,table,time,.chips{font-variant-numeric:tabular-nums}
@@ -55,11 +58,11 @@
     .detail{padding-top:21px}
     .detail img{border-radius:3px}
     .scroll{overflow-x:auto;margin:22px 0 12px}
-    table{width:100%;border-collapse:collapse;font-size:.885rem;text-align:right;white-space:nowrap}
+    table{width:100%;border-collapse:collapse;font-size:.885rem;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     th,td{padding:13px 15px;border-bottom:1px solid var(--line);font-weight:440}
     th{font-weight:560}
     thead th{color:#b4c6c7;font-size:.79rem}
-    th:first-child{text-align:left;padding-left:0}
+    th:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:#12191f}
     td:last-child,th:last-child{padding-right:0}
     td.highlight{color:var(--green);font-weight:620}
     .guide{margin:26px 0 18px;font-size:.94rem}
@@ -78,12 +81,21 @@
       .captions{gap:4px}
       .pair{grid-template-columns:1fr}
       .pair img:last-child{width:min(55%,310px);margin:8px auto 0}
+      .films{grid-template-columns:1fr;gap:25px}
+      .films figure:last-child{width:min(100%,360px);margin:auto}
       nav{gap:12px;font-size:.8rem}
       button{font-size:.84rem;padding:8px 10px}
       .range{gap:9px}
       hgroup{margin-bottom:20px}
       .options{margin-bottom:10px}
       .cut{margin-top:15px}
+      .scroll{overflow:visible}
+      table,tbody{display:block}
+      thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 10px;padding:15px 0 19px;border-top:1px solid var(--line)}
+      tbody td,tbody th{padding:0;text-align:left;border:0}
+      tbody th:first-child{position:static;grid-column:1/-1;font-size:1rem}
+      td::before{display:block;content:attr(data-label);font-size:.72rem;color:var(--muted);font-weight:440;white-space:normal}
     }
     @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
   </style>
@@ -156,6 +168,19 @@
         </div>
       </div>
       <div class="pair" id="action"></div>
+      <div id="playback" hidden>
+        <div class="films">
+          <figure>
+            <video controls playsinline preload="metadata" width="1600" height="900" aria-label="Takeoff and return in the full balcony view"></video>
+            <figcaption>15 seconds · Odilon pushes off the sill, leaves the frame and flies back. The camera stays in place.</figcaption>
+          </figure>
+          <figure>
+            <video controls playsinline preload="metadata" width="256" height="352" aria-label="Street detail in the rain at dusk"></video>
+            <figcaption>2 minutes · Enlarged street detail. Watch the headlights, crossings and reflections as the signals change.</figcaption>
+          </figure>
+        </div>
+        <p class="muted guide">Both silent clips were rendered frame by frame at 25 fps. The playing speed illustrates the intended motion. The measurements below show how many frames the browser actually drew under load.</p>
+      </div>
     </section>
     <section id="speed">
       <div class="kicker">03 · Quality</div>
@@ -173,6 +198,11 @@
       </div>
       <p class="muted">Each run lasts two minutes from 19:18 in Paris on 19 October 2026, with a fixed rainy forecast and five scheduled departures and returns. The narrow layout is browser emulation. A physical phone and a hardware GPU still need verification.</p>
       <p class="guide" id="recovery"></p>
+      <details>
+        <summary>How often the street moved</summary>
+        <p>These figures count only changes to the traffic’s simulated time. A new drawing of the bird can still show the same street. The two intervals are the 95th percentile and the longest gap between street updates.</p>
+        <ul id="passages"></ul>
+      </details>
       <details>
         <summary>How to read the measurements</summary>
         <p>Start is elapsed time to the first composed view plus two animation frame callbacks on a local server. It includes local navigation and engine setup. Peak PSS sums proportional memory across browser processes on Linux, sampled every 2.5 seconds. It includes the browser itself. All frame figures are in milliseconds. The 95th percentile, longest interval and counts above 100 ms include visible stalls.</p>
@@ -209,6 +239,12 @@
   <script>
     const data=JSON.parse(document.getElementById('dataset').textContent);
     const el=id=>document.getElementById(id);
+    if(data.films){
+      for(const [i,video] of document.querySelectorAll('#playback video').entries()){
+        video.src=data.films[i];
+      }
+      el('playback').hidden=false;
+    }
     const qty=(n,d=0)=>n.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
     const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
     const rep=(name,t)=>{el(name).textContent=t};
@@ -258,15 +294,22 @@
     rep('damp','As the shower clears at 20:00 in the September replay, the model retains '+qty(data.clearing.metal*100,1)+'% wetness on metal, '+qty(data.clearing.stone*100,1)+'% on stone and '+qty(data.clearing.road*100,1)+'% on the road. These are simulated surface values.');
     const paths=new Set(data.modes.map(row=>row.initial.renderer));
     rep('device','Chromium '+data.browser+' · '+data.machine+' · '+(Array.from(paths).every(s=>s.includes('SwiftShader'))?'SwiftShader software graphics':Array.from(paths).join(' · ')));
+    const headings=Array.from(document.querySelectorAll('thead th'),th=>th.textContent);
     for(const {mode,initial,summary:s,peakPss} of data.modes){
       const tr=document.createElement('tr');
       const [w,h,dpr]=initial.screen;
       const name=(mode==='auto'?'Auto':'Ultra')+' · '+qty(w)+' × '+h+' @'+dpr+'×';
+      if(s.street){
+        const row=document.createElement('li');
+        row.textContent=name+' · '+qty(s.street.n*1000/s.elapsed,1)+' updates/s · '+qty(s.street.p95)+' ms / '+qty(s.street.max)+' ms';
+        el('passages').append(row);
+      }
       const cells=[name,qty(initial.navigation/1000,1)+' s',peakPss?qty(peakPss/1048576)+' MiB':'—',qty(s.fps,1),
         qty(s.frame.p50,1),qty(s.frame.p95,1),qty(s.flight.p50,1),qty(s.frame.max,1),qty(s.frame.over100),s.missed+' / '+s.highStrokes];
       for(const [i,t] of cells.entries()){
         const c=document.createElement(i?'td':'th');c.textContent=t;
         if(!i)c.scope='row';
+        else c.dataset.label=headings[i]+(i>=4&&i<=7?' (ms)':'');
         if(i===3||i===6)c.className='highlight';
         tr.append(c);
       }

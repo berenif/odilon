@@ -19,6 +19,8 @@ Les deux modes utilisent le même soleil, la même brume, la même architecture,
 
 Les fichiers JSON exportés restent sur l’appareil. `initial.load` mesure la préparation du moteur jusqu’aux deux premiers rappels de dessin après la vue initiale. Il exclut le téléchargement préalable de la page. `initial.navigation` inclut le temps éventuel passé à choisir un bouton. Pour la mémoire, `maxHeap` est le maximum des relevés du tas JavaScript, si le navigateur les fournit. La mesure de mémoire totale sur téléphone nécessite un outil système. Les intervalles `wall` en millisecondes vont du début d’un dessin au début du suivant. `draw` couvre le travail synchrone. Les intervalles supérieurs à 100 et 250 ms sont comptés séparément. `missedAt` indique les sommets d’aile dans le champ sans pose haute dessinée, d’après un parcours de référence échantillonné à 100 Hz. Ce proxy ne mesure ni les images effectivement présentées par la dalle ni la perception humaine.
 
+La cadence d’ensemble et celle des passants sont mesurées séparément. `summary.street` donne les intervalles réels entre deux instants distincts dessinés dans la rue. Un nouveau dessin des ailes devant la même rue ne compte pas comme un nouveau passage. `summary.lag` indique l’ancienneté, en millisecondes, de la pose des véhicules par rapport à l’horloge de la prise.
+
 ## Regarder Paris à la même heure
 
 Afficher l’heure dans **Réglages → Météo à Paris**. La source et l’ancienneté du bulletin comptent autant que l’heure. Garder la fenêtre visible. Dans leurs lecteurs d’origine, ouvrir [tour Eiffel et Invalides](https://www.skylinewebcams.com/fr/webcam/france/ile-de-france/paris/tour-eiffel.html) et [Sacré-Cœur de Montmartre](https://www.skylinewebcams.com/fr/webcam/france/ile-de-france/paris/le-sacre-coeur-de-montmartre.html). Relever la date et l’heure de Paris dans chaque vue et signaler tout retard visible.
@@ -27,6 +29,8 @@ Afficher l’heure dans **Réglages → Météo à Paris**. La source et l’anc
 - Comparer la largeur des bords d’ombre sur une même façade avant et après le passage d’un nuage.
 - Autour du coucher, relever dans chaque vue l’instant où l’éclairage du dôme devient perceptible puis stable. Les horaires du balcon sont une proposition d’animation.
 - La direction de visée et l’exposition automatique diffèrent. Aucune valeur de luminosité du lecteur ne règle directement la rue Laffitte.
+
+Dans **Comparer les trois vues à la main**, le bouton **Marquer cet instant** fixe la date, la seconde UTC et l’heure de Paris communes au relevé. Reporter séparément les heures affichées, la couverture du ciel visible, la brume, les ombres et l’état du dôme. Laisser vides les éléments hors champ ou indécidables. Ajouter un relevé avant l’allumage, un au premier signe de lumière et un autre une fois l’éclairage établi. Exporter le JSON avant de quitter la page. Aucun relevé manuel ne déclenche de connexion ou de modification du jeu.
 
 Ces liens sont destinés à une personne. Les [conditions de Skyline](https://www.skylinewebcams.com/en/terms-of-use.html) réservent l’extraction automatisée à une autorisation écrite. Vérifier les conditions du fournisseur d’origine avant tout recours à une autre caméra. Aucun lecteur, flux, cliché de webcam ou outil de capture de ces pages ne fait partie du balcon ou des essais.
 
@@ -47,6 +51,7 @@ Après `npm ci` et `npx playwright install chromium`, lancer les essais de charg
 | Commande | Contrôle |
 | --- | --- |
 | `npm run test:heures` | 24 heures civiles du 21 juin puis du 21 décembre 2026, à 1 600 × 900 et 390 × 844, avec les quatre planches et les PNG en taille réelle. |
+| `npm run test:heures -- --film` | Avec FFmpeg, une image par minute de Paris dans `dist/controle/solstices/`. Ajouter `--bureau` ou `--mobile` pour une taille, `--juin` ou `--decembre` pour une date. |
 | `npm run test:continuite` | Échantillons du même capteur toutes les 30 s autour du lever et du coucher, côté éclairé, pierre du dôme, zones masquées, humidité après une averse. |
 | `npm run test:traversees` | 3 000 images du rectangle de rue, feux et variations de luminosité à 25 i/s. Ajouter `-- --film` pour enregistrer le détail du capteur avec FFmpeg. |
 | `npm run test:nuages` | Même nuage sur les toits, la pierre et le plumage dans les deux moteurs. |
@@ -60,4 +65,8 @@ Après `npm ci` et `npx playwright install chromium`, lancer les essais de charg
 
 Les 96 prises horaires gardent une température de 14 °C, une humidité de 59 %, 22 % de nuages dont 11 % bas, une visibilité de 28,5 km, un vent de 3,1 m/s, des surfaces sèches et la même pose. La position solaire, les flux calculés pour cette atmosphère et les horaires civils suivent chaque date. La circulation est observée à la seconde 51. Les quatre témoins de jour, sous les nuages, au crépuscule pluvieux et de nuit sont à part.
 
-Après les prises horaires, les gestes, la continuité et les deux essais de charge, `npm run bilan` assemble les vues et les mesures dans `dist/controle/Review.html`. Ce document permet de parcourir les 96 vues horaires en dehors du jeu. Les essais placent les mesures sous `dist/controle/` ou `dist/lumiere/`. Un navigateur qui interdit `file:` peut exécuter `test:browser` et `test:lumiere` avec l’option supplémentaire `--https`. Celle-ci sert les mêmes octets autonomes depuis une origine de test isolée. `ODILON_SITE` accepte le répertoire extrait d’une publication, avec barre oblique finale. La taille téléphone dans Chromium est une émulation. Il reste nécessaire d’observer la fluidité et la mémoire sur un appareil physique.
+Les films des solstices reprennent les mêmes conditions à raison d’une minute par image. Chaque séquence dure 57,6 secondes à 25 images par seconde. Le fichier JSON associé conserve les mesures des 1 440 vues et l’empreinte SHA-256 du PNG avant compression à chaque heure entière. La pose d’Odilon et la seconde de la rue restent fixes pour distinguer l’évolution de la lumière. La densité des déplacements suit l’horaire.
+
+Après les prises horaires, les gestes, la continuité et les deux essais de charge, `npm run bilan` assemble les vues et les mesures dans `dist/controle/Review.html`. Ce document permet de parcourir les 96 vues horaires en dehors du jeu. Une fois les deux films de mouvement produits, `npm run bilan -- --films` intègre aussi l’envol et le détail de la rue. Les essais placent les mesures sous `dist/controle/` ou `dist/lumiere/`.
+
+Un navigateur qui interdit `file:` peut exécuter `test:browser` et `test:lumiere` avec l’option supplémentaire `--https`. Celle-ci sert les mêmes octets autonomes depuis une origine de test isolée. `ODILON_SITE` accepte le répertoire extrait d’une publication, avec barre oblique finale. La taille téléphone dans Chromium est une émulation. Il reste nécessaire d’observer la fluidité et la mémoire sur un appareil physique.

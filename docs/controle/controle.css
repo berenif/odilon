@@ -42,6 +42,12 @@ output {display:block}
 output:not(:empty),#results:not(:empty) {border-left:2px solid #b5c8ac;padding-left:1rem;margin-top:1.25rem;color:var(--ivoire)}
 output p,#results p {margin:.7rem 0}
 output strong,#results strong {font-weight:550;color:var(--vert)}
+#views fieldset {border:0;border-top:1px solid var(--ligne);min-width:0;margin:1.6rem 0 0;padding:.8rem 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.64rem}
+#views legend {color:var(--ivoire);padding:0 .6rem 0 0;font-weight:550}
+#views input,#views select {display:block;width:100%;min-width:0;padding:0 .45rem;height:2.85rem;margin:.28rem 0 .45rem;font:inherit;color:var(--ivoire);background:#10181c;border:1px solid #536e71;border-radius:.42rem}
+#views label:first-of-type {grid-column:span 2}
+#moment {color:var(--vert);font-variant-numeric:tabular-nums}
+#notes button {margin-top:.7rem}
 footer {border-top:1px solid var(--ligne);padding:2rem 0 3rem}
 #stage,canvas {position:fixed;inset:0;width:100%;height:100%;background:#10181c}
 .bar {position:fixed;left:1rem;right:1rem;top:max(env(safe-area-inset-top),1rem);pointer-events:none}
@@ -54,4 +60,6 @@ footer {border-top:1px solid var(--ligne);padding:2rem 0 3rem}
   .row {gap:.55rem}
   .row button {padding-inline:.75rem}
   .lead {margin-bottom:1.8rem}
+  #views fieldset {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #views input,#views select {font-size:1rem}
 }

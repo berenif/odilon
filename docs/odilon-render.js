@@ -221,7 +221,11 @@ function software(art,extent,sheet){
       let j=((x0-ax)*ey-(y-ay)*ex)*inv,k=(dx*(y-ay)-dy*(x0-ax))*inv;
       let idx=y*width+x0;
       for(let x=x0;x<=x1;x++,idx++,j+=dj,k+=dk){
-        if(j<0||k<0||j+k>1)continue;
+        // Une coordonnée barycentrique qui s'éloigne du triangle
+        // permet d'arrêter la ligne ici, même sur une rémige oblique.
+        if(j<0){if(dj<=0)break;continue}
+        if(k<0){if(dk<=0)break;continue}
+        if(j+k>1){if(dj+dk>0)break;continue}
         const i=1-j-k,z=V[a+2]*i+V[b+2]*j+V[c+2]*k;
         if(z<=zbuf[idx])continue;
         zbuf[idx]=z;
@@ -229,13 +233,15 @@ function software(art,extent,sheet){
         const b0=4*((u|0)+tw*(v|0)),b1=b0+tw*4;
         const sx=u-(u|0),sy=v-(v|0);
         const p00=(1-sy)*(1-sx),p10=(1-sy)*sx,p01=sy*(1-sx),p11=sy*sx;
-        for(let d=0;d<3;d++){
-          const pigment=i*V[a+3+d]+j*V[b+3+d]+k*V[c+3+d];
-          const shine=i*V[a+6+d]+j*V[b+6+d]+k*V[c+6+d];
-          let sample=255;
-          if(texture)sample=tex[b0+d]*p00+tex[b0+d+4]*p10+tex[b1+d]*p01+tex[b1+d+4]*p11;
-          px[4*idx+d]=pigment*sample+shine;
+        let R=255,G=255,B=255;
+        if(texture){
+          R=tex[b0]*p00+tex[b0+4]*p10+tex[b1]*p01+tex[b1+4]*p11;
+          G=tex[b0+1]*p00+tex[b0+5]*p10+tex[b1+1]*p01+tex[b1+5]*p11;
+          B=tex[b0+2]*p00+tex[b0+6]*p10+tex[b1+2]*p01+tex[b1+6]*p11;
         }
+        px[4*idx]=(i*V[a+3]+j*V[b+3]+k*V[c+3])*R+(i*V[a+6]+j*V[b+6]+k*V[c+6]);
+        px[4*idx+1]=(i*V[a+4]+j*V[b+4]+k*V[c+4])*G+(i*V[a+7]+j*V[b+7]+k*V[c+7]);
+        px[4*idx+2]=(i*V[a+5]+j*V[b+5]+k*V[c+5])*B+(i*V[a+8]+j*V[b+8]+k*V[c+8]);
         px[4*idx+3]=255;
       }
     }
@@ -246,9 +252,9 @@ function software(art,extent,sheet){
     if(w!==width||h!==height){
       c.width=width=w;c.height=height=h;
       img=ctx.createImageData(w,h);
-      zbuf=new Float32Array(w*h);
+      if(!zbuf||zbuf.length<w*h)zbuf=new Float32Array(w*h);
     }
-    zbuf.fill(-Infinity);
+    zbuf.fill(-Infinity,0,w*h);
     img.data.fill(0);
     // Commencer par les surfaces les plus proches pour éviter de
     // filtrer et d'éclairer les barbes déjà occultées par une aile.

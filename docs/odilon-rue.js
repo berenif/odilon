@@ -30,8 +30,8 @@ function compose(c,f,{road,water,paper,halos}){
 }
 
 function renderer(){
-  const simulate=traffic(),buffer=relief(),paving=asphalt();
-  let map,p,frame,dirty,last;
+  const buffer=relief(),paving=asphalt();
+  let simulate=traffic(),map,p,frame,dirty,last;
   function develop(pixels,light){
     map=pixels;
     p=light;
@@ -39,9 +39,13 @@ function renderer(){
     paving.develop(map,p);
     dirty=true;
   }
-  function render(weather,t,detail){
+  function render(weather,t,detail,study=false){
     if(!map)return;
     if(!dirty&&frame&&t===frame.time&&last.status.detail===detail)return last;
+    // Dans une prise fixe, on peut changer l'heure de Paris en gardant
+    // la même seconde de circulation. Reconstituer alors la file propre
+    // à cette heure, comme si on avait ouvert l'étude directement ici.
+    if(study&&dirty&&frame?.time===t)simulate=traffic();
     frame=simulate(t,weather);
     paving.begin(weather,p,detail,dirty);
     let cars=0,walking=0,riding=0;
@@ -137,7 +141,7 @@ export function streetView(animate=false){
       if(dirty){local.develop(pixels,light);dirty=false}
       const at=refine&&previous===time?shown.status.time:time;
       drop();
-      shown=local.render(weather,at,detail);
+      shown=local.render(weather,at,detail,managed);
       shown.local=true;
     }
     previous=time;

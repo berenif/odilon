@@ -36,6 +36,74 @@ function download(parent,name,report){
   };
 }
 const label=q=>q.fallback?'Secours 2D':q.mode==='ultra'?'Ultra':q.software?'Auto · 2D':'Auto';
+
+// Un même repère UTC pour les trois observations humaines. L'heure visible
+// dans un lecteur peut différer. Garder les blancs et le retard éventuel.
+function notebook(){
+  const date=new Intl.DateTimeFormat('fr-FR',{timeZone:zone,dateStyle:'short',timeStyle:'medium'});
+  const rows=[],form=$('views'),out=$('notes');
+  let mark;
+  const fields=[
+    ['Heure affichée','heure',{type:'time',step:1}],
+    ['Nuages (%)','nuages',{type:'number',min:0,max:100}],
+    ['Brume','brume',['Nulle','Légère','Marquée','Dense']],
+    ['Ombres','ombres',['Nettes','Douces','Absentes']],
+    ['Dôme','dome',['Éteint','Début','Allumé','Atténué']]
+  ];
+  const sources=['Balcon','Tour Eiffel et Invalides','Sacré-Cœur'];
+  for(const [i,title] of sources.entries()){
+    const group=add($('observations'),'','fieldset');
+    add(group,title,'legend');
+    for(const [text,key,values] of fields){
+      const wrap=add(group,text,'label');
+      const list=Array.isArray(values),input=add(wrap,'',list?'select':'input');
+      input.name=key+i;
+      if(list){
+        input.add(new Option('—',''));
+        for(const value of values)input.add(new Option(value,value));
+      }else Object.assign(input,values);
+    }
+  }
+  $('mark').onclick=()=>{
+    const t=new Date();
+    mark={utc:t.toISOString(),paris:date.format(t)};
+    $('moment').textContent='Paris · '+mark.paris;
+    $('hint').textContent='';
+    form.reset();
+    form.hidden=false;
+    $('mark').hidden=true;
+    form.querySelector('input').focus({preventScroll:true});
+  };
+  $('cancel').onclick=()=>{
+    form.hidden=true;
+    $('mark').hidden=false;
+    $('mark').focus({preventScroll:true});
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const data=new FormData(form),vues=[];
+    for(const [i,source] of sources.entries()){
+      const view={source};
+      for(const [,key] of fields){
+        const value=data.get(key+i);
+        if(value)view[key]=key==='nuages'?Number(value):value;
+      }
+      if(Object.keys(view).length>1)vues.push(view);
+    }
+    if(!vues.length){
+      $('hint').textContent='Indiquez au moins une observation.';
+      return;
+    }
+    rows.push({...mark,vues});
+    $('cancel').click();
+    out.replaceChildren();
+    add(out,rows.length+' '+(rows.length===1?'relevé':'relevés')+' · dernier à '+mark.paris,'strong');
+    add(out,vues.map(v=>v.source).join(' · '));
+    download(out,'observations',{origine:'Observations manuelles',zone,releves:rows});
+  };
+}
+notebook();
+
 async function start(kind){
   if(stop)return;
   const destination=$('results'),stage=$('stage'),counter=$('counter');
@@ -86,6 +154,8 @@ async function start(kind){
     add(block,name+' · '+w+' × '+h+' · densité '+number(d),'strong');
     add(block,'Préparation '+number(initial.load/1000)+' s · '+number(s.fps)+' i/s · '+
       'médiane '+number(s.frame.p50)+' ms · 95ᵉ centile '+number(s.frame.p95)+' ms.');
+    if(s.street)add(block,'Rue · '+number(1000*s.street.n/s.elapsed)+' images distinctes par seconde. '+
+      'Le plus long intervalle entre deux vues de la circulation dure '+number(s.street.max)+' ms.');
     add(block,s.frame.over100+' intervalles au-delà de 100 ms. '+s.missed+' sommets d’aile sur '+
       s.highStrokes+' sans pose dessinée dans le champ. '+(s.maxHeap?
       'Pic du tas JavaScript observé à '+number(s.maxHeap/1048576)+' Mio.':'Mesure mémoire indisponible.'));

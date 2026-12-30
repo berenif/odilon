@@ -17,3 +17,23 @@ export const shower={precipitation:1.75,weather_code:63,relative_humidity_2m:97,
   direct_normal_irradiance_instant:0,diffuse_radiation_instant:91};
 export const fog={weather_code:45,cloud_cover:100,cloud_cover_low:100,visibility:570,wind_speed_10m:1.5,
   relative_humidity_2m:100,direct_normal_irradiance_instant:0,diffuse_radiation_instant:80};
+
+export function archiveFixture(sat=false){
+  const dni='direct_normal_irradiance_instant',dhi='diffuse_radiation_instant';
+  const hourly_units={time:'unixtime',[dni]:'W/m²',[dhi]:'W/m²'};
+  if(!sat)Object.assign(hourly_units,{cloud_cover:'%',cloud_cover_low:'%'});
+  const hourly=Object.fromEntries(Object.keys(hourly_units).map(k=>[k,[]]));
+  for(let day=2;day<=5;day++){
+    const cloudy=day%2===1;
+    for(let i=0;i<180;i+=sat?10:60){
+      hourly.time.push(Date.UTC(2026,3,day,10,i)/1000);
+      hourly[dni].push((cloudy?12:762)+(i%60?230:sat?8:0));
+      hourly[dhi].push((cloudy?185:115)-(sat?6:0));
+      if(!sat){
+        hourly.cloud_cover.push(cloudy?90:15);
+        hourly.cloud_cover_low.push(cloudy?83:1);
+      }
+    }
+  }
+  return {latitude:48.871,longitude:2.337,utc_offset_seconds:0,hourly_units,hourly};
+}

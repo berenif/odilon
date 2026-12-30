@@ -3,28 +3,10 @@ import assert from 'node:assert/strict';
 import {addresses,archive,compare,current} from '../docs/controle/paris.js';
 import {rooftop} from '../docs/odilon-soleil.js';
 import {weatherURL} from '../docs/odilon-meteo.js';
-import {bulletinAt} from './bulletins.mjs';
+import {archiveFixture as fixtures,bulletinAt} from './bulletins.mjs';
 
 // Séries de test inventées. Les résultats d'archive n'utilisent pas ces valeurs.
 const dni='direct_normal_irradiance_instant',dhi='diffuse_radiation_instant';
-function fixtures(sat=false){
-  const hourly_units={time:'unixtime',[dni]:'W/m²',[dhi]:'W/m²'};
-  if(!sat)Object.assign(hourly_units,{cloud_cover:'%',cloud_cover_low:'%'});
-  const hourly=Object.fromEntries(Object.keys(hourly_units).map(k=>[k,[]]));
-  for(let day=2;day<=5;day++){
-    const cloudy=day%2===1;
-    for(let i=0;i<180;i+=sat?10:60){
-      hourly.time.push(Date.UTC(2026,3,day,10,i)/1000);
-      hourly[dni].push((cloudy?12:762)+(i%60?230:sat?8:0));
-      hourly[dhi].push((cloudy?185:115)-(sat?6:0));
-      if(!sat){
-        hourly.cloud_cover.push(cloudy?90:15);
-        hourly.cloud_cover_low.push(cloudy?83:1);
-      }
-    }
-  }
-  return {latitude:rooftop.lat,longitude:rooftop.lon,utc_offset_seconds:0,hourly_units,hourly};
-}
 test('Comparaison au toit avec la même seconde UTC, moyenne, biais et erreur absolue',async()=>{
   const results=await archive(async(url,options)=>{
     const u=new URL(url);

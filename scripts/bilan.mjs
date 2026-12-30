@@ -74,6 +74,10 @@ for(const m of [6,12]){
   }
 }
 const report={views,gestures,closeups,days:daysInfo,clearing,fixed,modes,switches,browser,machine};
+if(process.argv.includes('--films')){
+  report.films=await Promise.all(['Envol','Laffitte'].map(async name=>
+    data('video/mp4',await readFile(new URL(name+'.mp4',out)))));
+}
 const text=await read('atelier/bilan/index.html');
 const cover=await readFile(new URL('docs/mark.svg',root));
 const font=await readFile(new URL('docs/vendor/inter.woff2',root));

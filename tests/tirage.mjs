@@ -13,7 +13,8 @@ export function film(target){
   const complete=once(encoder,'exit');
   return {
     async frame(image){
-      if(!encoder.stdin.write(Buffer.from(image,'base64')))await once(encoder.stdin,'drain');
+      const bytes=Buffer.isBuffer(image)?image:Buffer.from(image,'base64');
+      if(!encoder.stdin.write(bytes))await once(encoder.stdin,'drain');
     },
     async end(){
       encoder.stdin.end();

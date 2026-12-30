@@ -5,6 +5,8 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
 import {chromium} from 'playwright';
+import {createHash} from 'node:crypto';
+import {film} from './tirage.mjs';
 import {conditions,Weather} from '../docs/odilon-meteo.js';
 import {sun} from '../docs/odilon-soleil.js';
 import {rushHour} from '../atelier/lumiere/sequences.js';
@@ -53,9 +55,13 @@ async function contact(month,format){
 const pair=new Map(),measurements=[];
 const browser=await chromium.launch();
 const figures=process.argv.includes('--figures');
+const movie=process.argv.includes('--film');
+const sequences=new URL('solstices/',out);
 try{
+  if(movie)await mkdir(sequences,{recursive:true});
   for(const dir of ['heures','vues'])await mkdir(new URL(dir+'/',out),{recursive:true});
   for(const [width,height] of [[1600,900],[390,844]]){
+    if(movie&&(width===390&&process.argv.includes('--bureau')||width===1600&&process.argv.includes('--mobile')))continue;
     const format=width+'x'+height;
     const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
     const errors=[];
@@ -120,17 +126,50 @@ try{
       };
     });
     let fixedView;
-    const take=async shot=>{
+    const render=async shot=>{
       const {image,...data}=await page.evaluate(state=>window.expose(state),shot);
       assert(data.width===width&&data.height===height);
       const framing={crop:data.crop,feet:data.feet,position:data.position};
       fixedView??=framing;
       assert.deepEqual(framing,fixedView);
       assert(data.roofs.sd>2&&data.dome.sd>1&&data.dome.clipped===0,shot.tag+' '+JSON.stringify(data.dome));
+      return {pixels:Buffer.from(image,'base64'),data};
+    };
+    if(movie){
+      // Une minute civile par photogramme. Les quarante-huit heures
+      // entières peuvent être confrontées aux PNG sans décoder le H.264.
+      for(const month of [6,12]){
+        if(month===6&&process.argv.includes('--decembre')||month===12&&process.argv.includes('--juin'))continue;
+        const name=(month===6?'Juin':'Decembre')+'-'+format;
+        const encoder=film(new URL(name+'.mp4',sequences)),series=[];
+        try{
+          for(const hour of hours(month)){
+            for(let minute=0;minute<60;minute++){
+              const {at,light}=bulletin(hour.at+minute*60000);
+              const {pixels,data}=await render({tag:hour.tag+'-'+pad(minute),light});
+              const {dome,roofs,altitude,lamps,rooms,street}=data;
+              const checksum=minute===0?createHash('sha256').update(pixels).digest('hex'):undefined;
+              series.push({at:new Date(at).toISOString(),hour:light.h,altitude,lamps,rooms,dome,roofs,
+                cars:street.cars,walking:street.walking,riding:street.riding,checksum});
+              await encoder.frame(pixels);
+            }
+            console.log(new Date().toISOString(),name,hour.tag,series.length);
+          }
+        }finally{await encoder.end()}
+        assert.equal(series.length,1440);
+        const notes={browser:browser.version(),fixed,width,height,...fixedView,series};
+        await writeFile(new URL(name+'.json',sequences),JSON.stringify(notes)+'\n');
+      }
+      assert.deepEqual(errors,[]);
+      await page.close();
+      continue;
+    }
+    const take=async shot=>{
+      const {pixels,data}=await render(shot);
       if(pair.has(shot.tag))assert.deepEqual(data.street,pair.get(shot.tag));
       else pair.set(shot.tag,data.street);
       measurements.push({tag:shot.tag,at:new Date(shot.at).toISOString(),...data});
-      await writeFile(filename(shot.tag,format),Buffer.from(image,'base64'));
+      await writeFile(filename(shot.tag,format),pixels);
     };
     if(!figures)for(const month of [6,12]){
       for(const shot of hours(month)){
@@ -149,9 +188,11 @@ try{
     assert.deepEqual(errors,[]);
     await page.close();
   }
-  const frames=measurements.filter(item=>item.tag.startsWith('heures/'));
-  assert.equal(frames.length,figures?0:96);
-  const report={browser:browser.version(),fixed,measurements};
-  await writeFile(new URL(figures?'figures.json':'heures.json',out),JSON.stringify(report,null,2)+'\n');
-  console.log(frames.length,'prises horaires ·',measurements.length-frames.length,'témoins');
+  if(!movie){
+    const frames=measurements.filter(item=>item.tag.startsWith('heures/'));
+    assert.equal(frames.length,figures?0:96);
+    const report={browser:browser.version(),fixed,measurements};
+    await writeFile(new URL(figures?'figures.json':'heures.json',out),JSON.stringify(report,null,2)+'\n');
+    console.log(frames.length,'prises horaires ·',measurements.length-frames.length,'témoins');
+  }
 }finally{await browser.close()}
