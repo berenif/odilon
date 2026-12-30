@@ -216,13 +216,15 @@ def facade(g,a,b,eave,roof,storeys,depth,wall,level,rng,style):
         drain=Random(int(37*x-13*y+length*321))
         if length>6.1:
             for u in ([.22,length-.218] if length>13 else [.217]):
-                block(u-.046,.144,.12,.092,.087,eave-.23,'zinc_dark')
+                pipe=style.get('pipe','zinc_dark')
+                block(u-.046,.144,.12,.092,.087,eave-.23,pipe)
                 block(u-.07,.182,eave-.34,.142,.144,.19,'zinc')
                 for i in range(1,round(eave/2.1)):
-                    block(u-.066,.167,eave-i*2.1,.132,.137,.065,'iron')
+                    block(u-.066,.167,eave-i*2.1,.132,.137,.065,
+                          'iron' if pipe=='zinc_dark' else 'flashing')
         # Souches adossées au mur coupe-feu, distinctes des conduits
         # qui sortent directement du terrasson.
-        if abs(uy)>.35 and length>5.6 and drain.random()<.66:
+        if style['stacks'] and abs(uy)>.35 and length>5.6 and drain.random()<.66:
             along=length*drain.uniform(.24,.68)
             cap=roof(y+uy*along)
             if cap>eave+.36:
@@ -320,12 +322,15 @@ def facade(g,a,b,eave,roof,storeys,depth,wall,level,rng,style):
             for n in range(1+int(length/20)):
                 j=(n+.23)*length/(1+int(length/20))
                 j=min(length-.16,(round(j/pitch))*pitch+.13)
-                g.beam(p(j,.095,.15),p(j,.095,eave-.27),.091,'zinc_dark')
+                g.beam(p(j,.095,.15),p(j,.095,eave-.27),.091,style.get('pipe','zinc_dark'))
                 g.beam(p(j,.095,eave-.27),p(j,.247,eave+.04),.091,'zinc_dark')
+    balconies=style.get('balconies')
+    if balconies is None:
+        balconies=(-1,2) if storeys>4 and style['balcony'] else (-1,)
     for floor in range(storeys):
         z=floor*storey
-        balcony=level and length>4.8 and floor>0 and (floor==storeys-1 or
-                  (floor==2 and storeys>4 and style['balcony']))
+        balcony=level and length>4.8 and floor>0 and (
+            floor in balconies or floor-storeys in balconies)
         sill=z+(.21 if balcony else min(.78,storey*.21))
         win_h=h+(.31 if balcony else 0)
         if hero:
@@ -426,18 +431,32 @@ def facade(g,a,b,eave,roof,storeys,depth,wall,level,rng,style):
                         panel(q,v+.005,sill,w*.202,win_h,'stone',.77)
                         panel(q+w*.074,v+.007,sill,w*.032,win_h,'wood')
                     if not balcony and floor>0:
-                        block(u,.112,sill+.382,w,.026,.032,'iron')
+                        # Appuis sur consoles et garde-corps de croisée, avec
+                        # des trumeaux libres entre les fenêtres successives.
+                        console=style.get('corbels') and floor>1
+                        projection=.214 if console else .112
+                        if console:
+                            block(u-.132,.237,sill-.067,w+.264,.252,.071,'limestone')
+                            for left in (u+.087,u+w-.205):
+                                block(left,.169,sill-.21,.118,.181,.143,'limestone')
+                                block(left-.02,.222,sill-.136,.158,.232,.069,'stone')
+                        block(u,projection,sill+.382,w,.026,.032,'iron')
                         for n in range(7):
-                            block(u+(n+.5)*w/7,.111,sill,.021,.024,.401,'iron')
+                            block(u+(n+.5)*w/7,projection-.001,sill,.021,.024,.401,'iron')
+                        if console:
+                            block(u,projection,sill+.098,w,.024,.03,'iron')
+                            for edge in (u,u+w-.028):
+                                block(edge,projection,sill+.382,.028,projection,.032,'iron')
                 if style['shutters'] and pitch>1.86*w and rng.random()<.78:
                     closed=rng.random()<.17
+                    paint='wood' if style['shutters']=='ivory' else 'shutter'
                     for side in (u,u+w*.5) if closed else (u-w*.455-.086,u+w+.086):
                         slat=w*(.5 if closed else .45)
-                        panel(side,.057,sill,slat,win_h,'shutter',rng.uniform(.76,1))
+                        panel(side,.057,sill,slat,win_h,paint,rng.uniform(.76,1))
                         if hero:
                             for line in range(1,11):
                                 panel(side,.063,sill+win_h*line/11,slat,.014,'shutter',.751)
-                            block(side,.076,sill,.035,.037,win_h,'shutter')
+                            block(side,.076,sill,.035,.037,win_h,paint)
                             for offset in (.16,.81):
                                 panel(side,.078,sill+offset*win_h,slat,.04,'iron')
 
@@ -505,7 +524,8 @@ def skylight(g,x,y,w,l,roof,detail,rng):
             g.beam((x-w*.5-.035,yy,roof(yy)+.131),(x+w*.5+.035,yy,roof(yy)+.131),.043,'zinc_light')
 
 
-def building(name, poly, base, height, detail, seed, materials, collection, eave=None):
+def building(name, poly, base, height, detail, seed, materials, collection, eave=None,
+             *, stacks=True, covering=None, ridge_angle=None, elevation=None):
     """Ajoute un seul maillage. Base et égout sont des altitudes absolues,
     height est la hauteur jusqu'au faîtage sans les cheminées ni l'antenne.
     Les bâtiments irréguliers sont triangulés avant découpe par le profil.
@@ -549,6 +569,8 @@ def building(name, poly, base, height, detail, seed, materials, collection, eave
             cutback=-math.sin(t)*a[0]+math.cos(t)*a[1]-lo
             if L>.96*D and L*D<best*1.36 and cutback<min(.16*D,1.85):
                 front,theta,span=max(0,cutback),t,arc
+    if ridge_angle is not None:
+        front,theta=0.,ridge_angle
     points,x0,y0,L,D=bounds(theta)
     P=[(x-x0,y-y0) for x,y in points]
     if min(L,D)<.14:
@@ -587,10 +609,15 @@ def building(name, poly, base, height, detail, seed, materials, collection, eave
     batch=Batch()
     wall=rng.choice(['plaster','plaster_light','plaster','plaster','stone'])
     zinc=rng.choices(['zinc','zinc_light','zinc_dark'],weights=[.64,.15,.21])[0]
+    if covering:
+        zinc=covering
     floors=max(1,min(11,round(H/rng.uniform(2.84,3.38))))
     style={'pitch':rng.uniform(2.34,3.16),'width':rng.uniform(1.05,1.4),
-           'ornament':seed%5<3,
+           'ornament':seed%5<3, 'stacks':stacks,
            'balcony':rng.random()<.76,'shutters':rng.random()<.49}
+    if elevation:
+        style.update(elevation)
+        wall=style.get('wall',wall)
     for a,b in zip(P,P[1:]+P[:1]):
         d=(b[0]-a[0])*(cam[1]-a[1])-(b[1]-a[1])*(cam[0]-a[0])
         level=detail if d<0 and H>2.85 else -1
@@ -649,7 +676,7 @@ def building(name, poly, base, height, detail, seed, materials, collection, eave
     # Repartir les percements sur les intervalles disponibles de chaque
     # versant et réserver les deux pignons pour les souches.
     if detail>0 and rise>.95:
-        use_dormers=mansard and rng.random()<(.99 if detail==2 else .94)
+        use_dormers=mansard and style.get('dormers',True) and rng.random()<(.99 if detail==2 else .94)
         for sign in (-1,1):
             facing=(cam[1]-D*.5)*sign<0
             if not facing and detail==1:
@@ -682,7 +709,7 @@ def building(name, poly, base, height, detail, seed, materials, collection, eave
                 batch.rect(x-.615,peak-.465,height+.55,1.23,.93,.062,'zinc_dark')
                 for vent in range(4):
                     batch.rect(x-.39,peak-.455,height+.133+.075*vent,.78,.038,.043,'iron')
-    if L>4 and D>2.8 and height>4:
+    if stacks and L>4 and D>2.8 and height>4:
         # Les souches sont des regroupements de conduits sous une dalle commune.
         used=[]
         for end in (-1,1):

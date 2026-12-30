@@ -106,6 +106,18 @@ ne décode pour le calcul que les couches et la largeur utiles à l’ouverture.
 Les quatre images de deux trajectoires saisonnières suffisent au calcul du
 soleil. Le soir, les cartes d’émission et de reflets prennent le relais.
 
+Sur l’ardoise de la rotonde, un bord de quelques millimètres suffit à
+intercepter un rayon isolé. Pour éviter des pointillés noirs au soleil bas,
+quatre visées décalées complètent celle du centre sur les reliefs de pierre
+et de métal et sur les couvertures. Pour retenir une visée, il faut qu’elle
+rencontre le même objet et la même matière que le rayon central, à une
+profondeur et une orientation proches.
+Sur les pixels où au moins deux visées supplémentaires sont valides et
+où une des 27 directions d’essai donne des réponses différentes, la majorité
+décide de l’ensoleillement. Le centre départage les égalités. Le calcul
+s’effectue à la fabrication des cartes. Les silhouettes, les distances et
+les masques de circulation gardent leur visée centrale.
+
 | Couches | Fonction |
 | --- | --- |
 | `relief`, `versants` | Distance le long du rayon, matière, couverture du bord des toits, normale et part exposée à la pluie. |
@@ -204,7 +216,7 @@ Le fichier de travail n’effectue aucune requête réseau.
 
 Pour recréer cette copie, placer **Architecture.blend** dans
 `dist/architecture/` ou le reconstruire selon la
-[notice des matières](../architecture/README.md). Utiliser Blender 4.5 LTS.
+[notice des matières](../architecture/README.md). Utiliser Blender 4.5 LTS ou 5.3.
 Le dossier `dist/calcul` est réservé aux fichiers de travail. Utiliser un
 dossier neuf si la géométrie change pour éviter les réemplois de rayons.
 
@@ -220,20 +232,21 @@ blender -b --factory-startup --disable-autoexec dist/lumiere/Lumiere.blend --pyt
 Les opérations suivantes régénèrent **docs/lumiere/**. Elles utilisent le
 même `dist/calcul` que ci-dessus et Python 3.12 en dehors de Blender.
 L’ordre importe, en particulier la création du relief avant la grille
-annuelle. Les calculs de trajectoires utilisent environ 11,7 milliards de
-rayons. Prévoir plusieurs gigaoctets de stockage temporaire et de mémoire
+annuelle. Les 13 trajectoires utilisent environ 17,7 milliards de rayons,
+hors repérage initial. Prévoir plusieurs gigaoctets de stockage temporaire et de mémoire
 vive. Les coordonnées proches, le filtrage du relief et le profil d’horizon
 sont décrits dans [la préparation des rayons](rayons.py) et
 [la préparation des matières](matieres.py).
 
 ```sh
 python -m pip install numpy Pillow scipy OpenEXR embreex ephem
-blender -b --factory-startup --disable-autoexec dist/architecture/Architecture.blend --python-exit-code 1 --python blender/lumiere/atelier.py -- dist/calcul
+blender -b --factory-startup --disable-autoexec dist/architecture/Architecture.blend --python-exit-code 1 --python blender/lumiere/atelier.py -- dist/calcul --height 2400 --samples 112
 python blender/lumiere/trajectoires.py dist/calcul --height 1440 --threads 7
 python blender/lumiere/matieres.py dist/calcul
 python blender/lumiere/livrer.py dist/calcul
 blender -b --factory-startup --disable-autoexec dist/architecture/Architecture.blend --python-exit-code 1 --python blender/lumiere/soir.py -- dist/calcul/paris --height 2000 --samples 144
 python blender/lumiere/lueurs.py dist/calcul/paris
+node scripts/circuits.mjs
 python blender/lumiere/nuages.py
 python blender/lumiere/controle.py dist/calcul
 node scripts/controle-lumiere.mjs dist/calcul
@@ -241,11 +254,11 @@ npm run offline
 npm run lumiere
 ```
 
-Sous Blender 4.5.9, les tirages de référence utilisent OptiX. Pour employer
+Sous Blender 5.3.1, les tirages de référence utilisent OptiX. Pour employer
 ce moteur, ajouter `OPTIX` à la commande de **pieces.py** et `--gpu OPTIX`
 à celles de **atelier.py**, **soir.py** et **verifier_scene.py**. Les autres
 versions du moteur et les autres débruiteurs peuvent produire des écarts
-de texture. Les calculs ont utilisé NumPy 2.3.5, Pillow 13.0.0, SciPy 1.18.1,
+de texture. Les calculs ont utilisé NumPy 2.2.6, Pillow 13.0.0, SciPy 1.18.1,
 OpenEXR 3.5.5, embreex 4.4.0.post1 et ephem 4.2.1.
 
 Les données extraites sont incluses. Pour mettre à jour le relief local,
@@ -263,10 +276,10 @@ après tout changement des données.
 - À midi solaire le 21 juin, le soleil est à 64,57° et l’ombre de 1 m mesure
   0,476 m. Le 21 décembre, il est à 17,69° et l’ombre mesure 3,135 m.
 - 80 000 points tirés dans l’ouverture paysage, 145 instants de jour.
-  Sur 8 942 543 incidences retenues, l’état soleil ou ombre du navigateur
-  coïncide avec le lancer de rayons dans 98,71 % des cas. L’écart absolu
-  moyen pondéré par le cosinus d’incidence est de 1,37 %. Les occultants
-  hors champ interceptent 130 282 rayons qui auraient atteint le soleil.
+  Sur 8 882 261 incidences retenues, l’état soleil ou ombre du navigateur
+  coïncide avec le lancer de rayons dans 98,57 % des cas. L’écart absolu
+  moyen pondéré par le cosinus d’incidence est de 1,51 %. Les occultants
+  hors champ interceptent 130 428 rayons qui auraient atteint le soleil.
   L’interpolation et la conservation de trois plages par pixel approchent
   notamment les ombres les plus fines.
 - Le contrôle de **Lumiere.blend** relit les coordonnées, les transformations

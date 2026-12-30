@@ -38,7 +38,7 @@ def make_city(scene, mats, hill):
     church(collection('02 · Notre-Dame-de-Lorette'), mats, *lots['BATIMENT0000000245190217'])
     col = collection('03 · Toits proches')
     angle(col, mats)
-    est(col, mats)
+    est(col, mats, lots)
     ouest(col, mats)
     rue(collection('04 · Rue Laffitte'), mats, lots)
     col = collection('05 · Sacré-Cœur et voisins')
@@ -207,6 +207,10 @@ def gpu_devices(scene, gpu):
             device.use = device.type == gpu
         if any(d.use for d in prefs.devices):
             scene.cycles.device = 'GPU'
+            # Limiter les passes simultanées en mémoire, surtout sur le
+            # tirage de détail et le ciel EXR multicalque.
+            scene.cycles.use_auto_tile = True
+            scene.cycles.tile_size = 768
         print('Périphériques :', [d.name for d in prefs.devices if d.use], flush=True)
 
 

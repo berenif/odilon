@@ -77,8 +77,14 @@ def materials(path, dest, h):
                                     'export const horizon='+json.dumps(horizon.tolist(),separators=(',',':'))+';\n', encoding='utf-8')
     wet = fall(scene, origins, normal, 5.3)
     del scene
-    buffer = OpenEXR.File(str(path/'ciel.exr')).channels()
-    src = lambda name: buffer['Paris.'+name].pixels
+    # Cycles 5.3 sépare les passes en parties EXR et développe leurs noms.
+    # Les anciens tirages conservent leurs noms courts dans une seule partie.
+    buffer = {k: v for part in OpenEXR.File(str(path/'ciel.exr')).parts
+              for k, v in part.channels.items()}
+    def src(name):
+        long_name = {'DiffCol': 'Diffuse Color', 'GlossCol': 'Glossy Color'}.get(name, name)
+        key = 'Paris.'+long_name
+        return buffer[key if key in buffer else 'Paris.'+name].pixels
     ambient = scale(src('Combined'), w, h)
     alpha = np.clip(ambient[:,:,3], 0, 1)
     divisor = np.maximum(.09, alpha)[:,:,None]

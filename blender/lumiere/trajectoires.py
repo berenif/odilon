@@ -12,7 +12,7 @@ from time import perf_counter
 import numpy as np
 from PIL import Image
 
-from rayons import LATITUDE, solar, world, receivers
+from rayons import LATITUDE, solar, world, receivers, footprints
 
 
 def arc(declination):
@@ -46,7 +46,38 @@ def limits(block, slots):
     return result, [int(duration.sum()), *np.take_along_axis(lengths, order, axis=1).sum(axis=0).tolist()]
 
 
-def bake(scene, origins, pixels, path, height, declination, threads):
+def penumbra(scene, origins, samples, threads):
+    """Repérer les pixels traversés par une ombre au cours de l'année.
+
+    Chaque visée est évaluée dans la scène entière. Sur les surfaces
+    uniformément éclairées, le rayon central suffit au reste du calcul.
+    """
+    def compare(declination, part):
+        direction = solar(declination, arc(declination)*part)[None]
+        center = scene.run(origins, direction, query='OCCLUDED') < 0
+        mixed = np.zeros(len(origins), bool)
+        for i, sub in samples:
+            visible = scene.run(sub, direction, query='OCCLUDED') < 0
+            mixed[i] |= visible != center[i]
+        return mixed
+    count = np.zeros(len(origins), np.int8)
+    for i, _ in samples:
+        count[i] += 1
+    probes = [(d, t) for d in (-23.46, 0., 23.46) for t in np.linspace(-.82, .82, 9)]
+    with ThreadPoolExecutor(threads) as pool:
+        mixed = np.logical_or.reduce(list(pool.map(lambda p: compare(*p), probes)))
+    selected = np.flatnonzero(mixed & (count >= 2))
+    index = np.full(len(origins), -1, 'i')
+    index[selected] = np.arange(len(selected))
+    field = []
+    for i, sub in samples:
+        k = index[i]
+        field.append((k[k >= 0], sub[k >= 0]))
+    print(len(selected), 'pixels à visibilité partielle ·', len(probes), 'directions', flush=True)
+    return selected, field, count[selected]
+
+
+def bake(scene, origins, pixels, path, height, declination, threads, profile=None):
     n = len(pixels)
     start = perf_counter()
     span = arc(declination)
@@ -56,10 +87,20 @@ def bake(scene, origins, pixels, path, height, declination, threads):
     def cast(i):
         d = solar(declination, span*(2*(i+.5)/steps-1))
         clear = scene.run(origins, d[None], query='OCCLUDED') < 0
+        if profile:
+            # Une seule limite d'ensoleillement par transition. La majorité
+            # de surface décide et le centre départage les égalités.
+            ids, field, count = profile
+            center = clear[ids]
+            votes = center.astype(np.int8)
+            for k, sub in field:
+                votes[k] += scene.run(sub, d[None], query='OCCLUDED') < 0
+            clear[ids] = votes*2+center > count+1
         return np.packbits(clear)
     with ThreadPoolExecutor(threads) as pool:
         packed = np.asarray(list(pool.map(cast, range(steps))))
-    print(f'{declination:+.3f}° · {n*steps:,} rayons · {perf_counter()-start:.2f} s', flush=True)
+    rays = n + (sum(len(k) for k, _ in profile[1]) if profile else 0)
+    print(f'{declination:+.3f}° · {rays*steps:,} rayons · {perf_counter()-start:.2f} s', flush=True)
     stats = np.zeros(4, np.int64)
     size = 32768
     result = np.zeros((height*round(height*2.4), 3, 2), np.uint8)
@@ -84,6 +125,7 @@ if __name__ == '__main__':
     cli.add_argument('--height', type=int, default=1080)
     cli.add_argument('--threads', type=int, default=8)
     cli.add_argument('--angles', type=float, nargs='+')
+    cli.add_argument('--single', action='store_true', help='Contrôle avec une seule visée par pixel')
     options = cli.parse_args()
     folder = options.path.resolve()
     height = options.height
@@ -92,7 +134,10 @@ if __name__ == '__main__':
         receivers(folder, height)
     with np.load(cache) as data:
         origins, pixels = data['origins'], data['pixels']
+        samples = None if options.single else footprints(folder, height, data)
     scene = world(folder, True)
     scene.run(origins[:2], np.array([[0, 0, 1]], np.float32))
+    profile = penumbra(scene, origins, samples, options.threads) if samples else None
+    del samples
     for angle in options.angles or np.linspace(-23.46, 23.46, 13):
-        bake(scene, origins, pixels, folder, height, angle, options.threads)
+        bake(scene, origins, pixels, folder, height, angle, options.threads, profile)

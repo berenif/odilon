@@ -10,6 +10,7 @@ from random import Random
 import numpy as np
 
 from camera import AXIS, PARAMS, street
+from cours import COURS, retour
 from elements import collection, ellipsoid, put
 from immeuble import Batch
 from quartier import RIVES, footprint
@@ -106,6 +107,10 @@ def buildings(col, mats, lots, sky):
         if (x+73.53)**2+(y-1862.42)**2 < 6.85**2:
             continue
         p = prominence(sky, ring, b['top'])
+        if n in COURS:
+            retour(groups[1], mats, n, b, ring)
+            detailed[2] += 1
+            continue
         if (p < -11 and y > 580) or abs(x-.023*y) > .24*y+16:
             rough(behind, ring, b, .739+.047*(n%7))
             detailed[0] += 1

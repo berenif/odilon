@@ -23,6 +23,9 @@ assert.equal(shadows.road.count,checks.road.count);
 assert(shadows.road.maxError<1);
 assert.equal(shadows.attic.count,17);
 assert(shadows.attic.maxError<.001);
+const {stacks,dishes,probes,minDepth}=shadows.supports;
+assert.equal(probes,3*stacks+dishes);
+assert(minDepth>0,'Une souche ou un mât ne rejoint pas la couverture');
 for(const light of scene.layers.slice(1))
   assert(shadows[light.light].vector.every((n,i)=>Math.abs(n-light.vector[i])<1e-5));
 for(const key of ['camera','layers','objects','materials'])assert.deepEqual(scene[key],close[key]);

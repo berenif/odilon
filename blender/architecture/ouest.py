@@ -1,10 +1,13 @@
 """Toitures et terrasses à l'ouest de la rue Laffitte."""
 from math import cos, pi, sin
+from random import Random
 
 from coeur import revolution
-from elements import Face, ashlar, ellipsoid, grille, put, tube, window
+from elements import Face, ashlar, ellipsoid, grille, put, slate, tube, window
 from immeuble import Batch
+from patine import crust, weathered
 from plantations import shrubs
+from quartier import parabole
 
 
 def pignon(g):
@@ -35,17 +38,25 @@ def pignon(g):
     a = Face(g, 0, 114.101)
     profile = [(-22.8, 57.415), (2.644, 57.415), (2.644, 60.323), (-.329, 60.323),
                (-5.987, 66.125), (-22.8, 66.125)]
-    a.prism(profile, -.021, -4.215, 'zinc_dark', 'zinc')
+    a.prism(profile, -.0005, -4.215, 'zinc_dark', 'zinc')
     a.block(-7.298, .014, 57.424, 9.933, .267, .083, 'flashing')
+    rng = Random(114101)
     for y in range(69):
         z = 57.425+y*.126
         limit = 2.626 if z < 60.216 else max(-5.914, -.331-(z+.104-60.323)*.975)
         if limit < -7.06:
             continue
+        # Le rang recouvre le précédent. Le joint sépare les ardoises
+        # sans creuser une fente de la profondeur du support.
+        lip = rng.uniform(.0035, .005)
         x = -7.159-.12*(y%2)
         while x < limit-.014:
             w = min(.24, limit-x)
-            a.block(x, .011, z+.003, w-.004, .036, .122, 'slate', .612+.093*sin(173*x+3*y))
+            edges = x, x+w
+            slate(g, [a.p(u, lip, z) for u in edges], [a.p(u, 0, z+.126) for u in edges],
+                  [a.p(u, -.0005, z) for u in edges], rng.uniform(.553, .721), rng.uniform(.073, .109))
+            g.add([a.p(x, lip+.0002, z), a.p(x+.003, lip+.0002, z),
+                   a.p(x+.003, .0002, z+.126), a.p(x, .0002, z+.126)], 'slate', .331)
             x += .24
     a.line([(-6.07, 66.204), (-.367, 60.364), (2.69, 60.364)], .045, .104, 'flashing')
     for u, z in [(-.367, 60.364), (1.946, 60.364), (2.681, 60.364),
@@ -94,6 +105,7 @@ def pignon(g):
 
 def verrieres(g):
     """Mur-rideau en deux nappes et bandeaux opaques derrière le vitrage."""
+    rng = Random(81911)
     for x, v, z, w, h, n, levels in [
         (-25.408, 113.908, 59.315, 18.482, 6.811, 9, [0, 3.245, 6.053, 6.811]),
         (-25.171, 81.891, 52.844, 22.09, 8.688, 14, [0, 2.528, 5.464, 8.688])]:
@@ -105,15 +117,21 @@ def verrieres(g):
                 u, y = j*fw, z+l
                 # Les vitrages inclinés de quelques millimètres ne renvoient
                 # pas tous la même silhouette du toit du photographe.
-                d = .0038*sin((j+1)*82+i)
-                tilt = -.009+.0067*cos(2*i+4.78*j)
+                d = rng.uniform(-.0029, .0029)
+                tilt = rng.uniform(-.009, -.002)
                 g.add([f.p(u, 0, y), f.p(u+fw, d, y), f.p(u+fw, tilt+d, z+top),
-                       f.p(u, tilt, z+top)], 'glass_silver', .919+.278*cos(11*i+5.09*j))
+                       f.p(u, tilt, z+top)], 'glass_silver', rng.uniform(.843, 1.048))
                 f.block(u+.018, -.047, y+.011, fw-.032, .046, .268+.208*(i == 1), 'zinc_dark', .724)
                 f.block(u+.006, -.057, z+top-.158, fw-.012, .201, .146, 'shutter')
-                if top-l > 1 and (j+2*i)%5 in (0, 3):
-                    h1 = (.169+.41*abs(sin(i+7.13*j)))*(top-l)
-                    f.block(u+.029, -.117, z+top-h1, fw-.058, .047, h1, 'wood', .928+.11*sin(23*j))
+                # Allèges du bandeau nord. Le verre émaillé gris et ses
+                # deux feuillures interrompent le reflet à hauteur du plafond.
+                if v > 100 and i == 1:
+                    f.block(u+.018, .013, z+top-1.534, fw-.038, .103, 1.492, 'shutter', .627)
+                    f.block(u+.017, .047, z+top-1.558, fw-.032, .106, .034, 'iron')
+                group = Random(round(v*100)+i*37+j//3)
+                if top-l > 1 and (group.random() < .32 or rng.random() < .107):
+                    h1 = min(.942, group.uniform(.176, .84)+rng.uniform(-.085, .085))*(top-l)
+                    f.block(u+.029, -.117, z+top-h1, fw-.058, .047, h1, 'wood', rng.uniform(.797, .963))
                     f.block(u+.017, -.095, z+top-h1, fw-.033, .101, .025, 'zinc_light')
                     for k in range(1, int(h1/.056)):
                         f.block(u+.034, -.11, z+top-h1+.056*k, fw-.068, .028, .009, 'shutter')
@@ -126,7 +144,9 @@ def verrieres(g):
         for j in range(n+1):
             u = j*fw
             f.block(u-.042, .117, z, .084, .338, h, 'zinc_light')
-            f.block(u-.023, .149, z, .048, .11, h, 'flashing')
+            f.block(u-.014, .135, z, .028, .077, h, 'iron')
+            for dx in (-.051, .022):
+                f.block(u+dx, .149, z, .029, .104, h, 'flashing')
             f.block(u-.057, .025, z, .114, .078, h, 'iron')
         f.block(-.083, .166, z+h-.102, w+.156, 13.619, .125, 'flashing')
         f.block(-.04, .113, z+h-.171, w+.082, .382, .083, 'zinc_light')
@@ -135,18 +155,110 @@ def verrieres(g):
             g.rect(x+w-.086, y, z, .079, 2.231, h-.165, 'glass_silver')
             g.rect(x+w-.083, y-.02, z, .173, .063, h-.128, 'zinc_light')
             g.rect(x+w-.077, y-.025, 58.312, .139, 2.254, .083, 'zinc_light')
-    # Mâts et antennes en retrait visibles depuis la seconde terrasse.
-    for j in range(3):
-        x, y = -20.41+4.837*j, 120.361+1.689*(j%2)
-        g.rect(x-.233, y-.264, 66.12, .476, .526, .18, 'cement')
-        g.rect(x-.022, y-.022, 66.256, .044, .044, 1.538+j*.457, 'zinc_light')
-        for z in [67.403+j*.457, 67.638+j*.457]:
-            g.rect(x-.636, y-.017, z, 1.297, .034, .032, 'iron')
-            for k in range(6):
-                g.rect(x-.56+.221*k, y-.251, z+.014, .021, .513, .017, 'zinc_light')
+    # Le second cliché montre les paraboles à gauche du grand mât,
+    # un caisson bas et l'échelle qui passe sur le retour droit du bandeau.
+    for row in [(-19.42, 121.417, 67.289, .414, .274), (-17.919, 119.381, 67.067, .319, .497),
+                (-15.121, 119.592, 67.136, .363, -.151)]:
+        parabole(g, *row)
+    x, y = -11.286, 119.648
+    g.rect(x-.233, y-.264, 66.12, .476, .526, .18, 'cement')
+    tube(g, [(x, y, 66.238), (x, y, 69.823)], .027, 'iron')
+    tube(g, [(x, y, 69.737), (x, y, 70.934)], .014, 'zinc_light')
+    for i, z in enumerate([66.728, 67.842]):
+        g.rect(x-.043, y-.036, z, .093, .074, .089, 'flashing')
+        g.beam((x, y, z), (x-.843+i*1.613, y+.47, 66.147), .014, 'iron')
+    g.rect(-10.233, 117.342, 66.114, 1.107, 1.166, .726, 'zinc')
+    g.rect(-10.292, 117.294, 66.819, 1.224, 1.257, .047, 'flashing')
+    for i in range(7):
+        g.rect(-10.174, 117.312, 66.184+.077*i, .968, .053, .049, 'iron')
+    for a in (-7.304, -6.809):
+        g.beam((a+.18, 113.142, 64.731), (a, 113.816, 66.576), .041, 'zinc_light')
+        g.beam((a, 113.816, 66.576), (a, 114.241, 66.14), .041, 'zinc_light')
+        for t in (.076, .529):
+            x, y, z = a+.18*(1-t), 113.142+.674*t, 64.731+1.845*t
+            g.beam((x, y, z), (x, 113.966, z+.09), .032, 'iron')
+            g.rect(x-.059, 113.801, z+.007, .118, .177, .176, 'zinc')
+    for i in range(7):
+        g.rect(-7.142-.027*i, 113.201+.099*i, 64.882+.273*i, .514, .041, .037, 'flashing')
     grille(Face(g, -23.94, 114.03), 0, .796, 66.103, 16.974, .926, ornate=False, mat='zinc_light', step=2.087)
     g.rect(-23.7, 81.994, 61.533, 20.591, 1.228, .36, 'cement')
     g.rect(-23.7, 81.973, 61.844, 20.62, 1.262, .085, 'iron')
+
+
+def cuivre(g):
+    """Croupe et long-pan au pied de la terrasse.
+
+    Les deux versants partagent l'arêtier. Les joints courent à la pente,
+    les agrafes transversales ne traversent jamais les tasseaux.
+    """
+    rng = Random(87808)
+    x, y, z = .698, 68.24, 57.221
+    end, back, left, right, low = 66.5, 87.812, -3.55, 2.551, 56.214
+    pitch = (z-low)/(right-x)
+    hip = (right-x)/(y-end)
+    def east(a, b, dz=0):
+        return a, b, z-(a-x)*pitch+dz
+    def south(a, b, dz=0):
+        return a, b, z-(y-b)*hip*pitch+dz
+    g.rect(left, end, 53.175, right-left, back-end, low-53.175, 'stone')
+    g.rect(left, y, low, x-left, back-y, 56.728-low, 'zinc_dark')
+    g.add([south(left, end), south(right, end), south(x, y), south(left, y)], 'cuivre_plat')
+    g.add([east(x, y), east(right, end), east(right, back), east(x, back)], 'bronze', .632)
+    g.add([(left, y, low), (left, y, z), (x, y, z), (x, y, low)], 'iron')
+    g.add([(left, end, low), (left, y, z), (left, y, low)], 'cuivre_plat')
+    # Feuilles larges devant, à très faible pente.
+    for k in range(8):
+        a = x-.308-.556*k
+        if a < left:
+            break
+        def joint(b, dz, offset=0):
+            return south(a+.482*(y-b)+offset, b, dz)
+        g.beam(joint(y, .021), joint(end, .021), .044, 'patina', rng.uniform(.87, 1.08), .052)
+        b = y-rng.uniform(.36, 1.19)
+        while b > end+.08:
+            g.beam(joint(b, .046), joint(b-.068, .046), .051, 'bronze', .78, .016)
+            b -= 2.11
+        for b in (y-.214, y-1.339):
+            g.beam(joint(b, .004, max(left-a, -.535)), joint(b, .004, -.022), .018, 'bronze', .72)
+    # Tasseaux serrés du retour. Les deux replis font une gorge ombrée.
+    for k in range(37):
+        b = y+(back-y)*(k+.306)/37
+        g.beam(east(x, b, .022), east(right, b, .022), .063, 'patina', rng.uniform(.81, 1.07), .041)
+        g.beam(east(x, b-.032, .01), east(right, b-.032, .01), .012, 'bronze', .636, .042)
+        a = 1.692+rng.uniform(-.041, .041)
+        g.beam(east(a, b, .045), east(a+.041, b, .045), .07, 'bronze', .746, .012)
+    g.beam(east(x, y, .031), east(right, end, .031), .089, 'patina', .96, .093)
+    g.rect(left, y-.037, z-.034, x-left, .081, .088, 'patina')
+    # Le bac de la haie et la main courante noire sont en arrière de la
+    # croupe. Il s'agit du petit garde-corps du toit voisin.
+    g.rect(-3.064, 76.217, 56.712, 2.532, 5.538, .147, 'soil')
+    g.rect(-3.129, 76.107, 56.711, 2.669, .122, .192, 'cement')
+    g.rect(-.535, 76.134, 56.709, .135, 5.657, .19, 'stone')
+    g.rect(-.462, 76.163, 56.883, .087, 5.68, .052, 'flashing')
+    for h in (57.072, 57.297, 57.491):
+        tube(g, [(-3.198, 74.159, h), (.051, 74.159, h), (.051, 87.81, h)],
+             .026 if h < 57.49 else .034, 'iron')
+    for a, b in [(-3.141, 74.159), (-1.75, 74.159), (-.693, 74.159),
+                 *((.051, 74.159+i*1.684) for i in range(9))]:
+        g.rect(a-.024, b-.023, 56.717, .048, .046, .783, 'iron')
+        g.rect(a-.083, b-.061, 56.722, .166, .122, .057, 'zinc')
+    # Faîtage, relevés, solin contre le mur et chéneau encaissé.
+    g.rect(x-.327, y, 56.728, .329, back-y, z-56.728, 'iron')
+    g.rect(x-.283, y, z-.016, .281, back-y, .022, 'cuivre_plat', .84)
+    for k in range(21):
+        b = y+k*.921
+        g.rect(x-.289, b, z+.003, .302, .027, .015, 'bronze', .752)
+        g.rect(x-.331, b, 56.736, .031, .051, .518, 'iron')
+    g.rect(x-.036, y, z-.014, .062, back-y, .069, 'patina')
+    g.beam(east(x-.018, back-.055, .061), east(right+.022, back-.055, .061), .141, 'soot', .64, .158)
+    g.rect(right-.028, end, low-.138, .253, back-end, .141, 'zinc', .637)
+    g.rect(right+.213, end, low-.097, .034, back-end, .183, 'flashing')
+    g.rect(right+.192, end, low+.078, .064, back-end, .022, 'zinc_light')
+    for i in range(9):
+        b = end+2.42*i
+        g.rect(right, b, low-.009, .228, .045, .031, 'flashing')
+    g.add([(right+.244, end, low+.06), (3.218, end, 55.724),
+           (3.218, back, 55.724), (right+.244, back, low+.06)], 'zinc_light')
 
 
 def terrasse(g):
@@ -165,51 +277,44 @@ def terrasse(g):
             x, y = -3.434+i*.768, 87.816+j*.77
             g.rect(x, y, 58.109, .757, .759, .069, 'cement', .832+.119*sin(i*3.47+j*6.79))
     # Garde-corps à feuilles de verre, sur socle légèrement en retrait.
-    for face, length, n in [(f, 4.852, 4), (Face(g, 1.827, 87.808, pi/2), 26.246, 21)]:
-        u0 = -3.025 if face is f else 0
+    # La dernière lame est recoupée avant l'angle du bac planté.
+    for face, posts in [(f, [-3.592, -2.346, -1.094, .159, 1.383, 1.827]),
+                        (Face(g, 1.827, 87.808, pi/2), [i*26.246/21 for i in range(22)])]:
+        u0, length = posts[0], posts[-1]-posts[0]
         face.block(u0, .043, 58.248, length, .073, .051, 'zinc')
         face.block(u0, .047, 59.104, length, .086, .042, 'zinc_light')
-        for k in range(n+1):
-            u = u0+k*length/n
+        for k, u in enumerate(posts):
             face.block(u-.016, .029, 58.114, .032, .046, 1.019, 'zinc_light')
-            if k < n:
-                face.block(u+.024, .012, 58.303, length/n-.048, .012, .801, 'glass_rail')
-                for d in (.085, .775):
-                    face.block(u-.036, .037, 58.291+d, .075, .073, .047, 'flashing')
+            if k+1 < len(posts):
+                face.panel(u+.024, .012, 58.303, posts[k+1]-u-.048, .801, 'glass_rail')
+            for d in (.085, .775):
+                face.block(u-.036, .037, 58.291+d, .075, .073, .047, 'flashing')
     for i in range(7):
         x, y, z = -1.32+.027*i, 88.347+i*3.308, 58.18
         revolution(g, x, y, [(z,.062), (z+.04,.063), (z+.064,.035), (z+.541,.023),
                               (z+.559,.099), (z+.581,.077), (z+.607,.045)], 16, 'iron')
-        ellipsoid(g, (x, y, z+.722), (.147, .147, .147), 'globe', 16, 1-.051*i)
+        ellipsoid(g, (x, y, z+.722), (.147, .147, .147), 'globe', 48, .927)
+        ellipsoid(g, (x, y-.119, z+.703), (.048, .043, .048), 'globe', 24, 1.042)
     for x, y, w, h in [(.666, 90.997, .553, .396), (.915, 93.214, .573, .39), (.611, 97.31, .75, .473)]:
         revolution(g, x, y, [(58.186,w*.877), (58.201,w), (58.18+h,w*1.013),
                              (58.192+h,w*.929), (58.183+h,w*.926)], 36, 'wood')
         revolution(g, x, y, [(58.18+h,w*.934), (58.192+h,w*.934)], 32, 'soil')
-    # Verrière basse, étroites lames de cuivre et joints debout.
-    f = Face(g, 0, 52.942)
-    profile = [(-3.55, 53.175), (3.093, 53.175), (3.093, 55.871), (.73, 57.297),
-               (.243, 57.297), (.026, 56.728), (-3.55, 56.728)]
-    f.prism(profile, 0, -34.89, 'stone', 'patina')
-    for i in range(6):
-        x = -.108-.599*i
-        g.rect(x-.019, 53.048, 56.713, .051, 34.841, .057, 'bronze')
-        g.rect(x-.02, 53.048, 56.758, .054, 34.841, .029, 'patina')
-    for k in range(31):
-        t = k/31
-        x, z = .738+t*2.29, 57.339-t*1.375
-        g.beam((x, 53, z), (x, 87.824, z), .061, 'patina', .972+.147*sin(k*.636))
-        g.rect(x+.026, 53, z-.036, .031, 34.84, .039, 'bronze')
-    g.rect(.214, 52.91, 57.294, .512, 34.993, .077, 'zinc_light')
-    g.rect(3.065, 52.892, 55.869, .148, 34.983, .108, 'soot')
-    for j in range(39):
-        g.rect(.242, 53+j*.892, 57.368, .515, .027, .031, 'flashing')
-        g.rect(.124, 53+j*.892, 56.705, .035, .043, .563, 'iron')
-    g.rect(.122, 52.899, 57.198, .064, 34.904, .071, 'iron')
-    g.rect(3.221, 80.347, 54.04, .689, 7.593, 1.584, 'glass')
-    for x in [3.23, 3.905]:
+    cuivre(g)
+    g.rect(2.943, 80.347, 54.04, .951, 7.593, 1.584, 'glass')
+    g.rect(2.89, 80.29, 55.62, 1.063, 7.598, .087, 'iron')
+    for x in [2.905, 3.905]:
         g.rect(x, 80.28, 54.03, .043, 7.651, .143, 'flashing')
         g.rect(x, 80.238, 54.03, .056, .087, 1.661, 'zinc')
         g.rect(x, 80.24, 55.68, .067, 7.645, .094, 'zinc_light')
+        g.rect(x-.028, 80.32, 55.748, .125, 7.447, .112, 'limestone')
+        g.rect(x-.019, 80.32, 55.85, .107, 7.463, .054, 'flashing')
+        g.rect(x-.047, 87.201, 55.674, .144, .609, .852, 'iron')
+    g.rect(2.87, 87.203, 56.506, 1.229, .131, .13, 'iron')
+    g.rect(2.897, 80.22, 55.803, 1.123, .135, .097, 'flashing')
+    g.rect(2.941, 80.205, 55.084, .968, .137, .052, 'iron')
+    g.rect(2.941, 80.251, 55.083, .968, .109, .626, 'glass_dark')
+    for i in range(8):
+        g.rect(2.976+.125*i, 80.209, 55.121, .023, .041, .634, 'iron')
     g.rect(3.23, 80.261, 54.538, .686, .053, .049, 'zinc_light')
     g.rect(3.23, 80.261, 55.676, .687, .07, .047, 'zinc_light')
     f = Face(g, 3.889, 87.86, pi/2)
@@ -350,10 +455,14 @@ def contrechamp(g):
 
 
 def ouest(col, mats):
+    mur = weathered(mats, crust('Retour du chéneau', [
+        (55.25, .043), (56.28, .218), (57.25, .08), (57.78, .197), (58.12, .384)], [
+        (.477, 57.283, .632, .384, .471), (1.308, 57.019, .493, .362, .415),
+        (1.922, 57.483, .254, .713, .337), (2.426, 56.495, .497, .26, .599)]))
     for name, builder in [('Rives et pignons', pignon), ('Bureaux vitrés', verrieres),
                           ('Terrasse aux globes', terrasse), ('Balcons sur rue', rue),
                           ('Toits en contrechamp', contrechamp)]:
         g = Batch()
         builder(g)
-        put(g, 'Ouest · '+name, mats, col)
+        put(g, 'Ouest · '+name, mur if builder is terrasse else mats, col)
     shrubs(col, mats)

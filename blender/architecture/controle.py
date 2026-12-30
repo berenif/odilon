@@ -214,4 +214,4 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('dossier', type=Path)
     args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
-    measure(cli.parse_args(args).dossier)
+    measure(cli.parse_args(args).dossier.resolve())

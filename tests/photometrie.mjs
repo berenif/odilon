@@ -105,7 +105,10 @@ try{
         if(city.status.error)throw Error(city.status.error);
         frame();
         const {body}=scene.pose;
-        const bords=k===0?{pierre:edge(286,873,15,21),zinc:edge(777,787,15,30)}:
+        // À droite du chéneau de la croupe en cuivre, le front d'ombre
+        // traverse le zinc lisse. Garder les deux plateaux sur cette feuille
+        // et terminer avant la pierre de l'appui (ligne 865).
+        const bords=k===0?{pierre:edge(286,873,15,21),zinc:edge(853,822,12,41)}:
           {pilier:edge(1388,686,24,23),mur:wall()};
         const tirages=scene.crow.renderer==='WebGL2'?(k===0?
           {pierre:crop(242,760),zinc:crop(600,749)}:{pilier:crop(1200,644),mur:crop(499,369)}):{};
@@ -150,6 +153,8 @@ try{
         }
         console.log(stats.moteur,zone,lit.largeur.toFixed(2),'→',dim.largeur.toFixed(2),'px');
         assert(dim.contraste<lit.contraste&&dim.largeur>lit.largeur,zone);
+        // Un simple joint de couverture ne suffit pas à valider le profil.
+        if(zone==='zinc')assert(lit.contraste>.2&&dim.contraste>.15,zone);
       }
     }
     assert.equal(stats.moteur,canvas?'Canvas 2D':'WebGL2');

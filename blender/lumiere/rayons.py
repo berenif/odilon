@@ -89,13 +89,16 @@ def world(path, shadows=False, neighbours_visible=True):
     return scene
 
 
-def camera(scene, height):
+def camera(scene, height, pixels=None, offset=(0., 0.)):
     w = round(2.4*height)
     right, down, front = axes().astype(np.float32)
     focal = float(height*PARAMS[-1]/SIZE[1])
-    x = (np.arange(w, dtype=np.float32)+.5-w*.5)/focal
-    y = (np.arange(height, dtype=np.float32)+.5-height*.5)/focal
-    rays = (front + x[:,None]*right + y[:,None,None]*down).reshape(-1, 3)
+    x = (np.arange(w, dtype=np.float32)+.5+offset[0]-w*.5)/focal
+    y = (np.arange(height, dtype=np.float32)+.5+offset[1]-height*.5)/focal
+    if pixels is None:
+        rays = (front + x[:,None]*right + y[:,None,None]*down).reshape(-1, 3)
+    else:
+        rays = front + x[pixels%w, None]*right + y[pixels//w, None]*down
     start = np.empty_like(rays)
     start[:] = PARAMS[:3]
     hit = scene.run(start, rays, output=1)
@@ -108,6 +111,35 @@ def camera(scene, height):
     normal *= np.where(np.sum(normal*rays, axis=1)>0,-1.,1.)[:,None]
     normal /= np.maximum(1e-14,np.linalg.norm(normal, axis=1, keepdims=True))
     return valid, ids[valid], pos, normal, depth
+
+
+def footprints(path, height, data):
+    """Quatre visées supplémentaires sur les profils de pierre et de métal.
+
+    Ne retenir que les intersections proches sur la même surface. Une
+    maille de garde-corps ne doit pas reporter son ombre sur la fenêtre
+    qu'on aperçoit au travers. Le premier rayon garde son rôle pour les
+    profondeurs, les identifiants et les occultations des acteurs.
+    """
+    material = np.load(path/'matiere.npy')
+    objects = np.load(path/'objet.npy')
+    faces = data['faces']
+    kind = material[faces] % 100
+    select = np.flatnonzero((kind <= 5) | ((kind >= 11) & (kind <= 18)))
+    pixels, faces = data['pixels'][select], faces[select]
+    normals, depth = data['normals'][select], data['depths'][select]
+    # Grille tournée. Tolérance de deux pixels dans la profondeur, pour
+    # conserver les petits plis de zinc et les recouvrements d'ardoise.
+    radius = depth*(2*SIZE[1]/(height*PARAMS[-1]))
+    scene = world(path)
+    samples = []
+    for offset in ((-.125, -.375), (.375, -.125), (.125, .375), (-.375, .125)):
+        i, face, pos, normal, d = camera(scene, height, pixels, offset)
+        same = (objects[face] == objects[faces[i]]) & (material[face] == material[faces[i]])
+        keep = same & (np.abs(d-depth[i]) < radius[i]) & ((normal*normals[i]).sum(axis=1) > .84)
+        origin = pos[keep]+normal[keep]*(.0011+d[keep, None]*.000002)
+        samples.append((select[i[keep]].astype('i'), origin))
+    return samples
 
 
 def receivers(path, height):

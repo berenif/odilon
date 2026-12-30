@@ -76,7 +76,10 @@ def skylight(scene, path, height, samples, gpu):
     view.use_pass_object_index = True
     view.use_pass_z = True
     image = scene.render.image_settings
-    image.file_format = 'OPEN_EXR_MULTILAYER'
+    if hasattr(image, 'media_type'):
+        image.media_type = 'MULTI_LAYER_IMAGE'
+    else:
+        image.file_format = 'OPEN_EXR_MULTILAYER'
     image.color_mode = 'RGBA'
     image.color_depth = '16'
     image.exr_codec = 'ZIP'

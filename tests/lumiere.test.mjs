@@ -7,7 +7,7 @@ import {sun,rooftop} from '../docs/odilon-soleil.js';
 import {Weather,conditions,readWeather} from '../docs/odilon-meteo.js';
 import {axes,cadrage,optics} from '../docs/odilon-optique.js';
 import {frameOf} from '../docs/odilon-stage.js';
-import {illumination} from '../docs/odilon-paris.js';
+import {illumination,timeOutside} from '../docs/odilon-paris.js';
 import {opening,through,ledgeLight} from '../docs/odilon-fenetre.js';
 import {cityKernel,courses,declination,exposure,transmission} from '../docs/odilon-eclairement.js';
 import {region,sensor,sources} from '../docs/odilon-lumiere.js';
@@ -190,6 +190,38 @@ test('Même ouverture et même optique que la maquette photographique',()=>{
     assert.equal(height,f.seam);
   }
   assert(region(frameOf(390,844)).w<region(frame).w*.33);
+});
+
+test('la couverture en ardoise reste continue au soleil oblique de mars',async()=>{
+  // À cette heure les chants des ardoises traçaient des pointillés
+  // sur le mur mitoyen et sur le pan courbe de la rotonde.
+  const instant=timeOutside(Date.UTC(2026,2,21,15,24));
+  const p=exposure(illumination({...instant,visibility:18000,zinc:0,wet:0,rain:0,snow:0,
+    road:0,clouds:.19,sunlit:1,dhi:103},9));
+  assert(p.beam[0]>1);
+  const kernel=cityKernel();
+  kernel.prepare(p);
+  for(const [name,x0,w,top,bottom] of [['pignon',1196,102,838,984],['rotonde',2152,73,674,803]]){
+    const crop={...sensor,x0,w},maps={};
+    for(const layer of sources(p)){
+      const file=new URL('../docs/lumiere/'+layer+'.webp',import.meta.url);
+      maps[layer]=await sharp(readFileSync(file)).extract({left:x0,top:0,width:w,height:sensor.height})
+        .ensureAlpha().raw().toBuffer();
+    }
+    const row=4*w,rgba=new Uint8ClampedArray(row*sensor.height);
+    kernel.render(maps,p,crop,rgba,top,bottom);
+    // Seules les séries de trois points d'ardoise comptent. Le pignon
+    // comprend le fond (15) et les pureaux individuels (16).
+    const slate=i=>maps.relief[i]===16||(name==='pignon'&&maps.relief[i]===15);
+    let count=0,dashes=0;
+    for(let i=(top+1)*row+1;i<(bottom-1)*row;i+=4){
+      if(!slate(i-row)||!slate(i)||!slate(i+row))continue;
+      count++;
+      if(Math.min(rgba[i-row],rgba[i+row])-rgba[i]>=18)dashes++;
+    }
+    assert(count>.85*w*(bottom-top),name);
+    assert(dashes/count<.005,`${name} · ${dashes} traits isolés sur ${count} points d’ardoise`);
+  }
 });
 
 test('Seules deux trajectoires saisonnières sont nécessaires par vue',async()=>{

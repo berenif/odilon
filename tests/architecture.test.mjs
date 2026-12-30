@@ -39,6 +39,14 @@ test('la ville conserve les paramètres et le décalage de la caméra approuvée
   assert(data.regions.attique.count>120);
 });
 
+test('les souches et paraboles de la rive est ont un appui sur la couverture',()=>{
+  const {stacks,dishes,probes,minDepth}=data.shadows.supports;
+  assert.equal(stacks,8);
+  assert.equal(dishes,3);
+  assert.equal(probes,3*stacks+dishes);
+  assert(minDepth>0);
+});
+
 test('la position des surfaces et leur couleur diffuse restent stables sous les deux soleils bas',()=>{
   const {lights,identicalGeometry,maxDiffuseError,regions}=data;
   assert(identicalGeometry);

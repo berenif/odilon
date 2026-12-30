@@ -16,6 +16,27 @@ def collection(name, parent=None):
     return c
 
 
+def letters(g, text, origin, size, stretch=1., *, back=False, depth=0):
+    """Inclure les lettres dans le maillage qui sert aussi au calcul annuel."""
+    font = bpy.data.curves.new('Lettres de la façade', type='FONT')
+    font.body = text
+    font.align_x, font.align_y = 'RIGHT' if back else 'LEFT', 'BOTTOM_BASELINE'
+    font.size, font.extrude, font.bevel_depth = size, depth, min(.003, depth*.1)
+    ob = bpy.data.objects.new('Enseigne', font)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = origin
+    ob.rotation_euler = (pi/2, 0, pi if back else 0)
+    ob.scale.x = stretch
+    lettering = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = lettering.to_mesh()
+    vertices = [tuple(lettering.matrix_world @ q.co) for q in mesh.vertices]
+    for poly in mesh.polygons:
+        g.add([vertices[i] for i in poly.vertices], 'wood' if abs(poly.normal.z) > .936 else 'iron')
+    lettering.to_mesh_clear()
+    bpy.data.objects.remove(ob, do_unlink=True)
+    bpy.data.curves.remove(font)
+
+
 def put(g, name, mats, col, bevel=0):
     """Calculer la courbure après les opérations en coordonnées métriques."""
     if not g.vertices:
@@ -142,7 +163,8 @@ class Face:
 
 
 def window(f, x, z, w, h, *, recess=.20, frame='wood', pane='glass', tone=.95,
-           sill='stone', division=.75, mullions=1, lining='stone', blind=0, guard=False):
+           sill='stone', division=.75, mullions=1, lining='stone', blind=0, guard=False,
+           transom=None):
     """Baie à deux tableaux, dormant, ouvrants et vitrage au fond de la feuillure."""
     b, g = f.block, f.g
     t = min(w*.076, .075)
@@ -152,7 +174,11 @@ def window(f, x, z, w, h, *, recess=.20, frame='wood', pane='glass', tone=.95,
     b(l, .015, z+h-.038, w, recess+.08, .045, lining)
     b(l-.074, .126, z-.086, w+.148, recess+.22, .092, sill)
     b(l-.048, .073, z-.139, w+.096, .112, .055, lining)
-    f.panel(l, -recess, z, w, h, pane, tone)
+    if transom and division:
+        f.panel(l, -recess, z, w, h*division, pane, tone)
+        f.panel(l, -recess-.012, z+h*division, w, h*(1-division), transom, tone)
+    else:
+        f.panel(l, -recess, z, w, h, pane, tone)
     for u in [l+.018, r-t-.018]:
         b(u, .054-recess, z, t, .068, h, frame)
     for k in range(1, mullions+1):
@@ -208,8 +234,8 @@ def balcony(f, u, z, w, depth=.55, *, stone=False, ornate=True, h=.94, brackets=
         for k in range(n+1):
             a, y, _ = f.p(u+k*w/n, depth-.105, z)
             revolution(f.g, a, y, [(z+.11, .096), (z+.18, .092), (z+.24, .056),
-                                     (z+.36, .088), (z+.51, .045), (z+h-.25, .043),
-                                     (z+h-.21, .078), (z+h-.15, .099)], 9, 'stone')
+                                     (z+.47*h, .088), (z+.612*h, .045), (z+h-.25, .043),
+                                     (z+h-.21, .078), (z+h-.142, .099)], 12, 'stone')
     else:
         grille(f, u, depth-.03, z+.04, w, h, ornate=ornate)
     for x in (u, u+w):
@@ -220,6 +246,18 @@ def balcony(f, u, z, w, depth=.55, *, stone=False, ornate=True, h=.94, brackets=
                 b(x-.018, depth, z+dz, .036, depth+.08, .034, 'iron')
             for k in range(1, max(2, int(depth/.11))):
                 b(x-.013, .015+.11*k, z+.032, .024, .023, h, 'iron')
+
+
+def slate(g, bottom, top, contact, tone, band=.096):
+    """Un pureau, son chant et le mince dépôt sous le rang supérieur."""
+    def seam(foot, head):
+        return tuple(v+band*(u-v) for u, v in zip(foot, head))
+    a, b = bottom
+    c, d = top
+    left, right = seam(a, c), seam(b, d)
+    g.add([a, b, right, left], 'slate', tone)
+    g.add([left, right, d, c], 'slate', tone*.461)
+    g.add([b, a, *contact], 'slate', .63)
 
 
 def ashlar(f, start, end, z, top, stone='stone', height=.51, w=1.2, d=0):

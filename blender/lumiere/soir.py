@@ -98,7 +98,7 @@ def rooms(view,atlas):
             mesh.attributes.new(name,'FLOAT_COLOR','FACE')
         # Intérieurs éclairés dans une scène distincte. La lumière se retrouve
         # derrière les vrais châssis, en amont des réflexions et des rebonds.
-        close = 8<=obj.pass_index<=23
+        close = any(c.name == '03 · Toits proches' for c in obj.users_collection)
         if close:
             layer = mesh.uv_layers.new(name='Intérieurs')
         colors = np.zeros((2,len(index),4),'f')

@@ -85,30 +85,43 @@ def glass(scene, folder):
     return gains
 
 
+def atmosphere(scene):
+    """Relire le graphe déjà créé dans Architecture.blend, y compris dans la pile 5.3."""
+    if hasattr(scene, 'compositor_effects'):
+        return scene.compositor_effects['Atmosphère de Paris'].node_group
+    if hasattr(scene, 'compositing_node_group'):
+        return scene.compositing_node_group
+    return scene.node_tree
+
+
 def air(scene):
     # La sortie Mist a été divisée par la couverture dans la scène d'origine.
     # Les rayons qui visent le ciel restent donc séparés de la pierre.
     mist = scene.world.mist_settings
     mist.start, mist.depth, mist.falloff = 0, 2510, 'LINEAR'
-    tree = scene.node_tree
+    tree = atmosphere(scene)
     density = tree.nodes['Densité de brume']
-    tint = tree.nodes['Mix'].inputs[2]
-    haze = tree.nodes['Mix.001']
-    trans = tree.nodes.new('CompositorNodeMath')
+    haze = density.outputs[0].links[0].to_node
+    tint = haze.inputs[2].links[0].from_node.inputs[2]
+    trans = tree.nodes.new(density.bl_idname)
     trans.operation = 'POWER'
     trans.label = 'Transmission'
     trans.location = (265, -251)
     trans.inputs[0].default_value = e
     tree.links.new(density.outputs[0], trans.inputs[1])
-    veil = tree.nodes.new('CompositorNodeMath')
+    veil = tree.nodes.new(density.bl_idname)
     veil.operation = 'SUBTRACT'
     veil.inputs[0].default_value = 1
     veil.label = 'Lumière diffusée'
     veil.location = (480, -230)
     tree.links.new(trans.outputs[0], veil.inputs[1])
     tree.links.new(veil.outputs[0], haze.inputs[0])
-    for n in (haze, tree.nodes['Mix.002'], tree.nodes['Set Alpha'], tree.nodes['Composite']):
+    n = haze
+    while True:
         n.location.x += 460
+        if not n.outputs or not n.outputs[0].links:
+            break
+        n = n.outputs[0].links[0].to_node
     return density.inputs[1], tint
 
 
@@ -116,7 +129,7 @@ def sky_veil(world):
     # La teinte diffusée dans l'air doit rejoindre celle du ciel sans laisser
     # de silhouette artificielle derrière une couche de brouillard opaque.
     tree = world.node_tree
-    bg = tree.nodes['Background']
+    bg = next(node for node in tree.nodes if node.type == 'BACKGROUND')
     link = bg.inputs['Color'].links[0].from_node
     color = link.inputs[2]
     node = tree.nodes.new('ShaderNodeMixRGB')
@@ -158,7 +171,7 @@ def put(port, val, frame):
 def animate(scene, plan, folder):
     sun = scene.objects['Soleil orientable']
     sun.name = 'Soleil · 19 boulevard des Italiens'
-    for block in (sun, sun.data, scene.world.node_tree, scene.node_tree):
+    for block in (sun, sun.data, scene.world.node_tree, atmosphere(scene)):
         block.animation_data_clear()
     scene.name = 'Rue Laffitte · Lumière et météo'
     scene.timeline_markers.clear()
@@ -169,9 +182,9 @@ def animate(scene, plan, folder):
     scene.use_preview_range = True
     scene.frame_preview_start, scene.frame_preview_end = 1, plan['last']
     scene.world.name = 'Ciel de Paris'
-    sky = scene.world.node_tree.nodes
-    reflected = sky['RGB'].outputs[0]
-    apparent = sky['RGB.001'].outputs[0]
+    sky = {node.label: node for node in scene.world.node_tree.nodes}
+    reflected = sky['Éclairement des ombres'].outputs[0]
+    apparent = sky['Couleur du ciel apparent'].outputs[0]
     density, horizon = air(scene)
     overcast, vapour = sky_veil(scene.world)
     lights = circuit(scene)
@@ -225,7 +238,10 @@ def animate(scene, plan, folder):
         put(density, log(.05)*scene.world.mist_settings.depth/p['visibility'], i)
 
     for action in bpy.data.actions:
-        for curve in action.fcurves:
+        curves = action.fcurves if hasattr(action, 'fcurves') else (
+            curve for layer in action.layers for strip in layer.strips
+            for bag in strip.channelbags for curve in bag.fcurves)
+        for curve in curves:
             for point in curve.keyframe_points:
                 point.interpolation = 'LINEAR'
     # Les cinq témoins restent accessibles en sortant de la plage de prévisualisation.

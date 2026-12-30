@@ -73,15 +73,21 @@ et la circulation relèvent des étapes suivantes.
   colonnes, la façade en retrait, le fronton, les sculptures, le treillis
   du clocher et son couronnement en cuivre sont des volumes distincts.
 - **Angle du boulevard.** Les rangs d’ardoise suivent la courbure du toit.
-  Le cintre, la coquille, la menuiserie, la vitre en retrait et son appui
-  sont séparés. Les dépôts au pied des jouées et sur les bandeaux sont
-  localisés dans la maçonnerie. Les ombres sont lancées à partir du relief.
+  Le brisis se retourne derrière le dôme jusqu’à la première lucarne.
+  Le cintre, la coquille sculptée, les impostes et la vitre en retrait
+  forment des pièces distinctes. Sur la rotonde, la balustrade de pierre
+  sépare deux étages de ferronneries. Les dépôts se concentrent au pied
+  des jouées et sur les bandeaux. Le relief porte les ombres.
+- **Cours et pignons.** Sept ailes suivent les retraits des parcelles.
+  Les noues, les solins, les souches de cheminée et les paraboles se lisent
+  en enfilade. Les maisons de la rive est possèdent leurs propres hauteurs
+  de balcon, types de persiennes, lucarnes et traitements d’enduit.
 - **Façades proches.** Les ressauts et les ouvertures sont modélisés, ainsi
   que les garde-corps, les bacs plantés et les globes de la terrasse ouest.
-  Le vitrage fumé réfléchit des constructions hors champ. Les enseignes
-  visibles de dos sont orientées vers la voie. Sur les attiques de l’est,
-  les joints, les poignées et les stores à lames sont des pièces en relief.
-  Une part de la lumière traverse la vitre et atteint les lames en retrait.
+  Les deux versants en cuivre diffèrent par le sens et l’oxydation des plis.
+  Les vitrages des bureaux réfléchissent des immeubles hors champ sur les
+  deux rives. Les lames des stores sont placées derrière le verre et règlent
+  l’ouverture par pièce. L’enseigne visible de dos est orientée vers la voie.
 - **Montmartre.** Le modèle garde la forme mesurée de la basilique, du
   campanile et des toits qui se détachent sur le ciel. Les emprises de la
   BD TOPO et une enveloppe de visibilité issue du nuage de points déterminent
@@ -103,6 +109,8 @@ de la rue. La photographie de 2010 et le relevé de 2023 sont séparés par
 treize ans. Les deux côtés prolongent la ville à partir des emprises, du
 relief et de la seconde photographie, prise plus à l’ouest. Le garde-corps du
 photographe appartient au cliché de contrôle. Odilon a son propre appui.
+Les [comparaisons avec les prises de vues réelles](../../references/facades.md)
+précisent les repères utilisés et les limites de cette reconstitution.
 
 ## Reproduire les rendus et les contrôles
 
@@ -152,7 +160,9 @@ l’asphalte. Le rapport est fourni dans `atelier/architecture/mesures.json`.
 textures empaquetées et la caméra. Il lance les 243 rayons depuis l’objectif
 dans la scène complète. Il contrôle aussi la ligne de vue vers chacun des
 17 ouvrants des deux étages supérieurs de l’aile sud présents dans le tirage.
-Il teste ensuite les ombres directement sur les maillages.
+Il vérifie aussi l’appui de huit souches et de trois mâts d’antenne à
+27 endroits, sur les maillages des toitures voisines. Les solins eux-mêmes
+sont exclus du test. Il teste ensuite les ombres directement sur les maillages.
 Ces derniers rayons partent d’une ligne horizontale de 15 m devant les portes,
 des vitres de la lucarne et d’une bande de mur sous le balcon. Ils sont limités
 au bâtiment étudié. Les rendus prennent aussi en compte les immeubles voisins.

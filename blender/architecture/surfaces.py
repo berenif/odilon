@@ -18,7 +18,7 @@ SPEC = {
     'plaster': ('Enduit au sable', (.489, .39, .290), .86, 0, 'mur'),
     'plaster_light': ('Chaux', (.628, .556, .431), .84, 0, 'mur'),
     'brick': ('Brique', (.32, .199, .145), .88, 0, 'mur'),
-    'terracotta': ('Mitrons de terre cuite', (.383, .131, .064), .86, 0, 'mur'),
+    'terracotta': ('Mitrons de terre cuite', (.292, .128, .081), .86, 0, 'mur'),
     'dome': ('Travertin de la basilique', (.773, .746, .672), .69, 0, 'pierre'),
     'zinc': ('Zinc mat', (.183, .211, .241), .483, .6, 'zinc'),
     'zinc_light': ('Zinc laminé', (.34, .374, .391), .426, .68, 'zinc'),
@@ -35,8 +35,8 @@ SPEC = {
     'glass': ('Fenêtre, fond sombre', (.032, .046, .051), .106, 0, 'verre'),
     'glass_dark': ('Fenêtre, pièce en retrait', (.009, .014, .02), .072, 0, 'verre'),
     'glass_warm': ('Fenêtre, rideau', (.164, .117, .067), .127, 0, 'verre'),
-    'glass_silver': ('Bande vitrée, teinte fumée', (.047, .058, .059), .011, .307, 'verre'),
-    'glass_green': ('Double vitrage vert', (.046, .072, .059), .087, .035, 'verre'),
+    'glass_silver': ('Bande vitrée, teinte fumée', (.041, .043, .048), .023, .291, 'verre'),
+    'glass_green': ('Double vitrage vert', (.048, .083, .066), .068, .035, 'verre'),
     'glass_rail': ('Garde-corps en verre feuilleté', (.891, .947, .934), .014, 0, 'transparent'),
     'globe': ('Verre opalin', (.712, .69, .6), .28, 0, 'peinture'),
     'road': ('Asphalte', (.068, .064, .059), .84, 0, 'pierre'),
@@ -48,7 +48,7 @@ SPEC = {
     'ivy': ('Lierre', (.032, .056, .019), .415, 0, 'feuille'),
     'flower': ('Fleurs de la terrasse', (.48, .036, .012), .59, 0, 'feuille'),
     'soot': ('Suie', (.051, .043, .038), .816, 0, 'mur'),
-    'glass_office': ('Verre clair des attiques', (.018, .025, .029), .046, .044, 'verre')
+    'glass_office': ('Verre clair des attiques', (.019, .027, .036), .024, .053, 'verre')
 }
 
 
@@ -150,8 +150,10 @@ def details():
     return tree
 
 
-def bsdf(key, grain, hill=None):
+def bsdf(key, grain, hill=None, finish=None):
     title, base, rough, metal, family = SPEC[key]
+    if finish:
+        title, base, rough, metal = finish
     m = bpy.data.materials.new(('Butte · ' if hill else '')+title)
     m.diffuse_color = (*base, 1)
     m.roughness, m.metallic = rough, metal
@@ -188,13 +190,24 @@ def bsdf(key, grain, hill=None):
             through = net.node('BsdfTransparent', 898, 626, 'Transmission des vitrages de bureaux')
             through.inputs[0].default_value = (.78, .91, .923, 1) if silver else (.858, .934, .913, 1)
             mix = net.node('MixShader', 1198, 448)
-            mix.inputs[0].default_value = .207 if silver else .445
+            mix.inputs[0].default_value = .267 if silver else .513
             net.plug(mtl.outputs[0], mix.inputs[1])
             net.plug(through.outputs[0], mix.inputs[2])
             net.plug(mix.outputs[0], output)
         if family == 'transparent':
-            mtl.inputs['Transmission Weight'].default_value = 1
+            # Une seule surface pour la lame mince. Garder le terme de
+            # Fresnel sans le doubler sur chaque trajet transmis.
+            through = net.node('BsdfTransparent', 891, 678, 'Verre feuilleté')
+            through.inputs[0].default_value = (.961, .987, .981, 1)
+            mtl.inputs['Metallic'].default_value = 1
             mtl.inputs['Coat Weight'].default_value = 0
+            fresnel = net.node('Fresnel', 617, 859)
+            fresnel.inputs['IOR'].default_value = 1.515
+            mix = net.node('MixShader', 1198, 448)
+            net.plug(fresnel.outputs[0], mix.inputs[0])
+            net.plug(through.outputs[0], mix.inputs[1])
+            net.plug(mtl.outputs[0], mix.inputs[2])
+            net.plug(mix.outputs[0], output)
         else:
             # La très faible déformation des grandes vitres modifie seulement
             # la direction réfléchie. Aucun reflet ne vient de la photographie.
@@ -202,7 +215,7 @@ def bsdf(key, grain, hill=None):
             warp = net.noise(q, -608, -78, 1.43, 1.34, 'Flèche de la vitre', .32)
             n = net.node('Bump', 212, -105, 'Déformation des reflets')
             n.inputs['Strength'].default_value = .65
-            n.inputs['Distance'].default_value = .0046 if key == 'glass_silver' else .009
+            n.inputs['Distance'].default_value = .0023 if key == 'glass_silver' else .0049
             net.plug(warp, n.inputs['Height'])
             net.plug(n.outputs[0], mtl.inputs['Normal'])
             net.plug(n.outputs[0], mtl.inputs['Coat Normal'])
@@ -272,6 +285,14 @@ def palette():
     hill = {key: bsdf(key, grain, h) if key in ('stone', 'plaster_light', 'plaster', 'park',
             'dome', 'zinc', 'zinc_light', 'zinc_dark', 'limestone', 'brick', 'carved') else m
             for key, m in mats.items()}
+    # Les variantes gardent l'indice de la matière de base pour le calcul
+    # annuel. Le vert olive des feuilles planes diffère des plis délavés.
+    mats['cuivre_plat'] = bsdf('bronze', grain, finish=(
+        'Cuivre · feuilles anciennes', (.178, .207, .115), .694, .183))
+    mats['epi'] = bsdf('zinc_light', grain, finish=(
+        'Zinc · épi oxydé', (.214, .222, .227), .672, .341))
+    mats['zinc_blanc'] = bsdf('zinc_light', grain, finish=(
+        'Zinc · couverture de la rue Pillet-Will', (.436, .447, .452), .541, .342))
     chalk = bpy.data.materials.new('Contrôle · plâtre neutre')
     chalk.use_nodes = True
     shader = chalk.node_tree.nodes.get('Principled BSDF')

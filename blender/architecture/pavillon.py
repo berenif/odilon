@@ -1,10 +1,27 @@
 """Pavillons et attiques de l'îlot situé au sud du boulevard Haussmann."""
-from math import cos, pi, sin
+from math import atan2, cos, dist, pi, sin
+from random import Random
 
-import bpy
-
-from elements import Face, ashlar, chain, grille, put, window
+from elements import Face, ashlar, chain, grille, letters, put, window
 from immeuble import Batch
+from patine import crust, weathered
+from quartier import id_ign
+
+
+def bureau(f, index, z):
+    """Plusieurs baies d'un bureau partagent le même rideau et son orientation."""
+    room = Random(round(f.x*199+f.y*451+z*541)+index//2)
+    bay = Random(round(f.x*307+f.y*797+z*919)+index)
+    fabric = room.choice(('wood', 'wood', 'shutter'))
+    angle = room.uniform(.016, .047)
+    # Une pièce ouverte se lit aussi dans les reflets. Laisser une baie
+    # dégagée ou relever entièrement le store côté passage d'une pièce.
+    level = room.uniform(-.247, .972)
+    if bay.random() < .28:
+        level = 0 if level > .17 else bay.uniform(.453, .937)
+    drop = min(.972, max(0., level+bay.uniform(-.065, .065)))
+    external = bay.uniform(.162, .797) if room.random() < .137 and bay.random() < .79 else 0
+    return fabric, angle, drop, external
 
 
 def drum(f, x, z, h, width, deep, mat, shade):
@@ -57,11 +74,10 @@ def colonnade(f, length, n):
             width = span-1.11 if j else span-.77
             f.block(x-span/2, 0, z, (span-width)/2, .703 if i else .32, h)
             f.block(x+width/2, 0, z, (span-width)/2, .703 if i<n-1 else .32, h)
-            index = 3*i+5*j+round(f.x)
-            blind = .266 if index%7 == 1 else 0
+            shade = bureau(f, i, z)
             window(f, x, z+.056, width, h-.052, recess=.31,
-                   frame='shutter', pane='glass_office', division=.76, blind=blind)
-            glazing(f, x, z+.056, width, h-.052, index, recess=.31, exterior=bool(blind))
+                   frame='shutter', pane='glass_office', division=.76, blind=shade[3])
+            glazing(f, x, z+.056, width, h-.052, shade, recess=.31)
             ashlar(f, x-span*.5, x+span*.5, z+h, z+4, 'stone', .738, span*.5)
             if j:
                 f.block(x-span*.5, .156, z-.165, span, .483, .132, 'limestone')
@@ -72,12 +88,17 @@ def colonnade(f, length, n):
     f.block(0, -.003, 58.481, length, .608, 1.005)
 
 
-def glazing(f, x, z, w, h, index, *, tall=False, recess=.227, exterior=False):
+def glazing(f, x, z, w, h, shade, *, tall=False, recess=.227):
     """Joints, doubles ouvrants, poignées et stores derrière la baie de l’attique."""
     l, r = x-w*.5, x+w*.5
     depth = recess
     # Fond en retrait. On perçoit les lames des stores à travers le premier verre.
-    f.panel(l, -depth-.192, z, w, h, 'grille', .66+.21*(index%4))
+    cloth, slope, drop, exterior = shade
+    f.panel(l, -depth-.211, z, w, h, 'grille')
+    f.block(l, -depth-.011, z+h-.093, w, .196, .093, 'zinc_dark')
+    f.block(l, -depth-.012, z, w, .201, .09, 'wood', .711)
+    for edge in (l, r-.034):
+        f.block(edge, -depth-.019, z, .034, .191, h, 'stone')
     for a in (l+.072, x+.043):
         width = w/2-.115
         f.block(a, .073-depth, z+.076, .012, .023, h-.152, 'iron')
@@ -86,18 +107,16 @@ def glazing(f, x, z, w, h, index, *, tall=False, recess=.227, exterior=False):
             f.block(a, .076-depth, b, width, .027, .014, 'iron')
     if not tall:
         f.block(x+.047, -depth-.019, z+.87, .026, .035, .126, 'iron')
-        f.block(x+.048, -depth-.044, z+.958, .139, .032, .027, 'zinc_light')
-    levels = (.19, .05, .86, 0, .38, .68, 0, .13) if tall else (.39, 0, .075, .87, .22, .116, 0, .55)
-    length = h*levels[index%8]
-    if exterior or length <= .025:
+        f.block(x+.048, -depth-.044, z+.958, .087, .032, .02, 'zinc', .67)
+    length = h*drop
+    if (exterior and not tall) or length <= .025:
         return
     d = -depth-.085
     f.block(l+.028, d, z+h-length, w-.056, .087, .035, 'shutter')
     for j in range(int(length/.054)):
         y = z+h-length+.035+.054*j
         f.g.add([f.p(l+.035, d-.005, y), f.p(r-.035, d-.005, y),
-                 f.p(r-.035, d-.059, y+.034), f.p(l+.035, d-.059, y+.034)],
-                'wood' if index%3 else 'shutter', .855+.067*cos(j*.79))
+                 f.p(r-.035, d-.059, y+slope), f.p(l+.035, d-.059, y+slope)], cloth, .917)
     for u in (l+.163, r-.163):
         f.block(u, d-.002, z+h-length, .009, .008, length, 'iron')
 
@@ -113,13 +132,11 @@ def office(f, length, n, z, h, width, cols=1, tall=False):
         b(l, 0, z+.393, (delta-width)/2, .66 if i else .339, h-.986, 'limestone', shade)
         b(x+width*.5, 0, z+.393, (delta-width)/2, .66 if i<n-1 else .339, h-.986, 'limestone', shade)
         b(l, 0, z+h-.593, delta, .66, .593, 'stone')
-        index = i+round(f.y+f.x+z)
-        blind = .427 if not tall and (i+round(z))%5 == 0 else 0
+        shade = bureau(f, i, z)
         window(f, x, z+.396, width, h-.986, frame='iron' if tall else 'shutter',
                recess=.227, division=.804 if not tall else .657, mullions=cols,
-               pane='glass_office', blind=blind)
-        glazing(f, x, z+.396, width, h-.986, i+round(f.y) if tall else index,
-                tall=tall, exterior=bool(blind))
+               pane='glass_office', blind=0 if tall else shade[3])
+        glazing(f, x, z+.396, width, h-.986, shade, tall=tall)
         if tall:
             b(x-.059, .037, z+.396, .118, .268, h-.913, 'stone')
         b(x-width*.5-.085, .072, z+h-.596, width+.17, .238, .157, 'limestone')
@@ -178,7 +195,7 @@ def pavilion(g, v, end):
         f.block(x+1.298, 0, 64.124, .605 if i<5 else 23.597-x-1.298, .558, 2.242)
         window(f, x+.649, 64.124, 1.298, 2.242, recess=.227, frame='shutter',
                pane='glass_office', division=.81)
-        glazing(f, x+.649, 64.124, 1.298, 2.242, i)
+        glazing(f, x+.649, 64.124, 1.298, 2.242, bureau(f, i, 64.124))
         f.block(x-.08, .145, 66.309, 1.459, .241, .103)
         for u in [x, x+1.221]:
             f.block(u, .202, 64.124, .077, .212, 2.242)
@@ -240,26 +257,63 @@ def sign(col, mats):
     chain(g, [(x0+.337+i*.135, y-.15+.372*sin(i*1.09),
                z-.052+.091*cos(i*1.06)) for i in range(30)], .012, 'iron')
     g.rect(x0-.037, y-.12, 59.961, .198, .236, .371, 'stone')
+    letters(g, 'BNP PARIBAS', (x0, y+.062, z+.012), .649, 1.137, back=True, depth=.061)
     put(g, 'Pavillon · bâti de l’enseigne', mats, col)
-    font = bpy.data.curves.new('Lettres du boulevard', type='FONT')
-    font.body = 'BNP PARIBAS'
-    font.align_x, font.align_y = 'RIGHT', 'BOTTOM_BASELINE'
-    font.size, font.extrude, font.bevel_depth = .649, .061, .003
-    font.materials.append(mats['flashing'])
-    ob = bpy.data.objects.new('Pavillon · enseigne côté boulevard', font)
-    col.objects.link(ob)
-    ob.location = x0, y+.062, z+.012
-    ob.rotation_euler = (pi/2, 0, pi)
-    ob.scale.x = 1.137
 
 
-def est(col, mats):
+def contrechamp_est(col, mats, lots):
+    """Les deux fronts obliques du boulevard dans le reflet des attiques.
+
+    On s'arrête hors du bord droit du film. Les fenêtres et le brisis sont
+    reconstruits sur les alignements cadastraux et aux altitudes du relevé.
+    """
+    g = Batch()
+    for ident, count in [(245183240, 6), (245183574, 5)]:
+        data, poly = lots[id_ign(ident)]
+        p, q = (poly[0], poly[1]) if ident == 245183240 else (poly[-1], poly[0])
+        length = dist(p, q)-(3.016 if ident == 245183240 else 0)
+        f = Face(g, *p, atan2(q[1]-p[1], q[0]-p[0]))
+        z, top = data['eave'], data['top']
+        f.block(0, -.361, 35, length, 8.112, z-35, 'plaster')
+        dx = length/count
+        for i in range(count):
+            x = (i+.5)*dx
+            for floor in range(5):
+                sill = z-3.537*(floor+1)
+                w = 1.318 if ident == 245183240 else 1.511
+                window(f, x, sill+.123, w, 2.441, pane='glass_dark', recess=.241)
+                for k in (-1, 1):
+                    f.block(x+.5*k*w-(dx-w)*.5*(k < 0), 0, sill, (dx-w)*.5, .452, 3.537)
+                f.block(x-w*.5, 0, sill+2.56, w, .46, .998)
+            if i in (0, 3, 5):
+                f.block(x-.467, -1.353, top-.888, 1.391, .582, 1.641, 'cement')
+                f.block(x-.511, -1.309, top+.702, 1.479, .687, .119, 'zinc_dark')
+            f.block(x-.736, -.093, z+.28, 1.472, 1.527, 1.802, 'zinc')
+            window(f, x, z+.327, 1.147, 1.696, recess=.079, pane='glass')
+            f.block(x-.854, .162, z+2.09, 1.708, 2.013, .108, 'flashing')
+        for h in (z-3.631, z-.207, z-10.766):
+            f.moulding(0, length, h, [(.143, .226, 'stone'), (.058, .29, 'flashing')])
+        grille(f, 0, .261, z-3.427, length, .813, ornate=False, step=.157)
+        for a, b, d, e, mat in [(0, -1.288, z, top-.986, 'slate'),
+                                (-1.288, -6.31, top-.986, top, 'zinc')]:
+            g.add([f.p(0, a, d), f.p(length, a, d), f.p(length, b, e), f.p(0, b, e)], mat)
+    put(g, 'Pavillon · contrechamp du boulevard des Italiens', mats, col)
+
+
+def est(col, mats, lots):
+    mur = weathered(mats, crust('Entablements du pavillon', [
+        (50, .026), (56.127, .029), (57.216, .118), (57.591, .026),
+        (58.81, .137), (59.566, .251), (59.92, .055), (60.368, .218),
+        (60.511, .079), (62.813, .025), (63.532, .196), (64.086, .064),
+        (65.711, .043), (66.49, .177), (67.145, .036), (69.351, .042),
+        (69.909, .224), (70.146, .08)]))
     for name, a, b in [('boulevard Haussmann', 119.373, 132.69),
                         ('aile méridionale', 79.662, 92.996)]:
         g = Batch()
         pavilion(g, a, b)
-        put(g, 'Pavillon · '+name, mats, col)
+        put(g, 'Pavillon · '+name, mur, col)
     g = Batch()
     centre(g)
-    put(g, 'Pavillon · terrasses et attique', mats, col)
+    put(g, 'Pavillon · terrasses et attique', mur, col)
     sign(col, mats)
+    contrechamp_est(col, mats, lots)

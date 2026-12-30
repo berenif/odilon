@@ -18,6 +18,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent/'cadrage'), str(HERE.parent)]
 from angle import pan
 from camera import PARAMS, SIZE, axes, curvature
 from controle import road_points
+from quartier import PARABOLES, SOUCHES
 
 
 def composition(scene):
@@ -121,6 +122,36 @@ def hit(objects, pt, direction, limit):
     return found
 
 
+def supports(scene, graph):
+    """Les souches et mâts traversent-ils la couverture qui les porte ?
+
+    Seuls les bâtiments servent de cibles. Le rayon ne peut donc pas
+    s'arrêter contre un solin de la souche elle-même.
+    """
+    trees = {o.name: (o.matrix_world.inverted(), BVHTree.FromObject(o, graph))
+             for o in scene.objects if o.type == 'MESH' and o.name.startswith('Est · ')}
+    checks = []
+    def support(x, y, foot):
+        p = Vector((x, y, 80-curvature(x, y)))
+        down = Vector((0, 0, -1))
+        heights = []
+        for name, (transform, bvh) in trees.items():
+            _, _, _, distance = bvh.ray_cast(transform @ p, down, 32)
+            if distance is not None:
+                heights.append((80-distance, name))
+        assert heights, ('Hors emprise', x, y)
+        high, name = max(heights)
+        assert high > foot, ('Pied au-dessus du toit', name, x, y, foot, high)
+        checks.append(dict(roof=name, depth=round(high-foot, 3)))
+    for x, y, foot, _, width, *_ in SOUCHES:
+        for u in (x+.091, x+width/2, x+width-.091):
+            support(u, y+.267, foot)
+    for x, y, _, _, angle, foot in PARABOLES:
+        support(x-.11*np.sin(angle), y+.11*np.cos(angle), foot)
+    return dict(stacks=len(SOUCHES), dishes=len(PARABOLES), probes=len(checks),
+                minDepth=min(p['depth'] for p in checks))
+
+
 def shadows(scene, portico, corner, frame):
     scene.frame_set(frame)
     sun = bpy.data.objects['Soleil orientable']
@@ -161,6 +192,7 @@ def verify(scene):
     report['church'] = lorette(scene)
     report['road'] = road_visibility(scene, graph)
     report['attic'] = office_views(scene, graph)
+    report['supports'] = supports(scene, graph)
     pillars = geometry(scene, graph, ('Portique', 'Nef, marches', 'Entablement'))
     corner = geometry(scene, graph, 'Haussmann')
     east = report['est'] = shadows(scene, pillars, corner, 2)

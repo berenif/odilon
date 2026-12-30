@@ -9,7 +9,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from scene import composition, fingerprint, lorette
+from scene import atmosphere, composition, fingerprint, lorette
 from paris import gpu_devices
 
 
@@ -29,12 +29,13 @@ def verify(scene, folder):
     assert len(bpy.data.collections['10 · Éclairage du soir'].objects) == proof['sources']
     sun = scene.objects['Soleil · 19 boulevard des Italiens']
     direction, density, energy = [], [], []
+    mist = atmosphere(scene).nodes['Densité de brume']
     for key in plan['frames']:
         scene.frame_set(key['frame'])
         assert proof['cadrage'] == composition(scene)
         axis = np.asarray(sun.matrix_world.to_3x3())[:, 2]
         direction.append(float(np.linalg.norm(axis-key['sun'])))
-        factor = scene.node_tree.nodes['Densité de brume'].inputs[1].default_value
+        factor = mist.inputs[1].default_value
         density.append(abs(factor/log(.05)*key['visibility']/2510-1))
         energy.append(abs(sun.data.energy - 2.59*key['beam'][0]))
         assert abs(scene['Visibilité (m)'] - key['visibility']) < .005
