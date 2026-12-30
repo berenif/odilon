@@ -2,7 +2,7 @@
 
 Dans **Odilon.html**, regarder le trottoir à droite du clocher. Le store rayé marque la boulangerie. Sous le même porche, on peut voir quelqu’un partir au travail le matin et rentrer avec un sac de courses le soir. Une livraison peut retarder un rendez-vous. La rue garde l’heure de Paris entre les visites. Aucun repère ne vient désigner un personnage dans la fenêtre.
 
-**Voisins.html** est un carnet d’observation autonome. On peut parcourir onze scènes ou choisir l’un des vingt habitants, ralentir la lecture, déplacer le curseur et revenir au plan large. Le bouton **Toute la rue** conserve le même point de vue. Les prises utilisent le calendrier de la simulation, avec la graine **71129**, un carnet commencé le 28 avril 2026 à 14 h à Paris et la météo locale simulée. La lumière de chaque prise est celle de sa première image. Cet atelier ne lit ni ne modifie les souvenirs du visiteur.
+**Voisins.html** est un carnet d’observation autonome. On peut parcourir onze scènes, choisir l’un des vingt habitants ou suivre les [dix-neuf chroniques](chroniques.md) avec **Au fil des ans**. La réglette permet de reprendre un geste au ralenti. **Toute la rue** conserve le même point de vue et **Écouter** active les bruits de la rue. Les prises utilisent le calendrier de la simulation, avec la graine **71129**, un carnet commencé le 28 avril 2026 à 14 h à Paris et la météo locale simulée. La lumière de chaque prise est celle de sa première image. Cet atelier ne lit ni ne modifie les souvenirs du visiteur.
 
 ## Qui passe sous la fenêtre ?
 
@@ -42,7 +42,7 @@ Les habitants, les adresses et les horaires sont fictifs. Les six seuils occupen
 
 Les [visites prévues à la boulangerie](../docs/odilon-voisins.js) permettent de reconstituer les liens, même si le navigateur est resté fermé. Le modèle compte les périodes de présence commune prévues à l’intérieur, à partir de 42 secondes. Les trois dernières semaines comptent davantage, et une longue absence atténue la familiarité. La mémoire porte sur 49 jours. Les permanences de Lila et Rose suivent le calendrier scolaire fictif du quartier. Les amitiés plus anciennes et le couple de Félix et Rose sont déjà établis.
 
-L’historique intérieur reste une estimation. Un retard sur le trottoir peut faire manquer la rencontre du jour sans réécrire les semaines précédentes. Les habitants ne se mettent en marche ensemble que s’ils se sont effectivement retrouvés. La simulation ne stocke aucune liste de conversations. Elle utilise la graine et la date d’origine déjà enregistrées dans le carnet.
+L’historique intérieur reste une estimation. Un retard sur le trottoir peut faire manquer la rencontre du jour sans réécrire les semaines précédentes. Les habitants ne se mettent en marche ensemble que s’ils se sont effectivement retrouvés. Dans le balcon en direct, le [journal de la rue](../docs/odilon-souvenirs.js) conserve les événements vécus. Il ne contient aucun dialogue.
 
 ## Au passage d’un fourgon
 

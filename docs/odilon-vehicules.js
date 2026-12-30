@@ -16,7 +16,32 @@ export function bodywork(type){
   return {half,w,roof,waist,van,estate,taxi,saloon,compact};
 }
 
-function car(type,live){
+// Les deux fourgons se reconnaissent de dos puis de profil au virage.
+// Le cadre clair suit la pente du flanc. Les bandes du primeur se
+// prolongent d'un battant à l'autre, sans couvrir les poignées.
+function enseigne(g,motif,w,a){
+  for(const s of [-1,1]){
+    const panneau=(u,z,largeur,hauteur)=>{
+      const coin=(v,h)=>[s*(w-.034-.057*(h-1.013)),v,h];
+      g.panel(plate,coin(u,z),coin(u+largeur,z),coin(u+largeur,z+hauteur),coin(u,z+hauteur));
+    };
+    if(motif==='frame'){
+      panneau(-1.65,1.17,1.62,.126);
+      panneau(-1.65,1.81,1.62,.126);
+      panneau(-1.65,1.296,.126,.514);
+      panneau(-.156,1.296,.126,.514);
+      for(const z of [1.24,1.76])g.box(plate,s*.367,a+.006,z,.656,.009,.118);
+      g.box(plate,s*.635,a+.006,1.5,.12,.009,.402);
+    }else{
+      for(const z of [1.22,1.53]){
+        panneau(-2.21,z,3.04,.159);
+        g.box(plate,s*.416,a+.006,z+.08,.73,.009,.159);
+      }
+    }
+  }
+}
+
+function car(type,live,motif){
   const g=new Volume();
   const {w,half:l,waist:z,roof:h,van,estate,taxi,saloon,compact}=bodywork(type);
   const a=-l,b=l,back=a+(saloon?.66:van?.105:compact?.09:.185);
@@ -67,7 +92,10 @@ function car(type,live){
       g.box(rubber,s*.11,a+.009,1.03,.15,.142,.054);
     }
   }
-  if(van)g.box(rubber,0,a+.07,1.236,.029,.116,1.69);
+  if(van){
+    g.box(rubber,0,a+.07,1.236,.029,.116,1.69);
+    if(motif)enseigne(g,motif,w,a);
+  }
   else{
     g.box(rubber,0,a+.046,z-.047,.744,.032,.048);
     if(!saloon)g.rod(rubber,[-.42,back-.032,z+.04],[.18,back+.052,z+.149],.019);
@@ -87,8 +115,9 @@ function car(type,live){
 }
 
 const bodies=new Map();
-export function automobile(type,live=false){
-  const key=live?type+'/rue':type;
-  if(!bodies.has(key))bodies.set(key,car(type,live));
+export function automobile(type,live=false,cargo){
+  const motif=live&&type==='van'&&(cargo==='frame'||cargo==='crate')?cargo:'';
+  const key=live?type+'/rue/'+motif:type;
+  if(!bodies.has(key))bodies.set(key,car(type,live,motif));
   return bodies.get(key);
 }

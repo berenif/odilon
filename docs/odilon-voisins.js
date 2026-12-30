@@ -1,5 +1,7 @@
-// Le carnet fournit seulement la graine et sa date d'origine. On peut
-// refaire une semaine manquée sans écrire de journal dans le navigateur.
+// La graine et la date d'origine redonnent les habitudes des jours absents.
+// Le journal complète les jours vécus, du point de vue de chaque habitant.
+import {annees,parcours} from './odilon-annees.js';
+import {souvenirs} from './odilon-souvenirs.js';
 import {cle,tirage} from './odilon-hasard.js';
 import {calendrier,jourLocal,ouvert} from './odilon-adresses.js';
 
@@ -67,30 +69,59 @@ function permanence(p){
 export function memoire(plan,firstDay){
   const {seed,day}=plan;
   const arrival=firstDay+2+cle(seed,451)%5;
+  const episodes=[];
   let points=0,rencontres=0,last,ensemble=0,services=0;
   // Sept semaines suffisent pour entretenir une amitié de voisinage.
   // Une longue absence espace les salutations. On ne recompte jamais
   // une rencontre quand la fenêtre est rouverte ou quand un onglet dort.
   for(let d=day-49;d<day;d++){
     const hier=calendrier(seed,d);
+    // On estime une présence commune à partir des intervalles de visite.
+    // Un retardataire et la personne qui l'attend n'en gardent pas le même souvenir.
+    function rencontre(a,b,h,kind='met',both=true){
+      if(d<firstDay)return;
+      const e={day:d,at:hier.base+Math.round(h*3600),kind,estimated:true};
+      episodes.push({...e,who:a,other:b});
+      if(both)episodes.push({...e,who:b,other:a});
+    }
+    if(d>=firstDay){
+      const {parti,ranges,weekday:j,key}=annees(hier,firstDay);
+      if(!parti(2)){
+        const venue=!parti(3)&&tirage(key,715)>=.16;
+        rencontre('andre','madeleine',hier.weekend?10.4:8.56,venue?'met':'missed',venue);
+      }
+      if(permanence(hier))rencontre('lila','rose',j===3?12.68:16.87);
+      if(!parti(9)&&!parti(10)&&ranges.bureau.length&&ranges.table.length&&j!==3&&j!==5)
+        rencontre('yan','pauline',12.46);
+      if(!parti(6)&&!parti(16)&&ranges.galerie.length&&ranges.table.length&&(j===4||j===6))
+        rencontre('alma','louise',13.28);
+      if(!parti(4)&&!parti(13)&&tirage(key,719)<.4)rencontre('sam','mado',19.45,'greet');
+      if(!parti(5)&&!parti(8)&&ranges.pain.length&&j%2)rencontre('chiara','luc',7,'greet');
+      if(!parti(17)&&!parti(18))rencontre('felix','rose',hier.weekend?12:19,'together');
+      if(!parti(19)&&!parti(6)&&ranges.galerie.length&&(j===2||j===5||hier.vernissage))
+        rencontre('marcel','alma',10.58,'greet');
+      if(!parti(20)&&!parti(7)&&ranges.table.length&&j!==4)rencontre('ines','samir',11.24,'greet');
+    }
     if(permanence(hier))services++;
     if(d<=arrival)continue;
     const {emile:a,solene:b}=courses(hier,arrival);
     if(!a||!b)continue;
     const overlap=Math.min(a[1],b[1])-Math.max(a[0],b[0]);
     if(overlap<42)continue;
+    rencontre('emile','solene',(Math.max(a[0],b[0])-hier.base)/3600);
     last=d;rencontres++;ensemble+=overlap;
     points+=(overlap>95?1.3:1)*(day-d<=21?1:.5);
   }
   if(day-last>10)points*=.6;
   const niveau=points>=8?4:points>=4.5?3:points>=2.2?2:points>0?1:0;
-  return {arrival,rencontres,ensemble,last,niveau,courses:courses(plan,arrival),
+  return {arrival,rencontres,ensemble,last,niveau,episodes,courses:courses(plan,arrival),
     permanence:permanence(plan),services};
 }
 
-export function voisinage(seed,sec,since){
-  const day=jourLocal(sec),plan=calendrier(seed,day);
+export function voisinage(seed,sec,since,events){
+  const day=jourLocal(sec);
   const firstDay=since==null?-100000:jourLocal(since);
+  const plan=annees(calendrier(seed,day),firstDay);
   const histoire=memoire(plan,firstDay);
   const ties=Object.fromEntries(habitants.map(p=>[p.slug,{}]));
   const ecole=histoire.services>=6?3:histoire.services>=3?2:1;
@@ -105,6 +136,8 @@ export function voisinage(seed,sec,since){
     const teint=alternative?(outfit==='winter'?0x313947:outfit==='summer'?0xcac1a3:0x697077):coat;
     people[slug]={person,resident:slug,regular:true,profile,signature,coat:teint,accent,outfit,
       ties:ties[slug],id};
+    parcours(people[slug],plan,histoire.arrival);
   }
+  souvenirs(people,plan,histoire.episodes??[],events);
   return {histoire,people,plan};
 }

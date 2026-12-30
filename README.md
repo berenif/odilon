@@ -20,7 +20,7 @@ Pour observer [la circulation et les éclairages du soir](blender/rue/README.md)
 
 Pour retrouver [les habitués de la rue Laffitte](references/rue-laffitte.md), regarder le trottoir de droite. Le matin, deux voisins se donnent rendez-vous devant une vitrine. Le soir, un chien s’attarde près d’un potelet. La touche **P** fige la rue. À la reprise, la vue rejoint l’heure présente.
 
-Pour suivre [vingt voisins au fil des semaines](references/voisins.md), lancer **npm run voisins** et ouvrir **dist/Voisins.html**. Onze scènes et vingt portraits permettent de revoir les rendez-vous, les livraisons et les passages sous la pluie sans toucher au carnet personnel.
+Pour suivre [vingt voisins au fil des semaines](references/voisins.md), lancer **npm run voisins** et ouvrir **dist/Voisins.html**. Aux onze scènes et vingt portraits s’ajoutent les [dix-neuf chroniques](references/chroniques.md) de l’onglet **Au fil des ans**. Un samedi, Pauline tient la porte à Madeleine. Le lendemain, elles se retrouvent devant le fournil. **Voisins.html** fonctionne hors ligne, indépendamment du carnet personnel.
 
 **G → Réglages → Qualité visuelle** permet de choisir **Auto** ou **Ultra**. Auto allège d’abord les ombres et les reflets lointains quand le dessin ralentit. Ultra conserve les détails au plus haut niveau pris en charge, y compris pendant l’envol. Ce choix reste sur l’appareil. Les mouvements réduits se règlent séparément.
 

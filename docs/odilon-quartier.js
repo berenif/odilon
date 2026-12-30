@@ -10,7 +10,10 @@ import {departs} from './odilon-departs.js';
 import {pieton,avancerPietons} from './odilon-trottoir.js';
 import {vehicule,avancerTrafic,passageLibre} from './odilon-file.js';
 import {livraisons} from './odilon-livraisons.js';
-import {calendrier,facades,jourLocal} from './odilon-adresses.js';
+import {echanges} from './odilon-trajets.js';
+import {relever} from './odilon-souvenirs.js';
+import {programme} from './odilon-routines.js';
+import {immeubles} from './odilon-foyers.js';
 
 const dt=1/8;
 function meteo(sec,report){
@@ -39,6 +42,15 @@ function enter(a,t,walkers,cars,flow){
       dogX!=null&&(Math.abs(p.x-dogX)<.68||p.kind==='dog'&&Math.abs(p.dogX-dogX)<.68)
     )))return false;
     const p=pieton(a);
+    if(p.mood){
+      const lien=p.memory?.[p.partner];
+      p.speed*=1+.065*(p.mood.energy-.68)-.026*p.mood.stress;
+      if(lien&&p.kind==='meet'){
+        p.wait=Math.max(6,p.wait+5*(p.character.patience-.5)+4*(lien.trust-.7)-18*lien.resentment);
+        p.duration*=.75+.31*lien.affection+.27*p.mood.openness;
+        if(lien.resentment>.32)p.together=false;
+      }
+    }
     p.start=t;
     p.originX=p.x;
     // Quelqu'un qui découvre l'averse depuis le porche se retire d'un
@@ -110,7 +122,7 @@ function evolve(state,seed,report,agenda,since){
   if(minute!==state.minute){
     state.minute=minute;
     state.flow=meteo(t,report);
-    pending.push(...agenda(seed,minute,since));
+    pending.push(...agenda(seed,minute,since,state.history));
   }else if(t%10===0){
     state.flow=meteo(t,report);
   }
@@ -123,10 +135,14 @@ function evolve(state,seed,report,agenda,since){
   const crossings=negotiate(walkers,cars,t);
   avancerTrafic(cars,crossings,t,dt,state.flow.slow);
   livraisons(cars,walkers,t,dt,state.flow);
-  avancerPietons(walkers,t,dt,state.flow.rain);
+  echanges(cars,walkers,t,dt,state.flow);
+  for(const a of cars)if(a.journey&&a.missedV!=null)
+    relever(state.events,{id:a.id,resident:a.journey.who.resident,blocked:6,vers:a.journey.place},state.next);
+  avancerPietons(walkers,t,dt,state.flow.rain,cars);
   while(cars.length&&cars[0].v>575)cars.shift();
   for(let i=walkers.length-1;i>=0;i--){
     const p=walkers[i];
+    if(p.resident)relever(state.events,p,state.next);
     if(p.done||p.x>556&&p.dir>0||p.x<258&&p.dir<0)walkers.splice(i,1);
   }
 }
@@ -162,7 +178,7 @@ function poses(state){
 // Deux bornes du pas, jamais d'extrapolation. Même appui et même
 // clignotant à l'instant demandé, quelle que soit la cadence du dessin.
 const dims=['u','v','z','x','y','step','dogX','dogY','distance','speed','pedal','alpha','time',
-  'expression','look','hunch'];
+  'expression','look','hunch','twist','fruitX','fruitY','fruitZ'];
 function interpolate(a,b,k){
   const out={...a};
   if(!b||!k)return out;
@@ -172,10 +188,11 @@ function interpolate(a,b,k){
   return out;
 }
 
-export function quartier(seed,agenda=departs,since){
-  let state,tick,begin,end,bulletin,upcoming,plan;
+export function quartier(seed,agenda=departs,since,history){
+  let state,tick,begin,end,bulletin,upcoming,book,events;
   function initial(anchor){
-    return {anchor,next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],last:new Map()};
+    return {anchor,next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],
+      history,events:new Map(),last:new Map()};
   }
   return (time,weather,report)=>{
     const at=Math.floor(time*8)/8;
@@ -192,7 +209,8 @@ export function quartier(seed,agenda=departs,since){
     if(tick!==at||!begin){
       while(state.next<at)evolve(state,seed,report,agenda,since);
       tick=at;
-      if(agenda===departs)plan=calendrier(seed,jourLocal(at));
+      if(agenda===departs)book=programme(seed,at,since,history);
+      events=[...state.events.values()];
       begin=poses(state);
       evolve(state,seed,report,agenda,since);
       end=new Map(poses(state).map(a=>[a.id,a]));
@@ -207,11 +225,12 @@ export function quartier(seed,agenda=departs,since){
       const b=interpolate(a,end.get(a.id),(time-at)*8);
       if(b.type==='walk'){
         const libre=!['frame','crate','parcels'].includes(b.cargo)&&b.kind!=='run'&&
-          !b.abandoned&&b.state!=='threshold';
+          !b.abandoned&&!['threshold','lock','unlock'].includes(b.state);
         b.umbrella=libre?smooth(.03,.38,weather.rain-.54*tirage(b.person,507)):0;
       }
       return b;
     });
-    return {actors,facades:plan?facades(plan,time,actors):[],signals:signals.map(s=>signalAt(time,s)),time};
+    return {actors,events,facades:book?immeubles(book,time,actors,weather,events):[],
+      signals:signals.map(s=>signalAt(time,s)),time};
   };
 }

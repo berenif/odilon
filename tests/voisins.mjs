@@ -50,6 +50,34 @@ try{
     }
     console.log(name);
   }
+  await page.click('#chroniques');await ready();
+  const episodes=['lendemain','fournil','pomme','chemin','entraide','antivol','pain','toile','taxi',
+    'retour','rideaux','porte','dimanche','famille','absence','chantier','reprise','carton','iris'];
+  assert.equal(await page.locator('#choisir option').count(),episodes.length);
+  for(const [idx,name] of episodes.entries()){
+    if(idx)await page.selectOption('#choisir',String(idx));
+    await ready();
+    await seek([25,20,4.7,4.2,4.4,8,19,6,9,10,12,10,21,21,31,5,39,9,15][idx]);
+    await photo(name);
+  }
+  await page.click('#ecouter');
+  await page.waitForFunction(()=>document.getElementById('ecouter').getAttribute('aria-pressed')==='true');
+  await page.click('#ecouter');
+  assert.equal(await page.locator('#ecouter').getAttribute('aria-pressed'),'false');
+  const mesure=await page.evaluate(async()=>{
+    const {paysage}=await import('odilon/docs/odilon-echo.js');
+    const ctx=new OfflineAudioContext(2,96000,48000);
+    const audio={ctx,enabled:true,master:ctx.destination},sons=paysage();
+    const sources=[{kind:'portiere',key:'test',d:343,pan:.55,wet:0,velocity:0}];
+    sons.ecouter(audio,{time:0,sources:[]});
+    for(let i=1;i<=4;i++)sons.ecouter(audio,{time:i/8,sources});
+    const buffer=await ctx.startRendering();
+    const piste=i=>buffer.getChannelData(i);
+    const energie=p=>p.reduce((s,n)=>s+n*n,0);
+    return [energie(piste(0).subarray(0,47999)),energie(piste(0)),energie(piste(1))];
+  });
+  assert(mesure[0]===0&&mesure[1]>.0001&&mesure[2]>mesure[1]);
+  await page.click('#jouer');
   await page.setViewportSize({width:390,height:844});
   await page.click('#habitants');await ready();
   assert.equal(await page.locator('#choisir option').count(),20);
@@ -61,5 +89,5 @@ try{
   assert.equal(await page.locator('h1').textContent(),'Solène');
   assert.deepEqual(errors,[]);
   assert.equal(await page.evaluate(()=>localStorage.length),0);
-  console.log('Onze scènes et vingt voisins · hors ligne, pause, relecture et vue mobile vérifiées');
+  console.log('Onze scènes, vingt voisins et dix-neuf chroniques · hors ligne, son, pause, relecture et vue mobile vérifiés');
 }finally{await browser.close()}

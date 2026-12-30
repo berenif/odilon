@@ -12,7 +12,9 @@ footer{margin-top:42px;padding-top:20px;border-top:1px solid var(--trait);font-s
 #image{position:relative;background:#242e31;aspect-ratio:10/9;overflow:hidden}
 canvas{display:block;width:100%;height:auto}
 #attente{position:absolute;inset:0;margin:0;background:#242e31db;text-align:center;align-content:center;color:white}
-#vue{position:absolute;top:15px;left:15px;border:1px solid #fff9;background:#152420d9;color:white;font-size:12px;padding:8px 11px}
+#vue,#ecouter{position:absolute;top:15px;left:15px;border:1px solid #fff9;background:#152420d9;color:white;font-size:12px;padding:8px 11px}
+#ecouter{left:auto;right:15px}
+#ecouter[aria-pressed=true]{color:var(--encre);background:var(--papier)}
 article{align-self:center;min-width:0}
 nav{gap:28px;margin-bottom:clamp(35px,7vh,85px);border-bottom:1px solid var(--trait)}
 button,select{cursor:pointer;background:transparent;border:0;color:inherit;font:inherit;padding:0;border-radius:0}
@@ -29,7 +31,7 @@ h1{font:normal clamp(40px,4.7vw,68px)/1.01 Georgia,serif;letter-spacing:-.043em;
 .parcours button:hover{background:#e2e4d7}
 .lecture{gap:11px;margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
 .lecture button{background:var(--encre);color:var(--papier);padding:11px 6px;width:78px}
-.lecture button:hover,#vue:hover{background:#3d5350}
+.lecture button:hover,#vue:hover,#ecouter:hover{background:#3d5350;color:white}
 input{accent-color:var(--ocre);flex:1;min-width:20px;cursor:pointer}
 output{min-width:62px;text-align:right}
 @media(max-width:770px){
@@ -38,7 +40,7 @@ output{min-width:62px;text-align:right}
   .page{grid-template-columns:1fr;gap:19px;margin-top:20px}
   h1{font-size:37px;margin:12px 0}
   #texte{margin:0;min-height:0}
-  nav{margin-bottom:16px}
+  nav{margin-bottom:16px;justify-content:space-between;gap:4px;font-size:clamp(12px,3.8vw,15px)}
   .parcours{margin-top:18px}
   footer{flex-direction:column;align-items:start;gap:6px;margin:25px 0 8px}
   .lecture{gap:7px}
