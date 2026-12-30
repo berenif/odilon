@@ -4,6 +4,8 @@ import {clamp,mix,smooth} from './odilon-stage.js';
 import {hash} from './odilon-paris.js';
 
 export const pulse=(t,a,b,c,d)=>smooth(a,b,t)*(1-smooth(c,d,t));
+// Passage bref du voile nictitant, indépendant des paupières de repos.
+export const blinkSweep=t=>pulse(t,0,.038,.043,.09);
 const neutral={yaw:0,pitch:0,tilt:0,reach:0,height:0,load:0};
 const magnitude=(a,b)=>Math.hypot(a.yaw-b.yaw,a.pitch-b.pitch,a.tilt-b.tilt);
 
@@ -72,12 +74,16 @@ export class Watch {
     a.look+=side*yaw;
     a.nod+=pitch;
     a.roll+=side*shift('tilt',smooth(.043,d+.092,t));
-    a.surge+=shift('reach',neck);
-    a.lift=shift('height',neck);
+    // Le cou accompagne une nouvelle cible basse puis se détend un peu
+    // pendant que la tête reste orientée vers elle.
+    const probe=w*smooth(.06,.32,this.to.pitch-this.from.pitch)*
+      pulse(t,.028,d+.035,d+.087,d+.273);
+    a.surge+=shift('reach',neck)+6*probe;
+    a.lift=(a.lift??0)+shift('height',neck)-3.4*probe;
     a.weight+=side*load;
     a.lean+=.052*shift('pitch',body);
     a.tail-=.039*shift('load',smooth(.16,d+.365,t));
-    a.membrane=Math.max(a.membrane,w*pulse(this.time-this.blink,0,.034,.049,.112));
+    a.membrane=Math.max(a.membrane,w*blinkSweep(this.time-this.blink));
   }
 }
 
@@ -131,4 +137,18 @@ export function call(a,t){
   a.tail+=.086*pulse(t,.19,.57,.72,1);
   a.crest+=.31*effort;
   a.puff+=.18*effort;
+}
+
+// Certains appels mobilisent tout l'avant du corps. Le cou se projette,
+// le bréchet descend, les rectrices accompagnent le retour avec retard.
+export function bowCall(a,seconds,strength){
+  const thrust=strength*pulse(seconds,.014,.151,.245,.523);
+  const dip=strength*pulse(seconds,.073,.305,.388,.716);
+  const brace=strength*pulse(seconds,.11,.345,.421,.784);
+  a.surge+=12*thrust;
+  a.lean+=.31*dip;
+  a.nod+=.57*dip;
+  a.crouch+=.19*brace;
+  a.fan+=.118*brace;
+  a.tail-=.074*brace;
 }

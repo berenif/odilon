@@ -9,16 +9,16 @@ import {createWorld} from '../docs/odilon-world.js';
 const now=()=>Date.UTC(2026,4,22,7,5);
 const origin=group=>V().setFromMatrixPosition(group.matrixWorld);
 const point=(mesh,index)=>V().fromBufferAttribute(mesh.geometry.attributes.position,index).applyMatrix4(mesh.matrixWorld);
-function departure(compact,face,site,x=0){
+function departure(compact,face,site,x=0,launch){
   const world=createWorld(now());
   world.bird={site,face,x,z:0};
   const f=compact?frameOf(390,844):frameOf(1600,900);
   const life=new Odilon(world,f,{now,observe:false,random:()=>.42});
-  life.weather.wind=face*.7;
-  life.startTrip('depart');
+  life.weather.wind=launch?0:face*.7;
+  life.startTrip('depart',{launch});
   const rig=createCrow(undefined,{compact});
   const sample=dt=>{
-    life.t=.18*life.trip.duration+dt;
+    life.t=life.trip.start+life.trip.release+dt;
     return life.sample(rig);
   };
   const pairs=[-1,1].map(side=>{
@@ -32,8 +32,23 @@ function departure(compact,face,site,x=0){
     const tips=hand.geometry.userData.shafts.map(row=>row.first+4*(compact?5:13)+1);
     return {foot,claw,arm,wrist,hand,tips};
   });
-  return {sample,rig,pairs,f};
+  return {sample,rig,pairs,f,trip:life.trip};
 }
+
+test('Deux envols par calme plat depuis le même appui gardent leur impulsion et diffèrent dès la première battue',()=>{
+  for(const compact of [false,true])for(const face of [-1,1]){
+    const low=departure(compact,face,'pierre',0,'low'),up=departure(compact,face,'pierre',0,'climb');
+    assert.deepEqual(low.sample(-low.trip.release).feet,up.sample(-up.trip.release).feet);
+    assert(up.trip.release>low.trip.release);
+    assert(up.sample(.37).feet.y<low.sample(.37).feet.y-45);
+    assert(Math.abs(up.sample(.098).a.beat-low.sample(.098).a.beat)>.08);
+    for(const {sample} of [up,low]){
+      const a=sample(-.002),b=sample(0),c=sample(.002);
+      assert(!a.air&&!b.air&&c.air);
+      assert(Math.hypot(c.body.x-2*b.body.x+a.body.x,c.body.y-2*b.body.y+a.body.y)<.35*b.s);
+    }
+  }
+});
 
 test('La patte se déplie sur la griffe médiane et la poitrine garde son élan au lâcher',()=>{
   for(const compact of [false,true])for(const face of [-1,1])for(const site of ['pierre','fer']){
@@ -75,6 +90,24 @@ test('Le poignet monte avant que les rémiges extérieures ne s’écartent',()=
     for(const [i,p] of raised.entries()){
       assert(p.height>18&&off[i].height>p.height+45);
       assert(open[i].width>100&&p.width<open[i].width*.5);
+    }
+  }
+});
+
+test('La première descente suit le lâcher sans accrocher la pierre',()=>{
+  for(const compact of [false,true])for(const site of ['pierre','fer'])for(const launch of ['low','climb']){
+    const {sample,pairs}=departure(compact,compact?-1:1,site,0,launch);
+    const release=sample(0);
+    assert(release.a.beat>.9);
+    assert(sample(.085).a.beat<.1);
+    for(let i=0;i<=55;i++){
+      const {feet,s}=sample(i/250),drop=(release.feet.y-feet.y)/s;
+      for(const {hand} of pairs){
+        const m=hand.matrixWorld.elements,p=hand.geometry.attributes.position.array;
+        let min=Infinity;
+        for(let j=0;j<p.length;j+=3)min=Math.min(min,p[j]*m[1]+p[j+1]*m[5]+p[j+2]*m[9]+m[13]+drop);
+        assert(min>0,launch+' '+site+' '+i/250+' s · '+min);
+      }
     }
   }
 });

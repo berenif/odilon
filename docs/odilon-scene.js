@@ -82,7 +82,7 @@ function silhouette(shadow,penumbra,skin,reflection,extent){
   return penumbra;
 }
 
-function shadows(c,f,mask,extent,pose,light,reflection){
+function shadows(c,f,mask,extent,pose,light,reflection,digits){
   const {s,a,toes,feet:{x,y},air}=pose;
   const {w,h,top}=extent;
   const {night,soleil,wet,sunlit}=light;
@@ -135,6 +135,16 @@ function shadows(c,f,mask,extent,pose,light,reflection){
     const lift=(step?.lift??0)+(step?.floor!=null?0:altitude);
     const mx=Math.cos(a.turn),d=Math.sin(a.turn);
     const strength=clamp(1-lift/21);
+    // Au posé, l'ombre du doigt arrière précède celles des trois
+    // pointes avant. La hauteur de chaque ongle commande sa densité.
+    if(digits&&strength>0){
+      const base=step?.floor??p.y+lift*s;
+      for(const tip of digits[i]){
+        const height=(base-y)/s+tip.y;
+        const density=(1-smooth(.2,6,height))*strength;
+        if(density>.01)haze(c,x+tip.x*s,base+.65*s,5.25*s,1.67*s,'#090a0d',.56*density);
+      }
+    }
     // Au pas comme à l'envol, le tarse monte et l'ombre de contact
     // se resserre sous l'ongle jusqu'au dernier appui.
     if(pose.claws&&(step?.pitch||a.launch!=null)){
@@ -256,6 +266,7 @@ export class Balcony {
     crow.select(this.quality.compact,this.quality.software);
     const pose=this.pose=life.sample(crow.bird,reduced);
     const weather=this.weather=illumination(life.weather,reduced?0:life.t);
+    weather.basinWater=life.water;
     const {t}=life;
     if(managed){
       // L'atelier peut déplacer le soleil avec une pose immobile. À 17 h 50
@@ -324,12 +335,12 @@ export class Balcony {
     if(pose){
       const {s,feet:{x,y}}=pose;
       const birdStart=performance.now();
-      const skin=this.expose(life,pose,fore,reduced);
+      const skin=this.expose(life,pose,{...fore,featherWet:life.wetness},reduced);
       const e=crow.extent;
       const reflection=!pose.air&&weather.wet>.06?this.reflection:null;
       const mask=pose.air&&y<f.mid-f.h*.38?this.penumbra:
         silhouette(this.shadow,this.penumbra,skin,reflection,e);
-      shadows(c,f,mask,e,pose,fore,reflection);
+      shadows(c,f,mask,e,pose,fore,reflection,pose.air?null:crow.bird.toeEnds());
       paintTraces(c,f,life,art.bits,pose,false,reduced,fore);
       c.imageSmoothingQuality='high';
       c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);

@@ -62,7 +62,7 @@ function checkFeet(legs,q,extended){
 test('Le bassin passe sur la patte d’appui sans étirer le tarse ni déplacer les griffes',()=>{
   for(const site of ['pierre','fer'])for(const face of [-1,1]){
     const {life,rig,legs,pelvis}=crossing(site,face,false);
-    const {steps}=life.path,heights=[0,0],supports=new Set();
+    const {steps}=life.path,heights=[0,0],supports=new Set(),transfer=[0,0];
     let rolls=0;
     while(life.path&&life.t<8){
       life.update(1/120);
@@ -74,10 +74,12 @@ test('Le bassin passe sur la patte d’appui sans étirer le tarse ni déplacer 
       if(!foot.touch){
         supports.add(support);
         assert(pelvis.position.z*legs[support].side>0);
+        transfer[support]=Math.max(transfer[support],pelvis.position.z*legs[support].side);
         heights[free]=Math.max(heights[free],low[free]);
       }else if(!foot.planted)rolls++;
     }
     assert.equal(supports.size,2);
+    assert(transfer.every(z=>z>(site==='fer'?6.6:8.6)));
     assert(rolls>0&&heights.every(h=>h>5));
   }
 });

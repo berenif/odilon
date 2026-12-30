@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odilon · Motion study</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f3ed;color:#262d32;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:1130px;margin:4vh auto;padding:0 24px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:normal clamp(38px,6vw,65px) Georgia,serif;letter-spacing:-.04em;margin:0}small,figcaption{font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase}
+header{border-bottom:1px solid #bbb9ae;padding:0 0 16px}nav{justify-content:flex-start;margin:22px 0;gap:6px}
+button,select{background:transparent;color:inherit;font:inherit;cursor:pointer;border:1px solid #bcbfb7;border-radius:22px;padding:7px 16px}
+button[aria-pressed=true],#play{background:#203538;color:white;border-color:#203538}button:hover,select:hover{border-color:#203538}
+section{display:flex;gap:12px;justify-content:center;align-items:flex-end}figure{margin:0;min-width:0}figcaption{padding:0 0 9px;color:#405c56}
+img{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain;object-position:left}
+#frame{flex:1;min-width:70px}input{accent-color:#346058}.row{margin-top:20px}#play{min-width:86px}output{font-variant-numeric:tabular-nums}
+label{cursor:pointer;display:flex;align-items:center;gap:4px;font-size:14px}label[hidden]{display:none}
+p{max-width:74ch;color:#495453}footer{margin-top:24px;padding-top:12px;border-top:1px solid #bbb9ae;color:#60665f;font-size:13px}
+@media(max-width:680px){section{flex-direction:column;align-items:center}body{font-size:14px}main{padding:0 14px;margin:12px auto}button,select{padding:6px 11px}img{max-height:30vh;object-position:center}figure:has(+[hidden]) img{max-height:52vh}nav{margin:12px 0}#play{min-width:68px}header{gap:4px}small{font-size:10px}.row{margin-top:12px}}
+</style>
+<main>
+<header><div><small>Paris &nbsp; / &nbsp; Motion study</small><h1>Odilon</h1></div>
+<select id="view" aria-label="Screen size"><option value="desktop">Desktop · 1600 × 900</option><option value="phone">Phone · 390 × 844</option></select></header>
+<nav><button data-kind="profile">Plumage</button><button data-kind="compare">Head turn · before &amp; after</button><button data-kind="walk">Walking</button><button data-kind="steps">Steps · before &amp; after</button><button data-kind="landing">Touchdown</button><button data-kind="flight">Second approach</button></nav>
+<section><figure><figcaption></figcaption><img alt=""></figure><figure><figcaption></figcaption><img alt=""></figure></section>
+<div class="row"><button id="play">Pause</button><input id="frame" aria-label="Frame" type="range" min="0" value="0"><output></output>
+<select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+<label><input id="blind" type="checkbox"> Hide labels</label></div>
+<p></p><footer>Recorded from the 3D scene at 24 frames per second. The phone view uses an emulated screen. Sequences repeat for comparison.</footer>
+</main>
+<script>
+const takes=/*TAKES*/null;
+const find=s=>document.querySelector(s),buttons=[...document.querySelectorAll('nav button')],figs=[...document.querySelectorAll('figure')];
+const view=find('#view'),bar=find('#frame'),play=find('#play'),speed=find('#speed'),blind=find('#blind');
+let kind='profile',take,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,cursor=0,then=0,last=-1,swap=false;
+function show(){
+  const i=Math.floor(cursor);
+  if(i===last)return;
+  last=i;bar.value=i;
+  const pair=take.frames[Math.min(i,take.frames.length-1)];
+  const pics=compare()?[take.original[Math.min(i,take.original.length-1)],pair[0]]:pair;
+  pics.forEach((url,j)=>figs[swap&&pics.length===2?1-j:j].querySelector('img').src=url);
+  find('output').value=(i/take.fps).toFixed(2)+' s';
+}
+const compare=()=>kind==='compare'||kind==='steps'||(kind==='landing'&&take.original);
+function set(keepTime=false){
+  const get=action=>takes[view.value+'-'+action];
+  for(const [key,base] of [['compare','profile'],['steps','walk']]){
+    const missing=!get(base).original;
+    find('[data-kind='+key+']').hidden=missing;
+    if(missing&&kind===key)kind=base;
+  }
+  take=get(({compare:'profile',steps:'walk'})[kind]||kind);
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
+  const labels=compare()?['Before','After']:kind==='flight'?['Crosswind · two passes']:kind==='landing'?['Final approach']:['Dry','Wet'];
+  blind.parentElement.hidden=labels.length<2;
+  const hidden=labels.length===2&&blind.checked;
+  if(hidden)swap=Math.random()<.5;
+  figs.forEach((f,j)=>{
+    const text=hidden?(j?'B':'A'):labels[swap&&labels.length===2?1-j:j]||'';
+    f.hidden=!labels[j];f.querySelector('figcaption').textContent=text;
+    const pic=f.querySelector('img');pic.alt=text;pic.width=take.box.width;pic.height=take.box.height;
+  });
+  find('p').textContent=({profile:'The same head turn in the same light. Look at the feather tips on the cheek, throat and shoulder.',
+    compare:'The original and revised crow in dry daylight, seen at the same angle.',
+    walk:'Both views use the same steps to isolate changes in plumage. Watch how the head steadies as the body moves forward.',
+    steps:'Both walks start from the same spot. Compare the rhythm of the head and the transfer of weight from foot to foot.',
+    landing:'Watch the toes reach for the sill and the legs take the weight before the wings fold. First contact falls at 0.75 seconds.',
+    flight:'A simulated gust pushes the first approach off course. Odilon banks away and lands on the second pass. This rare event is forced here for review.'})[kind];
+  if(hidden)find('p').textContent='The two clips play in sync. Clear “Hide labels” to reveal which is which.';
+  bar.max=Math.max(take.frames.length,compare()?take.original.length:0)-1;if(!keepTime)cursor=0;last=-1;show();
+}
+function toggle(value){playing=value;play.textContent=value?'Pause':'Play'}
+play.onclick=()=>toggle(!playing);bar.oninput=()=>{toggle(false);cursor=+bar.value;show()};
+blind.onchange=()=>set(true);view.onchange=()=>set();buttons.forEach(b=>b.onclick=()=>{kind=b.dataset.kind;set()});
+function tick(t){if(playing&&then){cursor=(cursor+Math.min(100,t-then)*take.fps*speed.value/1000)%(+bar.max+1);show()}then=t;requestAnimationFrame(tick)}
+set();toggle(playing);requestAnimationFrame(tick);
+</script>
+</html>

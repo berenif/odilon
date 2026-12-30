@@ -1,6 +1,7 @@
 /**
  * Deterministic frame-by-frame checks. Run node tests/frames.mjs.
  * --quick runs daylight only. --canvas tests fallback.
+ * --clips renders matching dry/wet takes and a return in a gust.
  * Camera, renderer, weather, articulation and intentions run in unmodified local modules.
  * The test harness owns life: for nocturnal animation tests it deliberately keeps
  * the bird awake, bypassing scheduling but retaining real date-derived exposure.
@@ -11,7 +12,8 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {bulletinAt,shower} from './bulletins.mjs';
 const quick=process.argv.includes('--quick'),software=process.argv.includes('--canvas');
-const root=new URL('../docs/',import.meta.url);
+const clips=process.argv.includes('--clips');
+const root=process.env.ODILON_SOURCE?new URL(process.env.ODILON_SOURCE,import.meta.url):new URL('../docs/',import.meta.url);
 const dir=new URL('../dist/inspection'+(software?'-canvas':'')+'/',import.meta.url);
 await mkdir(dir,{recursive:true});
 const save=(name,data)=>writeFile(new URL(name,dir),Buffer.from(data.split(',')[1],'base64'));
@@ -80,6 +82,48 @@ for(const [view,viewport] of Object.entries(views)){
       return stamps[0];
     };
     const fps=24,names=['landing','pickup','turn','empty'];
+    // Paired takes use exactly one simulation. Only the amount of water
+    // on Odilon changes between the two exposures of the same instant.
+    window.study=async(stamp,bulletin,action)=>{
+      const station=new Weather(stamp);
+      station.report=readWeather(bulletin,stamp);
+      station.water={at:stamp,stone:0,metal:0,road:0};
+      const world=createWorld(stamp),landing=action==='landing',flight=action==='flight'||landing,walk=action==='walk';
+      world.mode=flight?'absent':'balcon';
+      world.bird={x:walk?-.32:0,z:0,site:'pierre',face:1};
+      const life=new Odilon(world,f,{now:()=>stamp,station,observe:false,random:randomSource(71129)});
+      life.check=life.delay=life.streetAt=Infinity;
+      if(landing){
+        life.startTrip('retour',{approach:'glide',site:'fer',drift:.12});
+        // L'ancienne version ne publiait pas l'instant de contact.
+        life.update((life.trip.touchdown??.78*life.trip.duration)-.75);
+      }else if(flight)life.startTrip('retour',{approach:'powered',sign:1,site:'fer',drift:1.55});
+      else if(walk){
+        life.task={kind:'pas',alt:2};
+        life.sequence=[{go:{x:.32,z:0},pose:{},slow:true,face:1}];
+        life.advance();
+      }else life.begin({...intention('guet',stamp,life.random,world),alt:0});
+      await paris.request(f,illumination(life.weather,life.t),{instant:true,t:life.t});
+      const box=flight?{x:0,y:0,width:w,height:h}:crop(f.at({x:0,z:0,site:'pierre'}).x,
+        h-149,Math.min(w,walk?900:500),298);
+      const scale=landing?Math.min(1,960/w):1;
+      const out=buffer(Math.round(scale*box.width),Math.round(scale*box.height)),ctx=out.getContext('2d');
+      window.studyFrame=()=>{
+        const values=flight?[null]:[0,.93],pictures=[];
+        const wet=life.wetness;
+        for(const water of values){
+          if(water!=null)life.wetness=water;
+          scene.draw(life,{managed:true});
+          ctx.drawImage(canvas,box.x,box.y,box.width,box.height,0,0,out.width,out.height);
+          pictures.push(out.toDataURL('image/webp',flight?.82:.92));
+        }
+        life.wetness=wet;
+        life.update(1/fps);
+        return pictures;
+      };
+      return {box:{...box,width:out.width,height:out.height},fps,missed:life.trip?.missed,count:landing?36:flight?Math.ceil((life.trip.duration+.3)*fps):
+        walk?Math.ceil((life.current.time+.4)*fps):72};
+    };
     window.inspect=async(stamp,kind,bulletin)=>{
       const station=new Weather(stamp);
       station.report=readWeather(bulletin,stamp);
@@ -98,8 +142,8 @@ for(const [view,viewport] of Object.entries(views)){
       life.check=Infinity;
       const n=landing||pickup?24:12;
       if(landing){
-        life.startTrip('retour');
-        life.update(.78*life.trip.duration-7/fps+.00001);
+        life.startTrip('retour',{site:'fer',drift:.2});
+        life.update(life.trip.touchdown-7/fps+.00001);
       }else if(pickup||turn){
         const activity=pickup?'transport':'guet';
         life.begin({...intention(activity,stamp,life.random,world),alt:2,miss:false});
@@ -221,6 +265,18 @@ for(const [view,viewport] of Object.entries(views)){
   });
   assert(config.seam<config.lip&&config.lip<config.mid&&config.mid<config.h);
   console.log(view,config);
+  if(clips){
+    const {saveTake}=await import('./plumage.mjs');
+    const stamp=Date.UTC(2026,4,22,10,5);
+    for(const action of ['profile','walk','landing','flight']){
+      if(action==='flight'&&process.env.ODILON_SOURCE)continue;
+      const meta=await page.evaluate(args=>window.study(...args),[stamp,bulletinAt(stamp),action]);
+      if(action==='flight'&&!process.env.ODILON_SOURCE)assert(meta.missed);
+      await saveTake(page,view,action,meta,software);
+    }
+    await page.close();
+    continue;
+  }
   for(const [condition,[hour,minute]] of Object.entries(times)){
     if(quick&&condition!=='day')continue;
     for(const action of ['landing','pickup','turn','empty']){
@@ -273,9 +329,9 @@ for(const [view,viewport] of Object.entries(views)){
 }
 }finally{
   await browser.close();
-  await writeFile(new URL('results.json',dir),JSON.stringify({log,issues},null,2));
+  if(!clips)await writeFile(new URL('results.json',dir),JSON.stringify({log,issues},null,2));
 }
-console.log('Frames:',log.reduce((n,x)=>n+x.frames,0),'• Output:',fileURLToPath(dir));
+if(!clips)console.log('Frames:',log.reduce((n,x)=>n+x.frames,0),'• Output:',fileURLToPath(dir));
 if(issues.length)console.warn('Review:',issues);
-assert.equal(log.length,quick?8:32);
+assert.equal(log.length,clips?0:quick?8:32);
 if(issues.length)process.exitCode=1;

@@ -54,6 +54,29 @@ test('Le regard est reproductible à différentes fréquences et indépendant du
   }
 });
 
+test('Un appel peut entraîner une révérence, puis le corps revient sur ses appuis',()=>{
+  const sound=[];
+  function watch(alt){
+    const life=start();
+    life.sound=k=>sound.push(k);
+    life.begin({...intention('appel',now(),life.random,life.w),alt});
+    for(let i=0;i<1300&&life.current?.sound!=='caw';i++)life.update(.005);
+    assert.equal(life.current.sound,'caw');
+    let first=life.sample(rig);
+    life.update(.315);
+    const bow=life.sample(rig),reduced=life.sample(rig,true);
+    assert.deepEqual(bow.tip,life.sample(rig).tip);
+    assert.deepEqual(bow.toes,first.toes);
+    life.update(.52);
+    return {bow,reduced,after:life.sample(rig)};
+  }
+  const low=watch(2),high=watch(0);
+  assert(low.bow.head.y>high.bow.head.y+22);
+  assert(low.bow.head.y>low.reduced.head.y+15);
+  assert(low.after.head.y<low.bow.head.y-20);
+  assert.deepEqual(sound,['caw','caw']);
+});
+
 test('Le bec suit la surface de chaque aile, de la base vers la pointe de la plume',()=>{
   for(const face of [-1,1]){
     const life=start(face);
@@ -133,8 +156,10 @@ test('La rémige proche quitte la queue, l’autre reste au flanc et le bec ress
       const arm=rig.root.getObjectByName(side===1?'aile droite':'aile gauche');
       const hand=arm.children.find(m=>m.isGroup).children[0];
       const pos=hand.geometry.attributes.position;
-      // Dernière section de la première des onze rémiges, au bord du rachis.
-      const tip=V().fromBufferAttribute(pos,pos.count/11-3);
+      // Dernière section de la primaire externe, au bord du rachis.
+      const {primaryTips}=hand.geometry.userData;
+      assert.equal(primaryTips.length,10);
+      const tip=V().fromBufferAttribute(pos,primaryTips[0]);
       return ()=>tip.clone().applyMatrix4(hand.matrixWorld);
     });
     let high=0,peek=0,origin;

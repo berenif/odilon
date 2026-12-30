@@ -15,7 +15,7 @@ function transit(kind,compact,face,wind,variation){
   const f=compact?frameOf(390,844):frameOf(1600,900);
   const life=new Odilon(world,f,{now,observe:false,random:()=>face===1?.9:.1});
   life.weather.wind=wind;
-  life.startTrip(kind);
+  life.startTrip(kind,{approach:'glide',drift:0});
   life.trip.variation=variation;
   const rig=createCrow(undefined,{compact}),segments=compact?5:13;
   const wings=['gauches','droites'].map(side=>{
@@ -35,8 +35,8 @@ function transit(kind,compact,face,wind,variation){
 
 test('Au retour, les deux ailes restent étendues et presque immobiles pendant le plané',()=>{
   for(const compact of [false,true])for(const wind of [-1,0,1]){
-    const {rig,wings,life,duration}=transit('retour',compact,compact?-1:1,wind,-wind);
-    life.update(.29*duration);
+    const {rig,wings,life}=transit('retour',compact,compact?-1:1,wind,-wind);
+    life.update(life.trip.touchdown-1.34);
     let held=0,longest=0,previous,delta;
     const heights=[[],[]];
     for(let i=0;i<190;i++){

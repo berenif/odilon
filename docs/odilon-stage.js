@@ -24,6 +24,10 @@ export const ankleAt=(turn,side)=>{
 // proche est plus bas dans l'image, sauf si les deux pattes longent le bord.
 export const ankleDepth=(turn,side)=>-.196*((3-side*11*Math.cos(turn))*Math.sin(turn)+side*27*Math.cos(turn));
 
+// Déport du bassin au-dessus du tarse porteur. Le cou compense ce même
+// déport dans la projection du regard. L'appui étroit limite le roulis.
+export const hipShift=(weight,stride,edge)=>(5.9+stride*(2.75-1.45*edge))*weight;
+
 export function frameOf(w,h){
   const ratio=w/h,portrait=1-smooth(.61,1.31,ratio);
   // Même focale sur les deux axes. On coupe le champ latéral sur les

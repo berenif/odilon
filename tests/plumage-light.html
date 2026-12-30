@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odilon · Feathers in changing light</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#242b28;background:#f6f4ee;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1260px;padding:24px 4vw;margin:auto}
+header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #bbb9ae;margin-bottom:19px}
+h1{font:normal clamp(42px,6vw,66px)/1.4 Georgia,serif;letter-spacing:-.03em;margin:0}
+small,figcaption{font-size:12px;font-weight:650;letter-spacing:.13em;text-transform:uppercase;color:#46655c}
+button,select{cursor:pointer;border:1px solid #bcbfb7;border-radius:22px;padding:7px 16px;font:inherit;color:inherit;background:transparent}
+button[aria-pressed=true],#run{background:#203e37;color:white;border-color:#203e37}
+button:hover,select:hover{border-color:#203e37}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:17px 0}
+figure{margin:0}figcaption{margin-bottom:7px}figure div{overflow:hidden;background:#323740}
+img{width:100%;height:auto;display:block;transform-origin:62% 35%}
+.close img{transform:scale(1.82)}
+input{flex:1;min-width:76px;accent-color:#30584e}#run{min-width:88px}output{font-variant-numeric:tabular-nums}
+p{max-width:85ch}footer{margin-top:22px;padding-top:13px;border-top:1px solid #bbb9ae;color:#505953;font-size:14px}
+footer a{color:#2e584e}nav{gap:7px}
+@media(max-width:720px){body{font-size:14px}main{padding:9px 14px}section{grid-template-columns:1fr;margin:10px 0}
+button,select{padding:6px 11px}header{gap:2px;margin-bottom:12px}figcaption{margin-bottom:3px}.row{gap:7px}}
+</style>
+<main>
+<header><h1>Odilon</h1><small>Feathers in changing light</small></header>
+<nav aria-label="Lighting"><button>Overcast</button><button>Sun</button><button>Rain</button><button>After rain</button><button>Dusk</button><button>Night</button></nav>
+<section>
+<figure><figcaption>Before</figcaption><div><img width="506" height="306" alt="Odilon before the feather and lighting revisions"></div></figure>
+<figure><figcaption>After three reviews</figcaption><div><img width="506" height="306" alt="Odilon with revised feathers and lighting"></div></figure>
+</section>
+<div class="row"><button id="run">Pause</button><input type="range" min="0" value="0" aria-label="Frame"><output>0.00 s</output>
+<select aria-label="Speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+<button id="zoom" aria-pressed="false">Close-up</button></div>
+<p id="observe"></p>
+<footer>Both views use the same pose sequence and simulated weather at 24 frames per second. Pause and use the slider’s arrow keys to step through the head turn.
+<p>Film references &nbsp; <a href="https://commons.wikimedia.org/wiki/File:Zwarte_kraaien_bij_dode_gans-4961972.webm">Overcast field</a> ·
+<a href="https://commons.wikimedia.org/wiki/File:Bois_de_Vincennes,_Crow_begging_for_food.webm">Sun through trees</a> ·
+<a href="https://www.youtube.com/watch?v=vqOBs_4FOiA">Rain</a> ·
+<a href="https://www.youtube.com/watch?v=6IWJfHZS9G0&amp;t=75s">Bathing</a> ·
+<a href="https://commons.wikimedia.org/wiki/File:Zwarte_kraai_bij_nest-4962001.webm">At the nest</a></p></footer>
+</main>
+<script>
+const clips=/*CLIPS*/null;
+const find=s=>document.querySelector(s),buttons=[...document.querySelectorAll('nav button')],images=[...document.querySelectorAll('img')];
+const bar=find('input'),run=find('#run'),clock=find('output'),speed=find('select'),zoom=find('#zoom');
+let playing,clip,then=0,cursor=0,previous=-1;
+function show(){
+  const i=Math.floor(cursor);
+  if(i===previous)return;
+  previous=i;bar.value=i;clock.value=(i/24).toFixed(2)+' s';
+  images.forEach((img,j)=>img.src=clip[j][i]);
+}
+function set(index){
+  buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===index)));
+  clip=clips[index];bar.max=clip[0].length-1;previous=-1;
+  find('#observe').textContent=[
+    'Follow the soft reflection across the shoulder. The overlapping feather edges sit above a darker breast.',
+    'Watch the light move over the crown as Odilon turns. The feathers under the bill stay in shadow.',
+    'Look for small groups of wet tips on the nape and shoulder. The flanks darken as the feathers draw together.',
+    'Sunlight catches the damp shoulder and crown. Compare the fine reflections there with the same pose under dry sun.',
+    'Low light warms the upper feathers. The folded wing and tail pick up less of the sky.',
+    'In low light, follow the silhouette from the cheek to the breast and the soft edge of the folded wing.'
+  ][index];show();
+}
+function toggle(value){playing=value;run.textContent=playing?'Pause':'Play'}
+buttons.forEach((button,i)=>button.onclick=()=>set(i));
+bar.oninput=()=>{toggle(false);cursor=+bar.value;show()};run.onclick=()=>toggle(!playing);
+zoom.onclick=()=>zoom.setAttribute('aria-pressed',String(find('section').classList.toggle('close')));
+function tick(t){if(playing&&then){cursor=(cursor+Math.min(t-then,100)*24*speed.value/1000)%clip[0].length;show()}then=t;requestAnimationFrame(tick)}
+set(3);toggle(!matchMedia('(prefers-reduced-motion: reduce)').matches);requestAnimationFrame(tick);
+</script></html>

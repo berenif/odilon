@@ -1,13 +1,14 @@
-import {ankleAt,ankleDepth,blend,clamp,ease,hideout,mix,place,rail,smooth} from './odilon-stage.js';
+import {ankleAt,ankleDepth,blend,clamp,ease,hideout,hipShift,mix,place,rail,smooth} from './odilon-stage.js';
 import {arrive,notice,readTask,settle,track} from './odilon-world.js';
 import {actions,allowed,choose,events,routines} from './odilon-intentions.js';
 import {gustAt,hash,passage,timeOutside} from './odilon-paris.js';
-import {Watch,call,peck,ruffle,pulse as interval} from './odilon-attitude.js';
+import {Watch,blinkSweep,bowCall,call,peck,ruffle,pulse as interval} from './odilon-attitude.js';
 import {launchPose,leap} from './odilon-launch.js';
-import {balanceFlight,flightStroke} from './odilon-flight.js';
+import {balanceFlight,flightStroke,returnPath} from './odilon-flight.js';
 import {balconyHop,placement,stepArc} from './odilon-stride.js';
 import {flockCenter,flockPeriod} from './odilon-faune.js';
 import {pigeonVisit,refitVisit,watchPigeon} from './odilon-visite.js';
+import {basin,dampFeathers,exposure,heatLoad,needCover,refuge} from './odilon-abri.js';
 
 const PI=Math.PI;
 // Au bord il regarde au-dehors, le corps de trois quarts. Pendant
@@ -28,7 +29,8 @@ const pose=(a,b,t)=>{
   return v;
 };
 const sleeping={eyes:0,tuck:1,puff:1,crouch:.89,lean:.06};
-const returning=at=>({x:.26*at,z:0,face:-at,site:'fer'});
+const arrival=trip=>trip.touched?'Odilon se pose sur le rebord de la fenêtre.':
+  trip.banked?'Il vire au-dessus de la rue et revient de l’autre côté.':'Odilon approche de la fenêtre.';
 
 // Découpler l'orientation rapide du regard du déplacement des épaules.
 // Un grand retournement (sortie de toilette) exige plus de temps.
@@ -47,27 +49,42 @@ function settlePose(from,act,elapsed){
     a.lean=shift('lean',.037,snap+.21);
     a.crouch=shift('crouch',.05,snap+.24);
     a.preen=shift('preen',0,snap);
-    a.surge+=4.2*Math.min(1,change)*interval(elapsed,.04,snap+.027,snap+.09,snap+.31);
+    const dip=smooth(.04,.44,(to.nod??0)-from.nod);
+    const probe=interval(elapsed,.04,snap+.027,snap+.09,snap+.31);
+    a.surge+=(4.2*Math.min(1,change)+10*dip)*probe;
+    a.lift=-6*dip*probe;
   }
   if(act.stroke){
     const part=elapsed/pace;
     // Garder le bec au-dessus de la couverture pendant la rotation.
     // Plus le bec pique, plus la nuque doit se dégager. La prise sur
     // l'aile en mouvement prend ensuite le relais de cette hauteur.
-    a.lift=(47+13*act.patch)*entry;
-    a.preenWing=mix(from.preenWing,to.preenWing,smooth(.18,.87,part));
-    a.preenWrist=mix(from.preenWing,to.preenWing,smooth(.33,1.04,part));
-    a.comb=smooth(.65,.87,part);
+    const turn=smooth(.064,.56,part);
+    a.preen=mix(from.preen,to.preen,turn);
+    // Au premier retournement, le menton se lève et passe au-dessus
+    // de l'épaule. Dans la même série la tête en est déjà toute proche.
+    a.nod-=(.79+.085*act.patch)*interval(part,.112,.41,.526,.71)*(1-from.preen);
+    a.lift=(39+14*act.patch)*turn*(1-.52*from.preen);
+    // Le bec passe derrière l'épaule. L'aile se soulève ensuite et
+    // suit la traction de la mandibule sur la couverture.
+    a.preenWing=mix(from.preenWing,to.preenWing,smooth(.75,1.07,part));
+    a.preenWrist=mix(from.preenWing,to.preenWing,smooth(.85,1.19,part));
+    a.comb=smooth(.52,.735,part);
     a.draw=smooth(.83,act.time/pace-.025,part);
     a.patch=act.patch;
     a.open+=.043*interval(part,.32,.6,.77,.94);
     a.roll+=.095*entry;
   }else if(from.comb){
-    // Dégager la pointe du bec avant de laisser retomber l'aile.
-    a.comb=from.comb*(1-smooth(0,.15,elapsed));
+    // Desserrer la prise avant la descente. La tête reste blottie
+    // contre les plumes jusqu'à ce que le poignet se soit rabattu.
+    const free=smooth(.22,.52,elapsed);
+    a.comb=from.comb*(1-.076*smooth(0,.12,elapsed))*(1-free);
+    a.preen=mix(from.preen,to.preen??0,free);
+    a.nod=mix(from.nod,to.nod??0,free);
+    a.look=mix(from.look,to.look??0,free);
     a.lift=7*interval(elapsed,0,.11,.13,pace);
-    a.preenWing=mix(from.preenWing,to.preenWing??0,smooth(.11,pace+.11,elapsed));
-    a.preenWrist=mix(from.preenWing,to.preenWing??0,smooth(.17,pace+.17,elapsed));
+    a.preenWing=mix(from.preenWing,to.preenWing??0,smooth(.055,.37,elapsed));
+    a.preenWrist=mix(from.preenWing,to.preenWing??0,smooth(.12,.45,elapsed));
     if(act.peek){
       a.eyes=mix(from.eyes,1,smooth(.03,.14,elapsed));
       a.lift+=12*interval(elapsed,.13,.36,.41,act.time);
@@ -141,9 +158,15 @@ export class Odilon {
     this.station=station;
     this.weather=timeOutside(this.now(),station);
     if(!this.absent)Object.assign(w.bird,frame.safe(w.bird,w.bird.face));
+    const saved=w.feathers;
+    this.wetness=saved?.wet??this.weather.rain*this.exposureAt(w.bird)*.64;
+    this.water=saved?.water??this.weather.wet;
+    if(saved&&!w.paused)this.moisture(Math.max(0,(this.now()-saved.at)/1000));
+    this.cover=needCover(this.weather);
+    this.outsideFor=0;
     if(w.pending){
       const p=readTask(w.pending);
-      if(p&&w.mode==='balcon'&&(p.carrying&&!rail(w.bird)||allowed(w,p.kind,this.weather)))this.begin(p);
+      if(p&&w.mode==='balcon'&&(p.carrying&&!rail(w.bird)||allowed(w,p.kind,this.conditions())))this.begin(p);
       else w.pending=null;
     }
     if(observe)this.windowOpened();
@@ -154,6 +177,26 @@ export class Odilon {
   get site(){return this.absent?'absent':this.trip||this.current?.jump?'vol':this.w.bird.site}
   get feet(){return this.frame.at(this.w.bird)}
   get scale(){return this.feet.s}
+  exposureAt(p){return exposure(p,this.weather)}
+  conditions(){
+    const seekCover=this.outsideFor>=3?this.cover:0;
+    return {...this.weather,featherWet:this.wetness,drop:this.water>=.18,
+      sheltered:this.cover>.42&&this.exposureAt(this.w.bird)<=.45,seekCover};
+  }
+  moisture(dt,exposed=this.exposureAt(this.w.bird)){
+    const {weather}=this;
+    const amount=this.trip?1:this.absent?.36:exposed;
+    this.wetness=dampFeathers(this.wetness,weather,amount,dt);
+    const inflow=.074*weather.rain*this.exposureAt(basin);
+    this.water=clamp(this.water+dt*(inflow-.003-.009*weather.sunlit));
+  }
+  outside(dt){
+    const {w,weather}=this;
+    const exposed=this.exposureAt(w.bird);
+    this.moisture(dt,exposed);
+    this.cover+=(needCover(weather)-this.cover)*-Math.expm1(-dt/3);
+    this.outsideFor=this.cover>.48&&exposed>.45&&!this.absent&&!this.trip?this.outsideFor+dt:0;
+  }
   get summary(){
     if(this.guest){
       if(this.t<this.guest.touch)return 'Un pigeon biset approche. Odilon lève la tête.';
@@ -162,6 +205,7 @@ export class Odilon {
     }
     if(this.attention)return events.rue;
     if(this.visitor&&this.t>this.visitor.at)return events.arrivee;
+    if(this.trip?.kind==='retour')return arrival(this.trip);
     const k=this.trip?.kind??this.task?.kind;
     if(k)return routines[k]?.[1]??events[k];
     if(this.sleeping&&this.waking)return events.veille;
@@ -203,8 +247,16 @@ export class Odilon {
     this.frame=f;
     if(this.absent)return;
     if(this.trip){
-      const o=this.trip.bird;
-      Object.assign(o,f.safe(o,o.face));
+      const trip=this.trip;
+      if(trip.kind==='retour'&&!trip.touched){
+        // Garder les deux caps, la décision de virer et les instants.
+        // En portrait, une cible intérieure peut perdre son dégagement.
+        const {sign,variation,site,conditions}=trip;
+        Object.assign(trip.first,this.landing(sign,variation,site,conditions));
+        Object.assign(trip.alternative,this.landing(-sign,-variation,site,conditions));
+        trip.angle=turnFor(trip.bird.face,rail(trip.bird));
+        trip.seekCover=rail(trip.bird)&&this.cover>.48;
+      }else Object.assign(trip.bird,f.safe(trip.bird,trip.bird.face));
       return;
     }
     const a=this.current;
@@ -222,6 +274,10 @@ export class Odilon {
   }
   project(target,anchor){
     const {w,frame:f}=this;
+    if(target==='goutte'){
+      const {x,y}=f.floor(basin);
+      return {at:basin,x,y,cx:x,cy:y};
+    }
     if(target==='pierre'){
       const {x,y,s}=this.feet;
       const wipe=this.current?.mode==='wipe'?23*smooth(.55,.706,this.elapsed/this.current.time):0;
@@ -258,11 +314,20 @@ export class Odilon {
     const edge=rail(origin);
     // Au bord, ouvrir avec le pied en tête puis ramener l'autre.
     // Un nombre pair d'appuis évite de croiser les griffes au dernier pas.
-    let steps=Math.max(1,Math.ceil(pixels/(edge?27:act.slow?63:68)));
+    const rhythm=w.seed+this.steps*1.93+origin.x*11;
+    // Décider une fois au départ. Un redimensionnement ne relance pas le choix.
+    const gait=act.gait??={
+      care:clamp(.65*this.weather.wet+.35*Math.abs(this.weather.wind)*this.exposureAt(origin)),
+      drive:hash(rhythm+17),
+      inspect:!this.carry&&!act.pivot&&this.task?.kind!=='abri'&&
+        hash(rhythm+(this.task?.alt??0)*71+5)<(target?.42:.23)
+    };
+    const {care,drive}=gait;
+    const length=(edge?27:act.slow?63:68)*(1-.19*care-.083*(1-drive));
+    let steps=Math.max(1,Math.ceil(pixels/length));
     if(edge&&steps%2===0)steps++;
     // Préparer les intervalles une fois. Le départ et le dernier appui
     // prennent plus de temps, le pied qui suit rattrape le premier au bord.
-    const rhythm=w.seed+this.steps*1.93+origin.x*11;
     const beats=[0],marks=[0];
     for(let i=0;i<=steps;i++){
       const variation=.09*Math.sin(rhythm+i*2.23)+.053*Math.sin(i*1.17-rhythm);
@@ -276,12 +341,14 @@ export class Odilon {
         marks.push(i+1===steps?steps:i+1+bias);
       }
     }
-    const period=act.slow?.238:.19;
+    const period=(act.slow?.238:.19)*(1.08-.165*drive+.12*care);
     const duration=pixels<1?.06:clamp(beats.at(-1)*period*(edge?1:1.142),.43,5.6);
+    const wait=gait.inspect&&steps>=3?.32+.62*drive:0;
+    const pauseAt=duration*beats[Math.ceil(steps*.55)]/beats.at(-1);
     // Si la trouvaille est juste sous ses pieds, il doit d'abord
     // s'en écarter, puis pivoter sur place avant de baisser la tête.
     const from=this.headTurn;
-    const reverse=target&&(a.x-b.x)*face>61*a.s;
+    const reverse=(target||this.task?.kind==='abri')&&(a.x-b.x)*face>61*a.s;
     const direction=reverse?-face:face;
     // Au départ d'une prise de biais, attendre d'avoir la place de
     // déployer la queue avant de se remettre tout à fait de profil.
@@ -298,12 +365,13 @@ export class Odilon {
     const finish=Math.abs(end-heading)>.001?pivotTime(Math.abs(end-heading)):0;
     const first=edge?direction:(Math.sin(rhythm)<0?-1:1);
     this.path={origin,to:endpoint,steps,face:direction,turn,finish,from,heading,end,
-      beats,marks,first,count:0,phase:0,reach:clamp(pixels/30)};
+      beats,marks,first,care,wait,pauseAt,count:0,phase:0,reach:clamp(pixels/30)};
     if(resize)this.elapsed=0;
-    act.time=duration+turn+finish;
+    act.time=duration+turn+finish+wait;
   }
   begin(p){
     this.task=this.w.pending=p;
+    if(p.kind==='abri')p.shelter=refuge(this.w,this.frame,this.weather);
     this.start=this.t;
     this.visitor=this.attention=null;
     this.sequence=actions(this.w,p,this.weather);
@@ -313,6 +381,11 @@ export class Odilon {
   }
   advance(){
     let act=this.sequence.shift();
+    if(act?.mode==='drink'&&this.water<.18){
+      // La goutte s'est évaporée pendant la marche.
+      if(this.sequence[0]?.swallow)this.sequence.shift();
+      act=this.sequence.shift();
+    }
     // Changer l'angle des deux pieds sur place avant l'impulsion.
     // La trajectoire elle-même garde alors la même orientation.
     if(act?.jump){
@@ -342,6 +415,8 @@ export class Odilon {
       }
       this.task=this.w.pending=null;
       this.delay=1.1+this.random()**1.9*11.7;
+      // Quand le soleil chauffe la pierre, prolonger l'arrêt au fond de la baie.
+      this.delay*=1+heatLoad(this.weather)*smooth(.45,.12,this.exposureAt(this.w.bird));
       return;
     }
     if(act.go)this.walk(act);
@@ -352,7 +427,19 @@ export class Odilon {
     const path=this.path;
     const {face,turn,origin,to,from,heading,end,steps,finish,beats,first}=path;
     const spin=path.spin=clamp(this.elapsed/turn);
-    const u=clamp((this.elapsed-turn)/(a.time-turn-finish));
+    // Suspendre la marche au double appui. Ralentir avant le temps
+    // d'observation et repartir sans déplacer une griffe pendant l'arrêt.
+    const {wait,pauseAt}=path,elapsed=this.elapsed-turn;
+    let clock=elapsed;
+    if(wait){
+      const gap=elapsed-pauseAt;
+      const d=gap<0?gap:Math.max(0,gap-wait);
+      clock=pauseAt+d*(1-(1-clamp(Math.abs(d)/.13))**2);
+      const glance=interval(gap,-.12,.11,wait-.09,wait+.13);
+      this.expression.nod+=.21*glance;
+      this.expression.roll+=.115*face*glance;
+    }
+    const u=clamp(clock/(a.time-turn-finish-wait));
     const pivot=path.pivot=finish?clamp((this.elapsed-a.time+finish)/finish):0;
     const time=u*beats.at(-1);
     let i=0;
@@ -386,11 +473,12 @@ export class Odilon {
     const side=Math.sin(this.step);
     path.weight=transfer-(1.26*side+.13*Math.cos(this.step))*load*path.reach;
     const bounce=side**2*stride;
-    x.lean+=stride*(this.carry?.023:.069);
+    x.lean+=stride*(this.carry?.023:.069)+.035*path.care*stride;
+    x.crouch+=.085*path.care*stride;
     x.nod+=.013*bounce;
     x.wing+=stride*(rail(origin)?.16:.052)+.085*Math.abs(transfer);
     x.bob=bounce*(a.slow?4.18:4.83)-2.65*transfer**2-1.52*stride;
-    x.tail+=.026*stride*Math.sin(this.step*2-.69);
+    x.tail+=(.026+.037*path.care)*stride*Math.sin(this.step*2-.69);
     // Pendant l'appui simple le regard se fixe sur le monde. La tête
     // avance autour du double appui, d'un repère au suivant. Le cou
     // compense aussi la bascule du bréchet et le déport latéral du corps.
@@ -401,12 +489,12 @@ export class Odilon {
     const focus=mix(path.marks[Math.max(0,mark-1)],path.marks[Math.min(steps,mark)],advance);
     const px=this.frame.at(to).x-this.frame.at(origin).x;
     const hold=(focus-center)*px/(steps*this.scale*Math.cos(heading));
-    const sway=(5.4*stride*side+5.9*path.weight)*Math.tan(heading);
+    const sway=(5.4*stride*side+hipShift(path.weight,stride,rail(origin)))*Math.tan(heading);
     const rock=stride*Math.cos(this.step*2);
     x.surge=clamp(hold*(this.carry?.78:.985)+stride*sway-3.8*rock,-24,24);
     // À hauteur d'œil, amortir le tangage du thorax sans bloquer la
     // respiration ni le léger transfert vertical qui accompagne le pas.
-    const pitch=(rail(origin)?.133:0)-.87*x.lean-.023*rock;
+    const pitch=(rail(origin)?.133:.081)-.87*x.lean-.023*rock;
     const dart=4*advance*(1-advance)*stride;
     path.gaitLift=1.73*rock-.31*x.bob-x.surge*Math.sin(pitch)*.91-2.95*dart;
     x.nod+=.046*dart;
@@ -460,6 +548,9 @@ export class Odilon {
       this.task.carrying=true;
       if(id==='noisette')w.cache=null;
       w.items[id].active=false;
+    }else if(mode==='drink'){
+      this.water=0;
+      w.pending=null;
     }else if(mode==='put'){
       this.carry=null;
       settle(w,this.task);
@@ -492,60 +583,93 @@ export class Odilon {
   jumpPose(a,u){
     return balconyHop(a,u,this.frame,this.expression.nod);
   }
-  landing(sign,variation){
-    const {w,frame:f}=this,aim=returning(sign);
+  landingObstacles(){
+    const {w,frame:f}=this;
     const obstacles=[f.prop('feuille',w.cache??hideout)];
     for(const [id,p] of Object.entries(w.items)){
       if(p.active)obstacles.push(f.prop(id,p));
     }
+    return obstacles;
+  }
+  landing(sign,variation,site='fer',conditions=this.weather){
+    const f=this.frame,obstacles=this.landingObstacles();
     // Chercher près du point visé une place pour les deux pattes. Si
     // l'appui est encombré, conserver le plus grand dégagement possible.
-    let best,clearance=-Infinity;
-    for(const offset of [0,-.12,.12,-.22,.22,-.34,.34,-.48]){
-      const x=aim.x+sign*(offset+.069*variation);
-      const spot=f.safe({...aim,x},aim.face),feet=f.at(spot);
-      const space=Math.min(...obstacles.map(p=>(Math.abs(p.cx-feet.x)-p.w*.5)/feet.s));
-      if(space>clearance){best=spot;clearance=space}
-      if(clearance>=71)break;
+    let best,score=-Infinity;
+    const aim=sign*(.26+.094*variation);
+    for(const surface of site==='pierre'?['pierre','fer']:['fer']){
+      const edge=surface==='fer';
+      for(let i=0;i<35;i++){
+        const x=aim+(i%2?-1:1)*Math.ceil(i/2)*.072;
+        const spot=f.safe({x,z:edge?0:.35+.23*variation,face:-sign,site:surface},-sign);
+        const feet=f.at(spot);
+        const room=Math.min(feet.x-f.left,f.right-feet.x)/feet.s;
+        // À l'intérieur, laisser la place aux pointes déployées. Au bord,
+        // les ailes passent devant les montants, du côté de la rue.
+        if(!edge&&room<489)continue;
+        const space=Math.min(...obstacles.map(p=>(Math.abs(p.cx-feet.x)-p.w*.5)/feet.s));
+        const shelter=(conditions.rain+.25*Math.abs(conditions.wind))*(1-exposure(spot,conditions));
+        const value=Math.min(75,space)-Math.abs(spot.x-aim)*9+8*shelter+(edge?0:4)-(space<68?90:0);
+        if(value>score){best=spot;score=value}
+      }
     }
     return best;
   }
-  startTrip(kind){
+  missesFooting(first,drift){
+    // Marge de correction avant la prise d'appui, en unités du modèle.
+    // Le vent résiduel doit laisser les deux doigts arrière dans la
+    // zone libre, y compris si un objet en occupe déjà une partie.
+    const foot=this.frame.at(first);
+    const miss=Math.sign(drift)*Math.max(0,97*Math.abs(drift)-67);
+    if(Math.abs(miss)>24)return true;
+    if(!miss)return false;
+    const x=foot.x+miss*foot.s;
+    return this.landingObstacles().some(p=>Math.abs(p.cx-x)<p.w/2+57*foot.s);
+  }
+  startTrip(kind,options={}){
     const out=kind==='depart',w=this.w;
-    const sign=out?w.bird.face:(this.random()<.54?1:-1);
+    const {wind,gustiness,turbulence,rain,h,dusk,dawn,cross,along}=this.weather;
+    const sign=out?w.bird.face:options.sign??(this.random()<.54+.19*wind?1:-1);
     // Figer ces paramètres à l'envol pour éviter un changement d'allure
     // au milieu d'un battement si l'heure ou le vent change.
-    const wind=this.weather.wind,variation=Math.sin(w.seed+this.t*.734+sign*3.47);
-    const bird=out?{...w.bird}:this.landing(sign,variation);
+    this.flightNumber=(this.flightNumber??0)+1;
+    const seed=w.seed+this.flightNumber*73+this.weather.yearDay*13;
+    const variation=2*hash(seed)-1;
+    const launch=out?(options.launch??(hash(seed+1)<.45+.15*Math.abs(wind)?'climb':'low')):null;
+    const approach=out?null:(options.approach??(hash(seed+2)<.47+.24*rain-.16*wind*sign?'powered':'glide'));
+    const site=out?null:options.site??(this.random()>.79-.28*rain?'pierre':'fer');
+    const first=out?null:this.landing(sign,variation,site);
+    const alternative=out?null:this.landing(-sign,-variation,site);
+    const direct=options.reduced||w.settings.motion==='oui'||h>dusk-.63||h<dawn;
+    const approachTime=out?null:(approach==='glide'?2.16:1.99)+.082*variation;
+    const pressure=out?0:gustAt(this.t+approachTime-.43,wind,turbulence);
+    const limit=direct?.62:1.6;
+    const drift=out?0:clamp(options.drift??pressure*(.23+gustiness*.94),-limit,limit);
+    const missed=!out&&!direct&&this.missesFooting(first,drift);
+    const bird=out?{...w.bird}:missed?alternative:first;
     this.waking=null;
     const facing=out?this.headTurn:turnFor(bird.face,rail(bird));
     const feet=this.frame.at(bird);
     const room=(sign>0?this.frame.right-feet.x:feet.x-this.frame.left)/feet.s;
     // Près d'un montant, orienter les appuis vers la rue avant de pousser.
-    const angle=out&&!rail(bird)&&room<336?turnFor(sign,true,facing):facing;
-    this.trip={kind,start:this.t,duration:out?2.16:2.72,sign,bird,angle,facing,wind,variation};
+    const angle=out&&!rail(bird)&&(room<336||launch==='climb')?turnFor(sign,true,facing):facing;
+    const release=out?(launch==='climb'?.49:.397)+.024*variation:null;
+    const breakaway=missed?approachTime-.43:null;
+    const touchdown=out?null:approachTime+(missed?2.58:0);
+    const duration=out?release+1.72+.05*variation:touchdown+.61;
+    this.trip={kind,start:this.t,duration,sign,bird,first,alternative,angle,facing,wind,variation,
+      approach,launch,release,approachTime,breakaway,touchdown,missed,drift,site,
+      conditions:{wind,rain,cross,along},seekCover:!out&&rail(bird)&&this.cover>.48};
     if(!out)this.skyLook.follow=0;
     this.visitor=this.attention=null;
-    this.notify(events[kind]);
+    this.notify(out?events.depart:arrival(this.trip));
   }
   flightPose(u){
-    const {kind,bird,sign,angle,duration,wind,variation}=this.trip,out=kind==='depart';
+    const {kind,bird,sign,angle,duration,wind,variation,release,touchdown,launch,approach}=this.trip,out=kind==='depart';
     const f=this.frame,perch=f.at(bird);
-    const time=duration*(out?u-.18:.78-u);
-    const brake=out?0:1-clamp(time/.257);
-    const jump=out?leap(time):null;
-    const d=clamp(time/(duration*(out?.8:.76)))*(1-.53*brake*brake);
-    // Dans le même repère que le pied de départ ou d'arrivée. La
-    // perspective réduit les écarts verticaux à mesure que le vol s'éloigne.
-    const depth=d*(.62+.38*d),range=(out?4.1:3.74)+.33*variation;
-    const away=out?smooth(0,.229,time):1;
-    const s=perch.s/(1+range*depth*away),distance=depth*(1+range)/(1+range*depth);
-    const curve=Math.sin(PI*distance);
-    const horizon=f.h*((out?.34:.29)+.046*variation);
-    // Arrondir le trajet au large pour dégager les deux ailes du montant.
-    // Près de l'appui conserver la trajectoire de l'impulsion et du poser.
-    const travel=depth*(1.73-.73*depth)-(out?.89:1.75)*Math.max(0,depth-.14)**2*(1-depth);
-    let x=mix(perch.x,sign>0?f.w+s*476:-s*476,travel)+curve*f.w*.025*wind;
+    const elapsed=u*duration;
+    const delta=out?elapsed-release:touchdown-elapsed;
+    const time=Math.abs(delta)<1e-10?0:delta;
     // Fréquence de croisière de Corvus corone proche de 3,8 Hz.
     // L'intégrale de la pointe d'effort initiale garde la phase continue.
     const effort=Math.exp(-Math.max(0,time)*2.65);
@@ -553,55 +677,74 @@ export class Odilon {
     const skew=.027*variation+.009*wind;
     const heading=turnFor(bird.face,false,angle,(out?-.93:.77)+.12*variation);
     const steer=smooth(0,out?.55:.69,time);
-    const bank=bird.face*(out?.15:-.23)*Math.sin(PI*steer)+.062*wind*curve;
-    let turn=mix(angle,heading,steer)+.18*bird.face*curve*steer;
-    const path=mix(perch.y,horizon,distance)-curve*f.h*(out?.059:.026);
-    const heave=s*7.1*smooth(0,.16,time);
+    const heave=7.1*smooth(0,.16,time)*(stroke.heave??stroke.beat);
     if(out){
+      const jump=leap(time,launch),climb=launch==='climb';
+      const d=clamp(time/(duration-release-.037));
+      const depth=d*(.62+.38*d),range=4.1+.33*variation;
+      const away=smooth(0,.229,time);
+      const s=perch.s/(1+range*depth*away),distance=depth*(1+range)/(1+range*depth);
+      const curve=Math.sin(PI*distance);
+      const horizon=f.h*((climb?.24:.42)+.046*variation);
+      const travel=depth*(1.73-.73*depth)-.89*Math.max(0,depth-.14)**2*(1-depth);
+      let x=mix(perch.x,sign>0?f.w+s*476:-s*476,travel)+curve*f.w*.025*wind;
+      const path=mix(perch.y,horizon,distance)-curve*f.h*(climb?.087:.049);
+      const bank=bird.face*.15*Math.sin(PI*steer)+.062*wind*curve;
+      let turn=mix(angle,heading,steer)+.18*bird.face*curve*steer;
       // À la séparation, poursuivre la vitesse du saut dans la direction
       // du corps. Le virage et la fuite en profondeur viennent ensuite.
       const more=balanceFlight(launchPose(time,jump,stroke,effort,steer,skew,rail(bird),bank),stroke);
       const {facing}=this.trip;
       if(facing!==angle&&time<-.139){
-        const pivot=clamp((time+.388)/.249);
+        const pivot=clamp(elapsed/(release-.139));
         turn=mix(facing,angle,ease(pivot));
         more.feet=this.turningFeet(facing,angle,turn,pivot,sign);
       }
       x=mix(perch.x+perch.s*jump.dx*Math.cos(angle),x,away);
-      const y=mix(perch.y-perch.s*jump.dy,path,away)+heave*(stroke.heave??more.beat);
+      const y=mix(perch.y-perch.s*jump.dy,path,away)+s*heave;
       return {x,y,s,turn,railMix:+rail(bird),air:time>0,more};
     }
-    const brakes=interval(u,.558,.715,.761,.831);
+    const route=returnPath(this.trip,f,elapsed);
+    const {x,s,curve,slip}=route;
+    const turn=mix(angle,heading,steer)+.18*bird.face*curve*steer+(route.turn??0)-slip*.11;
+    const bank=-bird.face*.23*Math.sin(PI*steer)+.062*wind*curve+(route.bank??0)-.16*slip;
     // Horloge relative à la prise d'appui, en secondes. Les ailes sont
     // encore ouvertes au poser. Le corps bascule sur les doigts avant
     // que les rémiges ne remontent le long de la queue.
     const contact=-time;
     const flare=1-smooth(.046,.499+Math.abs(skew),contact);
-    const recover=smooth(.726,.78,u);
+    const brakes=interval(contact,approach==='powered'?-.72:-.604,-.177,-.052,.139);
+    const recover=smooth(-.147,0,contact);
     const over=interval(contact,-.019,.182,.239,.55);
     const press=interval(contact,-.051,.122,.222,.502);
-    const bow=interval(contact,.009,.21,.312,.588);
+    const sight=interval(contact,-.194,-.049,.021,.205);
+    const bow=interval(contact,-.024,.185,.326,.588);
     const reach=interval(contact,-.271,-.114,-.065,.105);
-    const beat=mix(mix(stroke.beat,.58,brakes*.61),.132,recover);
+    const catchAir=interval(contact,-.251,-.128,-.085,.003);
+    const beat=mix(mix(stroke.beat,.58,brakes*.61),.132,recover)+.39*catchAir;
     const flex=mix(stroke.flex*(1-.69*brakes),0,recover);
-    const y=path+heave*(stroke.heave??stroke.beat);
-    const crouch=.76*interval(u,.773,.806,.817,.939);
+    const y=route.y+s*heave;
+    const crouch=.76*interval(contact,-.019,.071,.101,.433);
     const lean=.846*smooth(.022,.52,time);
-    const grip=rail(bird)?smooth(.78,.838,u):0;
+    const grip=rail(bird)?smooth(0,.158,contact):0;
     return {x,y,s,turn,
       railMix:+rail(bird),air:time>0,
-      more:balanceFlight({crouch,lean:lean+.158*crouch-.089*brakes+.32*over,flight:flare,beat,flex,bank,
-        travel:-45*reach+25*press,surge:18*press,
+      more:balanceFlight({crouch,lean:lean+.158*crouch-.072*brakes+.365*over+.061*sight,flight:flare,beat,flex,bank,
+        travel:-45*reach+25*press,surge:19*press+13*sight,
         settle:.44*interval(contact,.343,.412,.421,.56),
         wrist:.46*interval(contact,.386,.455,.472,.585),
-        fan:flare*(.41+.36*effort+.2*brakes)*(1-.77*over),contact,skew,
-        legs:smooth(.096,.322,time),grip,nod:.071*steer+.108*brakes+.465*bow,
-        tail:.89*lean+.14*brakes-.091*over,open:.014*flare},stroke)};
+        fan:flare*(.18+.36*effort+.43*brakes+.14*Math.abs(slip)+.3*press)
+          *(1-.74*smooth(.104,.321,contact)),contact,skew,
+        legs:smooth(.096,.322,time),grip,nod:.071*steer+.108*brakes+.314*sight+.509*bow,
+        clearance:Math.max(0,(perch.y-y)/s),
+        tail:.89*lean+.72*brakes+.35*interval(contact,-.051,.122,.153,.322)
+          +.29*interval(contact,.018,.11,.15,.278)-.096*interval(contact,-.019,.279,.338,.55),
+        open:.014*flare},stroke)};
   }
-  transition(target){
+  transition(target,reduced=false){
     const w=this.w;
     if(target==='absent'&&!this.sleeping)this.startTrip('depart');
-    else if(this.absent)this.startTrip('retour');
+    else if(this.absent)this.startTrip('retour',{reduced});
     else if(target==='repos'){
       const x=-.22-.08*this.random();
       this.task={kind:'dortoir'};
@@ -674,16 +817,18 @@ export class Odilon {
     // de la corneille demande plusieurs pas de simulation.
     if(this.station)this.weather=timeOutside(this.now(),this.station);
     for(let n=0;n<dt;n+=.032)this.tick(Math.min(.032,dt-n),reduced);
+    this.w.feathers={at:this.now(),wet:this.wetness,water:this.water};
   }
   tick(dt,reduced){
     this.t+=dt;
     const {t,w}=this;
+    this.outside(dt);
     if(t>=this.check){
       this.check=t+.8;
       const now=this.now();
       if(!this.station)this.weather=timeOutside(now);
-      const target=arrive(w,now);
-      if(!this.task&&!this.trip&&!this.attention&&!this.guest&&target!==w.mode)this.transition(target);
+      const target=arrive(w,now,this.weather);
+      if(!this.task&&!this.trip&&!this.attention&&!this.guest&&target!==w.mode)this.transition(target,reduced);
     }
     this.neighbours(dt,reduced);
     if(t>=this.streetAt)this.street();
@@ -700,13 +845,19 @@ export class Odilon {
       this.watch.update(dt,false,false);
       this.skyLook.follow=Math.max(0,this.skyLook.follow-dt*6.4);
       const out=o.kind==='depart';
-      if(!o.called&&u>(out?.155:.31)){
+      const elapsed=t-o.start;
+      if(!o.called&&elapsed>=(out?o.release-.055:o.approachTime-.92)){
         this.sound(out?'out':'in',o.sign*.56);
         o.called=true;
       }
-      if(!out&&!o.touched&&u>=.78){
+      if(o.missed&&!o.banked&&elapsed>=o.breakaway){
+        o.banked=true;
+        this.notify(arrival(o));
+      }
+      if(!out&&!o.touched&&elapsed>=o.touchdown){
         this.sound('step',o.bird.x);
         o.touched=true;
+        this.notify(arrival(o));
       }
       if(u>=1){
         this.trip=null;
@@ -717,6 +868,7 @@ export class Odilon {
         }
         this.expression={...still};
         this.delay=1.38;
+        if(o.seekCover&&this.cover>.48)this.outsideFor=3;
         this.check=0;
         this.notify(events[w.mode]);
       }
@@ -766,9 +918,9 @@ export class Odilon {
       this.expression=pose(this.expression,still,1-Math.exp(-dt*4.2));
       this.delay-=dt;
       if(this.delay<=0){
-        const target=arrive(w,this.now());
-        if(w.mode!==target)this.transition(target);
-        else this.begin(choose(w,this.now(),this.random,this.weather));
+        const target=arrive(w,this.now(),this.weather);
+        if(w.mode!==target)this.transition(target,reduced);
+        else this.begin(choose(w,this.now(),this.random,this.conditions()));
       }
       return;
     }
@@ -802,12 +954,19 @@ export class Odilon {
       x.scratchBeat=.5+.5*strokes*Math.sin(t*37+.69*Math.sin(t*9.4));
       x.roll+=.058*(x.scratchBeat-.5);
     }
-    if(a.pose.shake)x.shake*=Math.sin(PI*fraction);
+    if(a.pose.shake){
+      x.shake*=Math.sin(PI*fraction);
+      if(this.task?.kind==='pluie'&&a.pose.shake===1){
+        this.wetness*=Math.exp(-1.3*x.shake*dt);
+      }
+    }
     if(a.reach){
       this.reach=peck(x,a,fraction,a.mode==='take'||a.mode==='put');
       if(!a.hit&&fraction>=.51){
         a.hit=true;
-        this.contact(a);
+        if(a.mode==='drink'&&this.water<.18){
+          if(this.sequence[0]?.swallow)this.sequence.shift();
+        }else this.contact(a);
       }
     }
     if(fraction>=1)this.advance();
@@ -822,14 +981,16 @@ export class Odilon {
     const e=trip?launch<1?pose(this.expression,still,launch):still:this.expression;
     const k=reduce?.19:1;
     const wave=respiration(t,w.seed)*(this.sleeping?1:.51+.19*Math.sin(t*.39+w.seed));
-    const sweep=this.current?.fixation&&this.current.blink?interval(this.elapsed,.006,.046,.069,.13):0;
-    const blink=k*Math.max(sweep,interval(t-this.blink,0,.045,.072,.143));
+    const sweep=this.current?.fixation&&this.current.blink?blinkSweep(this.elapsed-.006):0;
+    const blink=k*Math.max(sweep,blinkSweep(t-this.blink));
     let foot=this.feet;
     const a={...e,step:this.step,stride:this.stride,turn:this.headTurn,breath:wave*k,
       hop:0,perch:Number(rail(w.bird)),grip:Number(rail(w.bird)),weight:this.path?.weight??0,
-      gaitLift:(this.path?.gaitLift??0)*k,look:e.look+e.preen*2.79*side,
-      nod:e.nod+e.preen*.65+.005*k*wave,open:this.carry?.078:e.open,
-      tail:e.tail+.007*k*wave,surge:e.surge*k,eyes:e.eyes*(1-blink*.12),membrane:blink};
+      gaitLift:(this.path?.gaitLift??0)*k,look:e.look+e.preen*(2.79-.58*e.patch*e.comb)*side,
+      nod:e.nod+e.preen*(.65-.34*e.patch*e.comb)+.005*k*wave,open:this.carry?.078:e.open,
+      tail:e.tail+.007*k*wave,surge:e.surge*k,eyes:e.eyes,membrane:blink};
+    if(this.current?.bow)bowCall(a,this.elapsed+(this.current.recovery?.44:0),this.current.bow*k);
+    if(this.current?.fixation)a.lift=(a.lift??0)*k;
     ruffle(a,this.elapsed??0,k);
     this.watch.apply(a,side,k);
     if(!reduce&&this.skyLook.follow&&!this.sleeping&&!this.attention&&!this.visitor&&!this.current?.jump){
@@ -895,20 +1056,36 @@ export class Odilon {
     // Le corps reste de trois quarts quand il présente son profil.
     // Lors du lissage, c'est l'aile qui commande l'angle du bec.
     const profile=a.perch*clamp((.286-Math.sin(a.turn))/1.138)*(1-smooth(.06,.89,a.preen));
-    const release=a.launch==null?0:smooth(-.32,-.087,a.launch);
+    const release=a.launch==null?0:.57*smooth(-.32,-.087,a.launch)+.43*smooth(-.127,.074,a.launch);
     a.look+=.91*profile*(1-release)*clamp(Math.cos(a.turn)/.523,-1,1);
     if(this.guest&&!reduce)watchPigeon(a,this);
     a.near=Math.cos(a.turn)<0?-1:1;
     a.preenWrist=(a.preenWrist??a.preenWing)*k;
     a.preenWing*=k;
-    a.gust=reduce?0:gustAt(t,this.weather.wind,this.weather.turbulence)*(1-.66*this.weather.wet)
+    a.wetness=this.wetness;
+    a.cold=(1-smooth(-4,11,this.weather.temperature))*(1-a.flight);
+    a.gust=reduce?0:gustAt(t,this.weather.wind,this.weather.turbulence)*(1-.66*this.wetness)
+      *(.4+.6*this.exposureAt(trip?.bird??w.bird))
       *(1-a.flight)*(1-a.stretch)*(1-.53*a.preen);
+    const support=trip?(trip.kind==='depart'?1-launch:smooth(.4,.61,t-trip.start-trip.touchdown)):
+      this.current?.jump?1-interval(this.elapsed/this.current.time,0,.17,.82,1):1;
+    if(!this.sleeping&&this.weather.gust>9){
+      // S'abaisser au passage du front d'air, sans contrarier la prise du bec.
+      // L'impulsion prend progressivement le relais de cette posture.
+      const brace=smooth(9,17,this.weather.gust)*support*a.gust*(1-a.preen)*(1-this.reach);
+      a.lean-=.052*brace*Math.cos(a.turn);
+      a.crouch+=.085*Math.abs(brace);
+    }
     if(this.current?.reach&&this.reach){
       const r=this.reach,b=this.project(this.current.reach,this.current.anchor);
       a.look*=1-r;
       a.roll*=this.current.mode==='wipe'?1:1-r;
       a.reach={x:(b.cx-foot.x)/s/Math.cos(a.turn),y:(foot.y-b.cy)/s,z:0,amount:r};
     }
+    // La posture de veille s'efface avant de tendre le cou, de se
+    // ramasser pour sauter ou d'enfouir le bec dans l'aile.
+    a.stance=support*(1-smooth(.11,.54,Math.max(a.lean,a.preen,a.crouch,a.scratch,a.tuck,a.stretch)))
+      *(1-(a.reach?.amount??0));
     rig.pose(a);
     const screen=p=>({x:foot.x+p.x*s,y:foot.y-p.y*s});
     const tip=screen(rig.tip());

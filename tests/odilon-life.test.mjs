@@ -28,6 +28,7 @@ function given(kind,alt=1,frame=desktop,miss=false,sound=()=>{}){
   if(kind==='descente'||kind==='marche')w.bird.site='fer';
   const life=new Odilon(w,frame,{now,random:randomSource(67119+alt),observe:false,sound});
   const p={...intention(kind,noon,life.random,w),alt,miss};
+  if(kind==='eau')life.water=.85;
   assert(allowed(w,kind,wet));
   life.begin(p);
   return life;

@@ -2,6 +2,7 @@
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {fraction,hash,noise} from './odilon-vent.js';
 import {flock} from './odilon-faune.js';
+import {basin,exposure} from './odilon-abri.js';
 export {gustAt,hash} from './odilon-vent.js';
 export {passage} from './odilon-faune.js';
 
@@ -112,12 +113,13 @@ export function photograph(c,f,images,light,trimOnly=false){
 function beads(c,f,light,t){
   const u=f.sy;
   c.save();
+  const sip=f.floor(basin);
   for(let i=0;i<76;i++){
-    const wet=clamp(1.43*light.wet-hash(i+671));
+    const wet=i===0&&light.basinWater!=null?light.basinWater:clamp(1.43*light.wet-hash(i+671));
     if(wet<.04)continue;
-    const x=mix(f.left,f.right,hash(i+412));
-    const y=mix(f.seam+3*u,f.apron-2*u,hash(i+555));
-    const size=u*(.7+2.35*hash(i+354))*wet;
+    const x=i===0?sip.x:mix(f.left,f.right,hash(i+412));
+    const y=i===0?sip.y:mix(f.seam+3*u,f.apron-2*u,hash(i+555));
+    const size=u*(i===0?3.4*Math.sqrt(wet):(.7+2.35*hash(i+354))*wet);
     const k=1+.09*light.rain*Math.sin(t*.61+i);
     c.globalAlpha=wet*.29;
     c.fillStyle='#0c131d';
@@ -131,7 +133,7 @@ function beads(c,f,light,t){
 
 export function city(c,f,light,t,reduced){
   const seconds=reduced?0:t;
-  if(light.wet>.01)beads(c,f,light,seconds);
+  if(light.wet>.01||light.basinWater>.04)beads(c,f,light,seconds);
   if(!reduced)return flock(c,f,light,t);
 }
 
@@ -198,6 +200,7 @@ export function showers(c,f,light,t,front){
       const seed=i*837+Math.floor(n)*37;
       const x=w*hash(seed);
       const y=mix(f.seam+3*sy,f.apron-4*sy,hash(seed+1));
+      if(hash(seed+23)>exposure(f.ground({x,y}),light))continue;
       const r=sy*(.83+7.61*p);
       c.globalAlpha=(1-p)*(.39+.32*hash(seed+8))*(.15+.85*sky)*Math.min(1,rain*8);
       c.lineWidth=sy*.95;

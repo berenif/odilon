@@ -2,10 +2,13 @@
 // plusieurs rangs de rémiges, chaque plume a son propre volume et ses UV.
 // Le troisième relevé, aile déployée, sert aux couvertures et aux rémiges.
 import {BufferGeometry,Float32BufferAttribute,Vector3} from './vendor/three.module.min.js';
-import {clamp,mix} from './odilon-stage.js';
+import {clamp,mix,smooth} from './odilon-stage.js';
 
 export const atlasWidth=2560,atlasHeight=2048;
 export const DOWN=0,FLIGHT=1,HORN=2,SKIN=3,GLASS=4,MATTE=5,FLASH=6;
+// Deux finitions propres à la corneille, dans leurs familles respectives.
+export const FRINGE=.25,SHAFT=1.25;
+export const PAD=3.125,SCUTE=3.25,TALON=3.375;
 export const V=(x=0,y=0,z=0)=>new Vector3(x,y,z);
 export const unit=.305;
 export const point=(x,y,z=0)=>V((x-900)*unit,(985-y)*unit,z*unit);
@@ -63,21 +66,28 @@ const white=[1,1,1];
 export class Plumage{
   constructor(compact=false){this.compact=compact}
   p=[]; c=[]; type=[]; indices=[]; uv=[]; override=[];
-  loose=[];
+  loose=[]; tufts=[]; sheen=[];
   // Seule la partie libre de la plume se soulève. Conserver les points
   // de repos dans le maillage, y compris au changement de définition.
-  barb(id,n,distance,delay){
-    if(distance<=0)return;
+  barb(id,n,distance,delay,damp){
+    if(distance<=0&&!damp)return;
     const j=id*3;
     this.loose.push(j,this.p[j],this.p[j+1],this.p[j+2],
-      n.x*distance,n.y*distance,n.z*distance,delay);
+      n.x*distance,n.y*distance,n.z*distance,delay,damp?.x??0,damp?.y??0,damp?.z??0);
   }
-  vertex(p,colour,kind,gain=1,uv,normal){
+  // Les deux pointes d'une mèche mouillée partagent une inclinaison.
+  // Mémoriser la normale au repos pour le séchage et les coups de vent.
+  tuft(id,n,tangent,axis,height){
+    this.tufts.push(3*id,n.x,n.y,n.z,tangent.x,tangent.y,tangent.z,
+      axis.x*height,axis.y*height,axis.z*height);
+  }
+  vertex(p,colour,kind,gain=1,uv,normal,glint=0,skyView=1){
     const id=this.type.length;
     this.p.push(p.x,p.y,p.z);
     const col=typeof colour==='number'?rgb(colour):colour??white;
     this.c.push(col[0]*gain,col[1]*gain,col[2]*gain);
     this.type.push(kind);
+    this.sheen.push(glint,skyView);
     this.uv.push(uv?uv[0]/atlasWidth:-1,uv?uv[1]/atlasHeight:-1);
     if(normal)this.override.push([id,normal]);
     return id;
@@ -123,10 +133,12 @@ export class Plumage{
   build(){
     const geo=new BufferGeometry();
     if(this.loose.length)geo.userData.barbs=new Float32Array(this.loose);
+    if(this.tufts.length)geo.userData.tufts=new Float32Array(this.tufts);
     geo.setIndex(this.indices);
     geo.setAttribute('position',new Float32BufferAttribute(this.p,3));
     geo.setAttribute('dye',new Float32BufferAttribute(this.c,3));
     geo.setAttribute('finish',new Float32BufferAttribute(this.type,1));
+    geo.setAttribute('sheenMap',new Float32BufferAttribute(this.sheen,2));
     geo.setAttribute('uv',new Float32BufferAttribute(this.uv,2));
     geo.computeVertexNormals();
     const n=geo.attributes.normal;
@@ -137,19 +149,30 @@ export class Plumage{
 
 // Une onde du cou au croupion, calculée depuis la pose de repos.
 // Les rangs se lèvent successivement et reviennent sans accumulation.
-export function raiseBarbs(mesh,lift,wave){
-  const {userData,attributes:{position}}=mesh.geometry;
-  const {barbs}=userData;
-  if(!barbs||!lift&&!wave&&!userData.raised)return;
-  userData.raised=!!(lift||wave);
+export function raiseBarbs(mesh,lift,wave,wet=0,restored=false){
+  const {userData,attributes:{position,normal}}=mesh.geometry;
+  const {barbs,tufts}=userData;
+  if(!barbs||(!restored&&lift===(userData.lift??0)&&wave===(userData.wave??0)&&wet===(userData.wet??0)))return;
+  userData.lift=lift;userData.wave=wave;userData.wet=wet;
   const p=position.array;
-  for(let i=0;i<barbs.length;i+=8){
+  for(let i=0;i<barbs.length;i+=11){
     const j=barbs[i],k=lift+wave*barbs[i+7];
-    p[j]=barbs[i+1]+k*barbs[i+4];
-    p[j+1]=barbs[i+2]+k*barbs[i+5];
-    p[j+2]=barbs[i+3]+k*barbs[i+6];
+    p[j]=barbs[i+1]+k*barbs[i+4]+wet*barbs[i+8];
+    p[j+1]=barbs[i+2]+k*barbs[i+5]+wet*barbs[i+9];
+    p[j+2]=barbs[i+3]+k*barbs[i+6]+wet*barbs[i+10];
   }
   position.needsUpdate=true;
+  if(tufts){
+    const soaked=wet**4,angle=.51*soaked+.19*lift+.11*wave;
+    for(let i=0;i<tufts.length;i+=10){
+      const j=tufts[i];
+      for(let d=0;d<3;d++){
+        p[j+d]+=soaked*tufts[i+7+d];
+        normal.array[j+d]=tufts[i+1+d]-angle*tufts[i+4+d];
+      }
+    }
+    normal.needsUpdate=true;
+  }
 }
 
 // Surfaces à sections elliptiques. Le rayon et le centre changent
@@ -165,16 +188,16 @@ export function contour(rows,horizontal=false){
 
 export function cover(g,surface,options){
   const {origin,texture,count,rng,length,span,flip=false,move,shade,trim=()=>1,
-    sections=24,sides=28,starts=0,ends=1,raise}=options;
+    sections=24,sides=28,starts=0,ends=1,raise,skyView=()=>1}=options;
   const axis=flip?-1:1;
   function sample(t,a){
     const c=Math.cos(a),s=Math.sin(a);
     const q=surface(t,c,s);
-    return {...q,c,s,t,uv:texture(q,t,c,s),gain:shade(q,t,c,s)};
+    return {...q,c,s,t,uv:texture(q,t,c,s),gain:shade(q,t,c,s),sky:skyView(q,t,c,s)};
   }
   g.rings(sides,sections,(t,c,s,j)=>{
     const q=sample(t,Math.atan2(s,c));
-    g.vertex(q.p.sub(origin),white,DOWN,q.gain,q.uv);
+    g.vertex(q.p.sub(origin),white,DOWN,q.gain,q.uv,null,0,q.sky);
   },flip);
   // Plumes de couverture. Leur direction suit la surface. La pointe quitte
   // le duvet, la base y reste enfouie. Les deux côtés reçoivent le même
@@ -182,31 +205,63 @@ export function cover(g,surface,options){
   for(let i=0;i<count;i++){
     const t=mix(starts,ends,(i+rng())/count),a=(i*.61803398875+rng()*.13)*tau;
     const q=sample(t,a);
-    if(!trim(q,t,q.c,q.s)||g.compact&&i%7)continue;
+    if(!trim(q,t,q.c,q.s))continue;
+    // Tirer aussi les cotes des mèches omises pour conserver les mêmes
+    // motifs sur les deux maillages sans décaler le reste de l'oiseau.
+    const w=span*(.39+rng()*.87),l=length*(.38+rng()*.81);
+    const lift=(.24+rng()*.8)*Math.min(.2*l,1.42);
+    const drift=(rng()-.5)*w*1.04,gain=q.gain*(.77+.34*rng());
+    if(g.compact&&i%7)continue;
     const da=sample(t,a+.018).p.sub(q.p),dt=sample(t+.002,a).p.sub(q.p);
     const normal=dt.cross(da).normalize().multiplyScalar(axis);
     const tangent=move(q,t,q.c,q.s);
     tangent.addScaledVector(normal,-normal.dot(tangent)).normalize();
     if(tangent.lengthSq()<.5)continue;
     const side=normal.clone().cross(tangent);
-    const w=span*(.39+rng()*.87),l=length*(.38+rng()*.81);
-    const lift=(.24+rng()*.8)*Math.min(.2*l,1.42);
     const o=q.p.sub(origin),v=o.clone().addScaledVector(tangent,-.32*l);
     const mid=o.clone().addScaledVector(tangent,.1*l).addScaledVector(normal,.25*lift);
     const end=o.clone().addScaledVector(tangent,.68*l).addScaledVector(normal,lift)
-      .addScaledVector(side,(rng()-.5)*w*1.04);
-    const gain=q.gain*(.77+.34*rng());
+      .addScaledVector(side,drift);
+    // Les pointes voisines se rapprochent d'un même axe sous la pluie.
+    // Projection dans le plan de la plume pour suivre les joues et le cou
+    // sans faire traverser la peau. Les racines restent en place.
+    const pitch=span*6.1;
+    const toCentre=end.clone().multiplyScalar(1/pitch).round().multiplyScalar(pitch).sub(end);
+    const gather=clamp(side.dot(toCentre)*.79,-w*1.68,w*1.68);
+    const lay=side.clone().multiplyScalar(gather).addScaledVector(normal,-lift*.24)
+      .addScaledVector(tangent,.16*l);
+    const tilt=normal.clone().addScaledVector(side,gather*.17).addScaledVector(tangent,.16).normalize();
+    // Même choix de mèches aux deux définitions, sans tirage à chaque vue.
+    const cluster=raise&&i%7===0&&Math.cos(1.47*i+.41)>-.08;
+    const scale=options.tuftScale?.(q)??1;
+    const catchLight=(cluster?.8+.2*Math.sin(5.93*i):.07)*scale;
     const [x,y]=q.uv;
-    const id=g.vertex(v.addScaledVector(normal,-.49),white,DOWN,gain*.91,[x,y-6],normal);
-    g.vertex(mid.clone().addScaledVector(side,w),white,DOWN,gain*.92,[x+w*2.7,y],normal);
-    g.vertex(end,white,DOWN,gain*1.05,[x-4,y+l*1.67],normal);
-    g.vertex(mid.addScaledVector(side,-w),white,DOWN,gain,[x-w*2.7,y],normal);
+    const id=g.vertex(v.addScaledVector(normal,-.49),white,DOWN,gain*.91,[x,y-6],normal,0,q.sky);
+    g.vertex(mid.clone().addScaledVector(side,w),white,DOWN,gain*.91,[x+w*2.7,y],normal,0,q.sky);
+    g.vertex(end,white,FRINGE,gain*1.09,[x-4,y+l*1.67],tilt,catchLight,q.sky);
+    g.vertex(mid.addScaledVector(side,-w),white,DOWN,gain,[x-w*2.7,y],normal,0,q.sky);
     g.quad(id,id+1,id+2,id+3);
     if(raise){
       const height=l*raise(q),delay=q.t*2-1;
-      g.barb(id+1,normal,.23*height,delay);
-      g.barb(id+2,normal,height,delay);
-      g.barb(id+3,normal,.23*height,delay);
+      const gatherBase=lay.clone().multiplyScalar(.27);
+      g.barb(id+1,normal,.23*height,delay,gatherBase.clone().addScaledVector(side,-.32*w));
+      g.barb(id+2,normal,height,delay,lay);
+      g.barb(id+3,normal,.23*height,delay,gatherBase.addScaledVector(side,.32*w));
+      // Une deuxième pointe vient se coller à sa voisine. Garder ces
+      // paires sur le modèle réduit, même quand les brins fins disparaissent.
+      if(i%7===0){
+        const offset=side.clone().multiplyScalar((i%2?1:-1)*1.84*w);
+        const split=end.clone().add(offset).addScaledVector(tangent,-.18*l);
+        const join=lay.clone().addScaledVector(offset,-.94).addScaledVector(tangent,.14*l);
+        const strand=g.vertex(split,white,FRINGE,gain*.91,[x+3,y+l*1.41],tilt,catchLight,q.sky);
+        g.barb(strand,normal,height,delay,join);
+        if(cluster){
+          const heightWet=.46*l*catchLight;
+          g.tuft(id+2,tilt,tangent,normal,heightWet);
+          g.tuft(strand,tilt,tangent,normal,heightWet);
+        }
+        g.indices.push(id+1,strand,id+3);
+      }
     }
   }
 }
@@ -217,27 +272,40 @@ export function vane(g,base,end,width,normal,settings){
   const {arch=2,camber=1,gain=1,skew=.25,source,rng}=settings;
   const segments=g.compact?5:(settings.segments??8);
   const rounded=settings.rounded??0;
+  const edge=settings.flightEdge??false;
   const along=end.clone().sub(base).normalize();
   const across=along.clone().cross(normal).normalize();
   const n=across.clone().cross(along).normalize();
   const first=g.type.length;
   const phase=rng()*tau;
+  // Les deux bords du filet brillant se resserrent sur le rachis. Les
+  // primaires articulées conservent leurs quatre points par section.
+  const row=settings.satin?[-1,-.19,-.046,.046,.19,1]:[-1,-.06,.06,1];
+  const stride=row.length;
   for(let i=0;i<=segments;i++){
     const u=i/segments,t=rounded?1-(1-u)**1.39:u;
     const h=Math.sin(Math.PI*t);
-    const taper=mix(.024+.976*h**.47*(1.12-.29*t),.27+.83*h**.179,rounded);
+    // Au bord de fuite, la section terminale se resserre en arc.
+    // Seules les primaires externes ont un net rétrécissement du vexille.
+    const tip=edge?.43+.61*h**.22:.27+.83*h**.179;
+    const taper=mix(.024+.976*h**.47*(1.12-.29*t),tip,rounded);
     const mid=base.clone().lerp(end,t).addScaledVector(n,arch*h);
-    for(const [j,fraction] of [-1,-.06,.06,1].entries()){
-      const d=width*taper*fraction*(1-skew*Math.sign(fraction));
+    for(const [j,fraction] of row.entries()){
+      const notch=edge?(1-rounded)*smooth(.46,.79,t)*(.16+.12*Math.sign(fraction*skew)):0;
+      const d=width*taper*fraction*(1-skew*Math.sign(fraction))*(1-notch);
       const p=mid.clone().addScaledVector(across,d);
       p.addScaledVector(n,camber*taper*(.94-Math.abs(fraction)));
-      if(rounded)p.addScaledVector(along,-width*t**4*rounded*(Math.abs(fraction)**2)*.57);
-      const norm=n.clone().addScaledVector(across,fraction*.32)
+      if(rounded)p.addScaledVector(along,-width*t**4*rounded*fraction*fraction*(edge?.5*taper*taper:.57));
+      const ridge=Math.abs(fraction)<.1;
+      const norm=n.clone().addScaledVector(across,ridge?Math.sign(fraction)*.085:fraction*(edge?.21:.35))
         .addScaledVector(along,(t-.5)*.16).normalize();
-      const f=1-.11*Math.abs(fraction)+.03*Math.sin(t*4+phase);
-      g.vertex(p,white,FLIGHT,gain*f,source(t,fraction,p),norm);
-      const idx=first+i*4+j;
-      if(j&&i)g.quad(idx-5,idx-1,idx,idx-4);
+      const f=1-.17*Math.abs(fraction)+.04*Math.sin(t*4+phase)+
+        (ridge?.072*h:-.055*Math.sign(fraction)*skew);
+      const line=ridge&&(settings.satin||edge)?h**.61*(.61+.39*Math.cos(phase+t*2))*(settings.satin?1:.53):0;
+      const sky=settings.skyView??1;
+      g.vertex(p,white,ridge?SHAFT:FLIGHT,gain*f,source(t,fraction,p),norm,line,sky);
+      const idx=first+i*stride+j;
+      if(j&&i)g.quad(idx-stride-1,idx-1,idx,idx-stride);
     }
   }
 }

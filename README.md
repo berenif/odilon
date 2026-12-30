@@ -36,11 +36,27 @@ La lumière et la météo de la scène règlent ces apparitions. Le regard d’O
 
 ## Le mouvement de la corneille
 
+Les [trois études sur des corneilles filmées](references/corneille.md) détaillent le mouvement de la tête pendant un appel, le transfert du poids à la marche et la position des rémiges au décollage et à la réception.
+
 L’œil, la tête, le cou et les appuis réagissent à des moments différents. Odilon examine un objet en inclinant la tête et suit plus longtemps un oiseau en mouvement. Une série de coups d’œil peut se terminer par une longue période immobile. `docs/odilon-attitude.js` règle ces mouvements indépendamment du calendrier des visites. Un nouveau dessin de la même pose ne fait pas avancer l’horloge.
 
 Sur la pierre, le corps avance pendant que la tête reste presque fixe, puis le cou se projette vers l’avant. Les doigts prennent appui avant le pas suivant. Pendant la toilette, la pointe du bec suit la courbe d’une plume de l’aile. Si la rue détourne son attention, Odilon reprend la passe là où il l’avait interrompue.
 
 En vol, le bras, le poignet et les extrémités des rémiges fléchissent successivement. L’effort au décollage et le vent modulent la cadence. Le retour tient compte de la place laissée par les objets. Sur les appareils compatibles, le moteur échantillonne trois poses voisines pour rendre le flou des battements rapides. Le mode de rendu léger et le réglage de mouvement réduit conservent une seule pose.
+
+### La corneille sous la pluie
+
+Dans `docs/odilon-abri.js`, la profondeur de l’appui, les montants et la direction du vent déterminent la quantité de pluie qui atteint chaque endroit. Odilon peut gagner un coin protégé et se retourner pour surveiller la rue. Sur la pierre humide, il raccourcit le pas. En chemin vers une noisette, il peut s’arrêter sur ses deux pieds pour l’examiner.
+
+Les plumes, la pierre et la petite cuvette où il boit sèchent séparément. Après une averse, les pointes des plumes se regroupent encore sur la joue et l’épaule. Une secousse chasse une partie de l’eau. La goutte disparaît au contact du bec et la pluie peut reformer une goutte au même endroit.
+
+Par temps d’orage, Odilon renonce à certaines sorties et reste plus souvent à l’abri dans le cadre. Une sortie peut exceptionnellement durer de huit à douze minutes, prolongation comprise. Le carnet conserve l’heure du retour entre les onglets et à la réouverture. Ces durées sont des choix d’animation.
+
+### Comparer deux prises
+
+`node tests/frames.mjs --clips` produit `dist/crow-study/Odilon.html`. La planche montre les mêmes poses à sec et sous l’effet de l’eau, une marche, un atterrissage et une approche interrompue par une rafale. Pour ajouter la comparaison avec une version antérieure, lancer d’abord la même commande avec `ODILON_SOURCE` pointant vers son dossier `docs/` (URL relative au dossier `tests/`), puis relancer sans cette variable. Les deux formats de fenêtre sont simulés sur la machine de test.
+
+`node tests/charge.mjs --quick --auto --detour` force une seconde approche dans le contrôle de charge. Lancer les mesures séparément des captures.
 
 ### Repères expérimentaux
 
@@ -88,7 +104,9 @@ Sur la [vue de face de Birds in Slow Motion](https://birdsinslowmotion.com/foota
 
 Dans `docs/odilon-flight.js`, une courbe périodique commande l’épaule, une autre le poignet. À la remontée, le coude se rapproche du flanc et le poignet passe en avant. Les pointes restent en arrière puis s’écartent pendant la descente. Dans `docs/odilon-remiges.js`, chaque plume se courbe progressivement le long de son axe et pivote sur elle-même. La flexion augmente vers la pointe. Les rémiges du côté du corps suivent davantage le mouvement de l’avant-bras.
 
-Au retour, Odilon étend les ailes en fin de remontée puis les garde presque à hauteur des épaules pendant environ une demi-seconde. De petites corrections d’inclinaison et de queue subsistent. Les poignets se relèvent avant la reprise de la battue. À l’aller, un vent de face soutenu prolonge le vol battu.
+Au départ, Odilon peut s’élancer au ras de la pierre ou pivoter et prendre de la hauteur. À l’aller, un vent de face soutenu prolonge le vol battu. Au retour, il peut continuer à battre des ailes ou planer environ une demi-seconde. De petites corrections d’inclinaison et de queue subsistent. Les poignets se relèvent avant la reprise de la battue.
+
+Si une rafale le déporte au-delà de l’appui prévu, Odilon peut interrompre son approche, virer au large et revenir de l’autre côté. Seule la pose effective des pattes déclenche le bruit de contact. Au crépuscule ou avec le mouvement réduit, il privilégie un retour direct.
 
 Les [recherches sur les extrémités d’aile du choucas](https://pmc.ncbi.nlm.nih.gov/articles/PMC5454299/) éclairent le rôle des espaces entre les rémiges en vol battu et en plané. Le passage au plané s’inspire aussi des [observations sur l’hirondelle de fenêtre](https://doi.org/10.1098/rsif.2007.0215). La durée du plané et l’amplitude des flexions sont ajustées à la traversée de la fenêtre. La charge sur les plumes est estimée à partir de la phase de battue. Le modèle ne calcule pas l’écoulement de l’air.
 

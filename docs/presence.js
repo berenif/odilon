@@ -126,7 +126,7 @@ function save(){
   if(!life||failed)return;
   const now=Date.now();
   // Un onglet masqué ne fait pas repartir la date de départ.
-  if(!memory.save(now,paused)&&memory.persistent&&memory.refresh(now)){
+  if(!memory.save(now,paused)&&memory.persistent&&memory.refresh(now,{playing:running()})){
     life=visit(false);
     syncControls();
     repaint();

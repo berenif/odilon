@@ -13,7 +13,7 @@ const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 const ms=n=>Math.round(n*10)/10;
 const heap=()=>performance.memory?.usedJSHeapSize??null;
 const first=4,period=24;
-export function exercise(frame){
+export function exercise(frame,secondPass=false){
   const w=createWorld(rushStart);
   w.mode='balcon';w.seed=rushSeed;
   w.bird={x:-.54,z:0,site:'fer',face:1};
@@ -33,7 +33,13 @@ export function exercise(frame){
       at=rushStart+life.t*1000;
       if(moment===first*rate||moment===(first+8)*rate){
         life.weather=rushHour(life.t).light;
-        life.startTrip(moment===first*rate?'depart':'retour');
+        if(moment===first*rate)life.startTrip('depart');
+        else{
+          // La prise de charge est au crépuscule. Exercer aussi le cas
+          // diurne sans altérer la lumière de la prise de comparaison.
+          if(secondPass)life.weather.h=12;
+          life.startTrip('retour',secondPass?{drift:1.5}:{});
+        }
       }
       life.update(1/rate);
       step++;
@@ -46,9 +52,9 @@ export function exercise(frame){
   return advance;
 }
 
-export async function setup(canvas,mode,{path='../lumiere/',signal=()=>{}}={}){
+export async function setup(canvas,mode,{path='../lumiere/',signal=()=>{},secondPass=false}={}){
   const stamp=performance.now();
-  const frame=frameOf(innerWidth,innerHeight),advance=exercise(frame);
+  const frame=frameOf(innerWidth,innerHeight),advance=exercise(frame,secondPass);
   const [pictures,paris]=await Promise.all([balconyImages(),parisView({path,animate:true})]);
   const life=advance(0);
   const city=paris.request(frame,illumination(life.weather,0),{instant:true});
@@ -68,7 +74,7 @@ export async function setup(canvas,mode,{path='../lumiere/',signal=()=>{}}={}){
   const fault=gl?.getExtension('WEBGL_lose_context');
   await nextFrame();
   await nextFrame();
-  const initial={renderer,screen:[frame.w,frame.h,devicePixelRatio],quality:scene.status,
+  const initial={renderer,secondPass,screen:[frame.w,frame.h,devicePixelRatio],quality:scene.status,
     load:ms(performance.now()-stamp),navigation:ms(performance.now()),heap:heap()};
   function instant(){
     return {t:life.t,kind:life.trip?.kind,feet:scene.pose?.feet,head:scene.pose?.head,
@@ -87,7 +93,7 @@ export async function setup(canvas,mode,{path='../lumiere/',signal=()=>{}}={}){
       scene.draw(advance(t),{interval});
       if(paris.status.error)throw Error(paris.status.error);
       return {pose:life.trip?.kind??(life.absent?'absent':'appui'),street:scene.street,
-        beat:scene.pose?.a.beat,serial:paris.serial};
+        beat:scene.pose?.a.beat,detour:!!life.trip?.missed,serial:paris.serial};
     },
     stop(){scene.stop()}
   };
@@ -107,11 +113,11 @@ function distribution(values){
 // dans le champ à 100 Hz, puis vérifier qu'au moins une pose réellement
 // dessinée se trouve dans chaque passage haut. Exclure les planés.
 function highStrokes(initial,samples,seconds){
-  const frame=frameOf(...initial.screen),advance=exercise(frame);
+  const frame=frameOf(...initial.screen),advance=exercise(frame,initial.secondPass);
   const peaks=[];
   for(let turn=first;turn<seconds;turn+=period)for(const start of [turn,turn+8]){
     let peak;
-    for(let i=0;i<280&&start+i/100<=seconds;i++){
+    for(let i=0;i<800&&start+i/100<=seconds;i++){
       const t=start+i/100,life=advance(t),trip=life.trip;
       const p=trip&&life.flightPose((life.t-trip.start)/trip.duration);
       if(!p||p.x<frame.left||p.x>frame.right||p.more.flight<.6||p.more.beat<.23){
@@ -140,7 +146,7 @@ export async function measure(session,{seconds=120,update=()=>{},action=()=>{}}=
     if(dt<1000/60-.9)continue;
     const t=(now-start)/1000;
     action(t,session);
-    const {pose,street:layer,beat,serial}=session.draw(t,dt);
+    const {pose,street:layer,beat,detour,serial}=session.draw(t,dt);
     const draw=performance.now()-begin;
     if(layer.time<street)throw Error('Retour en arrière de la rue');
     if(layer.time>street){
@@ -152,7 +158,7 @@ export async function measure(session,{seconds=120,update=()=>{},action=()=>{}}=
     const state=[q.mode,q.compact,q.software,q.fallback,q.detail===1?'fin':q.detail===0?'doux':'fondu'].join('/');
     if(state!==detail||lights!==signal)changes.push({t:ms(t*1000),state,lights});
     detail=state;signal=lights;
-    samples.push({t:ms(t*1000),interval:ms(dt),wall:ms(begin-wall),draw:ms(draw),pose,
+    samples.push({t:ms(t*1000),interval:ms(dt),wall:ms(begin-wall),draw:ms(draw),pose,detour,
       beat:beat==null?null:Math.round(beat*1000)/1000,street:ms(1000*(layer.time-street)),
       lag:ms(1000*(origin+t-layer.time)),
       compact:q.compact,software:q.software,detail:ms(q.detail),serial,worker:layer.mode==='worker'});

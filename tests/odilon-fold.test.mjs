@@ -13,10 +13,10 @@ function approach(compact,sign,wind){
   const f=compact?frameOf(390,844):frameOf(1600,900);
   const life=new Odilon(world,f,{now,observe:false,random:()=>sign===1?.1:.9});
   life.weather.wind=wind;
-  life.startTrip('retour');
+  life.startTrip('retour',{site:'fer'});
   const rig=createCrow(undefined,{compact});
   const sample=dt=>{
-    life.t=.78*life.trip.duration+dt;
+    life.t=life.trip.start+life.trip.touchdown+dt;
     return life.sample(rig);
   };
   const pairs=[-1,1].map(side=>{
@@ -77,6 +77,24 @@ test('Les deux ailes se rangent sur le corps sans rétraction dans l’épaule n
       }
       sample(.512);
       assert(!arm.visible);
+    }
+  }
+});
+
+test('Le bec vise la pierre avant le contact et la main remonte au-dessus de la queue',()=>{
+  for(const compact of [false,true])for(const sign of [-1,1]){
+    const {sample,pairs}=approach(compact,sign,.8);
+    const before=sample(-.076);
+    assert(before.air&&before.tip.y>before.eye.y+9*before.s);
+    const landing=sample(0);
+    for(const {hand,tips,side} of pairs){
+      const lift=dt=>{
+        const q=sample(dt+landing.a.skew*side);
+        assert.deepEqual(q.toes,landing.toes);
+        return point(hand,tips[1]).y;
+      };
+      const low=lift(.228),high=lift(.37),rest=lift(.466);
+      assert(high>low+30&&high>rest+12,[low,high,rest].join(' / '));
     }
   }
 });

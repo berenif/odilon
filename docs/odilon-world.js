@@ -8,6 +8,7 @@ export const formerKey='odilon-v1';
 const count=n=>Number.isSafeInteger(n)?clamp(n,0,1e6):0;
 const date=n=>Number.isSafeInteger(n)&&n>=0&&n<=8.64e15?n:0;
 const num=(n,base,lo=0,hi=1)=>Number.isFinite(n)?clamp(n,lo,hi):base;
+const fraction=n=>Number.isFinite(n)&&n>=0&&n<=1;
 const parse=s=>{
   if(typeof s==='string'&&s.length<32768)try{return JSON.parse(s)}catch{}
 };
@@ -26,28 +27,107 @@ const birdOf=(o,p)=>({...placeOf(o,p),face:sign(o?.face),site:rail(o??p)?'fer':'
 function restDate({yearDay,yesterday,h,dawn}){
   return h<dawn?yesterday:yearDay;
 }
-// Un même oiseau a le même emploi du temps dans deux onglets. On retrouve
-// la tranche en cours directement, sans rejouer les jours manqués.
-export function whereabouts(w,now){
+// La date est celle de Paris. Les bornes absolues évitent de décaler une
+// sortie d'une heure au changement d'heure ou d'un pas selon la cadence.
+const period=791000,minute=60000;
+const origin=(w,day)=>day.sunrise-hash(w.seed+day.yearDay)*529000;
+const cutoff=day=>day.sunset-.63*3600000;
+function planned(w,day,slot){
+  const {yearDay}=day;
+  const at=Math.round(origin(w,day)+slot*period+204000+245000*hash(w.seed+yearDay*463+slot*127));
+  const first=w.firstDay<day.sunset?w.firstDay+145000:0;
+  const start=Math.max(at,day.sunrise+.51*3600000,first);
+  const end=Math.min(at+92000+Math.round(226000*hash(w.seed+yearDay*31+slot*157)),cutoff(day));
+  return {yearDay,slot,start,end,kind:'usual'};
+}
+
+// Seuils de mise en scène, en mm/h et m/s. Un coup de vent isolé ne
+// constitue pas un orage. Ne pas extrapoler une averse pendant une absence.
+const thunder=m=>m.code===95||m.code===96||m.code===99;
+export const stormWeather=m=>!!m&&(thunder(m)||m.rate>=5&&m.gust>=11&&(m.snow??0)<=.2);
+const showers=new WeakMap();
+function sustained(w,now,m){
+  if(!stormWeather(m)){
+    showers.delete(w);
+    return false;
+  }
+  let front=showers.get(w);
+  if(!front||now<front.at||now-front.at>65000){
+    front={since:now,at:now};
+    showers.set(w,front);
+  }
+  front.at=now;
+  return thunder(m)||now-front.since>=minute;
+}
+
+// Les tirages dépendent de la sortie, jamais du nombre d'images ni de la
+// fréquence à laquelle un bulletin est reçu. Une seule durée, départ inclus.
+const chance=(w,p,n)=>hash(w.seed+p.yearDay*181+p.slot*1031+n*3571);
+function stormTrip(w,p,day,caught){
+  const end=Math.min(cutoff(day),p.start+8*minute+Math.floor(chance(w,p,2)*4*minute));
+  if(end-p.start>=8*minute&&chance(w,p,1)<.12){
+    return {...p,end,kind:caught?'extended':'long'};
+  }
+  return {...p,kind:'storm'};
+}
+function readOuting(w,p,now){
+  if(!p||!Number.isInteger(p.slot)||p.slot<0||p.slot>90)return null;
   const day=sun(now);
+  if(day.yearDay!==p.yearDay)return null;
+  const plan=planned(w,day,p.slot);
+  if(p.start!==plan.start||plan.end-plan.start<92000)return null;
+  if(p.kind==='extended'||p.kind==='long'){
+    const trip=stormTrip(w,plan,day,p.kind==='extended');
+    return trip.kind===p.kind&&trip.end===p.end?trip:null;
+  }
+  return ['skip','usual','storm'].includes(p.kind)&&plan.end===p.end?{...plan,kind:p.kind}:null;
+}
+
+// Le premier choix enregistré fait foi. Un onglet qui a vu l'orage arriver
+// pendant une sortie ordinaire peut encore en préciser le retour, une fois.
+function sharedOuting(local,saved){
+  if(!saved)return local;
+  if(!local)return saved;
+  if(local.slot===saved.slot){
+    if(saved.kind==='usual'&&['extended','storm'].includes(local.kind))return local;
+    return saved;
+  }
+  const [early,late]=local.slot<saved.slot?[local,saved]:[saved,local];
+  return early.kind!=='skip'&&late.start<early.end+90000?early:late;
+}
+
+// Sans météo, la lecture est pure (réouverture, sondage des jours passés).
+// Seule une observation réelle ou simulée peut engager une nouvelle décision.
+function schedule(w,now,weather){
+  const day=sun(now),storm=weather&&sustained(w,now,weather);
   const {h,yearDay,dawn,dusk}=day;
   if(h<dawn-.22||h>dusk+.46){
     const stays=hash(w.seed+restDate(day)*97)<.93;
     return stays?'repos':'absent';
   }
   if(h<dawn+.51||h>dusk-.63||!w.firstDay)return 'balcon';
-  const base=(h-dawn)*3600+hash(w.seed+yearDay)*529;
-  const slot=Math.floor(base/791);
-  const a=hash(w.seed+yearDay*463+slot*127);
-  const b=hash(w.seed+yearDay*31+slot*157);
-  const t=base-slot*791,planned=204+245*a;
-  // Si une limite coupe la sortie, calculer la durée restante dans le
-  // même repère que le départ. Odilon renonce aux allers-retours éclair.
-  const earliest=t+(.51+dawn-h)*3600;
-  const first=now>=w.firstDay?t+145-(now-w.firstDay)/1000:0;
-  const start=Math.max(planned,earliest,first);
-  const end=Math.min(planned+92+226*b,t+(dusk-.63-h)*3600);
-  return end-start>=92&&t>=start&&t<end?'absent':'balcon';
+  const previous=w.outing?.yearDay===yearDay?w.outing:null;
+  if(previous&&now>=previous.start&&now<previous.end){
+    if(storm&&w.mode==='absent'&&previous.kind==='usual'){
+      w.outing=stormTrip(w,previous,day,true);
+    }
+    return previous.kind==='skip'?'balcon':'absent';
+  }
+  const slot=Math.floor((now-origin(w,day))/period);
+  const p=planned(w,day,slot);
+  if(now<p.start||now>=p.end||p.end-p.start<92000)return 'balcon';
+  // Une longue sortie peut empiéter sur la tranche suivante. Au retour,
+  // renoncer au départ trop proche, même si sa durée restante serait viable.
+  if(previous&&previous.slot<slot&&previous.kind!=='skip'&&p.start<previous.end+90000)return 'balcon';
+  if(!weather)return 'absent';
+  const rough=weather.rain>.55||weather.snow>.2||weather.gust>=11;
+  const skip=storm ? .80 : rough ? .38 : 0;
+  if(chance(w,p,0)<skip)p.kind='skip';
+  w.outing=storm&&p.kind!=='skip'?stormTrip(w,p,day,false):p;
+  return p.kind==='skip'?'balcon':'absent';
+}
+export function whereabouts(w,now){
+  return schedule(w,now);
 }
 export function landingSpot(w,now,roost=false){
   const day=sun(now);
@@ -59,7 +139,7 @@ export function createWorld(now){
   const w={version:2,seed:seedOf(now),saved:now,paused:false,firstDay:0,
     settings:{motion:'auto',quality:'auto',sound:true,contrast:false,descriptions:false},
     bond:{visits:1,trust:.16,first:now,last:now,history:[]},
-    items:defaults(),recent:[],pending:null,cache:null,preferred:1,bird:null,mode:'balcon'};
+    items:defaults(),recent:[],pending:null,cache:null,preferred:1,bird:null,mode:'balcon',outing:null};
   w.mode=whereabouts(w,now);
   if(w.mode==='balcon')w.firstDay=now;
   w.bird=landingSpot(w,now,w.mode==='repos');
@@ -127,6 +207,11 @@ export function readWorld(raw,now){
   w.seed=count(data.seed)||w.seed;
   w.paused=data.paused===true;
   w.firstDay=date(data.firstDay);
+  w.outing=readOuting(w,data.outing,now);
+  const f=data.feathers;
+  if(date(f?.at)&&fraction(f.wet)&&fraction(f.water)){
+    w.feathers={at:f.at,wet:f.wet,water:f.water};
+  }
   for(const id of objects){
     const o=data.items[id],base=w.items[id];
     if(o&&holds(o,'active'))w.items[id]={...placeOf(o,base),active:o.active===true};
@@ -163,8 +248,8 @@ export function settle(w,task){
   if(!w.cache)w.preferred=Math.sign(o.x)||w.preferred;
   task.carrying=false;
 }
-export function arrive(w,now){
-  const next=whereabouts(w,now);
+export function arrive(w,now,weather){
+  const next=schedule(w,now,weather);
   if(next==='balcon'&&!w.firstDay)w.firstDay=now;
   return next;
 }
@@ -182,7 +267,7 @@ function whileHome(w,lo,hi){
     if(whereabouts(w,at)==='balcon')return at;
   }
 }
-export function absence(w,now){
+export function absence(w,now,weather){
   const previous=w.saved;
   const seconds=w.paused?0:Math.max(0,(now-previous)/1000);
   w.saved=now;
@@ -192,7 +277,7 @@ export function absence(w,now){
     remember(w,'visite',now);
     w.bond.last=now;
   }
-  const next=arrive(w,now);
+  const next=arrive(w,now,weather);
   // Le passage de minuit ne change pas le perchoir choisi au coucher.
   if(next==='repos'&&w.mode==='repos'&&restDate(sun(previous))===restDate(sun(now)))return seconds;
   const moved=w.mode!==next;
@@ -266,13 +351,25 @@ export class BalconyMemory {
   }
   refresh(now,{playing=false}={}){
     try{
-      const raw=this.storage().getItem(worldKey);
+      const db=this.storage();
+      let raw=db.getItem(worldKey);
       if(raw===this.raw)return false;
       const w=readWorld(raw,now);
       if(!w&&raw!==null)return false;
       // Deux fenêtres ouvertes ne doivent pas réinitialiser chaque pas
       // en recevant les écritures périodiques de leur voisine.
       const last=parse(this.raw);
+      if(w&&w.seed===this.world.seed){
+        const shared=sharedOuting(readOuting(this.world,this.world.outing,now),w.outing);
+        this.world.outing=shared;
+        // L'onglet qui reçoit les écritures périodiques ne sauvegarde pas
+        // tant que l'autre écrit. Lui transmettre uniquement la décision.
+        if(shared!==w.outing&&db.getItem(worldKey)===raw){
+          w.outing=shared;
+          raw=JSON.stringify({...parse(raw),outing:shared});
+          db.setItem(worldKey,raw);
+        }
+      }
       this.raw=raw;
       if(playing&&w&&last&&last.seed===w.seed&&
         JSON.stringify(last.settings)===JSON.stringify(w.settings)&&

@@ -2,6 +2,7 @@
 // et la normale du vexille. La rotation porte les deux bords ensemble.
 import {Matrix4,Quaternion} from './vendor/three.module.min.js';
 import {V} from './odilon-feathers.js';
+import {openingSplay} from './odilon-remiges.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
 
 const neutral=new Quaternion();
@@ -14,10 +15,10 @@ function frame(axis,normal){
 // les bornes par géométrie car le moteur peut passer au maillage léger.
 export function bindPrimary(g,first,side,u,base,end,closed){
   const axis=end.clone().sub(base),local=frame(axis,V(0,1,0)).invert();
-  const trailing=V(-95-61*u,-130+68*u,side*(151-112*u));
+  const trailing=V(-79-61*u,-158+68*u,side*(128-112*u));
   const tucked=closed.end.clone().sub(closed.base);
   const swing=frame(trailing,V(-.06,.53,side)).multiply(local);
-  const sweepBack=frame(V(-122-36*u,-137+86*u,side*(197-149*u)),V(0,.74,side)).multiply(local);
+  const sweepBack=frame(V(-149-32*u,-102+57*u,side*(168-85*u)),V(.12,.23,side)).multiply(local);
   const stack=frame(tucked,V(.19,.02,side)).multiply(local);
   const length=axis.length();
   (g.shafts??=[]).push({first,last:g.type.length,u,base,length,axis:axis.normalize(),swing,stack,sweepBack,
@@ -79,6 +80,11 @@ export function drawElbow({wrist,armSkin},side,fold){
 function gatherPrimaries(mesh,side,wrist,t,draw,wrap,opening=false){
   const {p,n,position,normal}=skin(mesh);
   const q=new Quaternion(),v=V(),root=V(),bend=V(),axis=V();
+  // Les pointes restent pendantes pendant la reprise de poids, puis
+  // décrivent un arc au-dessus des rectrices avant de se superposer.
+  const fan=opening?0:smooth(.241,.359,t)*(1-smooth(.37,.465,t));
+  const roll=new Quaternion(),pivot=V(0,0,1);
+  const up=V(0,1,0);
   let last=0;
   const knuckle=new Quaternion(),cap=V();
   const sheath=opening?1-smooth(-.11,-.009,t):smooth(.103,.335,t);
@@ -94,6 +100,8 @@ function gatherPrimaries(mesh,side,wrist,t,draw,wrap,opening=false){
     const stack=opening?1-smooth(-.118-.019*u,-.019-.013*u,t):
       smooth(.165+.068*(1-u),.392+.066*(1-u),t);
     q.identity().slerp(opening?row.sweepBack:row.swing,sweep).slerp(row.stack,stack);
+    if(opening)q.premultiply(roll.setFromAxisAngle(up,side*openingSplay(u,t)));
+    if(fan)q.premultiply(roll.setFromAxisAngle(pivot,-fan*(.263-.208*u)));
     if(opening)bend.set(13-84*u,14-23*u,side*(-2-5*u));
     else bend.set(-8-61*u,-9*u,side*(-16+10*u));
     root.copy(base).lerp(bend,sweep);
@@ -141,7 +149,7 @@ export function foldWing(rig,side,t){
   arm.quaternion.slerp(neutral,draw);
   wrist.quaternion.slerp(neutral,wrap);
   const w=wrist.position;
-  w.set(26*high+9*draw-18*elbow,16+32*high-15*draw-9*elbow+2*finish,
+  w.set(26*high+9*draw-18*elbow,16+45*high-15*draw-9*elbow+2*finish,
     side*(mix(188,37,draw)-28*elbow));
   gatherSecondaries(armSkin,side,w,draw,wrap);
   gatherPrimaries(hand,side,w,t,draw,wrap);
@@ -150,7 +158,7 @@ export function foldWing(rig,side,t){
 // L'épaule écarte le coude du flanc. Le pli du poignet passe au-dessus
 // du dos avec les pointes encore groupées dans le sillage de la queue.
 export function unfoldWing({arm,armSkin,wrist,hand},side,t){
-  const draw=1-smooth(-.126,.012,t),wrap=1-smooth(-.142,-.014,t);
+  const draw=1-smooth(-.114,.012,t),wrap=1-smooth(-.131,-.014,t);
   const elbow=1-smooth(-.155,-.069,t),high=smooth(-.14,-.043,t)*(1-smooth(-.043,.03,t));
   arm.quaternion.slerp(neutral,1-smooth(-.149,-.009,t));
   wrist.quaternion.slerp(neutral,1-smooth(-.083,.022,t));
