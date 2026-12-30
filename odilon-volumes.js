@@ -10,6 +10,14 @@ export class Volume {
     this.vertices.push(x,y,z);
     return this.vertices.length/3-1;
   }
+  // Seuls les rayons et les branches de jante tournent. Le contour du
+  // pneu garde son point de contact et l'étrier reste fixé à la fourche.
+  rotation(start,y,r){
+    let first=this.faces.length;
+    while(first>0&&this.faces[first-4]*3>=start)first-=4;
+    (this.rotations??=[]).push({start,end:this.vertices.length,y,r,
+      first:first*3/4,last:this.faces.length*3/4});
+  }
   face(mat,...ids){
     for(let i=2;i<ids.length;i++)this.faces.push(ids[0],ids[i-1],ids[i],mat);
   }
@@ -82,9 +90,55 @@ export class Volume {
       normals[j]=u/size;normals[j+1]=w/size;normals[j+2]=h/size;
     }
     const mesh={vertices:v,faces:f,normals};
+    if(this.rotations)mesh.rotations=this.rotations;
     if(this.bandes)mesh.vertexNormals=normales(v,f,normals,this.bandes);
     return mesh;
   }
+}
+
+// Une pose peut servir à plusieurs véhicules simultanément. Conserver
+// l'original, même si deux conducteurs ont la même phase de pédalage.
+function orienter(out,debut,fin,axe,c,s){
+  for(let i=debut+axe;i<fin;i+=3){
+    const a=out[i],b=out[i+1];
+    out[i]=c*a+s*b;
+    out[i+1]=c*b-s*a;
+  }
+}
+
+export function rouler(mesh,distance=0,out,regard=0,eclairage){
+  const {vertices,rotations,casque}=mesh;
+  if(!rotations||(!distance&&!regard))return vertices;
+  out.set(vertices);
+  if(eclairage){
+    eclairage.normals.set(mesh.normals);
+    eclairage.vertexNormals.set(mesh.vertexNormals);
+  }
+  for(const {start,end,y,r,first,last} of rotations){
+    const c=Math.cos(distance/r),s=Math.sin(distance/r);
+    if(eclairage){
+      orienter(eclairage.normals,first,last,1,c,s);
+      orienter(eclairage.vertexNormals,start,end,1,c,s);
+    }
+    for(let i=start;i<end;i+=3){
+      const dy=vertices[i+1]-y,dz=vertices[i+2]-r;
+      out[i+1]=y+c*dy+s*dz;
+      out[i+2]=r+c*dz-s*dy;
+    }
+  }
+  if(casque&&regard){
+    const {start,end,x,y,first,last}=casque,c=Math.cos(regard),s=Math.sin(regard);
+    if(eclairage){
+      orienter(eclairage.normals,first,last,0,c,s);
+      orienter(eclairage.vertexNormals,start,end,0,c,s);
+    }
+    for(let i=start;i<end;i+=3){
+      const dx=vertices[i]-x,dy=vertices[i+1]-y;
+      out[i]=x+c*dx+s*dy;
+      out[i+1]=y+c*dy-s*dx;
+    }
+  }
+  return out.subarray(0,vertices.length);
 }
 
 // Chaque quadrilatère compte une seule fois à chacun de ses quatre coins.

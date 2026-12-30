@@ -3,7 +3,7 @@ import {hash} from './odilon-vent.js';
 import {cityKernel,transmission} from './odilon-eclairement.js';
 import {lamps,project} from './odilon-voie.js';
 import {indexOf,rgba} from './odilon-relief.js';
-import {materials} from './odilon-vehicules.js';
+import {materials,bodywork} from './odilon-vehicules.js';
 import {tirage} from './odilon-hasard.js';
 
 const {tone}=cityKernel();
@@ -27,9 +27,18 @@ const kraft=linear(0xae8054),crust=linear(0xe4b163),leaves=linear(0x50724e);
 const blooms=[0xe18466,0xecc055,0xd95168,0xefe3ca].map(linear);
 const pick=(palette,id)=>palette[Math.floor(hash(id)*palette.length)];
 const ink=[];
-ink[glass]=linear(0x263645);
+ink[glass]=linear(0x1e2d38);
+ink[materials.smoke]=linear(0x121b23);
+ink[materials.seal]=linear(0x15181c);
+ink[materials.rim]=linear(0xb9bec1);
+ink[materials.tyre]=linear(0x212327);
+ink[materials.band]=linear(0x174594);
+ink[materials.lens]=linear(0xd0d5cf);
 ink[rubber]=linear(0x171820);
 ink[steel]=linear(0x999ca2);
+ink[materials.alloy]=linear(0x67707a);
+ink[materials.saddle]=linear(0x342f2c);
+ink[materials.spoke]=linear(0xa8b0af);
 ink[tail]=linear(0x8c1f1b);
 ink[plate]=linear(0xe4e1d2);
 ink[headlamp]=linear(0xb1b5b7);
@@ -115,6 +124,9 @@ export function pigments(a){
     colours[lips]=colours[face].map((v,i)=>v*(i===0?.63:.36));
     colours[fold]=colours[coat].map(v=>.76*v);
     colours[trim]=colours[coat].map(v=>Math.min(1,1.12*v+.008));
+  }else{
+    colours[materials.panel]=colours[paint].map(v=>.28*v+.003);
+    colours[materials.edge]=colours[paint].map(v=>Math.min(1,1.16*v+.032));
   }
   return colours;
 }
@@ -141,14 +153,20 @@ export function shadeFor(a,map,p,l,t){
   // Depuis le trottoir, le ciel éclaire davantage le côté de la chaussée.
   // Conserver le modelé des manches et des joues à l'ombre des immeubles.
   const ciel=a.type==='walk'?.087*(a.side??-1):0;
-  const shade=(mat,x,y,z)=>{
+  const caisse=colours[materials.panel]?bodywork(a.type):null;
+  const file=1-smooth(1.1,10.5,a.speed??0)*(a.type==='bike'?.76:.56);
+  const passage=.18*a.v;
+  const facade=.28*Math.sin(passage+.32*a.u);
+  const shade=(mat,x,y,z,X,Y,Z)=>{
     let u=x*c+y*s,v=y*c-x*s;
     // Les surfaces sont à double face. Orienter la normale vers l'objectif.
     if(v+.02*u-.073*z>0){u=-u;v=-v;z=-z}
     const [red,green,blue]=colours[mat];
-    const gloss=mat===paint||mat===glass||mat===steel;
+    const vitre=mat===glass||mat===materials.smoke;
+    const metal=mat===steel||mat===materials.rim||mat===materials.alloy;
+    const gloss=mat===paint||vitre||metal;
     const overhead=Math.max(0,z),up=.205+.29*overhead;
-    const ambient=(up+ciel*u)*(mat===lining?.72:1);
+    let ambient=(up+ciel*u)*(mat===lining?.72:1);
     const key=sun*Math.max(0,sx*u+sy*v+sz*z);
     let local=.012*p.lamps,warm=0,cold=0;
     for(const l of lights){
@@ -161,11 +179,53 @@ export function shadeFor(a,map,p,l,t){
     if(gloss){
       const reflect=z*(-v+.072*z)*2-.072;
       const lobe=clamp(.15+reflect*.86);
-      cold=(mat===glass?.31:mat===steel?.36:.102)*lobe*shine;
+      cold=(vitre?(mat===glass?.134:.078):metal?.32:.102)*lobe*shine;
+      if(caisse&&X!=null&&(vitre||mat===paint)){
+        // Réfléchir le rayon de la fenêtre dans la normale courante.
+        // Deux fronts de rue simplifiés donnent une succession de baies
+        // ancrées dans la rue, y compris au moment d'un virage.
+        const q=2*(-v+.072*z),rx=q*u,ry=1+q*v;
+        const az=Math.abs(rx),mur=smooth(-.23,.32,1.68*az-reflect);
+        const ru=a.u+X*c+Y*s,rv=a.v-X*s+Y*c;
+        const travee=rv+ry*(rx<0?ru+1.5:19-ru)/(.73+az);
+        const rythme=.5+.5*Math.cos(travee*1.98);
+        const baie=smooth(.46,.79,rythme);
+        const reflet=1-mur*(.34+.42*baie*smooth(.21,.57,az));
+        const hauteur=clamp((Z-caisse.waist)/(caisse.roof-caisse.waist));
+        if(vitre){
+          const face=smooth(.3,.7,Math.abs(y));
+          const ecart=face*(Math.abs(X)-.367)+(1-face)*(Y+.02);
+          const appui=(1-smooth(.09,.165,Math.abs(ecart)))*(1-smooth(.204,.315,hauteur));
+          const h=hauteur+.125*rx;
+          const ombre=smooth(.08,.29,h)*(1-smooth(.68,.92,h));
+          // La ligne de toit opposée court obliquement sur la lunette.
+          // Garder les reflets dans le repère du décor, puis les assombrir
+          // au bord des joints et sous les montants de la carrosserie.
+          const angle=face*X/caisse.w+(1-face)*Y*.68;
+          const bord=1-.58*face*smooth(.42,.77,Math.abs(angle));
+          const ligne=angle+(.46+.2*ry)*(hauteur-.57)+facade+.46*rx;
+          const toit=smooth(-.52,-.28,ligne)*(1-smooth(.07+.28*h,.33+.24*h,ligne));
+          const jour=.48+.55*toit+.39*smooth(.54,.91,h);
+          const vitreClaire=(.66+.34*face)*(mat===glass?1:.78);
+          ambient*=.25+.41*ombre;
+          cold=shine*.114*vitreClaire*(.18+.91*lobe)*reflet*bord*jour*
+            (.28+.62*ombre+.27*hauteur)*(1-.29*appui);
+          cold+=.009*ombre*(1-.64*appui);
+        }else{
+          ambient*=.38+.62*smooth(.17,.73,Z);
+          cold=shine*(.008+.097*lobe)*(.63+.37*reflet);
+          cold+=.089*smooth(.71,.95,reflect)*reflet;
+          const crease=Z-caisse.waist+.131-.036*Y-.024*facade;
+          cold+=.059*(1-smooth(0,.068,Math.abs(crease)))*(.36+.64*reflet);
+        }
+      }
     }
     let R=(r*ambient+p.beam[0]*key+local)*red+r*cold*.74+warm;
     let G=(g*ambient+p.beam[1]*key+local*.59)*green+g*cold*.89+warm*.59;
     let B=(b*ambient+p.beam[2]*key+local*.27)*blue+b*cold+warm*.28;
+    if(mat===materials.rim||mat===materials.spoke){
+      R*=file;G*=file;B*=file;
+    }
     let glow=0;
     if(mat===tail||mat===brake){
       glow=mat===brake?stop*1.63:tailPower;

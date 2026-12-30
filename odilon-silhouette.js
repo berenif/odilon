@@ -11,7 +11,7 @@ const cercle=Array.from({length:16},(_,i)=>{
   return [Math.sin(a),Math.cos(a)];
 });
 
-export function veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,legs,pelvis,person,summer,winter}){
+export function veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,legs,pelvis,person,summer,winter,assis}){
   // Le pan inférieur garde le pli des hanches. Resserrer la taille puis
   // arrondir les deltoïdes avant de remonter vers la nuque.
   const d=clamp(.65*w,.123,.164);
@@ -28,6 +28,13 @@ export function veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,l
   const tension=(torse-pelvis)*.051;
   let prev=cercle.map(([a,b])=>{
     const k=clamp(.5+1.15*a);
+    if(assis){
+      // La cuisse est presque horizontale. Le pan avant se replie sur
+      // la ceinture pendant que le dos de la veste descend vers la selle.
+      const genou=mix(legs[0].knee[2],legs[1].knee[2],k);
+      return g.point(.96*w*a,recul+d*b,hip+.041*b+.019*a*a+
+        Math.max(0,genou-hip)*.17*Math.max(0,b));
+    }
     const x=mix(pans[0][0],pans[1][0],k),y=mix(pans[0][1],pans[1][1],k);
     const levee=mix(pans[0][2],pans[1][2],k);
     return g.point(x+.522*w*a,y+(d+.012+.014*a*b)*b,

@@ -1,4 +1,5 @@
 import {Volume} from './odilon-volumes.js';
+import {deuxRoues} from './odilon-cycles.js';
 import {materials} from './odilon-vehicules.js';
 import {hash} from './odilon-vent.js';
 import {tirage} from './odilon-hasard.js';
@@ -12,63 +13,8 @@ import {bras,pantalon} from './odilon-manches.js';
 import {port,veste} from './odilon-silhouette.js';
 import {cibleGant} from './odilon-gant.js';
 
-const {paint,steel,rubber,headlamp,tail,hair,bag,cloth,lining,fur,screen,reverse}=materials;
+const {steel,rubber,tail,hair,bag,cloth,lining,fur,screen,reverse}=materials;
 const turn=Math.PI*2;
-function cycle(g,motor){
-  const r=motor?.235:.338;
-  for(const s of [-1,1]){
-    const y=s*(motor?.662:.541);
-    if(motor){
-      g.rod(rubber,[-.068,y,r],[.068,y,r],r,r,12);
-      g.rod(steel,[-.071,y,r],[.071,y,r],r*.58,r*.58,8);
-    }else{
-      let before=[0,y,r*2];
-      for(let j=1;j<=14;j++){
-        const a=turn*j/14,point=[0,y+Math.sin(a)*r,r*(1+Math.cos(a))];
-        g.rod(rubber,before,point,.024,.024,3);
-        before=point;
-      }
-    }
-    const axle=[0,y,r],seat=[0,-.153,.78],crank=[0,0,.32],fork=[0,.439,.763];
-    g.rod(steel,axle,s<0?seat:fork,.034);
-    g.rod(paint,axle,crank,.031);
-    g.rod(paint,crank,s<0?seat:fork,.029);
-  }
-  g.rod(paint,[0,-.153,.708],[0,.439,.763],.03);
-  g.rod(steel,[0,.439,.763],[0,.408,1.049],.031);
-  g.rod(rubber,[-.327,.408,1.049],[.327,.408,1.049],.022);
-  g.oval(rubber,0,-.166,.81,.115,.189,.047);
-  if(motor){
-    g.oval(paint,0,-.332,.482,.245,.521,.226);
-    g.oval(rubber,0,-.311,.707,.22,.426,.09);
-    g.oval(paint,0,.532,.638,.242,.166,.411);
-    g.oval(headlamp,0,.699,.913,.117,.055,.077);
-    g.box(tail,0,-.804,.554,.277,.057,.091);
-    g.box(steel,0,-.815,.428,.21,.03,.095);
-    for(const s of [-1,1]){
-      g.rod(steel,[s*.309,.433,1.021],[s*.386,.449,1.244],.013);
-      g.oval(rubber,s*.391,.452,1.261,.059,.023,.042);
-    }
-  }else{
-    g.box(tail,0,-.602,.704,.086,.073,.064);
-    g.rod(rubber,[0,-.646,.697],[0,-.132,.697],.038);
-  }
-}
-
-function trottinette(g){
-  for(const s of [-1,1]){
-    const axle=x=>[x,s*.478,.122];
-    g.rod(rubber,axle(-.04),axle(.04),.122,.122,10);
-    g.rod(steel,axle(-.042),axle(.042),.073,.073,8);
-  }
-  g.box(rubber,0,-.045,.108,.166,.829,.056);
-  g.box(paint,0,-.045,.067,.148,.711,.036);
-  g.rod(steel,[0,.337,.099],[0,.466,.329],.041);
-  g.rod(paint,[0,.478,.122],[0,.341,1.139],.029);
-  g.rod(rubber,[-.287,.341,1.139],[.287,.341,1.139],.025);
-  g.box(tail,0,-.533,.216,.082,.041,.046);
-  g.box(headlamp,0,.387,1.073,.081,.066,.081);
-}
 
 function umbrella(g,side=1,hunch=0,ouvert=1){
   const x=(.129+.164*(1-ouvert))*side,y=.134+.144*(1-ouvert);
@@ -89,22 +35,25 @@ function umbrella(g,side=1,hunch=0,ouvert=1){
 }
 
 // Un vélo impose la position des pieds par le pédalier, indépendamment des bras.
-function conducteur(type,phase,pack,stop){
+function conducteur(type,phase,pack,stop,equipe){
   const g=new Volume(true),bike=type==='bike',motor=type==='scooter';
   const kick=type==='kick';
-  if(kick)trottinette(g);
-  else cycle(g,motor);
-  const hip=bike?.894:kick?1.026:.803;
-  const lean=bike?.236:motor?.067:.088,rock=.008*Math.sin(phase);
-  const base=bike?-.146:kick?-.068:-.12;
-  const shoulder=hip+(bike?.461:.513);
+  // En haut du cercle, la pédale avance en même temps que la roue.
+  if(bike)phase=-phase;
+  deuxRoues(g,type,phase,equipe);
+  const hip=bike?.894:kick?1.062:.833;
+  const effort=bike&&!stop?1:0;
+  const lean=bike?(equipe?.167:.211)+.013*effort*Math.cos(2*phase):motor?.137:.062;
+  const rock=.026*effort*Math.sin(phase-.39),roll=.016*effort*Math.cos(phase);
+  const base=bike?-.146:kick?-.068:-.201;
+  const shoulder=hip+(bike?.461:kick?.533:.513);
   const legs=[],person=(bike?3:motor?5:7)+(pack?1:0);
   for(const s of [-1,1]){
     const t=phase+(s<0?Math.PI:0),c=Math.cos(t),wave=Math.sin(t);
     const down=stop&&s===1;
-    const x=s*(motor?.26:down?.21:kick?.044:.107);
+    const x=s*(motor?.23:down?.21:kick?.044:.107);
     const foot=down?[x,-.037,.091]:kick?[x,-.045+s*.175,.226]:
-      bike?[x,.156*c,.342+.156*wave]:[x,.162,.26];
+      bike?[x,.156*c,.342+.156*wave]:[x,.117,.26];
     const d=foot[1]-base,h=hip-foot[2];
     const bend=Math.sqrt(Math.max(0,.448**2-(d*d+h*h)*.25)/(d*d+h*h));
     const knee=[x,base+.5*d+bend*h,hip-.5*h+bend*d];
@@ -112,20 +61,25 @@ function conducteur(type,phase,pack,stop){
     legs.push(leg);
     pantalon(g,leg,.211);
     bottine(g,{heel:[x,foot[1]-.082,foot[2]-.09],toe:[x,foot[1]+.18,foot[2]-.09],yaw:0,pitch:0});
-    const root=[rock+s*.187,base+lean,shoulder-.032];
+    const root=[rock+s*.187,base+lean+s*roll,shoulder-.032-s*roll];
     const cible=kick?[s*.256,.341,1.139]:[s*.284,.411,1.049];
-    const [elbow,hand]=atteindre(root,cible,s);
+    const pole=bike?[rock+s*.274,base+lean+.083,shoulder-.314]:null;
+    const [elbow,hand]=atteindre(root,cible,s,pole,bike?.17:1);
     bras(g,root,elbow,hand,false,false);
     main(g,{},s,elbow,hand,{guidon:true});
   }
   const buste={rock,lean:base+lean,shoulder,hip,legs,person,w:.211,hem:hip-.038,
-    torse:0,pelvis:0,roll:0,lateral:0,recul:base};
+    torse:roll/.187,pelvis:0,roll,lateral:0,recul:base,assis:!kick};
   const tissu=veste(g,buste);
   const y=base+lean+(bike?.096:.039),z=shoulder+.195;
   const head={point:(u,v,h)=>[rock+u,y+v,z+h]};
+  const start=g.vertices.length,first=g.faces.length*3/4;
   visage(g,person,motor?'visor':'helmet',head,rock,base+lean,shoulder);
+  const end=g.vertices.length,last=g.faces.length*3/4;
   if(pack)accessoire(g,'pack',{...buste,tissu});
-  return g.finish();
+  const mesh=g.finish();
+  if(bike)mesh.casque={start,end,first,last,x:rock,y};
+  return mesh;
 }
 
 // L'arête inférieure garde le contact sur toute la largeur de la semelle.
@@ -547,25 +501,27 @@ export const poseIndex=a=>a.type==='bike'&&a.pedal!=null?Math.round(a.pedal*24)%
   Math.round(24*(a.distance/(a.type==='walk'?1.39:4.7)+hash(a.id)))%24;
 export function traveller(a,angle){
   if(a.type==='walk'&&a.person!=null)return passant(a);
+  const equipe=(a.type==='bike'||a.type==='scooter')&&hash((a.person??a.id)+372)<(a.type==='bike'?.46:.31);
   if(a.parked){
-    if(!bank.has(a.type)){
-      const g=new Volume();
-      cycle(g,a.type==='scooter');
-      bank.set(a.type,g.finish());
+    const key=a.type+'/stationnement/'+equipe;
+    if(!bank.has(key)){
+      const g=new Volume(true);
+      deuxRoues(g,a.type,0,equipe);
+      bank.set(key,g.finish());
     }
-    return bank.get(a.type);
+    return bank.get(key);
   }
   angle??=poseIndex(a);
   const walk=a.type==='walk',cover=walk&&a.umbrella>.35;
   const pack=a.journey?a.journey.who?.signature==='pack':a.type!=='scooter'&&hash(a.id+46)<.36;
   const stop=walk?a.speed<.1:(a.type==='kick'||a.type==='bike'&&a.pedal!=null)&&a.speed<.15;
-  const key=[a.type,cover,pack,angle,stop].join('/');
+  const key=[a.type,cover,pack,angle,stop,equipe].join('/');
   // Les prises de lumière sans carnet conservent leurs 24 poses en cache.
   // Même squelette et même topologie à chaque phase pour l'export Blender.
   if(!bank.has(key))bank.set(key,walk?passant({
     person:pack?1:2,kind:'walk',state:stop?'intent':'walk',speed:stop?0:1.39,
     gait:angle/24,height:1.76,width:.421,stride:1.39,arm:.223,lean:.058,
     umbrella:cover?1:0,signature:pack?'pack':'none',balance:stop?.67:0
-  }):conducteur(a.type,angle*turn/24,pack,stop));
+  }):conducteur(a.type,angle*turn/24,pack,stop,equipe));
   return bank.get(key);
 }
