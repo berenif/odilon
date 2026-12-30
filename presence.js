@@ -32,7 +32,7 @@ function showWeather(){
 }
 function connect(){
   station.connect(navigator.onLine!==false);
-  if(!away&&!failed)station.poll();
+  if(ready&&!away&&!failed)station.poll();
 }
 for(const event of ['online','offline'])window.addEventListener(event,connect);
 
@@ -291,9 +291,9 @@ function visibility(leaving=false){
     else if(!paused&&returned)life.windowOpened();
     observed=true;
     station.setEnabled(!settings().localWeather);
-    connect();
     resize(scene?.fallback);
     save();
+    connect();
   }
   clock();
 }
@@ -335,12 +335,10 @@ try{
   $('button-face').getContext('2d').drawImage(pictures.bits.bouton,0,0,160,160);
   observed=!away;
   life=visit(observed&&arrival(memory.absent));
-  // Lancer les premières couches de la ville pendant la construction du
-  // plumage. Ne pas décompter ce travail du délai de réponse de la station.
+  // Lancer les premières couches de la ville pendant la construction du plumage.
   const first=paris.request(f,illumination(life.weather,0),{instant:true});
   scene=new Balcony(canvas,pictures,graphics,paris);
   await first;
-  if(!away)station.poll();
   shortcuts(panel,()=>ready&&!failed&&!away,shortcut);
   resize();
   if(!failed){
@@ -349,5 +347,8 @@ try{
     revealControls();
     if(!away)save();
     clock();
+    // Le premier dessin reconstitue aussi les trajets commencés avant
+    // l'ouverture. Garder les neuf secondes de la station pour le réseau.
+    connect();
   }
 }catch(e){fail(e)}
