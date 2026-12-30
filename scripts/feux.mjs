@@ -4,9 +4,11 @@
 import assert from 'node:assert/strict';
 import {signalAt} from '../docs/odilon-trafic.js';
 import {signals} from '../docs/odilon-voie.js';
+import {rushStart} from '../docs/controle/pointe.js';
 
 const lightsAt=t=>signals.map(signal=>signalAt(t,signal));
 export function checkSignals(epoch,runs,films=[]){
+  assert.equal(epoch,rushStart/1000,'Le contrôle ne suit pas le début de la pointe à Paris.');
   const sequence=[],appearances={};
   for(let i=0;i<3000;i++){
     const t=i/25,lights=lightsAt(epoch+t).join('/');

@@ -24,7 +24,10 @@ try{
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.screenshot({path:fileURLToPath(new URL(name+'.png',out)),fullPage:true});
   };
-  await page.goto(file.href);
+  const isolated=process.argv.includes('--https');
+  const url=isolated?'https://fichier.invalid/Voisins.html':file.href;
+  if(isolated)await page.route(url,r=>r.fulfill({path:fileURLToPath(file)}));
+  await page.goto(url);
   await ready();
   assert.equal(await page.locator('#jouer').textContent(),'Lecture');
   for(const [idx,pos,name] of [[0,8,'inconnus'],[1,6,'salut'],[2,17,'conversation'],

@@ -2,10 +2,13 @@
 // l'autre rejoint la scène puis la recharge au milieu du dépassement.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {fileURLToPath} from 'node:url';
 import {createWorld,worldKey} from '../docs/odilon-world.js';
 
 const start=Date.UTC(2026,4,22,10,8,6);
-const url=new URL('../dist/Odilon.html',import.meta.url).href;
+const standalone=new URL('../dist/Odilon.html',import.meta.url);
+const isolated=process.argv.includes('--https');
+const url=isolated?'https://fichier.invalid/Odilon.html':standalone.href;
 const world=createWorld(start);
 world.seed=71129;
 world.settings.localWeather=true;
@@ -13,11 +16,12 @@ const browser=await chromium.launch();
 try{
   const context=await browser.newContext({offline:true,serviceWorkers:'block'});
   const errors=[];
+  if(isolated)await context.route(url,r=>r.fulfill({path:fileURLToPath(standalone)}));
   context.on('page',p=>p.on('pageerror',e=>errors.push(e.message.slice(0,200))));
-  await context.addInitScript(({key,world})=>{
-    if(location.protocol==='file:'&&!localStorage.getItem(key))
+  await context.addInitScript(({key,world,url})=>{
+    if(location.href===url&&!localStorage.getItem(key))
       localStorage.setItem(key,JSON.stringify(world));
-  },{key:worldKey,world});
+  },{key:worldKey,world,url});
   const clock=ms=>context.clock.setFixedTime(start+ms);
   const snapshot=async(page,ms)=>{
     await page.waitForFunction(time=>window.__lhPresence?.state.street?.time===time,(start+ms)/1000);

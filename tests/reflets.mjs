@@ -25,7 +25,7 @@ try{
     const {illumination}=await import('./odilon-paris.js');
     const {signals,sensor,streetBox}=await import('./odilon-voie.js');
     const {signalAt}=await import('./odilon-trafic.js');
-    const {rushHour}=await import('./controle/pointe.js');
+    const {rushHour,rushStart,rushSeed,rushStation}=await import('./controle/pointe.js');
     const {VisualQuality}=await import('./odilon-qualite.js');
     const city=await parisView(),q=new VisualQuality('auto');
     const f={left:0,right:640,seam:sensor.height};
@@ -36,7 +36,8 @@ try{
       return c.getContext('2d',{alpha:false,willReadFrequently:true});
     };
     const screen=canvas(),probe=canvas();
-    let water,last,epoch;
+    const epoch=rushStart/1000,{report}=rushStation();
+    let water,last;
     const draw=screen.drawImage.bind(screen);
     screen.drawImage=(layer,...args)=>{
       if(screen.globalCompositeOperation==='lighter'&&layer.width===w&&layer.height===h){
@@ -47,8 +48,8 @@ try{
     };
     function capture(light,t,detail){
       water=null;
-      const {time,signals:lamps,cars,walking,riding}=city.street(screen,f,light,t,false,false,detail);
-      epoch??=time;
+      const {time,signals:lamps,cars,walking,riding}=
+        city.street(screen,f,light,epoch+t,false,true,detail,rushSeed,report,epoch);
       if(time!==epoch+t||lamps.some((s,i)=>s!==signalAt(time,signals[i])))throw Error('Horloge de la rue');
       if(!water)throw Error('Calque de pluie absent');
       probe.fillStyle='black';
@@ -87,7 +88,7 @@ try{
         if(String(a.actors)!==String(b.actors))throw Error('Effectifs différents');
         const ultra=trace(a.pixels,last?.a),auto=trace(b.pixels,last?.b);
         const between=a===b?0:trace(a.pixels,b.pixels).mae;
-        result.push({t,detail:round(q.detail),lights:a.lamps,ultra,auto,between});
+        result.push({t,detail:round(q.detail),lights:a.lamps,actors:a.actors,ultra,auto,between});
         last={a:a.pixels,b:b.pixels};
       }
       return result;

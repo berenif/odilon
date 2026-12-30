@@ -7,6 +7,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {film} from './tirage.mjs';
 import {signals} from '../docs/odilon-voie.js';
 import {signalAt} from '../docs/odilon-trafic.js';
+import {rushStart} from '../docs/controle/pointe.js';
 
 const root=new URL('../',import.meta.url),site=new URL(process.env.ODILON_SITE??'docs/',root);
 const out=new URL('dist/controle/gestes/',root);
@@ -50,11 +51,16 @@ try{
       const {rushHour}=await import('./controle/pointe.js');
       const [art,city]=await Promise.all([balconyImages(),parisView()]);
       const f=frameOf(innerWidth,innerHeight),canvas=document.querySelector('#presence');
-      // L'étude de la rue démarre à la seconde zéro du cycle des feux.
-      // Pour la prise de charge, conserver le décalage d'une vraie ouverture
-      // à 19 h 18. Le tirage des autres calques reste entièrement synchrone.
+      // Garder le calcul synchrone de l'atelier. Pour la pointe uniquement,
+      // employer le quartier et l'heure du carnet de l'essai de charge.
+      const advance=exercise(f);
       const view=Object.create(city);
-      if(rush)view.street=(c,f,l,t,reduced)=>city.street(c,f,l,t,reduced);
+      if(rush){
+        const life=advance(0);
+        view.street=(c,f,l,t,reduced,managed,detail)=>
+          city.street(c,f,l,life.now()/1000,reduced,managed,detail,life.w.seed,
+            life.station.report,life.w.bond.first/1000);
+      }
       const scene=new Balcony(canvas,art,()=>{},view);
       scene.resize(f,'ultra');
       const t=51,{at,light}=rushHour(t);
@@ -96,7 +102,6 @@ try{
           head:pose?.head,toes:pose?.toes,lift:pose?.a.feet?.map(a=>a.lift),
           air:pose?.air,renderer:scene.crow.renderer,image:image()};
       };
-      const advance=exercise(f);
       window.film=async({index,start})=>{
         const time=start+index/25;
         const life=advance(time);
@@ -137,7 +142,7 @@ try{
         for(let index=0;index<count;index++){
           const {image,...sample}=await page.evaluate(args=>window.film(args),{index,start});
           assert.equal(sample.time,start+index/25);
-          const origin=rush?(frames[0]??sample).at:0;
+          const origin=rush?rushStart/1000:0;
           assert.equal(sample.at,origin+sample.time);
           assert.deepEqual(sample.signals,signals.map(s=>signalAt(sample.at,s)));
           assert.equal(sample.renderer,software?'Canvas 2D':'WebGL2');

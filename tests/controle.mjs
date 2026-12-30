@@ -103,6 +103,7 @@ try{
     assert.deepEqual(phases,[['ultra',false],['ultra',true],['ultra',false],['auto',false]]);
     assert.equal(result.summary.takeoffs,1);
     assert.equal(result.summary.returns,1);
+    assert(result.summary.street?.n>0,'La rue doit avancer pendant le vol.');
     assert(result.samples.every(k=>k.street>=0&&k.lag>=0));
     await download.saveAs(fileURLToPath(new URL(tag+'-reprise.json',out)));
     assert.equal(await p.evaluate(k=>localStorage.getItem(k),worldKey),'intact');

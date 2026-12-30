@@ -7,18 +7,20 @@ import {randomSource} from '../odilon-feathers.js';
 import {createWorld} from '../odilon-world.js';
 import {illumination} from '../odilon-paris.js';
 import {parisView} from '../odilon-lumiere.js';
-import {rushHour} from './pointe.js';
+import {rushHour,rushSeed,rushStart,rushStation} from './pointe.js';
 
 const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 const ms=n=>Math.round(n*10)/10;
 const heap=()=>performance.memory?.usedJSHeapSize??null;
 const first=4,period=24;
 export function exercise(frame){
-  const at=rushHour(0).at;
-  const w=createWorld(at);
-  w.mode='balcon';w.seed=71129;
+  const w=createWorld(rushStart);
+  w.mode='balcon';w.seed=rushSeed;
   w.bird={x:-.54,z:0,site:'fer',face:1};
-  const life=new Odilon(w,frame,{now:()=>at,random:randomSource(w.seed),observe:false});
+  // La rue du carnet suit l'heure civile. Elle doit avancer avec le vol,
+  // même si l'horloge de l'appareil est différente ou si le rendu saute un pas.
+  let at=rushStart;
+  const life=new Odilon(w,frame,{now:()=>at,random:randomSource(w.seed),observe:false,station:rushStation()});
   life.weather=rushHour(0).light;
   life.streetAt=Infinity;
   let step=0;
@@ -28,6 +30,7 @@ export function exercise(frame){
       const moment=step%(period*rate);
       life.delay=life.check=Infinity;
       life.t=step/rate;
+      at=rushStart+life.t*1000;
       if(moment===first*rate||moment===(first+8)*rate){
         life.weather=rushHour(life.t).light;
         life.startTrip(moment===first*rate?'depart':'retour');
@@ -36,6 +39,7 @@ export function exercise(frame){
       step++;
     }
     life.t=time;
+    at=rushStart+time*1000;
     life.weather=rushHour(time).light;
     return life;
   }

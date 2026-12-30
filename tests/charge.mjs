@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {cpus,platform,release} from 'node:os';
 import assert from 'node:assert/strict';
+import {rushStart} from '../docs/controle/pointe.js';
 
 const root=new URL('../',import.meta.url);
 const site=new URL(process.env.ODILON_SITE??'docs/',root);
@@ -61,6 +62,7 @@ async function replay(p,name){
   };
   const auto=await sample('auto');
   assert.equal(auto.kind,'depart');
+  assert.equal(auto.street,rushStart/1000+auto.t);
   await p.evaluate(()=>window.session.change('ultra'));
   const ultra=await sample('ultra');
   still(auto,ultra);
@@ -79,7 +81,7 @@ async function replay(p,name){
   await p.evaluate(()=>window.session.draw(4.835));
   const later=await sample('battement');
   assert.notEqual(back.beat,later.beat);
-  assert(later.street>back.street);
+  assert.equal(later.street,rushStart/1000+later.t);
   return {auto,ultra,lost,back,later};
 }
 
