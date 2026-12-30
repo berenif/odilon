@@ -12,6 +12,7 @@ export const routines={
   appel:[[4,2,5],'Il lance un appel vers les toits.'],
   eveil:[[6,3,3],'Il ébouriffe puis resserre son plumage.'],
   vent:[[3,3,3],'Il se tourne face au vent.'],
+  abri:[[2,2,2],'Il se rapproche du côté abrité de la fenêtre.'],
   bord:[[7,6,6],'Il se penche pour regarder en contrebas.'],
   perchoir:[[7,7,9],'D’un petit saut, il gagne le bord de l’appui de fenêtre.'],
   descente:[[9,8,7],'Il sautille vers la fenêtre.'],
@@ -43,7 +44,9 @@ export const goods={picorage:'cerneau',feuille:'feuille',transport:'brindille',c
 export function allowed(w,k,weather){
   if(!Object.hasOwn(routines,k))return false;
   if((rail(w.bird)?ground:edge).has(k))return false;
-  if(k==='eau'&&weather.rain<.35||k==='pluie'&&weather.rain<.19)return false;
+  if(k==='eau'&&!(weather.drop??weather.rain>=.35))return false;
+  if(k==='pluie'&&(weather.featherWet??weather.rain)<.19)return false;
+  if(k==='abri')return (weather.seekCover??weather.rain)>.48;
   if(k==='reprise')return !!w.cache;
   return !goods[k]||w.items[goods[k]].active;
 }
@@ -69,7 +72,10 @@ export function choose(w,now,random,weather){
     // Garder les longs silences, varier ce qui les sépare.
     if(i===0||i===1)continue;
     let weight=weights[period]*(i===-1?1:.15);
-    if(kind==='pluie'||kind==='eau')weight*=weather.rain*3;
+    if(kind==='pluie')weight*=(weather.featherWet??weather.rain)*3;
+    if(kind==='eau')weight*=weather.drop?1.35:weather.rain*3;
+    if(kind==='abri')weight*=weather.seekCover>0?60:1;
+    if(weather.sheltered&&['marche','perchoir','bord','transport','pas','noix','picorage','cache','reprise','feuille','eau'].includes(kind))weight*=.065;
     if(kind==='vent')weight*=.6+Math.abs(weather.wind);
     if(kind==='perchoir'&&weather.rain>.7)weight*=.38;
     if(kind==='appel'&&weather.night>.24)weight*=.08;
@@ -165,8 +171,9 @@ export function actions(w,p,weather){
       scan();
       for(let i=0;i<(other?2:1);i++){
         pause(.28,{crouch:.19,nod:.18});
-        pause(.44,{lean:.14,open:.27,nod:-.38,tail:.16,puff:.28},{pace:.091,sound:'caw'});
-        pause(.48,{lean:.24,nod:-.14});
+        const bow=p.alt>=2?(i?.77:1):0;
+        pause(.44,{lean:.14,open:.27,nod:-.38,tail:.16,puff:.28},{pace:.091,sound:'caw',bow});
+        pause(.48,{lean:.24,nod:-.14},{bow,recovery:true});
       }
       pause(3.38+q,{look:-.39*face,roll:.11});break;
     case 'eveil':
@@ -180,6 +187,16 @@ export function actions(w,p,weather){
       pause(2.4,{puff:.49,crouch:.16,lean:.16,eyes:.63,tail:-.11});
       pause(1.16,{shake:.39,puff:.38,wing:.23,tail:.15},{sound:'rustle'});
       glance(2.19,-.25,-.6*dir);break;
+    }
+    case 'abri':{
+      const dest=p.shelter??{x:-.43,z:.8,face:1};
+      glance(.75+q*.5,.34,.5*dir);
+      if(rail(w.bird))jump('pierre',w.bird.x+.1*sign,.28);
+      walk(dest.x,dest.z,true,dest.face);
+      pause(1.7+q,{crouch:.33,puff:.16,lean:.06});
+      glance(2.9+q,.02,.49*dir,.08);
+      pause(2.3+2*q,{crouch:.22,eyes:.86});
+      break;
     }
     case 'bord':
       glance(1.67,.07,.45*dir);
@@ -207,11 +224,9 @@ export function actions(w,p,weather){
       pause(2.85+q,{crouch:.3,eyes:.71,puff:.45});break;
     case 'eau':
       glance(1.54,.41,.13);
-      step(.21*sign,.14,true);
-      for(let i=0;i<(other?2:1);i++){
-        peck('pierre','drink',1.22);
-        pause(1.66,{nod:-.53,open:.04,eyes:.55});
-      }
+      approach('goutte');
+      peck('goutte','drink',1.22);
+      pause(1.42+.45*q,{nod:-.53,open:.04,eyes:.55},{swallow:true});
       scan();break;
     case 'repos':
       scan();
@@ -248,6 +263,10 @@ export function actions(w,p,weather){
     case 'noix':
       scan();approach('source');
       pause(1.73,{lean:.31,nod:.51,roll:.28});
+      if(p.kind==='noix'&&p.miss&&p.alt===0){
+        glance(1.3,-.17,-.37*dir);
+        settle();break;
+      }
       if(p.miss)peck('source');
       peck('source','nudge',.79);
       pause(2.93,{nod:.41,roll:-.21});break;

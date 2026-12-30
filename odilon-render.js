@@ -7,6 +7,14 @@ import {createPigeon} from './odilon-pigeon.js';
 import {featherAtlas,atlasWidth,atlasHeight} from './odilon-feathers.js';
 import {clamp} from './odilon-stage.js';
 
+// Le regard de la caméra orthographique vient de +Z. Un rayon rasant
+// peut éclairer le dos sans éclairer le ventre. Le biset garde sa matière.
+export function featherLight(ray,clouds,visitor=false){
+  if(visitor)return [0,0,0,-1];
+  const [x,y,z]=ray,length=Math.max(1e-5,Math.hypot(x,y,z+1));
+  return [x/length,y/length,(z+1)/length,clamp(clouds??0)];
+}
+
 // Soleil dans les axes de la fenêtre, coupole du ciel, lumière diffuse de la
 // pierre. Les reflets glissent sur la kératine, les rémiges et la cornée.
 // L’atlas et le tampon final sont tous deux exprimés en sRGB.
@@ -18,16 +26,18 @@ function coat(sheet){
   skin.needsUpdate=true;
   return new ShaderMaterial({
     side:DoubleSide,
-    uniforms:{direct:{value:1},sky:{value:1},amber:{value:0},wet:{value:0},night:{value:0},
-      ray:{value:[-.69,.67,.26]},bounce:{value:0},mist:{value:0},atlas:{value:skin}},
+    uniforms:{direct:{value:1},sky:{value:1},amber:{value:0},wet:{value:0},night:{value:0},water:{value:0},
+      ray:{value:[-.69,.67,.26]},sun:{value:[0,0,0,-1]},bounce:{value:0},mist:{value:0},atlas:{value:skin}},
     vertexShader:`
     attribute vec3 dye;
     attribute float finish;
+    attribute vec2 sheenMap;
     varying vec3 pigment;
     varying vec3 highlight;
     varying vec2 coord;
-    uniform float direct,sky,amber,wet,night,mist,bounce;
+    uniform float direct,sky,amber,wet,night,mist,bounce,water;
     uniform vec3 ray;
+    uniform vec4 sun;
     void main(){
       vec3 n=normalize(normalMatrix*normal);
       float key=max(0.,dot(n,ray));
@@ -42,6 +52,7 @@ function coat(sheet){
       vec3 tint=dye;
       vec3 shine=vec3(0.);
       if(finish<1.5){
+        float glint=sheenMap.x;
         float ref=(finish>.5?1.17:1.)*(1.+wet*.27);
         vec3 ambient=vec3(.27,.26,.27)+vec3(.40,.447,.475)*sky;
         ambient+=vec3(.32,.33,.32)*key*direct+vec3(.18,.115,.063)*floorLight*sky;
@@ -68,6 +79,41 @@ function coat(sheet){
         shine+=vec3(.029,.047,.069)*ref*(blue+.32*night*reflection);
         shine+=vec3(.021,.015,.010)*room*room;
         tint*=ambient*vec3(.78,.733,.69)*(1.-wet*.088);
+        // À la pluie, moins de réflexion diffuse entre les mèches.
+        // Le filet d'eau sur la pointe et le rachis capte le ciel.
+        float ridge=fract(finish)*4.;
+        tint*=1.+ridge*.055-water*(.27-.06*ridge);
+        if(sun.w>=0.){
+          // La lumière diffuse s'étale sur le manteau. Le dessous absorbe
+          // une partie du retour chaud de la pierre et des façades.
+          float upper=clamp(.24+1.12*n.y,0.,1.);
+          float shade=1.-upper;
+          tint*=vec3(.97,.995,1.)-vec3(.23,.18,.115)*shade;
+          shine*=vec3(.95,.96,.98)-vec3(.18,.19,.26)*shade;
+          float dome=upper*upper*(sky*(.022+.052*sun.w+.055*water)+.103*direct)*(.51+.49*fill);
+          shine+=vec3(.81,.9,1.)*dome;
+          float spec=max(0.,dot(n,sun.xyz));
+          spec*=spec;spec*=spec;spec*=spec;spec*=spec;
+          float rim=key*(.06+.19*fresnel)*upper;
+          float flash=(.34+.09*ridge)*spec*key+rim;
+          shine+=vec3(1.,.945,.84)*direct*flash;
+          shine+=vec3(1.,.63,.32)*amber*(flash*.54+.113*upper*upper);
+          // La couronne et les épaules reflètent encore le ciel sous la
+          // pluie. Le duvet en dessous absorbe davantage de lumière.
+          shine*=1.-water*(.38-.49*upper);
+          if(glint>0.){
+            float streak=max(0.,dot(n,vec3(.18,.27,.946)));
+            streak*=streak;streak*=streak;streak*=streak;
+            float shaft=streak*streak*(.27+.89*water)*(.82*sky+.53*direct);
+            float drop=water*(sky*(.18+.41*upper+1.6*reflection*reflection+1.2*sheen*sheen)+2.2*spec*direct);
+            shine+=vec3(.31,.345,.37)*glint*(finish>.5?shaft:drop);
+          }
+        }
+        float film=(.13+.48*ridge)*water*sky*(reflection+.69*sheen*sheen+.31*fill*fill);
+        shine+=vec3(.12,.146,.164)*film;
+        // Part du ciel visible entre le cou et les plumes du jabot.
+        shine*=sheenMap.y;
+        tint*=.79+.21*min(1.,sheenMap.y);
       }else if(finish<3.5){
         tint*=vec3(.255,.24,.23)+vec3(.323,.346,.379)*sky+vec3(.25,.23,.21)*key*direct
           +vec3(.21,.24,.31)*sky*fill+vec3(.32,.212,.118)*key*amber;
@@ -76,10 +122,26 @@ function coat(sheet){
         shine+=vec3(.033,.045,.061)*night*(key*key+.56*reflection);
         tint+=tint*vec3(.18,.22,.28)*night*key;
         if(finish>2.5)shine=.89*shine+vec3(.034,.036,.04)*max(0.,n.y)*sky;
-        else tint*=.69;
+        else {tint*=.69;shine*=1.-1.65*(finish-2.);}
+        // Réflexion large sur la face lisse des écailles, étroite sur
+        // le dos de l'ongle. Les coussinets gardent leur grain mat.
+        if(finish>3.){
+          float pane=max(0.,dot(n,vec3(.27,.44,.856)));
+          pane*=pane;pane*=pane;
+          float edge=max(0.,dot(n,vec3(-.12,.813,.569)));
+          edge*=edge;edge*=edge;
+          float gloss=finish>3.3?1.38*pane*pane*pane+1.23*edge*edge:
+            (finish>3.2?.57*pane+.61*edge:.18*pane+.32*edge);
+          shine+=vec3(.128,.148,.175)*gloss*sky*(1.+.42*wet);
+          if(finish>3.3)tint*=.73;
+        }
       }else if(finish==4.){
         float top=clamp((n.y-.13)*5.,0.,1.);
         shine=(vec3(.083,.103,.124)*top+vec3(.135,.15,.17)*reflection)*sky;
+        if(sun.w>=0.){
+          float pane=clamp((n.y-.045)*9.,0.,1.)*max(0.,dot(n,vec3(-.22,.44,.87)));
+          shine=(vec3(.18,.236,.297)*pane*pane+vec3(.044,.059,.074)*reflection)*sky;
+        }
         shine+=vec3(.23,.18,.13)*warm*warm*amber;
         tint*=vec3(.61,.63,.65)*(.41+.59*sky);
       }else if(finish==6.){
@@ -121,8 +183,8 @@ function software(art,extent,sheet){
   const tw=small.width,th=small.height;
   const tex=mini.getImageData(0,0,tw,th).data;
   const stride=11;
-  function project(mesh,s,direct,sky,amber,wet,night,mist,ray,wall){
-    const {position,normal:ns,dye,finish,uv}=mesh.geometry.attributes;
+  function project(mesh,s,direct,sky,amber,wet,night,mist,ray,wall,water,sun){
+    const {position,normal:ns,dye,finish,sheenMap,uv}=mesh.geometry.attributes;
     const n=position.count,M=mesh.matrixWorld.elements,N=normal.getNormalMatrix(mesh.matrixWorld).elements;
     if(!vertices||vertices.length<n*stride)vertices=new Float32Array(n*stride);
     const V=vertices;
@@ -152,13 +214,14 @@ function software(art,extent,sheet){
       const v0=clamp((extent.top+1-(V[k+1]+.5)/s)/47);
       const ao=.61+.39*v0*v0*(3-2*v0);
       if(f<1.5){
-        const ref=(f===1?1.17:1)*(1+wet*.27),q=key*direct,warmKey=key*amber;
+        const ref=(f>.5?1.17:1)*(1+wet*.27),q=key*direct,warmKey=key*amber;
         const blue=night*(.66*fill*fill+.34*back),bounce=night*max(0,-.84*u-.23*v+.47*w);
         const facing=(back+.57*foot)*wall;
         R*=.27+.40*sky+.32*q+.18*foot*sky+.15*fill*sky+.32*warmKey+.17*blue+.125*bounce+.153*facing;
         G*=.26+.447*sky+.33*q+.115*foot*sky+.193*fill*sky+.21*warmKey+.28*blue+.108*bounce+.132*facing;
         B*=.27+.475*sky+.32*q+.063*foot*sky+.26*fill*sky+.12*warmKey+.40*blue+.088*bounce+.107*facing;
-        const absorption=1-wet*.088;
+        const ridge=(f-(f|0))*4;
+        const absorption=(1-wet*.088)*(1+ridge*.055-water*(.27-.06*ridge));
         R*=.78*absorption;G*=.733*absorption;B*=.69*absorption;
         const orange=warm*.33+edge*key*.21;
         const cold=(back*(.38+.14*edge)+shine*.36)*sky*ref;
@@ -168,16 +231,43 @@ function software(art,extent,sheet){
         g=(.125*direct+.099*amber)*orange+.096*cold+.026*stone+.047*reflected+.015*room;
         h=(.129*direct+.063*amber)*orange+.117*cold+.023*stone+.069*reflected+.010*room;
         const streak=max(0,-.26*u+.78*v+.565*w),cube=streak*streak*streak,sheen=cube*cube;
-        const oil=sky*sheen*sheen*(1+wet*(sheen-1))*ref*(f===1?1:.57);
+        const oil=sky*sheen*sheen*(1+wet*(sheen-1))*ref*(f>.5?1:.57);
         const light=key*key*edge*sky;
         r+=.052*edge*back*wall;g+=.047*edge*back*wall;h+=.034*edge*back*wall;
         r+=.058*oil+.037*light;g+=.079*oil+.044*light;h+=.102*oil+.058*light;
+        if(sun[3]>=0){
+          const upper=clamp(.24+1.12*v),shade=1-upper;
+          R*=.97-.23*shade;G*=.995-.18*shade;B*=1-.115*shade;
+          const dome=upper*upper*(sky*(.022+.052*sun[3]+.055*water)+.103*direct)*(.51+.49*fill);
+          let spec=max(0,u*sun[0]+v*sun[1]+w*sun[2]);
+          spec*=spec;spec*=spec;spec*=spec;spec*=spec;
+          const flash=(.34+.09*ridge)*spec*key+key*(.06+.19*edge)*upper;
+          const golden=amber*(flash*.54+.113*upper*upper);
+          r=r*(.95-.18*shade)+.81*dome+flash*direct+golden;
+          g=g*(.96-.19*shade)+.9*dome+flash*.945*direct+.63*golden;
+          h=h*(.98-.26*shade)+dome+flash*.84*direct+.32*golden;
+          const damp=1-water*(.38-.49*upper);
+          r*=damp;g*=damp;h*=damp;
+          const level=sheenMap.array[i*2];
+          if(level>0){
+            let line=max(0,.18*u+.27*v+.946*w);
+            line*=line;line*=line;line*=line;
+            const shaft=line*line*(.27+.89*water)*(.82*sky+.53*direct);
+            const drop=water*(sky*(.18+.41*upper+1.6*shine*shine+1.2*sheen*sheen)+2.2*spec*direct);
+            const spark=level*(f>.5?shaft:drop);
+            r+=.31*spark;g+=.345*spark;h+=.37*spark;
+          }
+        }
+        const film=(.13+.48*ridge)*water*sky*(shine+.69*sheen*sheen+.31*fill*fill);
+        const exposure=sheenMap.array[i*2+1],diffuse=.79+.21*Math.min(1,exposure);
+        R*=diffuse;G*=diffuse;B*=diffuse;
+        r=(r+.12*film)*exposure;g=(g+.146*film)*exposure;h=(h+.164*film)*exposure;
       }else if(f<3.5){
         const q=key*direct,env=sky*fill,a=key*amber;
         R*=.255+.323*sky+.25*q+.21*env+.32*a;
         G*=.24+.346*sky+.23*q+.24*env+.212*a;
         B*=.23+.379*sky+.21*q+.31*env+.118*a;
-        const spec=(shine*.52+edge*.06+back*.18)*sky,k=f>2.5?.89:1;
+        const spec=(shine*.52+edge*.06+back*.18)*sky,k=f>2.5?.89:1-1.65*(f-2);
         const moon=night*(key*key+.56*shine),light=night*key;
         R*=1+.18*light;G*=1+.22*light;B*=1+.28*light;
         if(f<2.5){R*=.69;G*=.69;B*=.69}
@@ -188,11 +278,27 @@ function software(art,extent,sheet){
           const rim=max(0,v)*sky;
           r+=.034*rim;g+=.036*rim;h+=.04*rim;
         }
+        if(f>3){
+          let pane=max(0,.27*u+.44*v+.856*w);
+          pane*=pane;pane*=pane;
+          let crest=max(0,-.12*u+.813*v+.569*w);
+          crest*=crest;crest*=crest;
+          const gloss=(f>3.3?1.38*pane*pane*pane+1.23*crest*crest:
+            (f>3.2?.57*pane+.61*crest:.18*pane+.32*crest))*sky*(1+.42*wet);
+          r+=.128*gloss;g+=.148*gloss;h+=.175*gloss;
+          if(f>3.3){R*=.73;G*=.73;B*=.73}
+        }
       }else if(f===4){
         const top=clamp((v-.13)*5),lit=.41+.59*sky,glow=warm*warm*amber;
         r=(.083*top+.135*shine)*sky+.23*glow;
         g=(.103*top+.15*shine)*sky+.18*glow;
         h=(.124*top+.17*shine)*sky+.13*glow;
+        if(sun[3]>=0){
+          const pane=clamp((v-.045)*9)*max(0,-.22*u+.44*v+.87*w);
+          r=(.18*pane*pane+.044*shine)*sky+.23*glow;
+          g=(.236*pane*pane+.059*shine)*sky+.18*glow;
+          h=(.297*pane*pane+.074*shine)*sky+.13*glow;
+        }
         R*=.61*lit;G*=.63*lit;B*=.65*lit;
       }else if(f===6){
         R*=.79*sky*sky+.09*amber;
@@ -247,7 +353,7 @@ function software(art,extent,sheet){
     }
   }
   const layers=[];
-  return (s,direct,sky,amber,wet,night,mist,ray,wall)=>{
+  return (s,direct,sky,amber,wet,night,mist,ray,wall,water,sun)=>{
     const w=Math.ceil(s*extent.w),h=Math.ceil(s*extent.h);
     if(w!==width||h!==height){
       c.width=width=w;c.height=height=h;
@@ -264,7 +370,7 @@ function software(art,extent,sheet){
     });
     layers.sort((a,b)=>b.matrixWorld.elements[14]-a.matrixWorld.elements[14]);
     for(const mesh of layers){
-      project(mesh,s,direct,sky,amber,wet,night,mist,ray,wall);
+      project(mesh,s,direct,sky,amber,wet,night,mist,ray,wall,water,sun);
       const I=mesh.geometry.index.array;
       for(let i=0;i<I.length;i+=3)triangle(I[i]*stride,I[i+1]*stride,I[i+2]*stride);
     }
@@ -361,14 +467,18 @@ export function crowRenderer(onChange,art){
         camera.updateProjectionMatrix();
       }
       const {sky,sunlit,night}=light;
-      const wet=light.wet??light.rain;
+      // Le biset conserve son éclairage. Une corneille à l'abri peut
+      // avoir les plumes sèches au-dessus d'une pierre luisante.
+      const water=visitor?0:clamp(light.featherWet??0);
+      const wet=visitor||light.featherWet==null?light.wet??light.rain:water;
       const amber=(light.warm*(1-wet*.51))*(1-night*(.79+.18*clamp(x)));
       const direct=sunlit*(.97-.55*light.soleil);
       const ray=light.keyDirection??[-.69,.67,.26],wall=light.bounce??0;
+      const sun=featherLight(ray,light.clouds,visitor);
       if(!webgl||lost||local){
         draw??=software({root:scene},extent,sheet);
         const scale=clamp(ratio*1.04,bird.spread?(local?.195:.34):.83,bird.spread?.68:1.18);
-        return draw(wide?scale/1.5:scale,direct,sky,amber,wet,night,mist,ray,wall);
+        return draw(wide?scale/1.5:scale,direct,sky,amber,wet,night,mist,ray,wall,water,sun);
       }
       const scale=bird.spread?clamp(ratio,.36,compact?.72:1.55):compact?
         (economy?clamp(ratio*1.04,.92,1.26):clamp(ratio*.96,.82,1.3)):
@@ -379,10 +489,12 @@ export function crowRenderer(onChange,art){
       if(target.width!==w||target.height!==h)webgl.setSize(w,h,false);
       paint.uniforms.direct.value=direct;
       paint.uniforms.ray.value=ray;
+      paint.uniforms.sun.value=sun;
       paint.uniforms.bounce.value=wall;
       paint.uniforms.sky.value=sky;
       paint.uniforms.amber.value=amber;
       paint.uniforms.wet.value=wet;
+      paint.uniforms.water.value=water;
       paint.uniforms.night.value=night;
       paint.uniforms.mist.value=mist;
       webgl.render(scene,camera);

@@ -12,12 +12,13 @@ export function stepArc(path,beat,t,slow){
   const length=reach*(beat===0||beat===steps?.79:1);
   const off=.19+.04*(duration-1),peak=.54+.035*(duration-1);
   const swing=smooth(off,.892,t);
-  const clearance=(edge?9:slow?12:10.4)*length*accent;
+  const clearance=(edge?9:slow?12:10.4)*length*accent*(1+.11*(path.care??0));
   const lift=clearance*pulse(t,off,peak,peak,.892);
   const roll=(edge?.24:.49)*length*accent*pulse(t,.081,.321,.342,.745);
   const gather=length*pulse(t,off,.443,.486,.784);
-  const reachDown=.074*length*pulse(t,.688,.808,.867,.909);
-  return {swing,lift,pitch:roll+reachDown,curl:.205*gather,gather,
+  const reachDown=.037*length*pulse(t,.688,.808,.867,.909);
+  const fan=(edge?.16:.235)*length*pulse(t,.596,.747,.779,.891);
+  return {swing,lift,pitch:roll+reachDown,curl:.205*gather,gather,fan,
     planted:t<=.081||t>=.909,touch:t<=off||t>=.892};
 }
 
