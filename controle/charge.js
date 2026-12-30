@@ -125,10 +125,11 @@ function highStrokes(initial,samples,seconds){
 }
 
 export async function measure(session,{seconds=120,update=()=>{},action=()=>{}}={}){
-  const samples=[],memory=[],changes=[];
-  let detail,signal,street,next=0;
+  const samples=[],memory=[],changes=[],passages=[];
+  const origin=session.instant().street;
+  let detail,signal,street=origin,next=0;
   const start=await nextFrame(),clock=performance.now();
-  let stamp=start,wall=clock;
+  let stamp=start,wall=clock,lastStreet=clock;
   while((wall-clock)<seconds*1000){
     if(document.hidden)throw Error('Épreuve interrompue en arrière-plan.');
     const now=await nextFrame(),begin=performance.now(),dt=now-stamp;
@@ -137,14 +138,19 @@ export async function measure(session,{seconds=120,update=()=>{},action=()=>{}}=
     action(t,session);
     const {pose,street:layer,beat,serial}=session.draw(t,dt);
     const draw=performance.now()-begin;
-    if(street!=null&&layer.time<street)throw Error('Retour en arrière de la rue');
+    if(layer.time<street)throw Error('Retour en arrière de la rue');
+    if(layer.time>street){
+      passages.push(begin-lastStreet);
+      lastStreet=begin;
+    }
     const lights=layer.signals.join('/');
     const q=session.status;
     const state=[q.mode,q.compact,q.software,q.fallback,q.detail===1?'fin':q.detail===0?'doux':'fondu'].join('/');
     if(state!==detail||lights!==signal)changes.push({t:ms(t*1000),state,lights});
     detail=state;signal=lights;
     samples.push({t:ms(t*1000),interval:ms(dt),wall:ms(begin-wall),draw:ms(draw),pose,
-      beat:beat==null?null:Math.round(beat*1000)/1000,street:ms(1000*(layer.time-(street??layer.time))),
+      beat:beat==null?null:Math.round(beat*1000)/1000,street:ms(1000*(layer.time-street)),
+      lag:ms(1000*(origin+t-layer.time)),
       compact:q.compact,software:q.software,detail:ms(q.detail),serial,worker:layer.mode==='worker'});
     if(t>=next){
       memory.push({t:ms(t),heap:heap()});
@@ -157,6 +163,7 @@ export async function measure(session,{seconds=120,update=()=>{},action=()=>{}}=
   const air=samples.filter(k=>k.pose==='depart'||k.pose==='retour');
   const summary={elapsed:ms(elapsed),fps:ms(samples.length*1000/elapsed),
     frame:distribution(samples.map(k=>k.wall)),flight:distribution(air.map(k=>k.wall)),
+    street:distribution(passages),lag:distribution(samples.map(k=>k.lag)),
     work:distribution(samples.map(k=>k.draw)),maxHeap:Math.max(...memory.map(k=>k.heap))||null,
     compact:samples.filter(k=>k.compact).length,worker:samples.filter(k=>k.worker).length,
     takeoffs:samples.filter((k,i)=>k.pose==='depart'&&samples[i-1]?.pose!=='depart').length,

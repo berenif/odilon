@@ -3,13 +3,25 @@
 export function closeImages(frame){
   if(frame)for(const part of Object.values(frame))part?.close?.();
 }
-export function transfer(status,parts){
+// Un instantané laisse au fil ses surfaces de travail. Un transfert direct
+// de chaque canvas force certains moteurs à les réallouer à chaque passage.
+// Les couches d'un même instant partent ensemble ou sont toutes écartées.
+export async function transfer(status,parts){
   const result={status},images=[];
-  for(const [name,canvas] of Object.entries(parts))if(canvas){
-    result[name]=canvas.transferToImageBitmap();
-    images.push(result[name]);
+  const jobs=Object.entries(parts).map(async([name,canvas])=>{
+    if(!canvas)return;
+    let image;
+    try{image=await createImageBitmap(canvas)}
+    catch{image=canvas.transferToImageBitmap()}
+    images.push(image);
+    result[name]=image;
+  });
+  const finished=await Promise.allSettled(jobs);
+  if(finished.every(job=>job.status==='fulfilled')){
+    try{self.postMessage(result,images);return}catch{}
   }
-  self.postMessage(result,images);
+  closeImages(result);
+  self.postMessage({failed:true});
 }
 
 // Les workers n'héritent pas de la table d'imports du document. Dans la
@@ -47,6 +59,7 @@ export function parallel(url,name){
   try{
     worker=new Worker(moduleURL(url,urls),{type:'module',name});
     worker.onmessage=({data})=>{
+      if(data?.failed){stop();return}
       if(!data){
         release();
         ready=true;

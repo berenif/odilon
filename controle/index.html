@@ -56,6 +56,19 @@
         <p class="small">Les points de vue et l’exposition diffèrent. Aucune luminosité du lecteur ne règle la rue. Observation manuelle uniquement. Respectez les <a href="https://www.skylinewebcams.com/en/terms-of-use.html" target="_blank" rel="noopener noreferrer">conditions de Skyline</a> et celles du diffuseur d’origine pour tout autre flux.</p>
         <button id="now">Lire le bulletin du toit</button>
         <output id="report"></output>
+        <details id="manual">
+          <summary>Comparer les trois vues à la main</summary>
+          <p>Disposez les trois vues côte à côte. Marquez l’instant, puis notez ce que vous voyez. Laissez vide ce qui est invisible ou incertain. Les notes restent ici jusqu’à la fermeture de la page.</p>
+          <button id="mark">Marquer cet instant</button>
+          <form id="views" hidden autocomplete="off">
+            <p id="moment"></p>
+            <div id="observations"></div>
+            <p class="small">Reportez l’heure de Paris indiquée dans chaque vue, même en cas de retard. N’estimez la couverture nuageuse que pour la portion de ciel visible.</p>
+            <div class="row"><button>Ajouter le relevé</button><button type="button" id="cancel">Annuler</button></div>
+            <p id="hint" role="status"></p>
+          </form>
+          <output id="notes"></output>
+        </details>
       </div>
     </section>
     <section>
