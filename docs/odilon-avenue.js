@@ -30,24 +30,23 @@ export function avenueLife(t,w){
         const start=time-j*1.18;
         const distance=travel(start,8*slow)-travel(-time-29+j*.22,8*slow);
         const v=(incoming?prise.cross[1]+4.3:prise.cross[0]-4.3)+sign*(gap-distance);
-        if(v<.5||v>285)continue;
+        if(v< -32||v>112)continue;
         list.push({id,kind,u,v,z:.017,distance,angle:incoming?Math.PI:0,
           stopped:start<=0&&time>=-29+j*.22,vehicle:true});
       }
     }
   }
   for(let i=0;i<5;i++){
-    const elapsed=signal.phase-i*6.4;
-    if(elapsed<0)continue;
+    const elapsed=(signal.phase-i*6.4+7+period)%period;
     const distance=elapsed*3.7*slow;
-    list.push({id:i,kind:'bike',u:prise.bike,v:5+distance,z:.01,distance,angle:0,
+    list.push({id:i,kind:'bike',u:prise.bike,v:-21+distance,z:.01,distance,angle:0,
       gait:fraction(distance/4),stopped:false});
   }
   for(let i=0;i<114;i++){
     if(hash(i+804)>.12+.87*people)continue;
     const side=i%2,dir=i%4<2?1:-1,run=i%13===0;
     const speed=run?2.54:1.13+.47*hash(i+33);
-    const v=fraction(hash(i)+dir*speed*t/108)*108;
+    const v=-28+fraction(hash(i)+dir*speed*t/140)*140;
     const u=mix(...prise.walks[side],.09+.8*((i%4<2?0:1)+hash(i+53))/2);
     list.push({id:i,u,v,z:.15,kind:run?'run':'walk',angle:dir>0?0:Math.PI,
       gait:fraction(t*speed/1.39+i*.37)});
@@ -55,14 +54,16 @@ export function avenueLife(t,w){
   for(let i=0;i<26;i++){
     if(hash(i+333)>.16+people)continue;
     const east=i%2===0,row=Math.floor(i/2),dir=east?1:-1;
-    const elapsed=signal.phase-44-row*.69;
+    // Suivre le même piéton de la porte au parc, y compris au changement de feu.
+    const phase=signal.phase-44-row*.69;
+    const elapsed=east?(phase>19?phase-period:phase):(phase< -24?phase+period:phase);
     const waiting=7+hash(i+27)*16;
     const approach=Math.min(0,elapsed+waiting-4);
     const travelTime=approach+Math.max(0,elapsed);
     const start=7.49+.71*Math.floor(row/3);
     const distance=travelTime*(1.36+hash(i+22)*.08);
     const u=dir*(distance-start);
-    if(elapsed< -waiting||u< -26||u>14.1)continue;
+    if(u< -56||u>14.3)continue;
     const v=prise.cross[0]+.37+row%3*.55+(east?1.99:0);
     const z=.016+.134*clamp((Math.abs(u)-6.91)/.31);
     list.push({id:i+200,kind:'walk',u,v,z,angle:dir*Math.PI/2,
@@ -72,9 +73,9 @@ export function avenueLife(t,w){
     if(hash(i+177)>people+.15)continue;
     const dir=i%2?1:-1,run=i%5===0,speed=run?2.7:1.25;
     const bridge=i<11,[cx,cy,span]=prise.bridge;
-    const d=fraction(hash(i+82)+dir*t*speed/(bridge?48:104));
+    const d=fraction(hash(i+82)+dir*t*speed/(bridge?48:150));
     const u=bridge?cx-span+2*d*span:-15.3+hash(i+20)*1.32;
-    const v=bridge?cy+dir*.84:11+104*d;
+    const v=bridge?cy+dir*.84:-32+150*d;
     const z=bridge?.175+3.1*(1-((u-cx)/span)**2):.155;
     list.push({id:310+i,u,v,z,kind:run?'run':i%4?'walk':'dog',
       angle:bridge?dir*Math.PI/2:dir<0?Math.PI:0,gait:fraction(t*speed/1.39+i*.4)});

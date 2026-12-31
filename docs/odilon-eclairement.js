@@ -127,7 +127,7 @@ export function cityKernel(){
     const wetX=crop.fullRoad?0:width*.44|0,wetW=crop.fullRoad?width:(width*.58|0)-wetX,
       wetY=crop.fullRoad?0:height-(height*.37|0);
     const {forward,right,down,focus}=p.camera;
-    const scale=1/(height*focus);
+    const scale=p.camera.orthographic?0:1/(height*focus);
     for(let y=start;y<end;y++){
       const block=street&&y>=crop.street.y&&y<crop.street.y+crop.street.h?crop.street:null;
       const v=(y+.5-.5*height)*scale;

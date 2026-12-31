@@ -5,7 +5,7 @@ import {camera,project} from './odilon-projection.js';
 import {relief} from './odilon-relief.js';
 import {shadeFor,lightsOn} from './odilon-phares.js';
 import {cityView} from './odilon-lumiere.js';
-const {width,height,box,origin}=camera;
+const {width,height,box,forward}=camera;
 const lamps=camera.lamps.map(([u,v,z])=>({u,v,z}));
 function frame(c,f){
   c.beginPath();c.rect(f.left,0,f.right-f.left,f.seam);c.clip();
@@ -149,12 +149,12 @@ export async function newYorkView({redraw}={}){
     let pedestrians=0;
     for(const a of list){
       const pos=project(a.u,a.v,a.z);
-      if(pos.depth<4||pos.x< -3*pos.k||pos.x>width+3*pos.k||pos.y>height+5*pos.k)continue;
-      if(!a.vehicle&&pos.k<(detail===0?10:5))continue;
+      // Garder les extrémités du bus jusqu’à leur sortie du cadre en diagonale.
+      const pad=(a.kind==='bus'?6:4)*pos.k;
+      if(pos.x< -pad||pos.x>width+pad||pos.y< -pad||pos.y>height+pad)continue;
       const full=model(a,w);
-      const mesh=pos.k<(detail===0?48:32)?distant(full):full;
-      const view={lamps,depth:pos.depth,sun:sunlight(pos),x:(a.u-origin[0])/pos.depth,
-        y:(a.v-origin[1])/pos.depth,z:(a.z+.9-origin[2])/pos.depth};
+      const mesh=detail===0?distant(full):full;
+      const view={lamps,depth:pos.depth,sun:sunlight(pos),x:forward[0],y:forward[1],z:forward[2]};
       const {shade}=shadeFor(a,null,p,w,last,view);
       if(buffer.coverage(pos,pos.k*.12)>.25)contact(c,a,w.sunlit*view.sun,p.sun);
       buffer.draw(mesh,a,1,shade);
@@ -170,9 +170,9 @@ export async function newYorkView({redraw}={}){
     status={time:last,signal,vehicles:vehicles.length,pedestrians};
     return status;
   }
-  const {right,down,forward,focal}=camera;
+  const {right,down}=camera;
   return cityView({redraw,path:'new-york/lumiere/',view:{
-    name:'manhattan',box,ripples,camera:{right,down,forward,focus:focal/height},
+    name:'manhattan',box,ripples,camera:{right,down,forward,orthographic:true},
     framing:{x:width/2,height},region:()=>({width,height,x0:0,w:width,fullRoad:true}),
     street:{develop,draw:street,stop(){}}
   }});

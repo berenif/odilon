@@ -58,9 +58,11 @@ test('Central Park · concordance de la caméra avec le Z de Cycles',async()=>{
     assert.equal(material,1);
     assert.ok(Math.abs(delta)<.11);
   }
-  assert.equal(sample(-7.4,23,4.15).material,9);
+  assert.equal(sample(-7.53,22.87,4.14).material,9);
+  assert.equal(sample(-30,51,.12).material,2);
+  assert.ok(Math.abs(sample(-38,61,3.275).delta)<.06);
   // Ce point au sol est derrière le mât du feu le plus proche.
-  assert.ok(sample(5,18).delta>5);
+  assert.ok(sample(9.27,15).delta>3.4);
 });
 
 test('Central Park · treize courses complètes et secours annuel au huitième',async()=>{
@@ -87,4 +89,19 @@ test('Central Park · treize courses complètes et secours annuel au huitième',
   let changed=0;
   for(let i=0;i<winter.length;i+=3)if(winter[i]!==summer[i]||winter[i+1]!==summer[i+1])changed++;
   assert.ok(changed>width*height*.1);
+});
+
+test('Central Park · axes isométriques et échelle constante à toute profondeur',async()=>{
+  const {project,camera}=await import('../docs/odilon-projection.js');
+  const center=project(-12,36);
+  assert.ok(Math.abs(center.x-camera.width/2)<.001);
+  assert.ok(Math.abs(center.y-camera.height/2)<.001);
+  for(const [x,y,z] of [[1,0,0],[0,1,0],[0,0,1]]){
+    const length=(v)=>{
+      const a=project(0,v),b=project(x,v+y,z);
+      return Math.hypot(a.x-b.x,a.y-b.y);
+    };
+    assert.ok(Math.abs(length(5)-Math.sqrt(2/3)*camera.width/camera.orthoScale)<.0001);
+    assert.ok(Math.abs(length(5)-length(65))<.0001);
+  }
 });

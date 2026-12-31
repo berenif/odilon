@@ -2,7 +2,8 @@
 // ses reflets, les silhouettes et les précipitations.
 export function panCamera(canvas){
   const pointers=new Map();
-  let x=0,y=0,zoom=1.2,scale;
+  const initial=1.1;
+  let x=0,y=0,zoom=initial,scale;
   const bound=(n,m)=>Math.max(-m,Math.min(m,n));
   function paint(){
     const {clientWidth:w,clientHeight:h}=canvas.parentElement;
@@ -21,7 +22,7 @@ export function panCamera(canvas){
     x+=(u-innerWidth/2)*delta;y+=(v-innerHeight/2)*delta;
     zoom=next;paint();
   }
-  function reset(){zoom=1.2;x=y=0;paint()}
+  function reset(){zoom=initial;x=y=0;paint()}
   function gesture(){
     const [a,b=a]=pointers.values();
     return {u:(a.clientX+b.clientX)/2,v:(a.clientY+b.clientY)/2,

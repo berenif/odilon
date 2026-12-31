@@ -94,7 +94,8 @@ def camera(scene, height, pixels=None, offset=(0., 0.), view=None):
     right, down, front = axes().astype(np.float32)
     focal = float(height*PARAMS[-1]/SIZE[1])
     if view:
-        w, focal = view['width'], view['focal']
+        w = view['width']
+        focal = w/view['orthoScale'] if 'orthoScale' in view else view['focal']
         right, down, front = np.array([view[k] for k in ('right','down','forward')], 'f')
     x = (np.arange(w, dtype=np.float32)+.5+offset[0]-w*.5)/focal
     y = (np.arange(height, dtype=np.float32)+.5+offset[1]-height*.5)/focal
@@ -104,6 +105,10 @@ def camera(scene, height, pixels=None, offset=(0., 0.), view=None):
         rays = front + x[pixels%w, None]*right + y[pixels//w, None]*down
     start = np.empty_like(rays)
     start[:] = view['origin'] if view else PARAMS[:3]
+    if view and 'orthoScale' in view:
+        # Chaque pixel a sa propre origine sur le plan de la caméra.
+        start += rays-front
+        rays[:] = front
     hit = scene.run(start, rays, output=1)
     ids = hit['primID']
     valid = np.flatnonzero(ids >= 0)
@@ -133,7 +138,10 @@ def footprints(path, height, data, view=None):
     normals, depth = data['normals'][select], data['depths'][select]
     # Grille tournée. Tolérance de deux pixels dans la profondeur, pour
     # conserver les petits plis de zinc et les recouvrements d'ardoise.
-    radius = depth*(2/view['focal'] if view else 2*SIZE[1]/(height*PARAMS[-1]))
+    if view and 'orthoScale' in view:
+        radius = np.full_like(depth,2*view['orthoScale']/view['width'])
+    else:
+        radius = depth*(2/view['focal'] if view else 2*SIZE[1]/(height*PARAMS[-1]))
     scene = world(path)
     samples = []
     for offset in ((-.125, -.375), (.375, -.125), (.125, .375), (-.375, .125)):

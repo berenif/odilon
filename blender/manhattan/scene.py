@@ -36,11 +36,13 @@ scene.render.image_settings.color_mode='RGBA'
 scene.world=bpy.data.worlds.new('Atmosphère')
 scene.world.use_nodes=True
 sky=scene.world.node_tree.nodes.get('Background')
-bpy.ops.object.camera_add(location=(13,0,8))
+bpy.ops.object.camera_add(location=(-112,-64,100))
 cam=scene.camera=bpy.context.object
-cam.name='Fenêtre sur le parc'
-cam.rotation_euler=(math.radians(80),0,math.radians(24))
-cam.data.lens=1240*36/1920
+cam.name='Central Park · isométrie'
+# Visée sur (-12, 36, 0), à égale incidence sur les trois axes.
+cam.rotation_euler=(math.acos(1/sqrt(3)),0,-pi/4)
+cam.data.type='ORTHO'
+cam.data.ortho_scale=84
 cam.data.clip_end=2500
 geo={}
 materials={}
@@ -133,15 +135,15 @@ def flush(group):
 # avec les marcheurs, y compris les pentes de la passerelle.
 layout=dict(cross=[14,18],lanes=[-5.35,-2.05,1.62,4.52],bike=6.48,
             walks=[[-10.8,-7.55],[7.7,13.2]],bridge=[-38,61,24],bench=[-13.55,32])
-box(road,0,202,-.1,14,430,.2)
+box(road,0,180,-.1,14,470,.2)
 for sign in [-1,1]:
-    box(yellow,.09*sign,210,.007,.092,381,.012)
-    for y in range(22,400,7):box(chalk,sign*3.48,y,.009,.12,3,.011)
-    for y in range(0,400,2):
+    box(yellow,.09*sign,180,.007,.092,440,.012)
+    for y in [*range(-40,10,7),*range(22,400,7)]:box(chalk,sign*3.48,y,.009,.12,3,.011)
+    for y in range(-50,400,2):
         box(paving,-9.4 if sign<0 else 10.77,y,.057,4.8 if sign<0 else 7.54,1.988,.18)
         box(trim,sign*7.1,y,.083,.21,1.986,.16)
-    for x in range(8,14):box(slate,sign*x,170,.149,.012,355,.003)
-box(chalk,6,210,.01,.095,381,.01)
+    for x in range(8,14):box(slate,sign*x,170,.149,.012,455,.003)
+box(chalk,6,180,.01,.095,440,.01)
 for i in range(16):box(chalk,-6.53+i*.87,16,.009,.46,4,.013)
 box(chalk,-3.5,19.5,.008,7,.35,.01)
 box(chalk,3.5,12.5,.008,7,.35,.01)
@@ -149,7 +151,7 @@ for y in range(25,240,26):
     pole(iron,(1,y,0),(1,y,.016),.285,n=24)
     for j in range(-4,5):box(slate,1+j*.051,y,.018,.02,.34,.005)
 # Lisière et ouverture du parc face au passage.
-for lo,hi in [(0,13),(19,285)]:
+for lo,hi in [(-50,13),(19,285)]:
     box(slate,-11.63,(lo+hi)/2,.32,.42,hi-lo,.36)
     for i in range((hi-lo)*6):
         box(iron,-11.63,lo+i/6,.9,.026,.026,1.04)
@@ -167,7 +169,7 @@ def lantern(x,y,h):
     pole(iron,(x,y,h+.18),(x,y,h+.37),.29,.04)
     for i in [-1,1]:
         pole(iron,(x+.125*i,y,h-.27),(x+.204*i,y,h+.18),.016)
-for y in range(23,320,19):
+for y in range(-15,320,19):
     lantern(-7.4,y,4.15)
     lantern(7.46,y+6,4.15)
 for x,y in [(-7.27,19),(7.27,13)]:
@@ -177,15 +179,17 @@ for x,y in [(-7.27,19),(7.27,13)]:
     for z in [2.91,3.22,3.53]:pole(iron,(x,y-.17,z),(x,y-.23,z),.13,n=16)
 flush('Avenue')
 # Plan d’eau et chemin de rive
-box(grass,-145,182,-.22,266,404,.65)
-box(grass,-11.9,182,.068,.27,404,.074)
+box(grass,-145,155,-.22,266,470,.65)
+box(grass,-11.9,155,.068,.27,470,.074)
 ball(water,-38,55,.117,19,27,.013,n=96)
 for j in range(185):
     a=j*2*pi/185
     x,y=-38+19*cos(a),55+27*sin(a)
     ball(R.choice([slate,stone]),x,y,.18,rand(.3,.96),rand(.42,1.1),rand(.14,.6),7,.31)
-box(paving,-14.92,133,.11,3.58,248,.08)
-box(paving,-26,16,.114,29,5.6,.083)
+box(paving,-14.92,110,.11,3.58,298,.08)
+box(paving,-40,16,.114,57,5.6,.083)
+box(paving,-62,40,.11,4,48,.08)
+box(paving,-61,61,.111,5,4.9,.08)
 for y in range(24,128,16):lantern(-16.52,y,3.11)
 for y in [32,44,55,77]:
     for j in range(5):box(wood,-13.21-j*.085,y,.61,.07,2.62,.07)
@@ -211,7 +215,7 @@ brick=[mat('Brique '+str(i),c,noise=6) for i,c in enumerate([(.43,.32,.23),(.3,.
 def window():
     return R.choice(warm) if R.random()<.39 else glass
 for i in range(13):
-    y0=i*24
+    y0=(i if i<11 else i-13)*24
     floors=R.randrange(9,21)
     facade=R.choice([stone,*brick])
     box(facade,24.6,y0+12,floors*1.65,20,23.93,floors*3.3)
@@ -301,6 +305,15 @@ for row in range(7):
             obj.location=(x,y,.11)
             obj.scale=(size,)*3
             obj.rotation_euler.z=angle
+# Quelques ormes au premier plan, en laissant le passage et le pont dégagés.
+for j,(x,y,size) in enumerate([(-21,6,.86),(-32,8,1.08),(-44,11,.81),(-54,24,.92),
+                               (-24,-7,1.16),(-20,37,.55),(-19,66,.72),(-35,88,1)]):
+    for old in trees[j%4]:
+        obj=bpy.data.objects.new('Orme',old.data)
+        scene.collection.objects.link(obj)
+        obj.location=(x,y,.11)
+        obj.scale=(size,)*3
+        obj.rotation_euler.z=j*1.73
 for old in sum(trees,[]):
     old.hide_render=True
     old.hide_set(True)
@@ -323,7 +336,7 @@ for x,y,z in lamps:
     pt=light('POINT',(x,y,z-.46),(1,.57,.24))
     pt.shadow_soft_size=.29
     bulbs.append(pt)
-for y in range(12,110,12):
+for y in range(-24,110,12):
     pt=light('POINT',(13.15,y,2.7),(1,.48,.21))
     pt.shadow_soft_size=1
     bulbs.append(pt)
@@ -332,7 +345,7 @@ bpy.context.view_layer.update()
 matrix=cam.matrix_world.to_3x3().transposed()
 axes=[list(matrix[0]),list(-matrix[1]),list(-matrix[2])]
 width,height=scene.render.resolution_x,scene.render.resolution_y
-layout.update(width=width,height=height,focal=cam.data.lens*width/36,origin=list(cam.location),
+layout.update(width=width,height=height,orthoScale=cam.data.ortho_scale,origin=list(cam.location),
               right=axes[0],down=axes[1],forward=axes[2],lamps=lamps)
 (root/'docs/odilon-prise.js').write_text('// Produit par blender/manhattan/scene.py, distances en mètres.\nexport const prise='+json.dumps(layout,indent=2)+';\n')
 scene.view_layers[0].use_pass_z=True
@@ -374,6 +387,7 @@ for mode in args:
         bpy.ops.wm.save_as_mainfile(filepath=str(out/'Manhattan.blend'),compress=True,relative_remap=False)
         depth.base_path=str(out)
     if mode=='modele':continue
+    if preview:scene.render.resolution_percentage=30
     if mode=='masques':
         # Les passes Z et IndexMA sont des mesures ponctuelles, sans filtrage.
         scene.cycles.samples=1

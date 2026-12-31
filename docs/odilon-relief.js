@@ -16,6 +16,7 @@ export const rgba=(r,g,b,a=255)=>little?r|(g<<8)|(b<<16)|(a<<24):a|(b<<8)|(g<<16
 export function relief(sample=2,camera=paris){
   const {right,down,forward,focal,project,box:{x:left,y:top,w,h}}=camera;
   const sensor=camera;
+  const ortho=camera.pixelsPerMeter;
   const width=w*sample,height=h*sample;
   const paper=typeof document==='undefined'?new OffscreenCanvas(width,height):document.createElement('canvas');
   paper.width=width;paper.height=height;
@@ -256,19 +257,21 @@ export function relief(sample=2,camera=paris){
     const out=coordinates;
     const {u,angle}=actor;
     const center=project(u,actor.v,actor.z),d=center.depth;
-    if(center.y-center.k*2.7>top+h||center.y+center.k*.31<top||
-      center.x+center.k*3<left||center.x-center.k*3>left+w)return;
+    if(!ortho&&(center.y-center.k*2.7>top+h||center.y+center.k*.31<top||
+      center.x+center.k*3<left||center.x-center.k*3>left+w))return;
     const a=scale*Math.cos(angle),b=scale*Math.sin(angle);
-    const x=(center.x-sensor.width/2)*d,y=(center.y-sensor.height/2)*d;
+    const base=ortho?1:d,zoom=ortho??focal;
+    const x=(center.x-sensor.width/2)*base,y=(center.y-sensor.height/2)*base;
     const fin=sample>=4&&vertexNormals;
     let x0=width,y0=height,x1=0,y1=0;
-    // Le même roulis et la même projection perspective jusque sur les
-    // rétroviseurs. Les longueurs locales restent en mètres.
+    // En projection orthographique, seule l’occultation dépend de la
+    // profondeur. En perspective elle détermine aussi la taille apparente.
     for(let i=0;i<v.length;i+=3){
       const U=a*v[i]+b*v[i+1],V=a*v[i+1]-b*v[i],Z=scale*v[i+2];
       const depth=d+forward[0]*U+forward[1]*V+forward[2]*Z;
-      out[i]=((x+focal*(right[0]*U+right[1]*V+right[2]*Z))/depth+sensor.width/2-left)*sample-.5;
-      out[i+1]=((y+focal*(down[0]*U+down[1]*V+down[2]*Z))/depth+sensor.height/2-top)*sample-.5;
+      const divisor=ortho?1:depth;
+      out[i]=((x+zoom*(right[0]*U+right[1]*V+right[2]*Z))/divisor+sensor.width/2-left)*sample-.5;
+      out[i+1]=((y+zoom*(down[0]*U+down[1]*V+down[2]*Z))/divisor+sensor.height/2-top)*sample-.5;
       out[i+2]=depth;
       if(fin){
         x0=min(x0,out[i]);y0=min(y0,out[i+1]);

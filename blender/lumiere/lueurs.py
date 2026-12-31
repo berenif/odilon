@@ -59,6 +59,8 @@ def street(folder, scene, dest, height, view=None):
     print('Chaussée',len(x),pos.min(axis=0),pos.max(axis=0),flush=True)
     city=view
     view=(np.array(city['origin'],'f') if city else PARAMS[:3].astype('f'))-pos
+    if city and 'orthoScale' in city:
+        view[:]=-np.asarray(city['forward'])
     view/=np.linalg.norm(view,axis=1,keepdims=True)
     def noise(sigma):
         v=gaussian_filter(rng.normal(size=(rows,width)),sigma)
