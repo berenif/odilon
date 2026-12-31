@@ -26,8 +26,7 @@ test('Central Park · fréquentation, mouvement et accès direct',()=>{
 test('Central Park · heure locale, changements d’heure et clés séparées',()=>{
   execFileSync(process.execPath,['--input-type=module','-e',`
     import assert from 'node:assert/strict';
-    globalThis.document={getElementById:()=>true};
-    globalThis.location={href:'https://example.org/?city=new-york'};
+    globalThis.document={documentElement:{dataset:{city:'new-york'}}};
     const {sun,zone}=await import('./docs/odilon-soleil.js');
     const {weatherURL,weatherKey}=await import('./docs/odilon-meteo.js');
     const {worldKey}=await import('./docs/odilon-world.js');

@@ -24,7 +24,7 @@ try{
     now=Date.parse(date)-30000;
     await page.clock.setFixedTime(new Date(now));
     if(name==='neige')await page.setViewportSize({width:390,height:844});
-    await page.goto(root+'/docs/?city=new-york');
+    await page.goto(root+'/docs/new-york/');
     await ready();
     await page.waitForFunction(()=>localStorage.getItem('odilon-meteo-v1-new-york')?.includes(String(Date.now()/1000)));
     await page.clock.setFixedTime(new Date(date));
@@ -40,11 +40,16 @@ try{
     if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+name+'.png'});
   }
   await page.keyboard.press('g');
-  await page.selectOption('#ville','paris');
-  await page.waitForURL(/city=paris/);
+  await page.click('#ville');
+  await page.waitForURL(root+'/docs/');
   await ready();
   assert.equal((await read()).weather.offset,2);
-  await page.goto(root+'/dist/Odilon.html?city=new-york');
+  await page.keyboard.press('g');
+  await page.click('#ville');
+  await page.waitForURL(root+'/docs/new-york/');
+  await ready();
+  assert.equal((await read()).light.mode,'manhattan');
+  await page.goto(root+'/dist/Odilon-New-York.html');
   await ready();
   assert.equal((await read()).weather.offset,-4);
   await page.clock.setFixedTime(new Date('2026-09-11T04:12:37Z'));

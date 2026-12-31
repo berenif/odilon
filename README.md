@@ -8,7 +8,7 @@
 
 ## Central Park, New York
 
-Dans **G → Fenêtre**, choisir **Central Park, New York** ou ouvrir [la vue de New York](https://berenif.github.io/odilon/?city=new-york). Paris reste le premier balcon. Le choix du menu est mémorisé et chaque balcon conserve ses visites et ses réglages. Le carnet des voisins de la rue Laffitte reste à Paris.
+Ouvrir [la page de New York](https://berenif.github.io/odilon/new-york/) ou [celle de Paris](https://berenif.github.io/odilon/). La touche **G** donne accès au lien vers l’autre balcon. Chaque page conserve ses visites et ses réglages. Le carnet des voisins de la rue Laffitte reste à Paris.
 
 À Manhattan, le soleil et la fréquentation suivent l’heure de New York. Les taxis, les autobus et les vélos longent le parc. Les deux sens de la traversée s’ouvrent pendant le feu rouge. Les bulletins Open-Meteo correspondent à la lisière sud du parc. Sans connexion, la simulation locale prend le relais.
 
@@ -18,7 +18,7 @@ Pour tester les deux fenêtres avec Chromium, servir le dépôt en local avec `p
 
 ## Version autonome et études parisiennes
 
-Pour ouvrir la version autonome, lancer **Odilon.html** dans un navigateur récent. Depuis les sources, **npm run offline** recrée ce fichier dans **dist/** sans lancer Blender.
+Pour ouvrir la version autonome, lancer **Odilon.html** pour Paris ou **Odilon-New-York.html** pour New York dans un navigateur récent. Depuis les sources, **npm run offline** recrée les deux fichiers dans **dist/** sans lancer Blender.
 
 Pour examiner le [cadrage de la rue Laffitte](blender/cadrage/README.md), lancer **npm run cadrage** puis ouvrir **dist/camera/Cadrage.html**. L’étude superpose la photographie et les contours de la maquette dans la fenêtre d’Odilon, sur ordinateur et sur téléphone. Elle fonctionne hors ligne, indépendamment du calendrier des visites.
 

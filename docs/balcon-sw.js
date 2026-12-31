@@ -8,8 +8,9 @@ self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET'||!request.url.startsWith(root))return;
-  const path=request.url.slice(root.length).split('?')[0]||'index.html';
-  if(!/^(?:index\.html|presence\.(?:css|js|html)|mark\.svg|vendor\/[\w.-]+\.(?:js|woff2)|odilon(?:-[a-z]+)?\.(?:webp|js|mp3)|lumiere\/(?:horizon\.js|[\w-]+\.webp))$/.test(path))return;
+  const route=request.url.slice(root.length).split('?')[0];
+  const path=route==='new-york/'?'new-york/index.html':route||'index.html';
+  if(!/^(?:(?:new-york\/)?index\.html|presence\.(?:css|js|html)|mark\.svg|vendor\/[\w.-]+\.(?:js|woff2)|odilon(?:-[a-z]+)?\.(?:webp|js|mp3)|lumiere\/(?:horizon\.js|[\w-]+\.webp))$/.test(path))return;
   event.respondWith(fetch(request).catch(async()=>{
     const cache=await caches.open(name);
     return await cache.match(root+path)??Response.error();

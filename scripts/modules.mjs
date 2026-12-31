@@ -29,9 +29,9 @@ export function modules(root,main,readText=url=>readFileSync(url,'utf8').replace
   return {entry,imports};
 }
 
-export function lights(root){
+export function lights(root,include=()=>true){
   const dir=new URL('lumiere/',root);
-  return readdirSync(dir).filter(file=>file!=='annee.webp'&&/^[\w-]+\.webp$/.test(file)).sort().map(file=>
+  return readdirSync(dir).filter(include).filter(file=>file!=='annee.webp'&&/^[\w-]+\.webp$/.test(file)).sort().map(file=>
     '<script type="application/octet-stream" id="source-'+file.slice(0,-5)+'">'+
     readFileSync(new URL(file,dir)).toString('base64')+'</script>').join('\n');
 }

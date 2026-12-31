@@ -137,7 +137,7 @@ export async function newYorkView(){
   const store=reserve('lumiere/');
   const [pic,mask]=await Promise.all(['manhattan','masques'].map(name=>store.image(name)));
   const light=lighting(pic,mask),sprite=silhouettes();
-  if(!document.getElementById('source-ciel')&&navigator.onLine&&!navigator.connection?.saveData)
+  if(!document.getElementById('source-manhattan')&&navigator.onLine&&!navigator.connection?.saveData)
     cachePage(new URL('./',document.baseURI).href).catch(()=>{});
   let last;
   function draw(c,f,w,t,reduced){
