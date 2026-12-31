@@ -171,8 +171,13 @@ export function cityKernel(){
           const norm=1/sqrt(1+u*u+v*v);
           const ax=sx-(vx+u*right[0])*norm,ay=sy-(vy+u*right[1])*norm,az=sz-(vz+u*right[2])*norm;
           const half=max(0,(ax*nx+ay*ny+az*nz)*inv/sqrt(ax*ax+ay*ay+az*az+.000001));
-          const spread=glass?580:metal?54:24+80*water;
-          const intensity=glass?1.26:metal?.26+water*.64:id===19?.088:.057*water;
+          // Une tôle laminée accroche un éclat plus étroit que le cuivre
+          // oxydé. Le film d'eau resserre le reflet sur les pans exposés.
+          const zinc=id>=12&&id<=14,copper=id===17||id===18;
+          const spread=glass?580:zinc?(id===12?56:id===13?73:91)+38*water:
+            copper?32+30*water:id===15?39+24*water:24+80*water;
+          const intensity=glass?1.26:zinc?.28+water*.67:copper?.16+water*.46:
+            id===15?.09+water*.36:id===19?.088:.057*water;
           spec=half>.723?intensity*exp((half-1)*spread)*sunOn:0;
         }
         // Un même front traverse tous les plans. La part réfléchie du verre
