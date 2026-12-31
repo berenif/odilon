@@ -69,6 +69,11 @@ test('Central Park · treize courses complètes et secours annuel au huitième',
   const {fileURLToPath}=await import('node:url');
   const layer=name=>sharp(fileURLToPath(new URL('../docs/new-york/lumiere/'+name+'.webp',import.meta.url)));
   const {width,height}=camera;
+  assert.deepEqual([width,height],[2560,1440]);
+  for(const name of ['ciel','versants','mur','veille','eau','logement','circuits','relief']){
+    const info=await layer(name).metadata();
+    assert.deepEqual([info.width,info.height],[width,height],name);
+  }
   for(let k=0;k<13;k++){
     for(let i=0;i<2;i++){
       const info=await layer('soleil-'+k+'-'+i).metadata();

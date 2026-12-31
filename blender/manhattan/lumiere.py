@@ -41,12 +41,28 @@ s.render.image_settings.color_depth='32'
 s.render.image_settings.exr_codec='ZIP'
 layer=s.view_layers[0]
 layer.name='Paris' # Schéma de canaux du développeur commun.
-layer.use_pass_diffuse_color=True
-layer.use_pass_glossy_color=True
-layer.use_pass_normal=True
-s.cycles.samples=16
+# Le capteur livré fait 2560 × 1440. Suréchantillonner la lumière en
+# espace linéaire avant de réduire les passes, comme pour la rue Laffitte.
+s.render.resolution_percentage=100
+s.cycles.samples=256
+s.cycles.use_adaptive_sampling=True
+s.cycles.adaptive_threshold=.025
+s.cycles.adaptive_min_samples=16
+s.cycles.use_denoising=True
+s.cycles.denoiser='OPENIMAGEDENOISE'
+s.cycles.denoising_input_passes='RGB_ALBEDO_NORMAL'
+s.cycles.denoising_prefilter='ACCURATE'
+s.cycles.use_auto_tile=False
+s.render.use_persistent_data=True
 for mode in args:
     if mode=='triangles':continue
+    if mode not in ('ciel','veille','logement','eau'):
+        raise ValueError(mode)
+    sky=mode=='ciel'
+    s.render.resolution_x,s.render.resolution_y=(3840,2160) if sky else (3200,1800)
+    layer.use_pass_diffuse_color=layer.use_pass_glossy_color=layer.use_pass_normal=sky
+    layer.use_pass_z=layer.use_pass_material_index=False
+    print(mode,s.render.resolution_x,s.render.resolution_y,s.cycles.samples,s.cycles.denoiser,flush=True)
     for o in s.objects:
         if o.type=='LIGHT':
             o.data.energy=(94 if o.location.x<13 else 56) if o.data.type=='POINT' and mode in ['veille','eau'] else 0

@@ -16,12 +16,14 @@ La vue est une interprétation de la lisière du parc. La scène Blender compren
 
 Comme à Paris, Embree trace 255 directions pour chacune des treize déclinaisons du soleil, à la latitude de la scène. Le navigateur interpole les deux courses voisines et développe la lumière du ciel, les ombres, les fenêtres, les lampes et la chaussée mouillée avec le même moteur dans les deux villes.
 
-Ouvrir [le modèle Blender éditable](blender/manhattan/Manhattan.blend) et appuyer sur **0** au pavé numérique pour quitter ou reprendre la vue de la caméra. Pour reconstruire la scène, exécuter les commandes suivantes avec Blender, NumPy, SciPy, Pillow, OpenEXR et embreex. Le modèle reconstruit est dans `dist/manhattan/Manhattan.blend`. Le script de modélisation écrit aussi les axes de prise et les repères métriques du navigateur. Les passants et les véhicules sont animés dans le navigateur.
+Cycles calcule la lumière du ciel à 3 840 × 2 160 et les passes des lampes, des logements et des reflets à 3 200 × 1 800. L’échantillonnage adaptatif monte à 256 échantillons par pixel. Open Image Denoise s’appuie sur l’albédo et les normales avant réduction en lumière linéaire à 2 560 × 1 440. Les distances, les indices de matériaux et les horaires d’ensoleillement sont calculés directement à la résolution finale pour préserver les contours.
+
+Ouvrir [le modèle Blender éditable](blender/manhattan/Manhattan.blend) et appuyer sur **0** au pavé numérique pour quitter ou reprendre la vue de la caméra. Pour reconstruire la scène, exécuter les commandes suivantes avec Blender 4.3 équipé d’Open Image Denoise, NumPy, SciPy, Pillow, OpenEXR et embreex. Le modèle reconstruit est dans `dist/manhattan/Manhattan.blend`. Le script de modélisation écrit aussi les axes de prise et les repères métriques du navigateur. Les passants et les véhicules sont animés dans le navigateur.
 
 ```sh
-blender -b -P blender/manhattan/scene.py -- jour soir
-node scripts/manhattan.mjs
-blender -b dist/manhattan/Manhattan.blend -P blender/manhattan/lumiere.py
+blender -b --python-exit-code 1 -P blender/manhattan/scene.py -- modele masques
+node scripts/manhattan.mjs --masques
+blender -b dist/manhattan/Manhattan.blend --python-exit-code 1 -P blender/manhattan/lumiere.py
 python3 blender/manhattan/soleil.py
 python3 blender/manhattan/livraison.py
 npm run offline

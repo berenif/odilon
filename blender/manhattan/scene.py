@@ -16,14 +16,19 @@ preview='preview' in args
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
-scene.cycles.samples=2 if preview else 48
-scene.cycles.use_denoising=False
+scene.cycles.samples=2 if preview else 256
+scene.cycles.use_denoising=not preview
+scene.cycles.use_adaptive_sampling=True
+scene.cycles.adaptive_threshold=.025
+scene.cycles.adaptive_min_samples=16
+scene.cycles.denoising_prefilter='ACCURATE'
+scene.cycles.denoising_input_passes='RGB_ALBEDO_NORMAL'
 scene.cycles.max_bounces=3
 scene.cycles.diffuse_bounces=1
 scene.cycles.glossy_bounces=2
 scene.cycles.sample_clamp_indirect=3
-scene.render.resolution_x=1920
-scene.render.resolution_y=1080
+scene.render.resolution_x=2560
+scene.render.resolution_y=1440
 scene.render.resolution_percentage=50 if preview else 100
 scene.render.film_transparent=True
 scene.render.image_settings.file_format='PNG'
@@ -326,7 +331,8 @@ for y in range(12,110,12):
 bpy.context.view_layer.update()
 matrix=cam.matrix_world.to_3x3().transposed()
 axes=[list(matrix[0]),list(-matrix[1]),list(-matrix[2])]
-layout.update(width=1920,height=1080,focal=cam.data.lens*1920/36,origin=list(cam.location),
+width,height=scene.render.resolution_x,scene.render.resolution_y
+layout.update(width=width,height=height,focal=cam.data.lens*width/36,origin=list(cam.location),
               right=axes[0],down=axes[1],forward=axes[2],lamps=lamps)
 (root/'docs/odilon-prise.js').write_text('// Produit par blender/manhattan/scene.py, distances en mètres.\nexport const prise='+json.dumps(layout,indent=2)+';\n')
 scene.view_layers[0].use_pass_z=True
@@ -368,9 +374,13 @@ for mode in args:
         bpy.ops.wm.save_as_mainfile(filepath=str(out/'Manhattan.blend'),compress=True,relative_remap=False)
         depth.base_path=str(out)
     if mode=='modele':continue
+    if mode=='masques':
+        # Les passes Z et IndexMA sont des mesures ponctuelles, sans filtrage.
+        scene.cycles.samples=1
+        scene.cycles.use_denoising=False
     scene.render.filepath=str(out/(mode+'.png'))
     bpy.ops.render.render(write_still=True)
-    if mode in ('jour','modele'):
+    if mode in ('jour','masques'):
         import numpy as np
         def read(name):
             im=bpy.data.images.load(str(out/(name+'0001.exr')))

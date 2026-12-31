@@ -88,24 +88,6 @@ def materials(path, dest, h, view=None, axis=AXIS):
         key = 'Paris.'+long_name
         return buffer[key if key in buffer else 'Paris.'+name].pixels
     ambient = scale(src('Combined'), w, h)
-    if view:
-        # À résolution native, réduire le bruit de Cycles uniquement entre
-        # voisins de même matériau et de même orientation.
-        rgb = ambient[:,:,:3]
-        acc, weight = rgb.copy(), np.ones((h,w,1),'f')
-        surface = np.zeros((h*w,4),'f')
-        surface[p,:3], surface[p,3] = normal, index
-        surface = surface.reshape(h,w,4)
-        for dy in (-1,0,1):
-            for dx in (-1,0,1):
-                if not (dx or dy): continue
-                other = np.roll(surface,(dy,dx),(0,1))
-                same = (np.abs(other-surface).sum(axis=2)<.18)[:,:,None]
-                adjacent = np.roll(rgb,(dy,dx),(0,1))
-                gain = same*.8/(1+40*np.square(adjacent-rgb).sum(axis=2,keepdims=True))
-                acc += adjacent*gain
-                weight += gain
-        rgb[:] = acc/weight
     alpha = np.clip(ambient[:,:,3], 0, 1)
     divisor = np.maximum(.09, alpha)[:,:,None]
     diffuse = scale(src('DiffCol'), w, h)/divisor
