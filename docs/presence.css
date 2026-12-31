@@ -146,3 +146,19 @@ kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
 .genealogie .parent canvas,#observations .genealogie canvas {background:none;width:78px;max-width:100%;height:auto}
 
 #ville { display:inline-block; margin-top:.4rem; text-underline-offset:.2em }
+
+[data-city="new-york"] main { max-width: none }
+[data-city="new-york"] #presence {
+  width: auto; height: auto; transform-origin: 0 0; touch-action: none; cursor: grab;
+}
+[data-city="new-york"] #presence:active { cursor: grabbing }
+#loading { position: absolute; inset: 45% 0 auto; text-align: center; pointer-events: none }
+#camera {
+  position: absolute; display: flex; padding: 2px;
+  right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
+  border: 1px solid #ffffff38; border-radius: 28px;
+  background: #10191fcc; box-shadow: 0 3px 20px #0002;
+}
+#camera button { display: grid; place-items: center; width: 44px; font-size: 23px; border-radius: 50% }
+#camera button:hover { background: #ffffff24 }
+#camera #options { margin-left: 6px }

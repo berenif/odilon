@@ -47,32 +47,34 @@ def fall(scene, origins, normals, amount):
     return np.minimum(1, np.sqrt(rain/amount))
 
 
-def skyline(scene):
+def skyline(scene, view=None, axis=AXIS):
     # Hauteur des occultants vus à hauteur d'appui, également hors cadre.
-    az, elev = np.meshgrid(np.deg2rad(np.arange(360))-AXIS, np.deg2rad(np.arange(.1, 55.1, .2)))
+    az, elev = np.meshgrid(np.deg2rad(np.arange(360))-axis, np.deg2rad(np.arange(.1, 55.1, .2)))
     rays = np.column_stack([(np.sin(az)*np.cos(elev)).ravel(), (np.cos(az)*np.cos(elev)).ravel(),
                             np.sin(elev).ravel()]).astype('f')
     o = np.empty_like(rays)
-    o[:] = PARAMS[:3] + [0, 0, -.74]
+    o[:] = (np.array(view["origin"]) if view else PARAMS[:3]) + [0, 0, -.74]
     blocked = scene.run(o, rays, query='OCCLUDED') >= 0
     horizon = np.max(np.where(blocked.reshape(az.shape), np.rad2deg(elev), 0), axis=0)
+    if view:return horizon.round(1)
     with np.load(HERE/'terrasse.npz') as scan:
         return np.maximum(horizon, scan['altitude'][0]*.1).round(1)
 
 
-def materials(path, dest, h):
-    w = round(h*2.4)
+def materials(path, dest, h, view=None, axis=AXIS):
+    w = view['width'] if view else round(h*2.4)
+    origin = np.array(view['origin'],'f') if view else PARAMS[:3].astype('f')
     data = np.load(path/f'points-{h}.npz')
     p, origins, normal = data['pixels'], data['origins'], data['normals']
     # Le premier triangle détermine la nature de la surface. La portée est
     # la longueur du rayon, pas sa projection sur l'axe du téléobjectif.
     index = np.load(path/'matiere.npy')[data['faces']]
-    depth = np.linalg.norm(origins-PARAMS[:3].astype('f'), axis=1)
+    depth = np.linalg.norm(origins-origin, axis=1)
     sky = np.ones(w*h, bool)
     sky[p] = False
     sky = sky.reshape(h,w)
-    scene = world(path, True)
-    horizon = skyline(scene)
+    scene = world(path, True, neighbours_visible=not view)
+    horizon = skyline(scene, view, axis)
     (dest/'horizon.js').write_text('// Hauteur angulaire en degrés depuis le nord, par azimut entier.\n'+
                                     'export const horizon='+json.dumps(horizon.tolist(),separators=(',',':'))+';\n', encoding='utf-8')
     wet = fall(scene, origins, normal, 5.3)
@@ -86,6 +88,24 @@ def materials(path, dest, h):
         key = 'Paris.'+long_name
         return buffer[key if key in buffer else 'Paris.'+name].pixels
     ambient = scale(src('Combined'), w, h)
+    if view:
+        # À résolution native, réduire le bruit de Cycles uniquement entre
+        # voisins de même matériau et de même orientation.
+        rgb = ambient[:,:,:3]
+        acc, weight = rgb.copy(), np.ones((h,w,1),'f')
+        surface = np.zeros((h*w,4),'f')
+        surface[p,:3], surface[p,3] = normal, index
+        surface = surface.reshape(h,w,4)
+        for dy in (-1,0,1):
+            for dx in (-1,0,1):
+                if not (dx or dy): continue
+                other = np.roll(surface,(dy,dx),(0,1))
+                same = (np.abs(other-surface).sum(axis=2)<.18)[:,:,None]
+                adjacent = np.roll(rgb,(dy,dx),(0,1))
+                gain = same*.8/(1+40*np.square(adjacent-rgb).sum(axis=2,keepdims=True))
+                acc += adjacent*gain
+                weight += gain
+        rgb[:] = acc/weight
     alpha = np.clip(ambient[:,:,3], 0, 1)
     divisor = np.maximum(.09, alpha)[:,:,None]
     diffuse = scale(src('DiffCol'), w, h)/divisor

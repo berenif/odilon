@@ -62,3 +62,24 @@ test('Central Park · concordance de la caméra avec le Z de Cycles',async()=>{
   // Ce point au sol est derrière le mât du feu le plus proche.
   assert.ok(sample(5,18).delta>5);
 });
+
+test('Central Park · treize courses complètes et secours annuel au huitième',async()=>{
+  const {default:sharp}=await import('sharp');
+  const {camera}=await import('../docs/odilon-projection.js');
+  const {fileURLToPath}=await import('node:url');
+  const layer=name=>sharp(fileURLToPath(new URL('../docs/new-york/lumiere/'+name+'.webp',import.meta.url)));
+  const {width,height}=camera;
+  for(let k=0;k<13;k++){
+    for(let i=0;i<2;i++){
+      const info=await layer('soleil-'+k+'-'+i).metadata();
+      assert.deepEqual([info.width,info.height],[width,height]);
+    }
+  }
+  const year=await layer('annee').metadata();
+  assert.deepEqual([year.width,year.height],[2*width/8,13*height/8]);
+  const winter=await layer('soleil-0-0').raw().toBuffer();
+  const summer=await layer('soleil-12-0').raw().toBuffer();
+  let changed=0;
+  for(let i=0;i<winter.length;i+=3)if(winter[i]!==summer[i]||winter[i+1]!==summer[i+1])changed++;
+  assert.ok(changed>width*height*.1);
+});

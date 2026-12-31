@@ -1,7 +1,5 @@
 import {carnetVoisins} from './odilon-carnet.js';
 import {Balcony,balconyImages} from './odilon-scene.js';
-import {ny} from './odilon-ville.js';
-import {newYorkView} from './odilon-manhattan.js';
 import {parisView} from './odilon-lumiere.js';
 import {illumination} from './odilon-paris.js';
 import {Station} from './odilon-station.js';
@@ -346,7 +344,7 @@ try{
     resize(true);
     syncControls();
   };
-  const [pictures,paris]=await Promise.all([balconyImages(),ny?newYorkView():parisView({redraw,animate:true})]);
+  const [pictures,paris]=await Promise.all([balconyImages(),parisView({redraw,animate:true})]);
   $('button-face').getContext('2d').drawImage(pictures.bits.bouton,0,0,160,160);
   observed=!away;
   life=visit(observed&&arrival(memory.absent));

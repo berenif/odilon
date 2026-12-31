@@ -6,53 +6,34 @@
   <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.open-meteo.com/v1/forecast; worker-src 'self' blob:">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#11191f">
-  <title>Le balcon d’Odilon · Central Park</title>
-  <meta name="description" content="Depuis la fenêtre d’Odilon, observez les passants et les taxis au bord de Central Park à New York.">
+  <title>Odilon · Central Park</title>
+  <meta name="description" content="Observez les passants et les taxis au bord de Central Park à New York.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
-  <meta property="og:title" content="Le balcon d’Odilon · Central Park">
-  <meta property="og:description" content="Une corneille noire, une fenêtre ouverte sur New York et le temps de regarder.">
+  <meta property="og:title" content="Odilon · Central Park">
+  <meta property="og:description" content="La Cinquième Avenue au fil des saisons.">
   <meta property="og:image" content="https://berenif.github.io/odilon/lumiere/manhattan.webp">
   <meta property="og:image:alt" content="La promenade de Central Park et le pont sur le plan d’eau.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="presence.css">
-  <link rel="modulepreload" href="presence.js">
-  <link rel="modulepreload" href="vendor/three.module.min.js">
-  <link rel="modulepreload" href="vendor/three.core.min.js">
 </head>
 <body>
-  <div hidden>
-    <img id="jour" src="odilon-jour.webp" alt="">
-    <img id="soleil" src="odilon-soleil.webp" alt="">
-    <img id="aurore" src="odilon-aurore.webp" alt="">
-    <img id="nuit" src="odilon-nuit.webp" alt="">
-    <img id="pluie" src="odilon-pluie.webp" alt="">
-    <img id="plumes" src="odilon-plumes.webp" alt="">
-    <img id="poitrail" src="odilon-poitrail.webp" alt="">
-    <img id="aile" src="odilon-aile.webp" alt="">
-    <img id="trouvailles" src="odilon-trouvailles.webp" alt="">
-    <audio id="rue" preload="none" src="odilon-rue.mp3"></audio>
-    <audio id="averse" preload="none" src="odilon-averse.mp3"></audio>
-    <audio id="bruits" preload="none" src="odilon.mp3"></audio>
-  </div>
-  <main aria-label="Le balcon d’Odilon · Central Park">
-    <canvas id="presence" tabindex="-1" aria-keyshortcuts="G P S F Space" role="img" aria-label="Odilon à la fenêtre face au Sacré-Cœur" aria-describedby="description">
-      Une corneille noire sur un appui de fenêtre à New York.
-    </canvas>
-    <p id="description" class="sr">Odilon devant Central Park. Piétons et taxis traversent au pied de la fenêtre. G ouvre les réglages, P suspend l’observation et S commande le son.</p>
-    <p id="annonce" class="sr" role="status" aria-atomic="true"></p>
-    <button id="fixture" aria-label="Réglages" aria-controls="reglages" aria-haspopup="dialog" aria-keyshortcuts="G" disabled>
-      <canvas id="button-face" width="160" height="160" aria-hidden="true"></canvas>
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <path class="menu" d="M22 25h20M22 32h20M22 39h20"/>
-        <path class="play" d="M26 21l17 11-17 11z"/>
-      </svg>
-    </button>
-    <div id="error" hidden role="alert">
-      <p>Impossible d’ouvrir la fenêtre.</p>
-      <button id="reload">Réessayer</button>
-    </div>
+  <audio id="rue" loop preload="none" src="odilon-rue.mp3"></audio>
+  <audio id="averse" loop preload="none" src="odilon-averse.mp3"></audio>
+  <main>
+    <canvas id="presence" width="1920" height="1080" tabindex="0" aria-label="Central Park et la Cinquième Avenue. Glissez ou utilisez les flèches pour déplacer la vue. Plus et moins pour zoomer, zéro pour recentrer."></canvas>
+    <p id="loading" role="status">Central Park · New York</p>
+    <nav id="camera" aria-label="Vue">
+      <button data-key="-" aria-label="Éloigner">−</button>
+      <button data-key="0" aria-label="Recentrer" title="Recentrer (0)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
+      </button>
+      <button data-key="+" aria-label="Rapprocher">+</button>
+      <button id="options" aria-label="Réglages" title="Réglages (G)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>
+      </button>
+    </nav>
   </main>
 
   <dialog id="reglages" aria-labelledby="titre">
@@ -60,7 +41,7 @@
       <button id="close" aria-label="Fermer les réglages" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
       </button>
-      <h1 id="titre">Le balcon d’Odilon · Central Park</h1>
+      <h1 id="titre">Odilon · Central Park</h1>
       <p>Central Park, New York</p>
       <a id="ville" href="./">← Rue Laffitte, Paris</a>
     </header>
@@ -88,7 +69,7 @@
         <p id="actualisation"></p>
       </section>
       <label>Recevoir la météo de New York <input id="direct" type="checkbox" checked></label>
-      <p>Le soleil suit l’heure de New York. La couverture nuageuse, la visibilité et la lumière directe et diffuse règlent les ombres et la brume. La pluie mouille la rue, les toits et l’appui, qui sèchent chacun à leur rythme.</p>
+      <p>Le soleil suit l’heure de New York. La couverture nuageuse, la visibilité et la lumière directe et diffuse règlent les ombres et la brume. La pluie mouille la rue et les toits, qui sèchent chacun à leur rythme.</p>
       <p>Seules les coordonnées fixes du toit servent à la météo. Aucune géolocalisation.</p>
       <p>Estimations <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
         adaptées à la scène (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).
@@ -103,9 +84,7 @@
           <option value="ultra">Ultra</option>
         </select>
       </label>
-      <p id="modes"><strong>Auto</strong> adoucit d’abord les ombres et les reflets lointains pour garder le vol fluide. Les détails reviennent progressivement.</p>
-      <p><strong>Performance</strong> évite de dessiner les éléments entièrement cachés. La rue continue de vivre derrière les façades.</p>
-      <p><strong>Ultra</strong> garde les contours des toits, le plumage et les reflets les plus fins. Ce mode utilise plus de mémoire et peut ralentir le vol.</p>
+      <p id="modes">Le mode Performance simplifie les silhouettes lointaines. Le mode Auto adapte leur détail à la cadence de dessin.</p>
     </details>
     <p id="secours" role="status"></p>
     <details id="access">
@@ -118,42 +97,9 @@
         </select>
       </label>
       <label>Contraste renforcé <input id="contrast" type="checkbox"></label>
-      <label>Décrire Odilon et les passages dans le ciel au lecteur d’écran <input id="descriptions" type="checkbox"></label>
     </details>
-    <details id="voisins" hidden>
-      <summary>Les voisins</summary>
-      <p id="stockage"></p>
-      <input id="recherche" type="search" placeholder="Rechercher une silhouette…" aria-label="Rechercher un voisin">
-      <div id="observations"></div>
-      <button id="exporter">Exporter mon quartier</button>
-      <button id="restaurer">Restaurer mon quartier</button>
-      <input id="fichier" type="file" accept=".json,application/json" hidden>
-      <p id="transfert" role="status"></p>
-    </details>
-    <details id="clavier">
-      <summary>Clavier</summary>
-      <p><kbd>G</kbd> Réglages · <kbd>Échap</kbd> Fermer<br>
-        <kbd>P</kbd> ou <kbd>Espace</kbd> Pause et reprise<br>
-        <kbd>S</kbd> Son · <kbd>F</kbd> Plein écran</p>
-    </details>
-    <details id="souvenirs">
-      <summary>Vie à la fenêtre</summary>
-      <p>Odilon est une corneille noire. Il peut remarquer votre arrivée à la fenêtre. Il sort en journée et passe la plupart de ses nuits ici.</p>
-      <p>Les pigeons bisets traversent la rue en groupe. Parfois, l’un d’eux se pose sur le rebord. Odilon tourne la tête et le suit du regard quand il repart.</p>
-      <p id="avenue">Les taxis jaunes longent Central Park. Au feu rouge, les passants traversent. Après la pluie, les phares se reflètent sur la chaussée.</p>
-      <p>Face au vent, un faucon crécerelle peut rester en vol sur place. À la belle saison, guettez les ailes en faux des martinets noirs et, au crépuscule, les virages d’une pipistrelle commune.</p>
-      <p id="panorama">Vue imaginaire de Manhattan près de Central Park. Décor généré avec IA, circulation simulée à l’heure de New York.</p>
-      <p>Les images d’origine de la fenêtre associent <a href="https://commons.wikimedia.org/wiki/File:Paris_by_night_-_Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre.jpg" target="_blank" rel="noopener noreferrer">Paris by night, de Luc Viatour</a>, et <a href="https://commons.wikimedia.org/wiki/File:Basilica_of_the_Sacred_Heart_of_Paris,_11_January_2020.jpg" target="_blank" rel="noopener noreferrer">Montmartre à l’heure bleue, de Pierre Blaché</a> (CC0). Recadrage, assemblage et étalonnage des vues de nuit et d’heure bleue sous <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a>.</p>
-      <p id="memoire">Ce navigateur conserve vos visites, les trouvailles d’Odilon et vos réglages.</p>
-      <button id="forget">Effacer les souvenirs d’Odilon…</button>
-      <div id="confirm" hidden>
-        <p>Oublier les visites, les trouvailles et les réglages ?</p>
-        <button id="cancel">Annuler</button>
-        <button id="erase">Effacer</button>
-      </div>
-    </details>
-    <p id="statut" role="status"></p>
+    <p>Glissez ou utilisez les flèches pour explorer la vue. Pincez ou utilisez la molette pour zoomer. La touche 0 rétablit le cadrage initial.</p>
   </dialog>
-  <script type="module" src="presence.js"></script>
+  <script type="module" src="odilon-central.js"></script>
 </body>
 </html>

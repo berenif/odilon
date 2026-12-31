@@ -33,22 +33,23 @@ def majority(values, coverage, step):
     return out.reshape(a,b,6)
 
 
-def deliver(path, dest=DEST):
+def deliver(path, dest=DEST, width=3456, height=1440):
     dest.mkdir(parents=True,exist_ok=True)
     # Une cellule pour 8 × 8 points sur le site en cas de changement de saison.
     # Le fichier autonome a déjà les tables complètes pour toute l'année.
-    year = np.empty((13*180,2*432,3),'uint8')
+    rows=height//8
+    year = np.empty((13*rows,2*(width//8),3),'uint8')
     coverage = np.asarray(Image.open(dest/'relief.webp'))[:,:,2]>0
     for k in range(13):
         parts = []
         for part in range(2):
             src = path/f'course-{(k-6)*3.91:+.3f}-{part}.webp'
             with Image.open(src) as image:
-                assert image.size==(3456,1440)
+                assert image.size==(width,height)
                 parts.append(np.asarray(image))
             shutil.copyfile(src,dest/f'soleil-{k}-{part}.webp')
         coarse = majority(np.dstack(parts),coverage,8)
-        year[k*180:(k+1)*180] = np.hstack(np.split(coarse,2,axis=2))
+        year[k*rows:(k+1)*rows] = np.hstack(np.split(coarse,2,axis=2))
     Image.fromarray(year).save(dest/'annee.webp',lossless=True,method=5)
 
 
