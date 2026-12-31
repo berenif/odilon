@@ -30,9 +30,9 @@ export const prise={
     -13.55,
     32
   ],
-  "width": 1920,
-  "height": 1080,
-  "focal": 1240.0,
+  "width": 2560,
+  "height": 1440,
+  "focal": 1653.3333333333333,
   "origin": [
     13.0,
     0.0,

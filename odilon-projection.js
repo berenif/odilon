@@ -8,4 +8,4 @@ export function project(u,v,z=0){
   return {x:width/2+k*(right[0]*x+right[1]*y+right[2]*h),
     y:height/2+k*(down[0]*x+down[1]*y+down[2]*h),depth,k};
 }
-export const camera={...prise,project,box:{x:0,y:180,w:width,h:height-180}};
+export const camera={...prise,project,box:{x:0,y:height/6,w:width,h:height-height/6}};
