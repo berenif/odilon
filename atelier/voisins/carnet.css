@@ -67,3 +67,38 @@ output{min-width:62px;text-align:right}
   #ralenti button{padding:0 5px}
   #temps{min-width:54px}
 }
+#registre{margin-top:32px;padding:20px 0;border-top:1px solid var(--trait)}
+#registre summary{font:24px Georgia,serif;cursor:pointer}
+#registre>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin:20px 0}
+#registre label{font-size:13px;font-weight:600}
+#registre :is(select,input){display:block;font:15px Inter,sans-serif;background:transparent;color:inherit;width:100%;margin-top:7px;padding:10px;border:1px solid var(--trait);height:46px}
+#fiche{max-width:70ch;font:18px/1.45 Georgia,serif}
+#fiche p:first-child{font:13px Inter,sans-serif;color:var(--ocre)}
+#passage{background:var(--encre);color:var(--papier);padding:13px 15px}
+.genealogie {--filet:color-mix(in srgb,currentColor 38%,transparent);text-align:center;padding:12px 0}
+.genealogie h3 {font:normal 1.35rem Georgia,serif;margin:10px 0 16px}
+.branche {position:relative;padding:0 0 20px}
+.branche:not(:last-child)::after {content:"";position:absolute;left:50%;bottom:0;height:20px;border-left:1px solid var(--filet)}
+.branche strong {display:block;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px}
+.branche>div {display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.branche .parent {display:flex;align-items:center;flex-direction:column;justify-content:center;padding:5px;width:min(42%,140px);border:1px solid var(--filet);border-radius:8px;font:13px/1.35 Inter,sans-serif}
+.branche .parent.sujet {box-shadow:inset 0 0 0 1px currentColor}
+.branche .parent small {margin-top:5px}
+.branche button.parent:hover {background:#bb935523}
+.genealogie .parent canvas,#observations .genealogie canvas {background:none;width:78px;max-width:100%;height:auto}
+#registre .penderie{padding:18px 0}
+#registre .penderie summary{font-size:20px}
+.penderie>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:16px;margin:18px 0;text-align:center;font:13px Inter,sans-serif}
+.penderie canvas{width:106px;margin:auto}
+.penderie button{width:26px;height:26px;border-radius:50%;margin:9px 4px 0}
+.penderie button[aria-pressed=true]{outline:1px solid var(--encre);outline-offset:2px}
+#fiche .chapitres{padding-left:22px}
+#fiche .chapitres li{padding:5px 0}
+#fiche .chapitres time{display:block;color:var(--ocre);font:13px Inter,sans-serif}
+#fiche .effigie{float:right;width:clamp(72px,20%,128px);margin:0 0 8px 14px}
+#fiche h2{font:normal 32px Georgia,serif;margin:20px auto 5px}
+.chapitres button{text-decoration:underline;text-underline-offset:3px;font-size:16px}
+#fiche .genealogie{clear:both}
+#reperes{display:flex;flex-wrap:wrap;gap:6px 16px}
+#reperes button{font:14px Inter,sans-serif;text-decoration:underline;text-underline-offset:4px;padding:8px 0;color:var(--ocre)}
+#fiche{scroll-margin:20px}

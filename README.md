@@ -12,7 +12,7 @@ Pour examiner le [cadrage de la rue Laffitte](blender/cadrage/README.md), lancer
 
 Pour examiner [l’architecture et les matières](blender/architecture/README.md) dans ce même cadre, lancer **npm run architecture** puis ouvrir **dist/architecture/Architecture.html**. Cliquer sur la rue pour comparer les ombres, la pierre, le verre et les toits. L’étude inclut la vue en plâtre, le cliché de 2010 et les mesures de contrôle.
 
-Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouvrir **Odilon.html** puis **G → Météo à Paris**. La fenêtre indique l’heure du bulletin, le vent, la visibilité, le lever et le coucher du soleil. L’option **Recevoir la météo de Paris** permet de choisir la simulation locale.
+Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouvrir le site puis **G → Météo à Paris**. La fenêtre indique l’heure du bulletin, le vent, la visibilité, le lever et le coucher du soleil. L’option **Recevoir la météo de Paris** permet de choisir la simulation locale.
 
 Pour rejouer **Après l’averse**, lancer **npm run lumiere** et ouvrir **dist/lumiere/Lumiere.html**. La réglette traverse une averse, une interruption des bulletins et le retour des éclaircies avant la nuit. **Brume**, **Juin** et **Décembre** permettent de comparer les distances et les ombres sans modifier le carnet. Ces reconstitutions sont indépendantes de la météo en direct.
 
@@ -174,9 +174,27 @@ Le premier clic ou toucher active le son. Odilon ne suit pas le curseur. Le bout
 
 L’accessibilité comprend les mouvements réduits, le contraste renforcé et des descriptions pour lecteur d’écran.
 
-La lumière et le rythme d’Odilon suivent **Europe/Paris**, où que se trouve le navigateur. Les [estimations Open-Meteo](https://open-meteo.com/en/docs) sont demandées pour le toit du 19 boulevard des Italiens. Aucune géolocalisation du visiteur. Les nuages, les rafales, la chute des gouttes et le séchage sont simulés sur l’appareil. Un bulletin qui vieillit laisse progressivement place à une météo locale. Le dernier bulletin et l’humidité sont conservés à part.
+La lumière et le rythme d’Odilon suivent **Europe/Paris**, où que se trouve le navigateur. Sur le site avec la météo en direct, les [estimations Open-Meteo](https://open-meteo.com/en/docs) sont demandées pour le toit du 19 boulevard des Italiens. Aucune géolocalisation du visiteur. Les nuages, les rafales, la chute des gouttes et le séchage sont simulés sur l’appareil. Un bulletin qui vieillit laisse progressivement place à une météo locale. Le dernier bulletin et l’humidité sont conservés à part.
 
 Le navigateur conserve les visites, les trouvailles et les réglages dans le stockage local sous la clé `odilon-balcon-v2`. À la première ouverture, le balcon reprend les anciens carnets compatibles d’Odilon disponibles sur la même origine. Le carnet peut être effacé depuis **Vie à la fenêtre**.
+
+### Le carnet des voisins
+
+Dans **Odilon.html**, choisir **G → Les voisins**. Une silhouette entre dans le carnet après un passage suffisamment dégagé. Les passages suivants révèlent son nom puis quelques souvenirs. Une pause, une fenêtre masquée ou un retour après plusieurs jours ne créent aucune observation rétroactive.
+
+**Exporter mon quartier** télécharge un fichier JSON avec la graine, les souvenirs d’Odilon, les événements de la rue et les observations. Avant de déplacer le fichier HTML ou de changer de navigateur, conserver cette copie. **Restaurer mon quartier** vérifie le fichier et demande confirmation avant de remplacer la partie en cours. Fermer les autres onglets du jeu avant de restaurer.
+
+La version 1 du registre recrée les identités à partir de la graine et de la date de départ. IndexedDB conserve les étapes, les souvenirs et les passages dans des catégories distinctes. Les passages et souvenirs sont limités à 48 de chaque sorte par personne. Si IndexedDB est indisponible, le navigateur essaie le stockage local. Sans stockage accessible, exporter avant de fermer la page.
+
+Dans **Voisins.html**, déplier **Répertoire des 1 200 personnes** pour chercher un nom, une activité ou un lieu. Cette étude utilise sa propre graine (71129). Les prises historiques gardent le calendrier original. Les nouvelles scènes utilisent les horaires étendus. Les 20 personnages principaux et les 180 voisins réguliers ont chacun un récit écrit en français, avec un projet, un tournant et deux dénouements. La graine détermine le dénouement. Le registre compose les 1 000 autres biographies à partir de fragments français.
+
+Pour suivre une famille, choisir **Un nouveau-né** ou **Vingt-cinq ans plus tard**, puis sélectionner un portrait dans l’arbre. La date détermine les âges, les études, le métier et la composition du foyer. Le calendrier du répertoire couvre trente ans. Les naissances et les installations sont prévues pour des familles déterminées et ne se répètent pas indéfiniment. Dans le carnet d’Odilon, les liens familiaux se dévoilent au fil des rencontres observées.
+
+Déplier **Garde-robe** et choisir une pastille pour essayer une des quatre nuances de chaque coupe. Dans la rue, la météo, la sortie et le jour orientent le choix des vêtements. Les portraits et les vêtements sont dessinés localement. Les deux fichiers HTML fonctionnent séparément hors ligne.
+
+Le [plan de réalisation](references/mille-vies.md) décrit les objectifs du quartier.
+
+Pour vérifier la recherche, la visibilité, le refus d’une sauvegarde incorrecte et la restauration dans Chromium, lancer `npm run offline`, `npm run voisins` puis `node tests/quartier-offline.mjs`.
 
 ## Tests et fichier hors ligne
 
@@ -188,7 +206,7 @@ npm test
 npm run offline
 ```
 
-Les tests couvrent les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La dernière commande rassemble le jeu dans `dist/Odilon.html`. Ce fichier s’ouvre directement dans un navigateur récent. Tous les mois de l’année sont inclus. Le direct et les liens externes nécessitent une connexion. Sur un site HTTPS, un navigateur compatible peut aussi rouvrir le balcon hors ligne après une première visite complète.
+Les tests couvrent les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La dernière commande rassemble le jeu dans `dist/Odilon.html`. Ce fichier s’ouvre directement dans un navigateur récent. Tous les mois de l’année sont inclus. Le fichier autonome utilise uniquement la simulation météo locale. Le direct reste disponible sur le site. Sur un site HTTPS, un navigateur compatible peut aussi rouvrir le balcon hors ligne après une première visite complète.
 
 ### Vérification dans les navigateurs
 

@@ -116,6 +116,16 @@
       <label>Contraste renforcé <input id="contrast" type="checkbox"></label>
       <label>Décrire Odilon et les passages dans le ciel au lecteur d’écran <input id="descriptions" type="checkbox"></label>
     </details>
+    <details id="voisins">
+      <summary>Les voisins</summary>
+      <p id="stockage"></p>
+      <input id="recherche" type="search" placeholder="Rechercher une silhouette…" aria-label="Rechercher un voisin">
+      <div id="observations"></div>
+      <button id="exporter">Exporter mon quartier</button>
+      <button id="restaurer">Restaurer mon quartier</button>
+      <input id="fichier" type="file" accept=".json,application/json" hidden>
+      <p id="transfert" role="status"></p>
+    </details>
     <details id="clavier">
       <summary>Clavier</summary>
       <p><kbd>G</kbd> Réglages · <kbd>Échap</kbd> Fermer<br>

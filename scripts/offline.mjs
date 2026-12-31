@@ -10,7 +10,8 @@ const {entry,imports}=modules(docs,'presence.js');
 const css=text('presence.css').replace('vendor/inter.woff2',data('font/woff2',file('vendor/inter.woff2')));
 const license=['three','inter'].map(name=>text('vendor/'+name+'-LICENSE.txt')).join('\n\n');
 const html=text('index.html')
-  .replace("connect-src 'self' ","connect-src ")
+  .replace(/connect-src [^;]+;/,"connect-src 'none';")
+  .replace('<html lang="fr">','<html lang="fr" data-autonome>')
   .replace("worker-src 'self' ","worker-src ")
   .replace(/^\s*<(?:meta property="og:[^>]+|meta name="twitter:[^>]+|link rel="modulepreload"[^>]+)>\r?\n/gm,'')
   .replace('<link rel="stylesheet" href="presence.css">',()=>'<style>'+css+'</style>')

@@ -333,7 +333,7 @@ function passant(a){
     tirage(person,134)<.75?1:-1;
   const pas=foulee(a),r=repos(a);
   const {t,swing,move,charge,shift}=pas;
-  const w=a.width*.5/scale+(winter?.024:summer?-.012:0);
+  const w=a.width*.5/scale+(a.garment?.ease??(winter?.024:summer?-.012:0));
   const lateral=shift-.032*(cargo&&!heavy?1:0)-.022*pull;
   // Quand on s'arrête, le bassin revient entre les talons. La jambe
   // chargée se déplie, l'autre genou reste libre. La tête peut alors
@@ -354,7 +354,7 @@ function passant(a){
   const souffle=(.005+.004*(1-move))*Math.sin(tempo*1.78);
   const shoulder=hip+.478-(lean-recul)**2-.057*hunch-.05*squat+souffle-
     .026*watch-.034*act('nod');
-  const hem=hip-(run?.023:summer?.036:winter?.216:.048)-
+  const hem=a.garment&&!run?hip-a.garment.hem:hip-(run?.023:summer?.036:winter?.216:.048)-
     (run||summer?0:.192*tirage(person,125));
   const loadX=.66*rock,loadY=lean+.338-.045*charge;
   const loadZ=hip+.134-.051*charge-.013*move*Math.sin(t*2-.66);
@@ -367,6 +367,26 @@ function passant(a){
   const roll=pas.roll*.72+.008*(tirage(person,3515)-.5);
   const tissu=veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,legs,
     pelvis:pas.pelvis,person,summer,winter});
+  if(a.garment){
+    const detail=a.garment.detail;
+    if(detail==='capuche')g.oval(lining,rock,lean-.112,shoulder+.025,.154,.096,.092,8);
+    if(detail==='col'||detail==='revers'){
+      for(const s of [-1,1])g.rod(cloth,[rock+s*.10,lean+.08,shoulder+.04],
+        [rock+s*.018,lean+.142,shoulder-(detail==='col'?.032:.135)],.016);
+    }
+    if(detail==='poche')g.box(cloth,rock+.089,lean+.122,shoulder-.157,.084,.014,.078);
+    if(detail==='rayures'||detail==='bord'){
+      for(const row of detail==='bord'?[1]:[2,3,4]){
+        for(let j=0;j<16;j++)g.panel(cloth,tissu(row,j,.008),tissu(row,j+1,.008),
+          tissu(row,j+1,.008,.017),tissu(row,j,.008,.017));
+      }
+    }
+  }
+  if(a.infant){
+    g.oval(cloth,rock,lean+.20,shoulder-.16,.139,.11,.203,8);
+    g.oval(materials.face,rock,lean+.208,shoulder+.036,.076,.075,.082,8);
+    g.oval(lining,rock,lean+.194,shoulder+.081,.086,.084,.061,8);
+  }
   const epaule=s=>[rock+s*w*.87*Math.cos(torse),lean+s*w*.87*Math.sin(torse),
     shoulder-s*roll-.032];
   let manche;

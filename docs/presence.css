@@ -127,3 +127,20 @@ kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
   #fixture canvas { visibility: hidden }
   #fixture, #reglages { border: 2px solid ButtonText; color: ButtonText }
 }
+#voisins button,#recherche { border:1px solid var(--border);border-radius:5px;padding:8px 12px;font-size:.86rem;margin:5px 0 }
+#recherche { width:100%;background:#0002;color:inherit;min-height:44px }
+#observations { max-height:40vh;overflow:auto;margin:10px 0 }
+#observations summary { display:flex;align-items:center;gap:12px;padding:6px 0 }
+#observations canvas { position:static;width:36px;height:auto;background:#ede4cf;border-radius:4px }
+#observations span { display:inline-block;width:12px;height:12px;margin-right:8px;border:1px solid #fff5;border-radius:50% }
+.genealogie {--filet:color-mix(in srgb,currentColor 38%,transparent);text-align:center;padding:12px 0}
+.genealogie h3 {font:normal 1.35rem Georgia,serif;margin:10px 0 16px}
+.branche {position:relative;padding:0 0 20px}
+.branche:not(:last-child)::after {content:"";position:absolute;left:50%;bottom:0;height:20px;border-left:1px solid var(--filet)}
+.branche strong {display:block;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px}
+.branche>div {display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.branche .parent {display:flex;align-items:center;flex-direction:column;justify-content:center;padding:5px;width:min(42%,140px);border:1px solid var(--filet);border-radius:8px;font:13px/1.35 Inter,sans-serif}
+.branche .parent.sujet {box-shadow:inset 0 0 0 1px currentColor}
+.branche .parent small {margin-top:5px}
+.branche button.parent:hover {background:#bb935523}
+.genealogie .parent canvas,#observations .genealogie canvas {background:none;width:78px;max-width:100%;height:auto}
