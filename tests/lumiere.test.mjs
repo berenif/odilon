@@ -224,6 +224,26 @@ test('la couverture en ardoise reste continue au soleil oblique de mars',async()
   }
 });
 
+test('Toits proches · seul le verre au premier plan révèle la pièce de jour',()=>{
+  const kernel=cityKernel(),p=exposure(sunny(summer.noon));
+  kernel.prepare(p);
+  const crop={x0:0,w:3,width:3,height:1};
+  const maps={
+    relief:[73,28,255,255, 75,28,255,255, 73,1,255,255],
+    ciel:new Uint8Array(12).fill(54),versants:new Uint8Array(12).fill(128)
+  };
+  const render=()=>{
+    const out=new Uint8ClampedArray(12);
+    kernel.render(maps,p,crop,out,0,1);
+    return out;
+  };
+  const avant=render();
+  maps.logement=new Uint8Array(12).fill(132);
+  const apres=render();
+  assert(apres[0]>avant[0]);
+  assert.deepEqual(apres.slice(4),avant.slice(4));
+});
+
 test('Seules deux trajectoires saisonnières sont nécessaires par vue',async()=>{
   for(let k=0;k<=12;k++)for(let i=0;i<2;i++){
     const path=new URL('../docs/lumiere/soleil-'+k+'-'+i+'.webp',import.meta.url);

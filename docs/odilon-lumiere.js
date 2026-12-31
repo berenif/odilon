@@ -20,7 +20,7 @@ function canvas(w,h){
   return c;
 }
 
-export function sources(p){
+export function sources(p,crop){
   const list=['relief','ciel','versants'];
   if(p.beam[0]>.0001){
     list.push('mur');
@@ -29,7 +29,7 @@ export function sources(p){
   if(p.rooms>.00001||p.lamps>.00001)list.push('circuits');
   if(p.lamps>.00001)list.push('veille');
   if(p.road>.002)list.push('eau');
-  if(p.rooms>.00001)list.push('logement');
+  if(!crop?.fullRoad||p.rooms>.00001)list.push('logement');
   return list;
 }
 
@@ -114,7 +114,7 @@ function developer(image){
   const maps={};
   async function render(p,crop){
     if(previous?.w!==crop.w||previous.x0!==crop.x0||previous.generation!==crop.generation)loaded=[];
-    const keep=sources(p),add={};
+    const keep=sources(p,crop),add={};
     const todo=keep.filter(name=>!loaded.includes(name));
     async function batch(){
       while(todo.length){
@@ -192,7 +192,7 @@ export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false
       const same=crop.w===shown?.crop.w&&crop.x0===shown.crop.x0;
       last=shown;
       shown={canvas,crop,at:light.h,elevation:light.altitude,visibility:light.visibility,
-        layers:sources(p).length,coarse:store.coarse,ms:performance.now()-waiting};
+        layers:sources(p,crop).length,coarse:store.coarse,ms:performance.now()-waiting};
       error=null;
       blending=!!same&&!instant;
       previousLight=light;

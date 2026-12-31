@@ -130,14 +130,19 @@ def rooms(view,atlas):
                 energy *= .37
             if distant:
                 energy *= 2.67
-            if dormer:
+            if dormer and not close:
                 late, col, energy = False, choices[1], .58
             if close:
                 # Décalage de la portion de pièce vue entre les tableaux.
                 coords=np.array([mesh.vertices[j].co[:] for j in poly.vertices])
                 uv=coords[:,[int(np.ptp(coords[:,1])>np.ptp(coords[:,0])),2]].copy()
                 uv=(uv-uv.min(axis=0))/np.maximum(np.ptp(uv,axis=0),.001)
-                room=0 if dormer else int(chance(seed+59.31)*4)
+                room=int(chance(seed+59.31)*4)
+                if dormer:
+                    # Même circuit du soir, abat-jour et puissance propres à la baie.
+                    late=False
+                    col=choices[int(tone*3)]
+                    energy=.36+.41*chance(seed+8)
                 if chance(seed+9.1)>.56:
                     uv[:,0]=1-uv[:,0]
                 span=.64+.29*chance(seed+89.55)

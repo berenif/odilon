@@ -187,6 +187,31 @@ export function cityKernel(){
         let r=sky[0]*(linear[base[j]]*env+sheen*.72+frost)+beam[0]*(linear[pig[j]]*dir+reflection);
         let g=sky[1]*(linear[base[j+1]]*env+sheen*.89+frost)+beam[1]*(linear[pig[j+1]]*dir+reflection);
         let b=sky[2]*(linear[base[j+2]]*env+sheen+frost)+beam[2]*(linear[pig[j+2]]*dir+reflection);
+        // Toits proches, jusqu'au pan coupé (portée codée en racine
+        // carrée, 74 ≈ 184 m). Le relief exclut meneaux et garde-corps.
+        // Relire le décor de Cycles en lumière diffuse, sans allumer les
+        // ampoules. La réflexion du ciel reste devant le mobilier.
+        const proche=!crop.fullRoad&&glass&&z<=74&&!!room;
+        let transmission=1;
+        if(proche){
+          // Bord gauche de la lucarne à coquille, projeté depuis le
+          // châssis de Haussmann. Le lin retombe en plis derrière le verre.
+          const u=x+x0-2068-(y-788)*.016;
+          if(id===28&&y>=788&&y<862&&u>=0&&u<17){
+            const pli=.5+.5*Math.cos(u*1.48);
+            const lin=limit(15-u+2*Math.cos((y-788)*.067))*(.48+.38*pli);
+            transmission-=lin;
+            r+=sky[0]*lin*.114;
+            g+=sky[1]*lin*.079;
+            b+=sky[2]*lin*.049;
+          }
+          const clair=(1-night)*(1-.57*p.veil)*(1-.37*water);
+          const detail=limit((room[j]+room[j+1]+room[j+2]-54)/315);
+          const diffus=transmission*clair*detail*(.093+.051*sunOn*facing);
+          r+=sky[0]*diffus;
+          g+=sky[1]*diffus*.89;
+          b+=sky[2]*diffus*.76;
+        }
         // Le feuillage et la pelouse de Central Park gardent leurs ombres
         // et leurs reflets quand leurs pigments changent avec la saison.
         if(crop.fullRoad&&(id===41||id===42)){
@@ -216,7 +241,9 @@ export function cityKernel(){
             lr*=energy;lg*=energy;lb*=energy;
           }
           if(interior){
-            const level=rooms*(groups&&p.homes?p.homes[groups[j]+(groups[j+1]<<8)]:1);
+            const circuit=groups?groups[j]+(groups[j+1]<<8):0;
+            const voile=proche&&circuit?.66+.44*((circuit*7)%11)/10:1;
+            const level=rooms*transmission*voile*(groups&&p.homes?p.homes[circuit]:1);
             lr+=level*emit[room[j]];lg+=level*emit[room[j+1]];lb+=level*emit[room[j+2]];
           }
           if(lit)display+=(spark[z]-display)*limit(lr*8);
