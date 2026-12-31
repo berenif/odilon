@@ -1,10 +1,11 @@
 // File en sens unique vers Lorette. V continue de croître pendant le virage,
-// dont le quart de cercle est commun au balcon et à la reconstitution.
+// dont le tracé est commun au balcon et à la reconstitution.
 import {tirage} from './odilon-hasard.js';
-import {mix,smooth} from './odilon-stage.js';
+import {clamp,mix,smooth} from './odilon-stage.js';
 import {bandes,section,signals} from './odilon-voie.js';
 import {lane,lengths,parked,passing,phaseAt,signalAt} from './odilon-trafic.js';
 import {bodywork} from './odilon-vehicules.js';
+import {allure,allureVirage,freinage} from './odilon-conduite.js';
 
 const retrait=1.35; // pare-chocs à l'arrêt devant un passant
 const ecart=(a,b)=>b.v-b.half-a.v-a.half;
@@ -101,7 +102,8 @@ function disponible(a,b,cars,crossings,slow,preavis){
   if(gain<1.6||d<1.1||d>10||a.speed<b.speed-.3)return false;
   const avance=d+2*(a.half+b.half)+Math.max(2.4,.8*b.speed);
   const duree=preavis+1.42+avance/gain+gain/(2*a.accel);
-  const fin=a.v+b.cruise*slow*duree+avance+a.cruise*slow*1.35+a.half+2;
+  const retour=a.v+b.cruise*slow*duree+avance;
+  const longueur=Math.max(8,a.cruise*slow*1.95),fin=retour+longueur+a.half+2;
   // Aucune intrusion dans la transversale, même au vert. On n'amorce pas
   // non plus une manœuvre qui finirait sur des bandes ou au rétrécissement.
   const contient=x=>x>a.v-a.half-1.6&&x<fin+1.6;
@@ -113,8 +115,10 @@ function disponible(a,b,cars,crossings,slow,preavis){
   // Vérifier les deux rives, y compris les voitures garées qui resserrent
   // l'espace du vélo. Les cotes sont indépendantes de la taille de l'écran.
   for(let v=a.v;v<=fin;v+=2){
-    const gauche=lane(v)+a.offset-1.83;
-    if(gauche-a.w<section(v).west+.29||lane(v)+b.offset-b.w-gauche-a.w<1)return false;
+    // Au rétrécissement, vérifier le gabarit sur la trajectoire de
+    // rabattement. Le vélo est alors derrière le pare-chocs arrière.
+    const gauche=lane(v)+a.offset-1.83*smooth(retour+longueur,retour,v);
+    if(gauche-a.w<section(v).west+.29||v<=retour&&lane(v)+b.offset-b.w-gauche-a.w<1)return false;
   }
   for(const p of cars.stationnes??places)if(contient(p.v)&&lane(p.v)+b.offset+b.w+.36>p.bord)return false;
   a.endV=fin;
@@ -175,7 +179,7 @@ function manoeuvre(a,cars,lead,crossings,t,slow){
   if(a.maneuver==='pass-signal'){
     if(t>=a.until){
       if(lead?.id===a.target&&disponible(a,lead,cars,crossings,slow,0)){
-        a.maneuver='pass';a.startV=a.v;a.turn=Math.max(5,1.14*a.speed);
+        a.maneuver='pass';a.startV=a.v;a.turn=Math.max(7.5,1.82*a.speed);
       }else{a.maneuver='cruise';a.target=null;}
     }
     if(a.target!=null)signal=-1;
@@ -183,7 +187,7 @@ function manoeuvre(a,cars,lead,crossings,t,slow){
   if(a.maneuver==='pass'){
     const b=cars.find(c=>c.id===a.target);
     if(!b||ecart(b,a)>=Math.max(2.4,.8*b.speed)){
-      a.maneuver='return';a.turn=Math.max(6,1.23*a.speed);a.startV=a.v;
+      a.maneuver='return';a.turn=Math.max(8,1.95*a.speed);a.startV=a.v;
     }else if(a.v-a.startV<a.turn)signal=-1;
   }
   if(a.maneuver==='return'){
@@ -206,6 +210,12 @@ function contourner(a,b,devant,crossings,t){
   }
   const annonce=a.maneuver==='bypass-signal';
   if(annonce)a.maneuver='cruise';
+  // Le temps passé derrière le fourgon qui se range compte déjà dans
+  // l'attente. Il faut encore le voir immobilisé pour déboîter.
+  if(b?.delivery&&b.maneuver==='pull-over'&&b.stopV-b.v<5&&
+     !a.rider&&b.v-a.v<16&&a.followVan!==b.id){
+    a.followVan=b.id;a.queueAt=t;
+  }
   if(!b||b.maneuver!=='parked'&&b.maneuver!=='merge-signal'||b.v-a.v>16)return;
   if(a.rider&&a.stopV!=null&&a.stopV<b.v+19)return;
   const libre=(!devant||ecart(b,devant)>(a.rider?8:14))&&
@@ -227,7 +237,7 @@ function contourner(a,b,devant,crossings,t){
   a.maneuver='bypass';a.target=b.id;a.parkV=b.v;a.startV=a.v;
 }
 
-function obstacle(a,crossings,t){
+function obstacle(a,crossings,t,slow){
   const front=a.v+a.half,speed=a.speed;
   let stop=a.stopV!=null&&a.maneuver!=='merge'?a.stopV-a.v:Infinity;
   if(a.waitingForBay)stop-=12;
@@ -242,6 +252,9 @@ function obstacle(a,crossings,t){
     }
     const d=p.x-front-retrait;
     if(p.state==='intent'&&(d+.01<speed*speed/12||depasse(a)&&a.endV>=p.x))continue;
+    // Au passage, prendre le temps de vérifier les deux côtés avant de
+    // relâcher le frein. Un second marcheur peut suivre le premier.
+    if(d<.6&&speed<.05)a.untilGo=t+a.reaction+.32+.41*(1-slow);
     stop=Math.min(stop,d);
   }
   for(const s of signals){
@@ -251,8 +264,9 @@ function obstacle(a,crossings,t){
     // Pour un cycle lent, anticiper aussi le temps de dégagement du
     // carrefour avant de laisser entrer les véhicules de la transversale.
     const arrivee=phase+d/Math.max(1,Math.min(speed,a.pace));
+    const sortie=s===signals[1]?Math.min(a.pace,allureVirage(a,slow)):a.pace;
     if(etat!=='rouge'&&arrivee<37.4&&
-       (arrivee+(s.side-s.line+3+2*a.half)/a.pace<42.1||d<speed*speed/12))continue;
+       (arrivee+(s.side-s.line+3+2*a.half)/sortie<42.1||d<speed*speed/12))continue;
     stop=Math.min(stop,Math.max(0,d));
   }
   return stop;
@@ -260,23 +274,27 @@ function obstacle(a,crossings,t){
 
 function avancer(a,lead,second,crossings,t,dt,slow){
   const gap=lead?ecart(a,lead):Infinity;
-  const b=a.decel*slow;
-  let speed=Math.min(a.cruise*slow,a.speed+a.accel*dt);
+  const b=freinage(a,slow);
+  let cible=a.cruise*slow;
   if(a.maneuver==='bypass'||a.maneuver==='bypass-signal')
-    speed=Math.min(speed,Math.max(4.5,a.speed-b*dt));
-  // Le véhicule ralentit avant d'obliquer, surtout entre deux pare-chocs.
-  if(a.bay&&a.maneuver==='pull-over'){
-    const distance=Math.max(0,a.stopV-a.v-a.bay.entree);
-    const limite=Math.sqrt(2*b*distance+2.7**2);
-    speed=Math.min(speed,Math.max(limite,a.speed-dt*b*1.35));
-  }
+    cible=Math.min(cible,4.5);
   // L'intervalle disponible permet de rattraper une partie de l'écart de
   // vitesse avant la sortie. Un voisin lointain n'influe pas sur l'approche.
   a.pace=lead?Math.min(a.cruise*slow,lead.pace+Math.max(0,gap-6)/6):a.cruise*slow;
-  let stop=obstacle(a,crossings,t);
+  let stop=obstacle(a,crossings,t,slow),urgence=0;
+  const double=lead&&a.target===lead.id&&(a.maneuver==='pass-signal'||a.maneuver==='pass');
   // Le cycliste décalé ne masque pas la voiture qui le précède. Préparer
   // son arrêt avant que les deux silhouettes échangent leur ordre.
   if(lead?.maneuver==='bypass'&&second?.id===lead.target)stop=Math.min(stop,ecart(a,second)-a.gap);
+  // Le conducteur de devant se décale pour doubler. Le vélo reste
+  // dans notre voie, même si sa silhouette disparaît derrière la voiture.
+  const cycle=second?.rider&&lead?.target===second.id?second:
+    lead?.rider&&second?.target===lead.id?lead:null;
+  if(cycle){
+    const marge=a.gap+.67+a.headway*cycle.speed;
+    cible=Math.min(cible,cycle.speed+.27*Math.max(0,ecart(a,cycle)-marge));
+    a.pace=Math.min(a.pace,cible);
+  }
   // Solution de v*temps + v²/(2b) <= place + v_devant²/(2b).
   if(lead){
     const h=b*a.headway;
@@ -285,8 +303,18 @@ function avancer(a,lead,second,crossings,t,dt,slow){
     const loading=lead.delivery&&a.maneuver!=='bypass'&&lead.stopV!=null&&
       lead.stopV-lead.v<19&&lead.maneuver!=='merge';
     const marge=loading?4.1+.9*a.patience:a.gap;
-    const suivi=Math.sqrt(h*h+lead.speed**2+2*b*Math.max(0,gap-marge))-h;
-    speed=Math.min(speed,Math.max(a.speed-dt*1.4*b,suivi));
+    const libre=Math.max(0,gap-marge);
+    const suivi=Math.sqrt(h*h+lead.speed**2+2*b*libre)-h;
+    // Rester derrière le cycliste tant que le déport latéral ne suffit
+    // pas. En préparant le dépassement, se caler sur son allure.
+    cible=Math.min(cible,double?Math.max(suivi,lead.speed):suivi);
+    // Une arrivée rapide sur un vélo lent demande parfois de freiner
+    // sans délai. Mesurer la fermeture de l'intervalle, pas l'allure seule.
+    if(a.speed>lead.speed){
+      const relatif=a.speed-lead.speed;
+      const besoin=relatif*relatif/(2*Math.max(.01,libre));
+      if(besoin>b*.72)urgence=besoin;
+    }
     // Ne pas se retrouver à l'arrêt en travers de la rue latérale.
     const {side,line,crossing}=signals[0],front=a.v+a.half,queue=lead.tail-a.gap-2*a.half;
     if(front<=line+.00001&&queue<crossing+2.4&&lead.tail>line)
@@ -300,14 +328,16 @@ function avancer(a,lead,second,crossings,t,dt,slow){
   if(avant>=2.99999&&a.v+a.half>s.line+.00001&&phaseAt(t,s)>38&&
      phaseAt(t,s)+(avant+2*a.half+3)/Math.max(.5,a.speed)>42.8)stop=Math.min(stop,avant-3);
   a.tail=Math.min(a.v+stop-a.half,lead?lead.tail-a.gap-2*a.half:Infinity);
-  if(stop<Infinity){
-    const frein=Math.max(b,a.speed*a.speed/(2*Math.max(stop,.01)));
-    const h=frein*dt/2;
-    speed=Math.min(speed,Math.sqrt(h*h+2*frein*Math.max(0,stop-a.speed*dt/2))-h);
-  }
+  let speed=allure(a,dt,slow,cible,stop);
+  if(urgence)speed=Math.min(speed,Math.max(lead.speed,a.speed-dt*urgence));
+  if(double&&stop===Infinity&&!lead.brake)speed=Math.max(speed,Math.min(a.speed,lead.speed));
+  // Finir les derniers centimètres du créneau au pas, jusqu'au repère
+  // du trottoir dont dépend aussi la descente du livreur.
+  if(a.maneuver==='pull-over'&&stop===a.stopV-a.v&&stop>.002&&stop<.04)
+    speed=Math.max(.052,speed);
   // Un délai individuel à la reprise propage le départ dans la file.
   if(speed<.025&&a.speed<.04){
-    a.untilGo=t+a.reaction;
+    a.untilGo=Math.max(a.untilGo??0,t+a.reaction);
     speed=0;
   }
   if(a.speed===0&&t<a.untilGo)speed=0;
@@ -316,7 +346,9 @@ function avancer(a,lead,second,crossings,t,dt,slow){
   const dx=Math.max(0,Math.min(stop,gap-.68,(a.speed+speed)*dt/2));
   if(dx+.00001<(a.speed+speed)*dt/2)speed=Math.max(0,2*dx/dt-a.speed);
   a.nextV=a.v+dx;a.nextSpeed=speed;
-  a.nextBrake=Number(speed<a.speed-.043||speed<.05);
+  // Seuil de relâchement distinct pour éviter un éclair du feu stop
+  // entre deux corrections de faible amplitude dans la file.
+  a.nextBrake=Number(speed<.05||speed-a.speed<dt*(a.brake?-.12:-.39));
 }
 
 // Un conducteur revenu de sa course attend une trouée. On ne demande
@@ -366,7 +398,15 @@ export function avancerTrafic(all,crossings,t,dt,slow=1){
   let tri=false,precedent=Infinity;
   for(const a of cars){
     const dx=a.nextV-a.v,u=trajectoire(a,a.nextV);
-    a.angle=dx>.004?braquage(a,u,a.nextV,Math.atan2(u-a.u,dx)):0;
+    if(dx>.00001){
+      let cap=Math.atan2(u-a.u,dx);
+      if(a.maneuver==='pull-over'||a.maneuver==='merge'){
+        const vitesse=dt*(a.rider?1.18:.91);
+        cap=clamp(cap,a.angle-vitesse,a.angle+vitesse);
+      }
+      a.angle=braquage(a,u,a.nextV,cap);
+    }
+    a.effort=(a.nextSpeed-a.speed)/dt;
     a.distance+=dx;
     a.v=a.nextV;a.u=u;a.speed=a.nextSpeed;a.brake=a.nextBrake;
     if(a.v>=precedent)tri=true;
