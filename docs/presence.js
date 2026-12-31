@@ -89,7 +89,7 @@ function syncControls(){
   $('niveau').textContent=$('quality').selectedOptions[0].textContent;
   $('secours').textContent=scene?.fallback?
     'Mode de secours Canvas 2D. Votre choix est conservé. Les détails reviendront dès que WebGL sera disponible.':
-    scene?.quality.software?'Auto utilise temporairement Canvas 2D pour préserver le mouvement.':'';
+    scene?.quality.software?'Standard utilise temporairement Canvas 2D pour préserver le mouvement.':'';
   for(const name of ['contrast','descriptions'])$(name).checked=cfg[name];
   audio.enabled=cfg.sound;
   audio.mute(!running());

@@ -30,6 +30,28 @@ les moments de transition. Les calculs de pluie et de séchage utilisent
 toujours le temps écoulé à Paris. **Apres-l-averse.mp4** reprend ce parcours
 en 88 secondes, à 25 images par seconde, sans commandes ni son.
 
+## Notre-Dame-de-Lorette depuis le balcon
+
+La [Ville de Paris](https://www.paris.fr/pages/les-travaux-se-poursuivent-a-notre-dame-de-lorette-30750)
+documente le nettoyage du portique, du fronton, des corniches et du clocher.
+Les photographies de décembre 2026 servent de référence pour la pierre claire.
+Les cinq teintes de calcaire sont des estimations. La passe de matières
+retrouve les triangles de l’église par leur objet et leur matériau, puis
+corrige leur réflectance sous le soleil et le ciel. Les creux sculptés et
+les sous-faces gardent davantage de patine. La grille, la couverture et
+les immeubles au premier plan conservent leurs matériaux.
+
+Sur les toits voisins, les variations de zinc et de terre cuite sont
+interprétées d’après les versants et les souches de la rue modélisés dans
+[`quartier.py`](../architecture/quartier.py). Les largeurs de feuille,
+les lots de métal et les différences de cuisson ne sont pas des relevés.
+Les souches restent sur leurs appuis mesurés. Les reflets du zinc,
+de l’ardoise et du cuivre oxydé varient avec l’exposition à la pluie.
+
+Cette finition appartient au tirage du balcon et de **Lumiere.html**.
+**Architecture.blend** et ses planches fixes gardent la patine antérieure.
+Pour refaire la comparaison, suivre le [protocole de prises](../../references/controle.md).
+
 ## Du toit au soleil
 
 L’[optique](../cadrage/prise.json) et les

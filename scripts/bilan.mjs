@@ -12,7 +12,7 @@ import {publishPair} from './duo.mjs';
 const root=new URL('../',import.meta.url),out=new URL('dist/controle/',root);
 const read=name=>readFile(new URL(name,root),'utf8');
 const json=async name=>JSON.parse(await readFile(new URL(name+'.json',out),'utf8'));
-const durations=['auto','ultra'];
+const durations=['standard','ultra'];
 const modes=[],views={},switches=[],runs=[];
 async function image(name,width=1600,quality=92){
   const input=fileURLToPath(new URL(name+'.png',out));
@@ -59,8 +59,8 @@ for(const width of [1600,390]){
     runs.push(row);
   }
   const check=await json('charge/bascule-'+width);
-  epoch??=check.auto.street-check.auto.t;
-  assert.equal(check.auto.street-check.auto.t,epoch);
+  epoch??=check.standard.street-check.standard.t;
+  assert.equal(check.standard.street-check.standard.t,epoch);
   assert(check.lost.quality.fallback&&!check.back.quality.fallback);
   assert.deepEqual(check.back,check.ultra);
   const name='charge/bascule-'+width+'-';
@@ -105,7 +105,7 @@ async function comparison(key){
     const wide=selected.find(s=>s.name===name&&s.width===1600);
     const tall=selected.find(s=>s.name===name&&s.width===390);
     assert.equal(count,tall.changed);
-    pair[name]={auto:await encode(rgb),mask:await encode(mask),wide:wide.changed,tall:count};
+    pair[name]={standard:await encode(rgb),mask:await encode(mask),wide:wide.changed,tall:count};
   }
   return pair;
 }

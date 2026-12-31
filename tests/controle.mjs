@@ -100,7 +100,7 @@ try{
     const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#results button').click()]);
     const result=JSON.parse(await readFile(await download.path(),'utf8'));
     const phases=result.events.map(e=>[e.quality.mode,e.quality.fallback]);
-    assert.deepEqual(phases,[['ultra',false],['ultra',true],['ultra',false],['auto',false]]);
+    assert.deepEqual(phases,[['ultra',false],['ultra',true],['ultra',false],['standard',false]]);
     assert.equal(result.summary.takeoffs,1);
     assert.equal(result.summary.returns,1);
     assert(result.summary.street?.n>0,'La rue doit avancer pendant le vol.');

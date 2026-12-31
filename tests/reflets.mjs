@@ -1,5 +1,5 @@
 // Isoler le film d'eau avant le passage des véhicules et des halos.
-// Les durées envoyées à Auto sont des valeurs d'essai, pas du profilage.
+// Les durées envoyées à Standard sont des valeurs d'essai, pas du profilage.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {fileURLToPath} from 'node:url';
@@ -27,7 +27,7 @@ try{
     const {signalAt}=await import('./odilon-trafic.js');
     const {rushHour,rushStart,rushSeed,rushStation}=await import('./controle/pointe.js');
     const {VisualQuality}=await import('./odilon-qualite.js');
-    const city=await parisView(),q=new VisualQuality('auto');
+    const city=await parisView(),q=new VisualQuality('standard');
     const f={left:0,right:640,seam:sensor.height};
     const {w,h}=streetBox;
     const canvas=()=>{
@@ -86,9 +86,9 @@ try{
         const a=capture(light,t,1);
         const b=q.detail===1?a:capture(light,t,q.detail);
         if(String(a.actors)!==String(b.actors))throw Error('Effectifs différents');
-        const ultra=trace(a.pixels,last?.a),auto=trace(b.pixels,last?.b);
+        const ultra=trace(a.pixels,last?.a),standard=trace(b.pixels,last?.b);
         const between=a===b?0:trace(a.pixels,b.pixels).mae;
-        result.push({t,detail:round(q.detail),lights:a.lamps,actors:a.actors,ultra,auto,between});
+        result.push({t,detail:round(q.detail),lights:a.lamps,actors:a.actors,ultra,standard,between});
         last={a:a.pixels,b:b.pixels};
       }
       return result;
@@ -116,13 +116,13 @@ try{
       mae:peak(r=>r[mode].mae),hot:peak(r=>r[mode].hot),
       area:[Math.min(...values.map(q=>q.area)),Math.max(...values.map(q=>q.area))]};
   };
-  const summary={auto:measure('auto'),ultra:measure('ultra'),difference:peak(r=>r.between),
+  const summary={standard:measure('standard'),ultra:measure('ultra'),difference:peak(r=>r.between),
     transition:peak((r,p)=>Math.abs(r.detail-p.detail)),
     returns:log.filter((r,i)=>i>0&&r.detail===1&&log[i-1].detail<1).length};
   console.log(summary);
   assert(summary.difference.value>0&&summary.transition.value<=.10001);
   assert.equal(summary.returns,quick?1:10);
-  const method='Uncompressed wet-road contribution on black before cars, halos, rain streaks and bird. Mean luma uses Rec. 709 coefficients on 8-bit RGB. Step is the change in mean luma. MAE averages absolute per-channel change over the sensor crop. Hot counts pixels changing by over 96 summed RGB levels. Area counts nonblack pixels. Between compares Auto and Ultra at the same instant. Auto receives 36 ms of work per 40 ms interval for 2.8 seconds at each departure and return, then 11 ms per 20 ms. Frame timings are prescribed. This is separate from the real-time load tests.';
+  const method='Uncompressed wet-road contribution on black before cars, halos, rain streaks and bird. Mean luma uses Rec. 709 coefficients on 8-bit RGB. Step is the change in mean luma. MAE averages absolute per-channel change over the sensor crop. Hot counts pixels changing by over 96 summed RGB levels. Area counts nonblack pixels. Between compares Standard and Ultra at the same instant. Standard receives 36 ms of work per 40 ms interval for 2.8 seconds at each departure and return, then 11 ms per 20 ms. Frame timings are prescribed. This is separate from the real-time load tests.';
   await mkdir(out,{recursive:true});
   await writeFile(new URL('Reflets'+(quick?'-court':'')+'.json',out),JSON.stringify({method,...study,summary,log})+'\n');
 }finally{await browser.close()}

@@ -35,8 +35,8 @@ a:hover,summary:hover {color:white}
 button {border:1px solid #bdd6ce88;padding:.74rem 1rem;border-radius:.5rem;background:transparent;color:var(--vert);font:550 .9rem/1.4 Inter,system-ui,sans-serif;cursor:pointer;min-height:44px}
 button:hover {background:#d7efe619}
 button:disabled {opacity:.55;cursor:progress}
-#auto {background:var(--vert);color:#182423}
-#auto:hover {background:#d4f1e2}
+#standard {background:var(--vert);color:#182423}
+#standard:hover {background:#d4f1e2}
 :focus-visible {outline:2px solid #ffdc99;outline-offset:4px}
 output {display:block}
 output:not(:empty),#results:not(:empty) {border-left:2px solid #b5c8ac;padding-left:1rem;margin-top:1.25rem;color:var(--ivoire)}

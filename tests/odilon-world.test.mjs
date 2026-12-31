@@ -159,7 +159,7 @@ test('Seuls les souvenirs compatibles du premier carnet d’Odilon sont repris',
   assert.equal(b.bond.visits,22);
   assert.equal(b.bond.trust,.91);
   assert.equal(b.items.noisette.x,.8);
-  assert.deepEqual(b.settings,{...former.settings,quality:'auto'});
+  assert.deepEqual(b.settings,{...former.settings,quality:'ultra'});
   assert.equal(b.preferred,-1);
   assert.deepEqual(b.bond.history.map(h=>h.kind),['visite','regard']);
   assert(second.save(now));
