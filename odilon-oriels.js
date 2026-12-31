@@ -8,8 +8,67 @@ import {clamp,mix,smooth} from './odilon-stage.js';
 const {glass,steel,rubber,bag}=materials;
 export const pierre=32,zinc=33,terre=34,feuillage=35,fleur=36,
   fond=40,abatJour=41,rideau=42,pli=43,habit=44,peau=45,cheveux=46,
-  arrosoir=47,eau=48,page=49,cuisine=64,visiteur=65;
+  arrosoir=47,eau=48,page=49,cuisine=64,visiteur=65,
+  bois=66,tissu=67,livre=68,plante=69;
 const cache=new Map();
+
+// Position de la lampe en fraction de baie. Le tissu, le fond et la
+// hauteur du store appartiennent au logement, même en l'absence du voisin.
+const pieces={
+  pain:[['fauteuil',.24,0xb36848,0xffd69f,0],['livres',.72,0x597878,0xe5ccae,.38]],
+  porche:[['plante',.74,0x8c5260,0xffc586,.21],['bureau',.3,0xb6a581,0xe7dacf,0]],
+  cour:[['livres',.31,0x77865a,0xe8c693,.49],['fauteuil',.72,0x61718c,0xffddaa,0]],
+  bureau:[['bureau',.69,0x6a8993,0xe5dbbf,.3],['plante',.26,0xc17f53,0xffbd82,.12]],
+  galerie:[['fauteuil',.7,0x915465,0xffd3a6,.24],['livres',.23,0xa59c69,0xe7b693,0]],
+  table:[['plante',.21,0x53847b,0xffce8c,0],['bureau',.75,0x9f7158,0xf6d8b8,.45]]
+};
+export function decorOriel(nom,i){
+  const [type,position,textile,mur,store]=pieces[nom][i];
+  return {type,position,textile,mur,store};
+}
+export const fermeture=room=>Math.round(24*clamp(room.curtain??0))/24;
+
+function bord(w,side,decor,shut){
+  // Le pan du côté de la lampe est davantage retenu par son embrasse.
+  const ampleur=.117+side*(.5-decor.position)*.119;
+  return -w/2+side*(1-shut)*(w*.5-ampleur);
+}
+
+function meubler(g,w,haut,decor,room){
+  const {type,position,store}=decor;
+  const lamp=-(room.tenant?.685:position)*w,x=-w-lamp;
+  const top=type==='bureau'?1.21:type==='plante'?1.02:1.12;
+  const width=.39*w;
+  g.box(bois,lamp,.095,(top+.6)/2,width,.185,top-.6);
+  g.box(bois,lamp,.06,top,width+.042,.26,.055);
+  g.box(zinc,lamp,.064,top+.17,.033,.036,.34);
+  g.rod(abatJour,[lamp,.059,top+.29],[lamp,.059,top+.51],Math.min(.16,width/2),.098,6);
+  if(type==='fauteuil'){
+    g.box(tissu,x,.103,.929,width,.16,.68);
+    g.box(tissu,x,-.05,.74,width+.04,.29,.17);
+    for(const s of [-1,1])g.box(bois,x+s*width*.45,-.04,.89,.06,.29,.12);
+  }else if(type==='livres'){
+    for(const z of [1.32,1.79]){
+      g.box(bois,x,.119,z,width,.15,.058);
+      for(let j=-1;j<=1;j++){
+        const h=.29+.06*j;
+        g.box(j?livre:tissu,x+j*width*.28,.115,z+.03+h/2,width*.24,.13,h);
+      }
+    }
+  }else if(type==='plante'){
+    g.rod(tissu,[x,.04,.61],[x,.04,.94],.09,.135,5);
+    for(let j=-1;j<=1;j++)
+      g.rod(plante,[x,.04,.92],[x+j*width*.45,.036,1.65-.26*Math.abs(j)],.024,.091,4);
+  }else{
+    g.box(bois,-w/2,.055,top,.9*w,.25,.074);
+    g.box(livre,x,.112,top+.228,width,.041,.37);
+    g.box(tissu,x,.089,top+.23,width*.83,.014,.305);
+  }
+  if(store){
+    g.box(rideau,-w/2,-.305,haut-store/2,w-.05,.024,store);
+    g.box(pli,-w/2,-.305,haut-store,w-.05,.032,.046);
+  }
+}
 
 function jardiniere(g,x,pousse,i){
   g.box(terre,x,-.564,.54,.42,.31,.217);
@@ -28,7 +87,7 @@ function jardiniere(g,x,pousse,i){
 // Les deux pans se rejoignent devant le personnage, sans toucher au fond.
 export function oriel(f,i){
   const {saillie:w,pas}=travees[f.nom],room=f.rooms[i];
-  const shut=Math.round(24*clamp(room.curtain??0)),buds=Math.round(8*clamp(f.growth??0));
+  const shut=fermeture(room),buds=Math.round(8*clamp(f.growth??0));
   const ouvert=[room.aile,room.battant].map(n=>Math.round(15*clamp(n??0)));
   const key=[f.nom,i,shut,buds,...ouvert,room.linge,room.vacant,room.tenant,room.boxes,room.newPot].join('.');
   if(cache.has(key))return cache.get(key);
@@ -50,11 +109,9 @@ export function oriel(f,i){
   for(const x of [-w,0])g.box(zinc,x,-.105,(haut+.57)/2,jamb,.657,haut-.55);
   g.box(zinc,mid,-.424,haut-.42,w,.057,.058);
   g.box(zinc,mid,-.418,haut-.014,w+.087,.118,.112);
+  const decor=decorOriel(f.nom,i);
   if(!room.vacant){
-    const lamp=(room.tenant?-.685:-.257)*w;
-    g.box(bag,lamp,.095,.805,.283,.183,.515);
-    g.box(zinc,lamp,.092,1.274,.036,.035,.416);
-    g.rod(abatJour,[lamp,.079,1.35],[lamp,.079,1.572],.16,.111,6);
+    meubler(g,w,haut,decor,room);
     for(let n=0;n<room.boxes;n++)
       g.box(terre,-.257*w,.019,.78+.368*n,.345,.317,.36);
   }
@@ -66,10 +123,10 @@ export function oriel(f,i){
     if(angle)for(const z of [1.052,haut-.007])g.rod(zinc,[origine,fond,z],[x,y,z],.024,.024,4);
     if(room.vacant)continue;
     const start=mid+side*(w*.5-.021);
-    const end=mid+side*(1-shut/24)*(w*.5-.111);
+    const end=bord(w,side,decor,shut);
     for(let n=0;n<3;n++){
       const a=mix(start,end,n/3),b=mix(start,end,(n+1)/3);
-      const y=n%2?-.365:-.33,tug=side*.059*(1-shut/24);
+      const y=n%2?-.365:-.33,tug=side*.059*(1-shut);
       g.panel(n===1?pli:rideau,[a,y,haut],[b,-.695-y,haut],
         [b+.45*tug,-.695-y,.596],[a+.45*tug,y,.596]);
     }
@@ -102,7 +159,9 @@ export function aLaFenetre(f,i){
   const lift=.5+.5*Math.sin(t*1.93+phase);
   const breath=.014*Math.sin(t*1.81+phase),turn=.071*Math.sin(t*.84+phase);
   const g=new Volume(),trajet=pass?smooth(0,1,u)-.5:0;
-  const x=-w+Math.min(.457*w,.423)+trajet*(w+.33)-(invite?.089:0);
+  const decor=decorOriel(f.nom,i);
+  const assis=reading&&decor.type==='fauteuil';
+  const x=assis?(decor.position-1)*w:-w+Math.min(.457*w,.423)+trajet*(w+.33)-(invite?.089:0);
   const y=-.087-.225*penche+(pass?.121:0);
   const neck=x-(watering?.096+.058*lift:reading?.064:invite?-.051+turn:.038+turn);
   const z=(reading?1.062:watering?1.28-.106*lift:1.425)+breath-.134*penche;
@@ -130,12 +189,16 @@ export function aLaFenetre(f,i){
       g.oval(eau,spout[0]+.039*fall,-.599,spout[2]-.452*fall*fall,.017,.017,.041,3);
     }
   }else if(reading){
-    hand=[Math.max(-w+.151,neck-.225),-.251,1.061+breath];
+    const cycle=(r.phase??0)*20%1;
+    const tourne=smooth(.96,.98,cycle)*(1-smooth(.98,1,cycle));
+    hand=[Math.max(-w+.151,neck-.225),-.251,1.061+breath+.032*tourne];
     const [u,v,h]=hand;
     for(const s of [-1,1])
       g.panel(page,[u,v,h],[u+.134*s,v,h+.066],[u+.134*s,v+.264,h+.066],[u,v+.264,h]);
+    if(tourne>0)g.panel(page,[u,v,h],[u+.12*(1-tourne),v,h+.066+.102*tourne],
+      [u+.12*(1-tourne),v+.21,h+.066+.102*tourne],[u,v+.21,h]);
   }else if(closing){
-    hand=[-w+.105+(w/2-.105)*clamp(r.curtain??0),-.311,z+.202+.06*lift];
+    hand=[bord(w,-1,decor,fermeture(r)),-.311,z+.202+.06*lift];
   }else if(air){
     const k=u<.5?r.aile:r.battant;
     hand=[-w/2+.116*Math.sin(u*6.28),-.387-.165*k,1.611+.12*lift];
