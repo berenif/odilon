@@ -69,7 +69,7 @@ def materials(path, dest, h, view=None, axis=AXIS):
     # Le premier triangle détermine la nature de la surface. La portée est
     # la longueur du rayon, pas sa projection sur l'axe du téléobjectif.
     index = np.load(path/'matiere.npy')[data['faces']]
-    depth = np.linalg.norm(origins-origin, axis=1)
+    depth = data['depths'] if view and 'orthoScale' in view else np.linalg.norm(origins-origin, axis=1)
     sky = np.ones(w*h, bool)
     sky[p] = False
     sky = sky.reshape(h,w)
