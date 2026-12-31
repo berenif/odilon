@@ -196,7 +196,7 @@ export function showers(c,f,light,t,front,cull=false){
     c.beginPath();c.moveTo(x,y);c.lineTo(x+len*drift,y+len);c.stroke();
   }
   // Impacts brefs sur la pierre.
-  if(!front){
+  if(!front&&f.ground){
     for(let i=0;i<rain*39;i++){
       const n=t*(.87+.34*hash(i))+hash(i+121),p=fraction(n)*4;
       if(p>1)continue;

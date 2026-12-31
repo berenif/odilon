@@ -4,7 +4,7 @@ const cacheName=scope=>'odilon-balcon-v1 · '+scope;
 const layers=(lo,hi)=>['ciel','versants','mur','nuages','relief','veille','eau','logement','circuits','annee',
   ...[lo,hi].flatMap(k=>['soleil-'+k+'-0','soleil-'+k+'-1'])];
 
-async function cachePage(root){
+export async function cachePage(root){
   if(!window.isSecureContext||!navigator.serviceWorker||!window.caches)return;
   // Le serveur reste prioritaire à la réouverture. Seuls les fichiers publics
   // du jeu sont admis, jamais les bulletins ou le contenu du carnet.
@@ -12,8 +12,10 @@ async function cachePage(root){
   if(!registration)return;
   await navigator.serviceWorker.ready;
   const cache=await caches.open(cacheName(root));
-  const names=new Set(['index.html','presence.html','presence.css','presence.js','mark.svg',
-    'vendor/inter.woff2','vendor/three.core.min.js','vendor/three.module.min.js']);
+  const names=new Set(['presence.css','mark.svg','vendor/inter.woff2',...(
+    document.documentElement.dataset.city==='new-york'?
+      ['new-york/index.html','odilon-central.js','lumiere/masques.webp']:
+      ['index.html','presence.html','presence.js','vendor/three.core.min.js','vendor/three.module.min.js'])]);
   for(const el of document.querySelectorAll('img[src],audio[src]')){
     if(el.src.startsWith(root)&&/^odilon(-[a-z]+)?\.(webp|mp3)$/.test(el.src.slice(root.length)))
       names.add(el.src.slice(root.length));
@@ -52,6 +54,8 @@ async function cachePage(root){
 export function reserve(path){
   const root=new URL('./',document.baseURI).href;
   const stored=new Map();
+  const standard=path==='lumiere/'||path==='new-york/lumiere/';
+  const texture=id=>(standard&&id==='nuages'?'lumiere/':path)+id+'.webp';
   const inline=!!document.getElementById('source-ciel');
   let previous,cache,stamp=0,retry=0,generation=0,coarse=false;
   async function getBlob(url){
@@ -66,7 +70,7 @@ export function reserve(path){
   }
   function bytes(id){
     if(!stored.has(id)){
-      const url=new URL(path+id+'.webp',root);
+      const url=new URL(texture(id),root);
       if(url.origin!==location.origin)throw Error('Adresse de texture extérieure');
       const get=getBlob(url).catch(e=>{stored.delete(id);throw e});
       stored.set(id,get);
@@ -98,7 +102,7 @@ export function reserve(path){
     }finally{if(!inline)URL.revokeObjectURL(src)}
   }
   async function prepare(lo,hi){
-    if(inline||path!=='lumiere/'||navigator.connection?.saveData||navigator.onLine===false)return;
+    if(inline||!standard||navigator.connection?.saveData||navigator.onLine===false)return;
     const pair=lo+'/'+hi;
     if(pair===previous||performance.now()<retry)return;
     previous=pair;
@@ -119,13 +123,13 @@ export function reserve(path){
         if(key!==stamp)return;
         await Promise.all(ids.slice(i,i+5).map(async id=>{
           const response=new Response(await bytes(id),{headers:{'Content-Type':'image/webp'}});
-          await shelf.put(root+path+id+'.webp',response);
+          await shelf.put(root+texture(id),response);
         }));
       }
     }catch{
       if(key===stamp){previous=undefined;retry=performance.now()+60000}
     }
   }
-  if(!inline&&path==='lumiere/')window.addEventListener('online',()=>{retry=0});
+  if(!inline&&standard)window.addEventListener('online',()=>{retry=0});
   return {image,prepare,get generation(){return generation},get coarse(){return coarse}};
 }
