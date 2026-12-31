@@ -144,3 +144,13 @@ kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
 .branche .parent small {margin-top:5px}
 .branche button.parent:hover {background:#bb935523}
 .genealogie .parent canvas,#observations .genealogie canvas {background:none;width:78px;max-width:100%;height:auto}
+
+#ville {
+  background: #23282c;
+  color: inherit;
+  font: inherit;
+  border: 1px solid #8888;
+  border-radius: .45rem;
+  padding: .45rem;
+  max-width: 100%;
+}

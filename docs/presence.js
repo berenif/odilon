@@ -1,5 +1,7 @@
 import {carnetVoisins} from './odilon-carnet.js';
 import {Balcony,balconyImages} from './odilon-scene.js';
+import {ny,cityId,preference} from './odilon-ville.js';
+import {newYorkView} from './odilon-manhattan.js';
 import {parisView} from './odilon-lumiere.js';
 import {illumination} from './odilon-paris.js';
 import {Station} from './odilon-station.js';
@@ -13,6 +15,23 @@ import {oublierRue} from './odilon-souvenirs.js';
 import {shortcuts} from './odilon-input.js';
 
 const $=id=>document.getElementById(id);
+$('ville').value=cityId;
+$('ville').onchange=()=>{
+  const url=new URL(location.href);
+  url.searchParams.set('city',$('ville').value);
+  try{localStorage.setItem(preference,$('ville').value)}catch{}
+  location.assign(url);
+};
+if(ny){
+  document.title+=' · Central Park';
+  $('voisins').hidden=true;
+  $('description').textContent='Odilon devant Central Park. Piétons et taxis traversent au pied de la fenêtre. G ouvre les réglages, P suspend l’observation et S commande le son.';
+  $('avenue').textContent='Les taxis jaunes longent Central Park. Au feu rouge, les passants traversent. Après la pluie, les phares se reflètent sur la chaussée.';
+  $('panorama').textContent='Vue imaginaire de Manhattan près de Central Park. Décor généré avec IA, circulation simulée à l’heure de New York.';
+  const walker=document.createTreeWalker($('meteo'),NodeFilter.SHOW_TEXT);
+  while(walker.nextNode())walker.currentNode.data=walker.currentNode.data.replaceAll('Paris','New York');
+  $('meteo').querySelector('section').setAttribute('aria-label','Temps à New York');
+}
 const canvas=$('presence'),panel=$('reglages'),button=$('fixture');
 const prefers=matchMedia('(prefers-reduced-motion: reduce)');
 const audio=new Foley($('bruits'),$('rue'),$('averse'));
@@ -344,7 +363,7 @@ try{
     resize(true);
     syncControls();
   };
-  const [pictures,paris]=await Promise.all([balconyImages(),parisView({redraw,animate:true})]);
+  const [pictures,paris]=await Promise.all([balconyImages(),ny?newYorkView():parisView({redraw,animate:true})]);
   $('button-face').getContext('2d').drawImage(pictures.bits.bouton,0,0,160,160);
   observed=!away;
   life=visit(observed&&arrival(memory.absent));

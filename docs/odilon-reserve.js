@@ -4,7 +4,7 @@ const cacheName=scope=>'odilon-balcon-v1 · '+scope;
 const layers=(lo,hi)=>['ciel','versants','mur','nuages','relief','veille','eau','logement','circuits','annee',
   ...[lo,hi].flatMap(k=>['soleil-'+k+'-0','soleil-'+k+'-1'])];
 
-async function cachePage(root){
+export async function cachePage(root){
   if(!window.isSecureContext||!navigator.serviceWorker||!window.caches)return;
   // Le serveur reste prioritaire à la réouverture. Seuls les fichiers publics
   // du jeu sont admis, jamais les bulletins ou le contenu du carnet.
@@ -12,7 +12,7 @@ async function cachePage(root){
   if(!registration)return;
   await navigator.serviceWorker.ready;
   const cache=await caches.open(cacheName(root));
-  const names=new Set(['index.html','presence.html','presence.css','presence.js','mark.svg',
+  const names=new Set(['index.html','lumiere/manhattan.webp','lumiere/masques.webp','presence.html','presence.css','presence.js','mark.svg',
     'vendor/inter.woff2','vendor/three.core.min.js','vendor/three.module.min.js']);
   for(const el of document.querySelectorAll('img[src],audio[src]')){
     if(el.src.startsWith(root)&&/^odilon(-[a-z]+)?\.(webp|mp3)$/.test(el.src.slice(root.length)))

@@ -1,11 +1,9 @@
-// 19 boulevard des Italiens. Centre optique de prise.json, coordonnées WGS84.
-// L'horloge en millisecondes reste absolue, y compris pour le carnet.
-import {optics} from './odilon-optique.js';
+import {cities,cityId} from './odilon-ville.js';
 
-export const rooftop=Object.freeze({
-  lat:48.870943,lon:2.336815,altitude:63.337188,bearing:optics.bearing,street:optics.street
-});
-export const zone='Europe/Paris';
+const {zone:timezone,...locationData}=cities[cityId];
+export const zone=timezone;
+export const rooftop=Object.freeze(locationData);
+
 const hour=3600000,day=24*hour,rad=Math.PI/180;
 const {floor,sin,cos,tan,asin,acos,atan2}=Math;
 const latitude=rooftop.lat*rad;
@@ -17,7 +15,7 @@ const clock=new Intl.DateTimeFormat('fr-FR',{
 // Les changements d'heure contemporains ont lieu à une heure UTC entière.
 // Décalage de l'instant considéré, jamais celui de l'ordinateur ni celui de midi.
 let bucket,offset;
-function parisOffset(at){
+function localOffset(at){
   const k=floor(at/hour);
   if(k!==bucket){
     const value=clock.formatToParts(new Date(k*hour)).find(item=>item.type==='hour').value;
@@ -70,7 +68,7 @@ function calendar(date){
   if(date!==midnight){
     const d=new Date(date);
     const sunrise=event(date,-1),noon=event(date,0),sunset=event(date,1);
-    const h=t=>(t-date)/hour+parisOffset(t);
+    const h=t=>(t-date)/hour+localOffset(t);
     events={sunrise,noon,sunset,dawn:h(sunrise),dusk:h(sunset),yearDay:key(d),
       yesterday:key(new Date(date-day)),calendar:(d.getUTCMonth()+1)*100+d.getUTCDate()};
     midnight=date;
@@ -78,7 +76,7 @@ function calendar(date){
   return events;
 }
 export function sun(now){
-  const offset=parisOffset(now);
+  const offset=localOffset(now);
   const wall=now+offset*hour;
   const date=floor(wall/day)*day;
   const h=(wall-date)/hour;

@@ -6,6 +6,18 @@
 
 À la fenêtre du boulevard des Italiens, la rue Laffitte mène le regard jusqu’à Montmartre. La corneille peut descendre sur la pierre, emporter une brindille, quitter le cadre ou s’endormir. La vue reste fixe pendant ses absences.
 
+## Central Park, New York
+
+Dans **G → Fenêtre**, choisir **Central Park, New York** ou ouvrir [la vue de New York](https://berenif.github.io/odilon/?city=new-york). Paris reste le premier balcon. Le choix du menu est mémorisé et chaque balcon conserve ses visites et ses réglages. Le carnet des voisins de la rue Laffitte reste à Paris.
+
+À Manhattan, le soleil et la fréquentation suivent l’heure de New York. Les taxis, les autobus et les vélos longent le parc. Les deux sens de la traversée s’ouvrent pendant le feu rouge. Les bulletins Open-Meteo correspondent à la lisière sud du parc. Sans connexion, la simulation locale prend le relais.
+
+La perspective est imaginaire. Le décor fixe de 1672 × 941 pixels a été généré à partir du concept choisi, sans personnages ni circulation. La maquette en perspective forcée fournit les masques de la chaussée, de la végétation et du plan d’eau. Les passants et les véhicules réutilisent les maillages articulés de la rue Laffitte. Pour reconstruire les masques depuis la racine du dépôt, lancer `blender -b -P blender/manhattan/scene.py`.
+
+Pour tester les deux fenêtres avec Chromium, servir le dépôt en local avec `python3 -m http.server 8093 --bind 127.0.0.1` puis lancer `npm run test:manhattan`. Les variables `ODILON_URL`, `CHROMIUM` et `CAPTURES` permettent de préciser l’adresse du serveur, le navigateur et le dossier de captures.
+
+## Version autonome et études parisiennes
+
 Pour ouvrir la version autonome, lancer **Odilon.html** dans un navigateur récent. Depuis les sources, **npm run offline** recrée ce fichier dans **dist/** sans lancer Blender.
 
 Pour examiner le [cadrage de la rue Laffitte](blender/cadrage/README.md), lancer **npm run cadrage** puis ouvrir **dist/camera/Cadrage.html**. L’étude superpose la photographie et les contours de la maquette dans la fenêtre d’Odilon, sur ordinateur et sur téléphone. Elle fonctionne hors ligne, indépendamment du calendrier des visites.
