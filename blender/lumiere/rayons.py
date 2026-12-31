@@ -14,13 +14,13 @@ from camera import PARAMS, SIZE, AXIS, axes, street, curvature
 LATITUDE = radians(48.870943)
 
 
-def solar(declination, angle):
+def solar(declination, angle, latitude=LATITUDE, axis=AXIS):
     """Soleil dans le repère U, V, Z. L'angle horaire s'annule à midi solaire."""
     d, a = radians(declination), radians(angle)
     east = -cos(d)*sin(a)
-    north = cos(LATITUDE)*sin(d)-sin(LATITUDE)*cos(d)*cos(a)
-    z = sin(LATITUDE)*sin(d)+cos(LATITUDE)*cos(d)*cos(a)
-    return np.array([*street(east, north), z], np.float32)
+    north = cos(latitude)*sin(d)-sin(latitude)*cos(d)*cos(a)
+    z = sin(latitude)*sin(d)+cos(latitude)*cos(d)*cos(a)
+    return np.array([cos(axis)*east-sin(axis)*north, sin(axis)*east+cos(axis)*north, z], np.float32)
 
 
 def terrace():
@@ -89,10 +89,13 @@ def world(path, shadows=False, neighbours_visible=True):
     return scene
 
 
-def camera(scene, height, pixels=None, offset=(0., 0.)):
+def camera(scene, height, pixels=None, offset=(0., 0.), view=None):
     w = round(2.4*height)
     right, down, front = axes().astype(np.float32)
     focal = float(height*PARAMS[-1]/SIZE[1])
+    if view:
+        w, focal = view['width'], view['focal']
+        right, down, front = np.array([view[k] for k in ('right','down','forward')], 'f')
     x = (np.arange(w, dtype=np.float32)+.5+offset[0]-w*.5)/focal
     y = (np.arange(height, dtype=np.float32)+.5+offset[1]-height*.5)/focal
     if pixels is None:
@@ -100,7 +103,7 @@ def camera(scene, height, pixels=None, offset=(0., 0.)):
     else:
         rays = front + x[pixels%w, None]*right + y[pixels//w, None]*down
     start = np.empty_like(rays)
-    start[:] = PARAMS[:3]
+    start[:] = view['origin'] if view else PARAMS[:3]
     hit = scene.run(start, rays, output=1)
     ids = hit['primID']
     valid = np.flatnonzero(ids >= 0)
@@ -113,7 +116,7 @@ def camera(scene, height, pixels=None, offset=(0., 0.)):
     return valid, ids[valid], pos, normal, depth
 
 
-def footprints(path, height, data):
+def footprints(path, height, data, view=None):
     """Quatre visées supplémentaires sur les profils de pierre et de métal.
 
     Ne retenir que les intersections proches sur la même surface. Une
@@ -130,11 +133,11 @@ def footprints(path, height, data):
     normals, depth = data['normals'][select], data['depths'][select]
     # Grille tournée. Tolérance de deux pixels dans la profondeur, pour
     # conserver les petits plis de zinc et les recouvrements d'ardoise.
-    radius = depth*(2*SIZE[1]/(height*PARAMS[-1]))
+    radius = depth*(2/view['focal'] if view else 2*SIZE[1]/(height*PARAMS[-1]))
     scene = world(path)
     samples = []
     for offset in ((-.125, -.375), (.375, -.125), (.125, .375), (-.375, .125)):
-        i, face, pos, normal, d = camera(scene, height, pixels, offset)
+        i, face, pos, normal, d = camera(scene, height, pixels, offset, view)
         same = (objects[face] == objects[faces[i]]) & (material[face] == material[faces[i]])
         keep = same & (np.abs(d-depth[i]) < radius[i]) & ((normal*normals[i]).sum(axis=1) > .84)
         origin = pos[keep]+normal[keep]*(.0011+d[keep, None]*.000002)

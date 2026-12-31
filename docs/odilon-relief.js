@@ -4,7 +4,7 @@ import {axes} from './odilon-optique.js';
 import {rouler} from './odilon-volumes.js';
 import {project,sensor,streetBox} from './odilon-voie.js';
 
-const {right,down,forward,focus}=axes(),focal=focus*sensor.height;
+const paris={...axes(),...sensor,focal:axes().focus*sensor.height,box:streetBox,project};
 const {x:left,y:top,w,h}=streetBox;
 const {min,max,ceil,floor}=Math;
 export const indexOf=(x,y)=>x<left||x>=left+w||y<top||y>=top+h?-1:(floor(y)-top)*w+floor(x)-left;
@@ -13,7 +13,9 @@ export const indexOf=(x,y)=>x<left||x>=left+w||y<top||y>=top+h?-1:(floor(y)-top)
 const little=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
 export const rgba=(r,g,b,a=255)=>little?r|(g<<8)|(b<<16)|(a<<24):a|(b<<8)|(g<<16)|(r<<24);
 
-export function relief(sample=2){
+export function relief(sample=2,camera=paris){
+  const {right,down,forward,focal,project,box:{x:left,y:top,w,h}}=camera;
+  const sensor=camera;
   const width=w*sample,height=h*sample;
   const paper=typeof document==='undefined'?new OffscreenCanvas(width,height):document.createElement('canvas');
   paper.width=width;paper.height=height;
@@ -31,7 +33,7 @@ export function relief(sample=2){
       const d=map[4*i];
       // La portée est codée par pas en racine carrée. La limite supérieure
       // de la cellule évite que la chaussée ne coupe les semelles.
-      const far=d?((d+.5)/5.45)**2+.36:0;
+      const far=map instanceof Float32Array?map[i]:d?((d+.5)/5.45)**2+.36:0;
       const j=sample*((i/w|0)*width+i%w);
       if(sample===2)z[j]=z[j+1]=z[j+width]=z[j+width+1]=far;
       else for(let k=j;k<j+width*sample;k+=width)z.fill(far,k,k+sample);

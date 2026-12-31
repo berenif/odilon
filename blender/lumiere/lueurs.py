@@ -21,11 +21,12 @@ def flux(image):
 
 
 def lit(path, name):
-    return OpenEXR.File(str(path/(name+'.exr'))).channels()['RGBA'].pixels[:,:,:3].astype('f')
+    channels=OpenEXR.File(str(path/(name+'.exr'))).channels()
+    return channels['RGBA' if 'RGBA' in channels else 'Paris.Combined'].pixels[:,:,:3].astype('f')
 
 
-def lightmaps(folder, dest, height):
-    w = round(2.4*height)
+def lightmaps(folder, dest, height, width=None):
+    w = width or round(2.4*height)
     for name in ['veille','logement']:
         image=np.maximum(0,scale(lit(folder,name),w,height))
         # Diffusion de l'objectif. Le petit halo autour des lampes et le
@@ -39,10 +40,14 @@ def lightmaps(folder, dest, height):
         save(dest,name,flux(image))
 
 
-def street(folder, scene, dest, height):
-    w=round(2.4*height)
-    x0,y0=int(.44*w),height-int(.37*height)
-    width,rows=int(.58*w)-x0,height-y0
+def street(folder, scene, dest, height, view=None):
+    if view:
+        w=view['width']
+        x0,y0,width,rows=0,0,w,height
+    else:
+        w=round(2.4*height)
+        x0,y0=int(.44*w),height-int(.37*height)
+        width,rows=int(.58*w)-x0,height-y0
     data=np.load(scene/f'points-{height}.npz')
     # Seules les surfaces visibles de la chaussée peuvent recevoir un éclat.
     mask=np.isin(np.load(scene/'matiere.npy')[data['faces']],[31,32])
@@ -52,7 +57,8 @@ def street(folder, scene, dest, height):
     valid=(x>=0)&(x<width)&(y>=0)&(y<rows)&(facing[:,2]>.85)
     x,y,pos,n=x[valid],y[valid],pos[valid],facing[valid]
     print('Chaussée',len(x),pos.min(axis=0),pos.max(axis=0),flush=True)
-    view=(PARAMS[:3].astype('f')-pos)
+    city=view
+    view=(np.array(city['origin'],'f') if city else PARAMS[:3].astype('f'))-pos
     view/=np.linalg.norm(view,axis=1,keepdims=True)
     def noise(sigma):
         v=gaussian_filter(rng.normal(size=(rows,width)),sigma)
@@ -63,13 +69,15 @@ def street(folder, scene, dest, height):
     retention=np.clip(.53+.146*noise([2.9,6.64])+.16*breaks,.01,1)
     # Rayons vers les foyers. Le demi-vecteur donne la pente qui réfléchit
     # effectivement le luminaire vers l'objectif, sur chaque tronçon incliné.
-    graph=world(scene,True)
+    graph=world(scene,True,neighbours_visible=not city)
     lamps=json.loads((HERE/'lampes.json').read_text(encoding='utf8'))['positions']
+    if city:
+        lamps=[(i,u,v,h-.46,3000,3500) for i,(u,v,h) in enumerate(city['lamps']) if v<=140]
     profile=np.array(SURVEY['sections'])
     glow=np.zeros(len(x),'f')
     samples=[]
     for ident,u,v,h,k,power in lamps:
-        z=np.interp(v,profile[:,0],profile[:,1])+(h or 6.4)-curvature(u,v)
+        z=h if city else np.interp(v,profile[:,0],profile[:,1])+(h or 6.4)-curvature(u,v)
         vector=np.array([u,v,z],'f')-pos
         dist=np.linalg.norm(vector,axis=1)
         direction=vector/dist[:,None]
@@ -89,7 +97,7 @@ def street(folder, scene, dest, height):
         if gain.max()>.005:
             samples.append((ident,round(float(gain.max()),3),int((gain>.005).sum())))
     print('Foyers avec reflet',samples,flush=True)
-    light=scale(lit(folder,'pave')[:,:,0],width,rows)
+    light=scale(lit(folder,'eau' if city else 'pave')[:,:,0],width,rows)
     plate=np.zeros((rows,width),'f')
     plate[y,x]=np.minimum(1,glow*1.35)
     save(dest,'eau',np.dstack([flux(light),plate*255,retention*255]),True)

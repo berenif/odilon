@@ -1,3 +1,4 @@
+import {localKey,ny} from './odilon-ville.js';
 // Estimations de modèle Open-Meteo (CC BY 4.0), à l'adresse fixe du toit.
 // Aucun identifiant du carnet ni emplacement du visiteur n'entre dans l'URL.
 import {clamp,mix,smooth} from './odilon-stage.js';
@@ -11,7 +12,7 @@ const variables=['temperature_2m','relative_humidity_2m','precipitation','snowfa
 export const endpoint='https://api.open-meteo.com/v1/forecast';
 export const weatherURL=endpoint+'?latitude='+rooftop.lat+'&longitude='+rooftop.lon+
   '&current='+variables.join(',')+'&timeformat=unixtime&wind_speed_unit=ms&timezone=UTC&forecast_days=1';
-export const weatherKey='odilon-meteo-v1';
+export const weatherKey=localKey('odilon-meteo-v1');
 const inRange=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
 
 export function readWeather(data,now){
@@ -53,7 +54,7 @@ export function typical(now,solar){
   const rain=shower(m);
   const clouds=clamp(.12+.62*noise(m/18)+rain*.66),wind=noise(m/8.2+86)*2-1;
   const wetAir=clamp(.52+.28*clouds+.21*rain+.1*noise(m/191));
-  const temperature=12+8.8*solar.season+3.1*Math.cos((solar.angle-32)*rad)+5*(noise(m/583)-.5);
+  const temperature=12+(ny?13:8.8)*solar.season+3.1*Math.cos((solar.angle-32)*rad)+5*(noise(m/583)-.5);
   const haze=smooth(.74,.97,noise(m/155+43))*smooth(.69,.94,wetAir);
   const speed=1.2+Math.abs(wind)*5+1.3*rain;
   const visibility=1/(1/(14200+17100*noise(m/121+93))+rain/3500+haze/1300);

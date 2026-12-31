@@ -6,7 +6,32 @@
 
 À la fenêtre du boulevard des Italiens, la rue Laffitte mène le regard jusqu’à Montmartre. La corneille peut descendre sur la pierre, emporter une brindille, quitter le cadre ou s’endormir. La vue reste fixe pendant ses absences.
 
-Pour ouvrir la version autonome, lancer **Odilon.html** dans un navigateur récent. Depuis les sources, **npm run offline** recrée ce fichier dans **dist/** sans lancer Blender.
+## Central Park, New York
+
+Ouvrir [la page de New York](https://berenif.github.io/odilon/new-york/) ou [celle de Paris](https://berenif.github.io/odilon/). La touche **G** donne accès au lien vers l’autre ville. Chaque page conserve ses réglages. Le carnet des voisins de la rue Laffitte reste à Paris.
+
+À Manhattan, le soleil et la fréquentation suivent l’heure de New York. Les taxis, les autobus et les vélos longent le parc. Les deux sens de la traversée s’ouvrent pendant le feu rouge. Les bulletins Open-Meteo correspondent à la lisière sud du parc. Sans connexion, la simulation locale prend le relais.
+
+La vue est une interprétation de la lisière du parc. La scène Blender comprend la chaussée, les trottoirs, les immeubles, les arbres, le pont et le plan d’eau. La caméra est située à huit mètres du sol. Les sommets des véhicules et des passants sont projetés avec les mêmes axes et la même focale. Le tampon de profondeur de la rue Laffitte compare chaque fragment à la distance mesurée par Cycles. La vue de New York s’ouvre directement sur la ville. Glisser ou utiliser les flèches pour explorer le cadre. La molette, le pincement et les touches **+** et **−** règlent le zoom. **0** ou **Début** rétablit le cadrage initial. La caméra reste au même point de vue dans la maquette.
+
+Comme à Paris, Embree trace 255 directions pour chacune des treize déclinaisons du soleil, à la latitude de la scène. Le navigateur interpole les deux courses voisines et développe la lumière du ciel, les ombres, les fenêtres, les lampes et la chaussée mouillée avec le même moteur dans les deux villes.
+
+Ouvrir [le modèle Blender éditable](blender/manhattan/Manhattan.blend) et appuyer sur **0** au pavé numérique pour quitter ou reprendre la vue de la caméra. Pour reconstruire la scène, exécuter les commandes suivantes avec Blender, NumPy, SciPy, Pillow, OpenEXR et embreex. Le modèle reconstruit est dans `dist/manhattan/Manhattan.blend`. Le script de modélisation écrit aussi les axes de prise et les repères métriques du navigateur. Les passants et les véhicules sont animés dans le navigateur.
+
+```sh
+blender -b -P blender/manhattan/scene.py -- jour soir
+node scripts/manhattan.mjs
+blender -b dist/manhattan/Manhattan.blend -P blender/manhattan/lumiere.py
+python3 blender/manhattan/soleil.py
+python3 blender/manhattan/livraison.py
+npm run offline
+```
+
+Pour tester les deux pages avec Chromium, servir le dépôt en local avec `python3 -m http.server 8093 --bind 127.0.0.1` puis lancer `npm run test:manhattan`. Les variables `ODILON_URL`, `CHROMIUM` et `CAPTURES` permettent de préciser l’adresse du serveur, le navigateur et le dossier de captures.
+
+## Version autonome et études parisiennes
+
+Pour ouvrir la version autonome, lancer **Odilon.html** pour Paris ou **Odilon-New-York.html** pour New York dans un navigateur récent. Depuis les sources, **npm run offline** recrée les deux fichiers dans **dist/** sans lancer Blender.
 
 Pour examiner le [cadrage de la rue Laffitte](blender/cadrage/README.md), lancer **npm run cadrage** puis ouvrir **dist/camera/Cadrage.html**. L’étude superpose la photographie et les contours de la maquette dans la fenêtre d’Odilon, sur ordinateur et sur téléphone. Elle fonctionne hors ligne, indépendamment du calendrier des visites.
 

@@ -151,10 +151,12 @@ function developer(image){
   return {render,stop,get mode(){return job?'worker':'canvas'}};
 }
 
-export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}){
+export const parisView=options=>cityView(options);
+export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false}={}){
   const store=reserve(path);
   const render=developer(store.image),sky=weatherSky(await store.image('nuages'));
-  const street=streetView(animate);
+  const street=view?.street??streetView(animate);
+  const regionFor=view?.region??region;
   let band;
   let shown,last,waiting=0,stamp=-Infinity,serial=0,error=null,change=0;
   let next=null,blending=false,tick=0,duration=.86,previousLight;
@@ -173,9 +175,14 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
       next={f,light,instant,t,fade};
       return;
     }
-    const p=exposure(light),crop=region(f);
+    const p=exposure(light),crop=regionFor(f);
     crop.generation=store.generation;
-    crop.street=streetBox;
+    crop.street=view?.box??streetBox;
+    if(view){
+      p.camera=view.camera;
+      p.autumn=light.calendar>=901?clamp((.55-light.season)*1.6):0;
+      p.winter=clamp(-light.season*1.6-.42);
+    }
     waiting=performance.now()||1;
     stamp=t;
     try{
@@ -209,7 +216,7 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
   }
   function update(f,light,t,reduced=false){
     if(band&&!waiting)void store.prepare(band.lo,band.hi);
-    const crop=region(f);
+    const crop=regionFor(f);
     const moved=shown&&(shown.crop.w!==crop.w||shown.crop.x0!==crop.x0);
     if(waiting)return;
     if(error&&t<stamp&&t>=stamp-9)return;
@@ -238,7 +245,7 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
     sky(ctx,f,light,t,reduced);
     ctx.imageSmoothingQuality=filter;
     if(!shown)return;
-    const {x,height}=cadrage(f),{crop}=shown;
+    const {x,height}=view?.framing??cadrage(f),{crop}=shown;
     const k=height/crop.height;
     const l=x+(crop.x0-crop.width*.5)*k;
     const amount=blending?clamp((t-change)/duration):1;
@@ -277,12 +284,13 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
     ctx.scale(1/dpr,1/dpr);
     ctx.drawImage(result,left,0);
     ctx.restore();
+    if(!reduced)view?.ripples(ctx,result,t,light);
   }
   return {request,update,draw,street:street.draw,stop(){render.stop();street.stop()},
     get serial(){return serial},get blending(){return blending},
     get status(){
       if(!shown)return {ready:false};
       const {canvas,...fields}=shown;
-      return {...fields,ready:true,serial,mode:render.mode,waiting:!!waiting,error};
+      return {...fields,ready:true,serial,lo:band.lo,hi:band.hi,mode:view?.name??render.mode,backend:render.mode,waiting:!!waiting,error};
     }};
 }

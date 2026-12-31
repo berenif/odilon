@@ -124,7 +124,8 @@ export function cityKernel(){
     const daytime=beam[0]>.0001&&near&&high&&other&&second;
     const soft=daytime&&annual(crop,p,near,other,high,second);
     const dark=lamps>.00001&&lamp,interior=rooms>.00001&&room;
-    const wetX=width*.44|0,wetW=(width*.58|0)-wetX,wetY=height-(height*.37|0);
+    const wetX=crop.fullRoad?0:width*.44|0,wetW=crop.fullRoad?width:(width*.58|0)-wetX,
+      wetY=crop.fullRoad?0:height-(height*.37|0);
     const {forward,right,down,focus}=p.camera;
     const scale=1/(height*focus);
     for(let y=start;y<end;y++){
@@ -186,6 +187,14 @@ export function cityKernel(){
         let r=sky[0]*(linear[base[j]]*env+sheen*.72+frost)+beam[0]*(linear[pig[j]]*dir+reflection);
         let g=sky[1]*(linear[base[j+1]]*env+sheen*.89+frost)+beam[1]*(linear[pig[j+1]]*dir+reflection);
         let b=sky[2]*(linear[base[j+2]]*env+sheen+frost)+beam[2]*(linear[pig[j+2]]*dir+reflection);
+        // Le feuillage et la pelouse de Central Park gardent leurs ombres
+        // et leurs reflets quand leurs pigments changent avec la saison.
+        if(crop.fullRoad&&(id===41||id===42)){
+          const autumn=p.autumn*(1-p.winter)*(id===42?1:.32);
+          r+=g*(.95*autumn+.18*p.winter);
+          b+=g*.22*p.winter;
+          g*=1-.42*autumn-.43*p.winter;
+        }
         let display=contrast[z];
         if(dark||interior){
           let lr=0,lg=0,lb=0;
