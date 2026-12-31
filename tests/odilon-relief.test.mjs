@@ -63,3 +63,73 @@ test('Relief · la loupe adoucit les contours sans traverser un obstacle ou sali
     else delete globalThis.OffscreenCanvas;
   }
 });
+
+test('Performance · seule une silhouette entièrement occultée évite le tracé',()=>{
+  const {w,h}=streetBox,previous=globalThis.OffscreenCanvas;
+  let pixels;
+  try{
+    globalThis.OffscreenCanvas=class{
+      getContext(){
+        return {createImageData:(w,h)=>({data:pixels=new Uint8ClampedArray(4*w*h)})};
+      }
+    };
+    const b=relief(),g=new Volume();
+    g.panel(0,[-1,0,0],[1,0,0],[1,0,2],[-1,0,2]);
+    const mesh=g.finish(),actor={u:8,v:322,z:35,angle:0};
+    const map=new Uint8ClampedArray(4*w*h);
+    const draw=cull=>b.draw(mesh,actor,1,()=>rgba(99,55,33),cull);
+    map.fill(120);
+    b.develop(map);
+    draw(false);
+    const visible=pixels.slice();
+    const columns=[];
+    for(let i=3;i<pixels.length;i+=4)if(pixels[i])columns.push((i>>2)%b.paper.width);
+    assert(columns.length>0);
+    const edge=Math.floor((Math.min(...columns)+Math.max(...columns))/4);
+    for(let i=0;i<w*h;i++)if(i%w<edge)map[4*i]=70;
+    b.develop(map);draw(false);
+    const partial=pixels.slice();
+    assert(partial.some(Boolean)&&partial.some((v,i)=>v!==visible[i]));
+    b.develop(map);draw(true);
+    assert.deepEqual(pixels,partial);
+    map.fill(70);b.develop(map);
+    assert.equal(draw(true),false);
+    assert(pixels.every(v=>v===0));
+    map.fill(120);b.develop(map);draw(true);
+    assert.deepEqual(pixels,visible);
+  }finally{
+    if(previous)globalThis.OffscreenCanvas=previous;
+    else delete globalThis.OffscreenCanvas;
+  }
+});
+
+test('Performance · éclairer uniquement la dernière face à profondeur égale',()=>{
+  const {w,h}=streetBox,previous=globalThis.OffscreenCanvas;
+  let pixels;
+  try{
+    globalThis.OffscreenCanvas=class{
+      getContext(){
+        return {createImageData:(w,h)=>({data:pixels=new Uint8ClampedArray(4*w*h)})};
+      }
+    };
+    const b=relief(),shape=new Volume(true);
+    for(const material of [1,2,3])
+      shape.panel(material,[-1,0,0],[1,0,0],[0,0,2]);
+    const mesh=shape.finish(),actor={u:8,v:322,z:35,angle:0};
+    for(let i=1;i<mesh.vertexNormals.length;i+=3)mesh.vertexNormals[i]=-1;
+    const map=new Uint8ClampedArray(4*w*h).fill(120);
+    const calls=[];
+    const shade=mat=>{calls.push(mat);return rgba(mat,77,66)};
+    b.develop(map);
+    b.draw(mesh,actor,1,shade);
+    const reference=pixels.slice(),total=calls.length;
+    calls.length=0;
+    b.develop(map);
+    b.draw(mesh,actor,1,shade,true);
+    assert.deepEqual(pixels,reference);
+    assert(calls.length>0&&calls.length<total);
+  }finally{
+    if(previous)globalThis.OffscreenCanvas=previous;
+    else delete globalThis.OffscreenCanvas;
+  }
+});

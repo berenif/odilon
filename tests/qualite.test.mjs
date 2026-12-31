@@ -77,3 +77,15 @@ test('Une copie WebGL lente peut se reposer sans sacrifier le premier battement 
   for(let i=0;i<160;i++)q.observe(15,17,false,9);
   assert(!q.software&&!q.compact&&q.detail===1);
 });
+
+test('Performance · choix persistant sans réduction des détails',()=>{
+  const world=createWorld(now);
+  world.settings.quality='performance';
+  const q=new VisualQuality(readWorld(JSON.stringify(world),now).settings.quality);
+  frames(q,100,90,100);
+  assert.equal(q.mode,'performance');
+  assert.equal(q.detail,1);
+  assert.equal(q.compact,false);
+  q.reset('auto');
+  assert.equal(q.mode,'auto');
+});

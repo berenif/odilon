@@ -183,7 +183,8 @@ function software(art,extent,sheet){
   const tw=small.width,th=small.height;
   const tex=mini.getImageData(0,0,tw,th).data;
   const stride=11;
-  function project(mesh,s,direct,sky,amber,wet,night,mist,ray,wall,water,sun){
+  let lit;
+  function project(mesh,s,direct,sky,amber,wet,night,mist,ray,wall,water,sun,cull){
     const {position,normal:ns,dye,finish,sheenMap,uv}=mesh.geometry.attributes;
     const n=position.count,M=mesh.matrixWorld.elements,N=normal.getNormalMatrix(mesh.matrixWorld).elements;
     if(!vertices||vertices.length<n*stride)vertices=new Float32Array(n*stride);
@@ -196,6 +197,17 @@ function software(art,extent,sheet){
       V[k]=width/2+(M[0]*x+M[4]*y+M[8]*z+M[12])*s-.5;
       V[k+1]=(extent.top-M[1]*x-M[5]*y-M[9]*z-M[13])*s-.5;
       V[k+2]=M[2]*x+M[6]*y+M[10]*z+M[14];
+    }
+    // Une plume couverte par une autre ne demande ni couleur ni reflet.
+    // Les triangles partagent leurs sommets pendant cette pose uniquement.
+    if(cull){
+      if(!lit||lit.length<n)lit=new Uint8Array(n);
+      else lit.fill(0,0,n);
+      return illuminate;
+    }
+    for(let i=0;i<n;i++)illuminate(i);
+    function illuminate(i){
+      const j=i*3,k=i*stride;
       const a=ns.array[j],b=ns.array[j+1],d=ns.array[j+2];
       let u=N[0]*a+N[3]*b+N[6]*d,v=N[1]*a+N[4]*b+N[7]*d,w=N[2]*a+N[5]*b+N[8]*d;
       const l=1/(Math.sqrt(u*u+v*v+w*w)||1);
@@ -314,7 +326,7 @@ function software(art,extent,sheet){
       V[k+10]=clamp(uv.array[i*2+1]*th-.5,0,th-1.01);
     }
   }
-  function triangle(a,b,c){
+  function triangle(a,b,c,illuminate){
     const V=vertices,px=img.data;
     const ax=V[a],ay=V[a+1],dx=V[b]-ax,dy=V[b+1]-ay,ex=V[c]-ax,ey=V[c+1]-ay;
     const det=dx*ey-dy*ex;
@@ -322,7 +334,8 @@ function software(art,extent,sheet){
     const x0=max(0,Math.ceil(ax+Math.min(0,dx,ex))),x1=Math.min(width-1,Math.floor(ax+Math.max(0,dx,ex)));
     const y0=max(0,Math.ceil(ay+Math.min(0,dy,ey))),y1=Math.min(height-1,Math.floor(ay+Math.max(0,dy,ey)));
     if(x1<x0||y1<y0)return;
-    const inv=1/det,dj=ey*inv,dk=-dy*inv,texture=V[a+9]>=0;
+    const inv=1/det,dj=ey*inv,dk=-dy*inv;
+    let ready=!illuminate;
     for(let y=y0;y<=y1;y++){
       let j=((x0-ax)*ey-(y-ay)*ex)*inv,k=(dx*(y-ay)-dy*(x0-ax))*inv;
       let idx=y*width+x0;
@@ -335,12 +348,19 @@ function software(art,extent,sheet){
         const i=1-j-k,z=V[a+2]*i+V[b+2]*j+V[c+2]*k;
         if(z<=zbuf[idx])continue;
         zbuf[idx]=z;
+        if(!ready){
+          const ia=a/stride,ib=b/stride,ic=c/stride;
+          if(!lit[ia]){illuminate(ia);lit[ia]=1}
+          if(!lit[ib]){illuminate(ib);lit[ib]=1}
+          if(!lit[ic]){illuminate(ic);lit[ic]=1}
+          ready=true;
+        }
         const u=V[a+9]*i+V[b+9]*j+V[c+9]*k,v=V[a+10]*i+V[b+10]*j+V[c+10]*k;
         const b0=4*((u|0)+tw*(v|0)),b1=b0+tw*4;
         const sx=u-(u|0),sy=v-(v|0);
         const p00=(1-sy)*(1-sx),p10=(1-sy)*sx,p01=sy*(1-sx),p11=sy*sx;
         let R=255,G=255,B=255;
-        if(texture){
+        if(V[a+9]>=0){
           R=tex[b0]*p00+tex[b0+4]*p10+tex[b1]*p01+tex[b1+4]*p11;
           G=tex[b0+1]*p00+tex[b0+5]*p10+tex[b1+1]*p01+tex[b1+5]*p11;
           B=tex[b0+2]*p00+tex[b0+6]*p10+tex[b1+2]*p01+tex[b1+6]*p11;
@@ -353,7 +373,7 @@ function software(art,extent,sheet){
     }
   }
   const layers=[];
-  return (s,direct,sky,amber,wet,night,mist,ray,wall,water,sun)=>{
+  return (s,direct,sky,amber,wet,night,mist,ray,wall,water,sun,cull)=>{
     const w=Math.ceil(s*extent.w),h=Math.ceil(s*extent.h);
     if(w!==width||h!==height){
       c.width=width=w;c.height=height=h;
@@ -370,9 +390,9 @@ function software(art,extent,sheet){
     });
     layers.sort((a,b)=>b.matrixWorld.elements[14]-a.matrixWorld.elements[14]);
     for(const mesh of layers){
-      project(mesh,s,direct,sky,amber,wet,night,mist,ray,wall,water,sun);
+      const illuminate=project(mesh,s,direct,sky,amber,wet,night,mist,ray,wall,water,sun,cull);
       const I=mesh.geometry.index.array;
-      for(let i=0;i<I.length;i+=3)triangle(I[i]*stride,I[i+1]*stride,I[i+2]*stride);
+      for(let i=0;i<I.length;i+=3)triangle(I[i]*stride,I[i+1]*stride,I[i+2]*stride,illuminate);
     }
     ctx.putImageData(img,0,0);
     return c;
@@ -424,7 +444,9 @@ export function crowRenderer(onChange,art){
   function prepare(){
     return lite??=createCrow(paint,{compact:true});
   }
-  function select(economise,useCPU=false){
+  let cull=false;
+  function select(economise,useCPU=false,performanceMode=false){
+    cull=performanceMode;
     local=useCPU;
     const simple=!webgl||lost||economise;
     if(simple===compact)return;
@@ -478,7 +500,7 @@ export function crowRenderer(onChange,art){
       if(!webgl||lost||local){
         draw??=software({root:scene},extent,sheet);
         const scale=clamp(ratio*1.04,bird.spread?(local?.195:.34):.83,bird.spread?.68:1.18);
-        return draw(wide?scale/1.5:scale,direct,sky,amber,wet,night,mist,ray,wall,water,sun);
+        return draw(wide?scale/1.5:scale,direct,sky,amber,wet,night,mist,ray,wall,water,sun,cull);
       }
       const scale=bird.spread?clamp(ratio,.36,compact?.72:1.55):compact?
         (economy?clamp(ratio*1.04,.92,1.26):clamp(ratio*.96,.82,1.3)):

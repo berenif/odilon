@@ -76,9 +76,25 @@ async function session({disk,software=false}){
     assert.equal(first.quality.fallback,software);
     assert.equal(await p.locator('#secours').isVisible(),software);
     const list=p.locator('#quality');
+    const pixels=()=>p.locator('#presence').evaluateHandle(canvas=>
+      canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data);
+    const reference=await pixels();
+    await list.selectOption('performance');
+    const perf=await state(p);
+    still(first,perf);
+    assert.equal(perf.quality.mode,'performance');
+    assert.equal(perf.quality.width,first.quality.width);
+    const rendered=await pixels();
+    assert(await p.evaluate(([a,b])=>a.length===b.length&&a.every((v,i)=>v===b[i]),
+      [reference,rendered]),'La pose figée doit rester identique au pixel près');
+    await reference.dispose();
+    await rendered.dispose();
+    const reloaded=await enter();
+    assert.equal(reloaded.quality.mode,'performance');
+    assert.equal(reloaded.street.cull,true);
     await list.selectOption('ultra');
     const ultra=await state(p);
-    still(first,ultra);
+    still(reloaded,ultra);
     assert.equal(ultra.quality.mode,'ultra');
     assert(ultra.reduced&&ultra.quality.detail===1&&ultra.quality.compact===software);
     if(!software)assert(ultra.quality.width>first.quality.width);

@@ -12,6 +12,8 @@ Pour examiner le [cadrage de la rue Laffitte](blender/cadrage/README.md), lancer
 
 Pour examiner [l’architecture et les matières](blender/architecture/README.md) dans ce même cadre, lancer **npm run architecture** puis ouvrir **dist/architecture/Architecture.html**. Cliquer sur la rue pour comparer les ombres, la pierre, le verre et les toits. L’étude inclut la vue en plâtre, le cliché de 2010 et les mesures de contrôle.
 
+Dans **G → Qualité visuelle**, choisir **Performance** pour éviter de tracer les passants et les véhicules entièrement masqués par le relief ou par d’autres objets. Leurs mouvements, leurs ombres et leurs reflets continuent. Le mode conserve la résolution initiale d’**Auto** et les détails de la rue. Le choix reste enregistré sur cet appareil.
+
 Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouvrir le site puis **G → Météo à Paris**. La fenêtre indique l’heure du bulletin, le vent, la visibilité, le lever et le coucher du soleil. L’option **Recevoir la météo de Paris** permet de choisir la simulation locale.
 
 Pour rejouer **Après l’averse**, lancer **npm run lumiere** et ouvrir **dist/lumiere/Lumiere.html**. La réglette traverse une averse, une interruption des bulletins et le retour des éclaircies avant la nuit. **Brume**, **Juin** et **Décembre** permettent de comparer les distances et les ombres sans modifier le carnet. Ces reconstitutions sont indépendantes de la météo en direct.
@@ -231,6 +233,8 @@ npm run test:charge -- --bascule
 npm run test:charge
 npm run epreuve:lumiere
 ```
+
+Pour mesurer le temps de dessin de la rue à qualité identique, lancer `npm run test:rue -- --mesure`. Après deux tours de chauffe, le test alterne Auto et Performance sur les mêmes 36 instants et compare huit tours par mode. Pour chronométrer la scène complète en paysage et en portrait, lancer `npm run test:charge -- --performance --quick` puis `npm run test:charge -- --ultra --quick`. Vérifier les résolutions dans les rapports avant de comparer les temps.
 
 Après ces vérifications, `npm run bilan` assemble les vues, le graphique des temps de dessin et les mesures dans `dist/controle/Review.html`. Les [tirages facultatifs avec FFmpeg](references/controle.md#refaire-les-prises-sans-service-extérieur) ajoutent les films de la rue et de l’envol, deux minutes de pluie en plan fixe dans chaque format et les deux solstices. `npm run bilan:solstices` vérifie les prises de chaque heure et crée `dist/controle/Solstices.html` pour comparer deux films à la même minute de Paris.
 

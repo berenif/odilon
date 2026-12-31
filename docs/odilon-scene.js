@@ -3,6 +3,7 @@ import {atmosphere} from './odilon-ciel.js';
 import {quartier} from './odilon-veille.js';
 import {embrasure} from './odilon-air.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
+import {spreadExtent} from './odilon-model.js';
 import {crowRenderer} from './odilon-render.js';
 import {VisualQuality} from './odilon-qualite.js';
 import {pigeonPose} from './odilon-visite.js';
@@ -80,6 +81,16 @@ function silhouette(shadow,penumbra,skin,reflection,extent){
     b.globalAlpha=1;
   }
   return penumbra;
+}
+
+// Garder le plus grand cadre des ailes, même pendant le flou du vol.
+// Une ombre peut encore toucher la pierre après la sortie de l'oiseau.
+function horsChamp(f,{air,s,a,feet:{x,y}}){
+  if(!air)return false;
+  const ground=mix(f.mid,f.barY(x)+3.6*f.sy,a.perch);
+  if(ground-y<=218*s)return false;
+  const {w,h,top}=spreadExtent;
+  return x+w*s/2<f.left-2||x-w*s/2>f.right+2||y+(h-top)*s<-2||y-top*s>f.h+2;
 }
 
 function shadows(c,f,mask,extent,pose,light,reflection,digits){
@@ -263,7 +274,8 @@ export class Balcony {
   }
   draw(life,{reduced=false,paused=false,panorama=null,managed=false,cityTime=life.t,interval=0}={}){
     const start=performance.now(),{f,art,crow,ctx:c,r}=this;
-    crow.select(this.quality.compact,this.quality.software);
+    const cull=this.quality.mode==='performance';
+    crow.select(this.quality.compact,this.quality.software,cull);
     const pose=this.pose=life.sample(crow.bird,reduced);
     const weather=this.weather=illumination(life.weather,reduced?0:life.t);
     weather.basinWater=life.water;
@@ -317,7 +329,7 @@ export class Balcony {
         const station=life.station;
         this.street=live.street(c,f,weather,managed?t:life.now()/1000,reduced||paused,managed,
           this.quality.detail,managed?undefined:life.w.seed,station?.enabled?station.report:undefined,
-          !managed&&life.w.bond?.first?life.w.bond.first/1000:undefined);
+          !managed&&life.w.bond?.first?life.w.bond.first/1000:undefined,undefined,cull);
       }
       if(!live){
         this.distance(c,f,weather,t,reduced);
@@ -330,9 +342,12 @@ export class Balcony {
     c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
     this.pigeon=null;
     if(life.guest&&!reduced&&!panorama)this.drawPigeon(life,weather);
-    if(!reduced)showers(c,f,weather,t,false);
+    if(!reduced)showers(c,f,weather,t,false,cull);
     let birdCost=0;
-    if(pose){
+    if(pose&&cull&&horsChamp(f,pose)){
+      paintTraces(c,f,life,art.bits,pose,false,reduced,fore);
+      paintTraces(c,f,life,art.bits,pose,true,reduced,fore);
+    }else if(pose){
       const {s,feet:{x,y}}=pose;
       const birdStart=performance.now();
       const skin=this.expose(life,pose,{...fore,featherWet:life.wetness},reduced);
@@ -347,7 +362,7 @@ export class Balcony {
       birdCost=performance.now()-birdStart;
       paintTraces(c,f,life,art.bits,pose,true,reduced,fore);
     }else paintTraces(c,f,life,art.bits,null,false,reduced,fore);
-    if(!reduced)showers(c,f,weather,t,true);
+    if(!reduced)showers(c,f,weather,t,true,cull);
     c.restore();
     if(!managed&&interval>0){
       this.quality.observe(performance.now()-start,interval,reduced,birdCost);

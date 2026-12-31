@@ -18,7 +18,8 @@ const repeat=process.argv.includes('--reprises');
 const secondPass=process.argv.includes('--detour');
 assert(!(repeat&&switches),'Choisir la pose fixe ou les reprises en mouvement.');
 const seconds=quick?17:120;
-const modes=process.argv.includes('--auto')?['auto']:process.argv.includes('--ultra')?['ultra']:['auto','ultra'];
+const selected=['auto','ultra','performance'].find(mode=>process.argv.includes('--'+mode));
+const modes=selected?[selected]:['auto','ultra'];
 const sizes=[[1600,900,1],[390,844,2]];
 await mkdir(out,{recursive:true});
 
@@ -179,7 +180,7 @@ for(const [width,height,deviceScaleFactor] of sizes){
         assert(summary.street?.n>0&&summary.street.n<=summary.frame.n);
         assert(result.samples.every(k=>k.lag>=0&&k.street>=0));
         if(repeat)checkRecovery(result);
-        if(mode==='ultra'&&!initial.quality.fallback){
+        if(mode!=='auto'&&!initial.quality.fallback){
           assert.equal(summary.compact,0);
           assert(result.samples.every(k=>k.detail===1));
         }

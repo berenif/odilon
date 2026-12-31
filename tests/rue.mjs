@@ -19,7 +19,7 @@ try{
     return r.fulfill({path:fileURLToPath(new URL(path,root))});
   });
   await page.goto(base);
-  const result=await page.evaluate(async light=>{
+  const result=await page.evaluate(async ({light,measure})=>{
     const {parisView}=await import('./odilon-lumiere.js');
     const {illumination}=await import('./odilon-paris.js');
     const {cadrage}=await import('./odilon-optique.js');
@@ -35,9 +35,9 @@ try{
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     const wet=illumination(light,0);
     await view.request(f,wet,{instant:true});
-    const draw=(time,l=wet,reduced=false,managed=true,detail=1,scene=view)=>{
+    const draw=(time,l=wet,reduced=false,managed=true,detail=1,scene=view,cull=false)=>{
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      const state=scene.street(ctx,f,l,time,reduced,managed,detail);
+      const state=scene.street(ctx,f,l,time,reduced,managed,detail,undefined,undefined,undefined,undefined,cull);
       const colours=signals.map((s,i)=>{
         const pos=lens(s,{rouge:2,orange:1,vert:0}[state.signals[i]]);
         return Array.from(ctx.getImageData(Math.floor(pos.x+offset),Math.floor(pos.y),1,1).data);
@@ -63,6 +63,10 @@ try{
     const soft=draw(56,wet,false,true,0);
     const back=draw(56);
     const fine={change:delta(stop,soft),back:delta(stop,back),soft:soft.state,full:stop.state};
+    const performanceFrames=[8,37,56].map(t=>{
+      const normal=draw(t),perf=draw(t,wet,false,true,1,view,true);
+      return {changed:delta(normal,perf),culled:perf.state.culled};
+    });
     const freeze=draw(57,wet,true,false);
     const hold=delta(freeze,draw(75,wet,true,false));
     const resume=delta(freeze,draw(75,wet,false,false));
@@ -73,8 +77,8 @@ try{
     const passes=[];
     let before=-Infinity;
     for(let i=0;i<240&&passes.length<4;i++){
-      const a=draw(51+i*.001,wet,false,false,1,live);
-      if(a.state.mode==='worker'&&a.state.time>before){
+      const a=draw(51+i*.001,wet,false,false,1,live,true);
+      if(a.state.mode==='worker'&&a.state.cull&&a.state.time>before){
         const b=draw(a.state.time);
         passes.push({t:a.state.time,changed:delta(a,b),red:red(a),reference:red(b)});
         before=a.state.time;
@@ -103,15 +107,31 @@ try{
       }
       headlights.push(Math.round(sum));
     }
+    let timings;
+    if(measure){
+      // Alternance AB/BA sur les mêmes 36 instants, sans lecture des
+      // pixels dans la boucle chronométrée. Écarter les deux premiers tours.
+      const samples=[[],[]];
+      for(let round=0;round<10;round++)for(const mode of round%2?[1,0]:[0,1]){
+        const start=performance.now();
+        for(let i=0;i<36;i++){
+          view.street(ctx,f,wet,6+i*1.6,false,true,1,undefined,undefined,undefined,undefined,!!mode);
+        }
+        if(round>=2)samples[mode].push((performance.now()-start)/36);
+      }
+      const [auto,performanceMode]=samples.map(row=>row.reduce((a,b)=>a+b)/row.length);
+      timings={auto,performanceMode,gain:100*(1-performanceMode/auto)};
+    }
     const dry={...wet,road:0};
     await view.request(f,dry,{instant:true});
     const after=draw(56,dry);
+    const dryDelta=delta(after,draw(56,dry,false,true,1,view,true));
     const report={green:green.colours,amber:amber.colours,stop:stop.colours,
-      fine,passes,headlights,overflow,seek,pause,hold,resume,motion:delta(stop,green),
+      dryDelta,timings,performanceFrames,fine,passes,headlights,overflow,seek,pause,hold,resume,motion:delta(stop,green),
       water:delta(after,stop),wetRed:red(stop),dryRed:red(after)};
     view.stop();
     return report;
-  },rushHour(0).light);
+  },{light:rushHour(0).light,measure:process.argv.includes('--mesure')});
   const {green,amber,stop,overflow,seek,pause,hold,resume,motion,water,wetRed,dryRed}=result;
   console.log(result);
   const {fine}=result;
@@ -119,6 +139,9 @@ try{
   const average=headlights.reduce((a,b)=>a+b)/headlights.length;
   assert(Math.min(...headlights)>.45*Math.max(...headlights),'Extinction parasite des phares');
   assert(headlights.slice(1).every((v,i)=>Math.abs(v-headlights[i])<.4*average),'Clignotement de profil');
+  assert.equal(result.dryDelta,0);
+  assert(result.performanceFrames.every(x=>x.changed===0));
+  assert(result.performanceFrames.some(x=>x.culled>0));
   assert.equal(result.passes.length,4);
   assert(result.passes.every(x=>x.changed===0&&x.red===x.reference));
   assert(fine.change>10&&fine.change<12000&&fine.back===0);

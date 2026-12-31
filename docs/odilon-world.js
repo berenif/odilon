@@ -149,7 +149,7 @@ function settings(w,raw){
   // L'absence de préférence dans les anciens carnets suit le temps de Paris.
   if(raw?.localWeather===true)w.settings.localWeather=true;
   if(['auto','oui','non'].includes(raw?.motion))w.settings.motion=raw.motion;
-  if(raw?.quality==='ultra')w.settings.quality='ultra';
+  if(raw?.quality==='ultra'||raw?.quality==='performance')w.settings.quality=raw.quality;
   w.settings.sound=raw?.sound!==false;
   w.settings.contrast=raw?.contrast===true;
   w.settings.descriptions=raw?.descriptions===true;

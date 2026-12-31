@@ -135,13 +135,23 @@ function foliage(g,t,l){
 
 // Le lin est maintenu en haut. La pression de l’air traverse les plis
 // à des vitesses différentes. La pente locale détermine la lumière reçue.
-function cloth(image,t,light){
+// Le grain du lin reste dans le repère du tissu. Conserver la partie
+// indépendante du vent en double précision, sans arrondir les couleurs.
+function weavePattern(w,h){
+  const fiber=new Float64Array(w*h),fall=new Float64Array(h);
+  for(let y=0;y<h;y++){
+    fall[y]=1-.24*Math.pow(1-y/h,3);
+    for(let x=0;x<w;x++)fiber[y*w+x]=.53*sin(1.43*y+(x*2.15+.4)*.36);
+  }
+  return {fiber,fall};
+}
+function cloth(image,t,light,pattern){
   const {width:w,height:h,data}=image;
   const {wind,night,soleil,day,blue,rain,shade}=light;
   const sun=(.97*day+.81*soleil+.54*blue+.321*night)*(1-.29*shade-.2*rain);
   const value=[sun*(1.04+.095*soleil),sun,sun*(.91-.052*soleil+.081*blue)];
   for(let y=0;y<h;y++){
-    const v=y/h;
+    const v=y/h,cross=sin(y*14.19);
     const delay=.37+v*.83;
     const phase=t-delay;
     const wave=gustAt(phase,wind,light.turbulence)*.47+gustAt(phase-.47,wind,light.turbulence)*.35+
@@ -153,7 +163,11 @@ function cloth(image,t,light){
       const i=(y*w+x)*4;
       const u=x*2.15+.4;
       data[i+3]=255*(1-smooth(edge-4.1,edge+4.1,u));
-      if(!data[i+3])continue;
+      if(!data[i+3]){
+        // À droite du bord, les anciens plis doivent rester transparents.
+        data.fill(0,i,(y+1)*w*4);
+        break;
+      }
       const p=u-lateral;
       const a=.101*p-.13*v-.57*wave;
       const b=.045*p+1.23+.46*v-.23*strain;
@@ -161,8 +175,8 @@ function cloth(image,t,light){
       const slope=.95*cos(a)+.62*cos(b)+.164*cos(a*2.05+v);
       const normal=(1+.91*slope)/Math.sqrt(1+slope*slope);
       const exposure=.68+.28*normal+.011*depth+.19*smooth(edge-15,edge-4,u);
-      const fiber=1.95*sin(7.43*u+.56*depth)+sin(y*14.19)+.53*sin(1.43*y+u*.36);
-      const tone=(112*exposure+fiber)*(1-.24*Math.pow(1-v,3));
+      const fiber=1.95*sin(7.43*u+.56*depth)+cross+pattern.fiber[y*w+x];
+      const tone=(112*exposure+fiber)*pattern.fall[y];
       data[i]=5+tone*value[0];data[i+1]=4+tone*value[1];data[i+2]=4+tone*value[2];
     }
   }
@@ -171,12 +185,13 @@ function cloth(image,t,light){
 function paint(){
   const branches=surface(535,696),g=branches.getContext('2d');
   const linen=surface(102,284),weave=linen.getContext('2d');
+  let pattern;
   const image=weave.createImageData(linen.width,linen.height);
   return ({time,light,showLinen})=>{
     g.clearRect(0,0,branches.width,branches.height);
     g.save();g.scale(1.55,1.55);foliage(g,time,light);g.restore();
     if(showLinen){
-      cloth(image,time,light);weave.putImageData(image,0,0);
+      cloth(image,time,light,pattern??=weavePattern(image.width,image.height));weave.putImageData(image,0,0);
     }
     return {branches,linen:showLinen?linen:null};
   };
