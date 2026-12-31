@@ -9,6 +9,7 @@ import {activity,lengths,passing,phaseAt,signalAt,vehicle} from './odilon-trafic
 import {departs} from './odilon-departs.js';
 import {pieton,avancerPietons} from './odilon-trottoir.js';
 import {vehicule,avancerTrafic,passageLibre} from './odilon-file.js';
+import {transversale,traverser} from './odilon-conduite.js';
 import {livraisons} from './odilon-livraisons.js';
 import {echanges} from './odilon-trajets.js';
 import {relever} from './odilon-souvenirs.js';
@@ -112,18 +113,19 @@ function carrefours(state,t,seed){
     if(phase<43||phase>=67)continue;
     const i=Math.floor((phase-43)/6);
     const base=cle(seed,Math.floor((t-s.offset)/72)),id=cle(base,800+s.offset+i);
-    if(tirage(id,66)>flow.cars||phase<43+i*6+tirage(id,67)*1.5||
-       state.last.get(s)===id)continue;
-    if(side.some(a=>Math.abs(a.v-s.side)<1&&(t-a.at)*a.speed<24)||
+    const prevu=43+i*6+tirage(id,67)*1.5;
+    if(tirage(id,66)>flow.cars||phase<prevu||state.last.get(s)===id)continue;
+    if(side.some(a=>Math.abs(a.v-s.side)<1&&t-a.at<a.libre)||
        cars.some(a=>Math.abs(a.v-s.side)<6||s.offset&&a.v>546)||
        walkers.some(p=>Math.abs(p.x-s.side)<4))continue;
     const dir=s.offset||tirage(id,68)<.5?1:-1;
-    const speed=(6.1+1.6*tirage(id,69))*flow.slow;
+    const type=vehicle(id,flow),trajet=transversale(type,tirage(id,69),flow.slow,phase-prevu>.25);
+    if(phase+trajet.libre>71.75)continue;
     const v=s.side+.22*tirage(id,70);
-    side.push({id,at:t,dir,v,z:section(v).z,type:vehicle(id,flow),speed,angle:dir*Math.PI/2,brake:0});
+    side.push({id,at:t,dir,v,z:section(v).z,type,...trajet,angle:dir*Math.PI/2,brake:0});
     state.last.set(s,id);
   }
-  while(side.length&&t-side[0].at>7)side.shift();
+  while(side.length&&t-side[0].at>side[0].libre)side.shift();
 }
 
 function evolve(state,seed,report,agenda,since){
@@ -197,8 +199,7 @@ function poses(state){
   }
   for(const p of state.walkers)if(p.x>272)actors.push(walker(p,t));
   for(const a of state.side){
-    const distance=(t-a.at)*a.speed;
-    if(distance<=24)actors.push({...a,u:11+a.dir*(distance-12),distance});
+    if(t-a.at<=a.libre)actors.push({...a,...traverser(a,t-a.at)});
   }
   return actors;
 }
