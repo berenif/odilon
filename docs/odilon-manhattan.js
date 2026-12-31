@@ -1,10 +1,15 @@
 import {cachePage,reserve} from './odilon-reserve.js';
 import {avenueLife} from './odilon-avenue.js';
-import {silhouettes} from './odilon-mobilite.js';
-import {hash} from './odilon-vent.js';
+import {silhouettes,distant} from './odilon-mobilite.js';
+import {camera,project} from './odilon-projection.js';
+import {relief} from './odilon-relief.js';
+import {shadeFor,lightsOn} from './odilon-phares.js';
+import {exposure} from './odilon-eclairement.js';
+import {weatherSky,colours} from './odilon-voute.js';
 import {clamp,smooth} from './odilon-stage.js';
 
-const width=1672,height=941;
+const {width,height,box,origin}=camera;
+const lamps=camera.lamps.map(([u,v,z])=>({u,v,z}));
 function frame(c,f){
   c.beginPath();c.rect(f.left,0,f.right-f.left,f.seam);c.clip();
   const k=Math.max(f.seam/height,(f.right-f.left)/width);
@@ -16,190 +21,199 @@ function glow(c,x,y,r,color){
   g.addColorStop(0,color);g.addColorStop(1,'transparent');
   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
 }
-const lamps=[[648,425,638],[1075,389,516],[1135,374,480],[1180,363,451],
-  [1204,358,433],[1227,354,416],[1244,351,403],[435,385,450],[521,381,435],[1321,382,515]];
-const towers=[[784,134,32,104],[884,167,17,56],[934,122,28,102],[1018,38,21,159],
-  [1110,163,29,53],[1199,152,23,111],[1276,110,15,155],[666,177,24,80],[978,167,26,52]];
 
-function lighting(pic,mask){
+// Les deux prises Cycles et le Z sont produits ensemble, sans déplacement
+// d'objectif. Le ciel de la simulation est visible à travers leur alpha.
+function develop(day,evening,reliefImage){
   const sheet=document.createElement('canvas');
   sheet.width=width;sheet.height=height;
   const c=sheet.getContext('2d',{willReadFrequently:true});
-  const read=image=>{
-    c.drawImage(image,0,0,width,height);
+  function read(image){
+    if(image.naturalWidth!==width||image.naturalHeight!==height)throw Error('Prise de Manhattan incompatible');
+    c.clearRect(0,0,width,height);
+    c.drawImage(image,0,0);
     return c.getImageData(0,0,width,height).data;
-  };
-  const map=read(mask),base=read(pic),out=c.createImageData(width,height);
-  // Limiter les nuages mobiles au ciel, derrière les toits.
-  const skyMask=document.createElement('canvas');
-  skyMask.width=width;skyMask.height=310;
-  const air=skyMask.getContext('2d'),matte=air.createImageData(width,310);
-  for(let i=0;i<matte.data.length;i+=4)
-    matte.data[i+3]=255*smooth(155,205,base[i+2])*smooth(10,32,base[i+2]-base[i]);
-  air.putImageData(matte,0,0);
-  const clouds=document.createElement('canvas');
-  clouds.width=width;clouds.height=310;
-  const skyContext=clouds.getContext('2d');
-  function drift(c,w,t){
-    if(w.clouds<.02)return;
-    const a=skyContext;
-    a.clearRect(0,0,width,310);
-    a.save();a.scale(1,.34);
-    for(let i=0;i<19;i++){
-      const x=(((hash(i)*2600+t*(3+i%5))%2600)+2600)%2600-460;
-      glow(a,x,hash(i+19)*720,330,'#364065');
-    }
-    a.restore();
-    a.globalCompositeOperation='destination-in';
-    a.drawImage(skyMask,0,0);
-    a.globalCompositeOperation='source-over';
-    c.save();c.globalAlpha=.22*w.clouds;c.drawImage(clouds,0,0);c.restore();
+  }
+  const map=read(reliefImage),base=read(day),night=read(evening);
+  const out=c.createImageData(width,height),dst=out.data;
+  const depth=new Float32Array(box.w*box.h);
+  for(let i=0;i<depth.length;i++){
+    const j=4*(box.y*width+i);
+    depth[i]=(256*map[j]+map[j+1])*.01+.055;
   }
   let previous;
+  const fog=new Float32Array(65536);
   function lit(w){
-    const key=[w.day,w.night,w.soleil,w.road,w.sky,w.season,w.snow,Math.min(1,1000/w.visibility)]
+    const dusk=1-smooth(-5.4,6,w.altitude);
+    const key=[dusk,w.sky,w.soleil,w.season,w.snow,w.road,w.clouds,Math.min(1,1400/w.visibility),w.h/24]
       .map(x=>Math.round(x*48)).join('/');
     if(previous===key)return sheet;
     previous=key;
-    const dark=1-w.day-.63*w.soleil,autumn=w.calendar>=901?clamp((.55-w.season)*1.6):0;
-    const winter=clamp(-w.season*1.6-.42),fog=clamp(1250/w.visibility);
-    const dst=out.data;
+    const {horizon}=colours(w);
+    const blueHour=.07*w.night+.21*w.blue+.1*w.soleil;
+    const fall=w.calendar>=901?clamp((.55-w.season)*1.6):0;
+    const winter=clamp(-w.season*1.6-.42);
+    const gain=.69+.31*w.sky;
+    for(let i=0;i<fog.length;i++)fog[i]=1-Math.exp(-.02996*i/Math.max(1,w.visibility));
     for(let i=0;i<dst.length;i+=4){
-      const r=base[i],g=base[i+1],b=base[i+2],green=map[i+1]/255*clamp((g-b)/43);
-      const leaf=green*autumn,gray=green*winter,water=map[i+2]/255;
-      const street=map[i]/255,wet=w.road*street;
-      const sky=clamp((b-r)/25)*smooth(153,195,b)*(i<width*4*320?1:0);
-      const haze=fog*(.12+.78*clamp(1.34-i/(width*2600)));
-      const light=(.23+.77*w.sky-.17*dark-.1*w.night)*(1-.24*wet)*(1-haze);
-      const mist=haze*180*w.sky+green*w.snow*53;
-      dst[i]=(r+leaf*75+gray*19)*light+mist+sky*dark*32+w.soleil*27+wet*8;
-      dst[i+1]=(g-40*leaf-24*gray)*light+mist+sky*dark*38+dark*6+water*6;
-      dst[i+2]=(b+gray*28)*light+mist+sky*dark*53+dark*21+wet*14+water*12;
-      dst[i+3]=255;
+      dst[i+3]=base[i+3];
+      if(!dst[i+3])continue;
+      const material=map[i+2],haze=fog[256*map[i]+map[i+1]];
+      const leaf=material>=3&&material<=8;
+      const wet=material===1?w.road:0;
+      const albedo=gain*(1-dusk)*(1-.24*wet);
+      const lamp=material>=10&&w.h<5&&material!==11?.45:1;
+      const a=(albedo+blueHour*dusk)*(1-haze),b=dusk*lamp*(1-haze);
+      const snow=leaf?w.snow*72:0;
+      dst[i]=(base[i]+(leaf?fall*68+winter*12:0))*a+night[i]*b+horizon[0]*haze+snow+w.soleil*18;
+      dst[i+1]=(base[i+1]-(leaf?fall*28+winter*27:0))*a+night[i+1]*b+horizon[1]*haze+snow;
+      dst[i+2]=(base[i+2]+(leaf?winter*34:0))*a+night[i+2]*b+horizon[2]*haze+snow+wet*8+blueHour*dusk*56;
     }
     c.putImageData(out,0,0);
     return sheet;
   }
-  return {lit,drift};
-}
-
-function windowsAt(c,w){
-  const night=1-smooth(-3,6,w.altitude);
-  if(!night)return;
-  c.save();
-  c.globalCompositeOperation='lighter';
-  for(const [x,y,b,h] of towers){
-    for(let i=0;i<b-2;i+=4)for(let j=0;j<h-3;j+=6){
-      const id=x+i*109+j*41;
-      if(hash(id)>.32)continue;
-      c.globalAlpha=night*(.23+.67*hash(id+8))*clamp(1.4-w.visibility**-1*1100);
-      c.fillStyle=hash(id+21)>.3?'#ffc478':'#b4d9ff';
-      c.fillRect(x+i,y+j,2,2.7);
+  // Les scintillements suivent uniquement les surfaces visibles de l’étang.
+  const pond=new Path2D();
+  let first=height,end=0;
+  for(let y=0;y<height;y++){
+    let left=-1;
+    for(let x=0;x<width;x++){
+      const water=map[(y*width+x)*4+2]===2;
+      if(water&&left<0){left=x;first=Math.min(first,y);end=y+1}
+      if(!water&&left>=0){pond.rect(left,y,x-left,1);left=-1}
     }
   }
-  for(const [x,y,b,h] of [[1529,164,88,144],[1527,405,91,206],[1373,92,11,45],
-    [1373,225,12,29],[1374,276,12,37],[1420,185,10,40],[1299,128,5,12]]){
-    const hour=(w.h+12)%24;
-    c.globalAlpha=night*.75*clamp((11+hash(x+y)*5-hour)*3);
-    c.fillStyle='#ffae57';
-    for(let j=0;j<3;j++)for(let i=0;i<3;i++)
-      c.fillRect(x+b*i/3,y+h*j/3,b*.29,h*.31);
-    glow(c,x+b/2,y+h*.63,b*.72,'#ffb96c');
-  }
-  c.globalAlpha=night;
-  for(const [x,y,ground] of lamps){
-    const r=(ground-y)*.058;
-    glow(c,x,y,r*3.7,'#ffab47');
-    c.fillStyle='#fff2ca';c.fillRect(x-r*.51,y-r*.84,r,r*1.67);
-    c.save();c.translate(x,ground);c.scale(1,.34);
-    glow(c,0,0,r*7,'#915326');c.restore();
-    if(w.road>.01){
-      c.save();c.globalAlpha*=w.road*.7;c.translate(x,ground+r*5);c.scale(1,7);
-      glow(c,0,0,r*1.32,'#ffad54');c.restore();
+  function ripples(ctx,t,w){
+    ctx.save();ctx.clip(pond);
+    ctx.globalAlpha=.23;
+    const amplitude=.4+Math.abs(w.wind)*2;
+    for(let y=first;y<end;y+=2){
+      const offset=amplitude*Math.sin(t*2.7+y*1.72)*Math.cos(y*.25-t);
+      ctx.drawImage(sheet,0,y,width,2,offset,y,width,2);
     }
+    ctx.restore();
   }
-  c.restore();
+  return {lit,depth,ripples};
 }
 
-function crossing(c,signal){
-  c.fillStyle='#27292b';c.fillRect(1291,559,6,181);c.fillRect(1279,548,30,74);
-  for(const [i,name] of ['red','amber','green'].entries()){
-    const color=signal.signal===name?['#ff4538','#ffac30','#35dd93'][i]:'#10171c';
-    c.fillStyle=color;c.beginPath();c.arc(1294,561+i*23,8,0,Math.PI*2);c.fill();
-    if(signal.signal===name)glow(c,1294,561+i*23,18,color+'77');
+function signalHead(c,signal){
+  const z={green:2.91,amber:3.22,red:3.53}[signal.signal];
+  const color={green:'#5effb2',amber:'#ffc437',red:'#ff4523'}[signal.signal];
+  for(const [x,y] of [[-7.27,19],[7.27,13]]){
+    const p=project(x,y-.245,z);
+    c.fillStyle=color;c.beginPath();c.arc(p.x,p.y,p.k*.112,0,Math.PI*2);c.fill();
+    glow(c,p.x,p.y,p.k*.27,color+'99');
   }
-  c.fillStyle='#202326';c.fillRect(1297,627,35,34);
-  c.fillStyle=signal.walk?'#fffce9':'#ff743a';c.font='bold 22px sans-serif';
-  c.fillText(signal.walk?'↔':'×',1306,651);
+}
+
+// Empreinte métrique sur le plan de contact. L'orientation des ombres
+// de la file suit les axes du véhicule jusque dans le premier plan.
+function contact(c,a,w,sun){
+  const bus=a.kind==='bus';
+  const rx=a.vehicle?(bus?1.23:.92):.27;
+  const ry=a.vehicle?(bus?4.56:2.08):.27;
+  const reach=w.sunlit*(a.vehicle?.49:.63);
+  c.fillStyle='rgba(12,14,24,.23)';
+  for(const size of [1.14,.91]){
+    c.beginPath();
+    for(let i=0;i<16;i++){
+      const angle=Math.PI*i/8;
+      const x=Math.cos(angle),y=Math.sin(angle);
+      const along=Math.min(0,x*sun[0]+y*sun[1]);
+      const pt=project(a.u+x*rx*size+along*reach*sun[0],a.v+y*ry*size+along*reach*sun[1],a.z);
+      if(!i)c.moveTo(pt.x,pt.y);
+      else c.lineTo(pt.x,pt.y);
+    }
+    c.fill();
+  }
+}
+
+function headlights(c,a,light,buffer){
+  const front=a.angle!==0;
+  const power=Math.max(lightsOn(light),!front&&a.stopped?1:0);
+  if(power<.04)return;
+  const length={bus:4.54,taxi:2.22,compact:1.55,van:2.52,saloon:2.29}[a.kind];
+  const color=front?'#ffebc4':'#ff2a0a';
+  for(const side of [-1,1]){
+    const x=a.u+side*(a.kind==='bus'?.86:.67),y=a.v-length;
+    const p=project(x,y,a.kind==='bus'?.72:.63);
+    if(p.depth<2)continue;
+    const visible=buffer.coverage(p,p.k*.08);
+    if(!visible)continue;
+    c.save();c.globalAlpha=power*visible;
+    glow(c,p.x,p.y,p.k*.27,color);
+    if(light.road>.02){
+      const road=project(x,y,-.63);
+      c.globalAlpha*=light.road*.69;
+      c.translate(road.x,road.y);c.scale(1,4.2);
+      glow(c,0,0,road.k*.24,color);
+    }
+    c.restore();
+  }
 }
 
 export async function newYorkView(){
   const store=reserve('lumiere/');
-  const [pic,mask]=await Promise.all(['manhattan','masques'].map(name=>store.image(name)));
-  const light=lighting(pic,mask),sprite=silhouettes();
+  const [day,night,map,clouds]=await Promise.all(['manhattan','manhattan-soir','masques','nuages'].map(store.image));
+  const {lit,depth,ripples}=develop(day,night,map);
+  const sky=weatherSky(clouds),model=silhouettes(),buffer=relief(1,camera);
+  buffer.develop(depth);buffer.save();
   if(!document.getElementById('source-manhattan')&&navigator.onLine&&!navigator.connection?.saveData)
     cachePage(new URL('./',document.baseURI).href).catch(()=>{});
-  let last;
   function draw(c,f,w,t,reduced){
+    sky(c,f,w,t,reduced);
     frame(c,f);
-    const image=light.lit(w);
-    c.drawImage(image,0,0);
-    if(!reduced){
-      light.drift(c,w,t);
-      for(let y=454;y<513;y+=2){
-        const x=811+Math.abs(485-y),dx=1.6*Math.sin(y*31+t*2);
-        c.drawImage(image,x,y,163,2,x+dx,y,163,2);
-      }
-      for(const [x,y] of [[495,139],[344,301],[1022,244],[1108,277],[592,370]]){
-        for(let i=0;i<65;i++){
-          const dx=Math.sin(t*1.6+i*.035)*(1+Math.abs(w.wind)*3)*(1-i/65);
-          c.drawImage(image,x,y+i,66,1,x+dx,y+i,66,1);
-        }
-      }
-    }
-    windowsAt(c,w);
-  }
-  function street(c,f,w,time,frozen){
-    if(!frozen||last==null)last=time;
-    const {signal,list}=avenueLife(last,w);
-    c.save();frame(c,f);crossing(c,signal);
-    const dusk=1-smooth(-3,9,w.altitude);
-    c.fillStyle='#452e23';
-    c.fillRect(346,454,60,7);c.fillRect(346,462,60,2);
-    c.fillRect(351,463,2,5);c.fillRect(401,463,2,5);
-    for(const a of list){
-      const {x,y,k,vehicle,kind}=a;
-      if(x< -k*3||x>width+k*3)continue;
-      const {canvas,left,top,k:unit}=sprite(a,w);
-      c.save();c.translate(x,y);c.scale(k/unit,k/unit);
-      c.globalAlpha=clamp(1-500/(w.visibility+.1)*clamp((565-y)/225),.16,1);
-      c.fillStyle='rgba(12,14,24,.34)';
-      c.beginPath();c.ellipse(0,0,unit*(vehicle?1.64:.38),unit*(vehicle?.52:.11),0,0,2*Math.PI);c.fill();
-      if(w.road>.06&&y>515){
-        c.save();c.scale(1,-.62);c.globalAlpha=.31*w.road;
-        c.drawImage(canvas,left,top);c.restore();
-      }
-      c.drawImage(canvas,left,top);
-      if(vehicle&&(dusk>.01||a.stopped||w.rain>.05)){
-        const front=a.angle<0;
-        const length=kind==='bus'?4.5:kind==='van'?2.51:2.13;
-        const color=front?'#ffebba':'#ff3821';
-        c.globalAlpha=a.stopped?1:Math.max(dusk,w.rain);
-        c.globalCompositeOperation='lighter';
-        for(const s of [-1,1]){
-          const u=(s*.69*Math.abs(Math.cos(a.angle))-length*Math.abs(Math.sin(a.angle)))*unit;
-          const v=(length*.34*Math.abs(Math.cos(a.angle))-.63+s*.21*Math.abs(Math.sin(a.angle)))*unit;
-          glow(c,u,v,unit*.31,color);
-          if(w.road>.02){
-            c.save();c.translate(u,v+unit*1.28);c.scale(1,5);
-            c.globalAlpha*=w.road*.81;glow(c,0,0,unit*.29,color);c.restore();
-          }
-        }
+    c.drawImage(lit(w),0,0);
+    if(!reduced)ripples(c,t,w);
+    if(w.altitude<6){
+      c.save();c.globalCompositeOperation='lighter';c.globalAlpha=1-smooth(-4,6,w.altitude);
+      for(const {u,v,z} of lamps){
+        const p=project(u,v,z);
+        if(p.y<box.y||p.x<0||p.x>=width||p.depth>depth[(p.y|0)*width+(p.x|0)-box.y*width]+.5)continue;
+        glow(c,p.x,p.y,p.k*.72,'#ffb153');
       }
       c.restore();
     }
+  }
+  let last,status,stamp;
+  const layer=document.createElement('canvas');
+  layer.width=width;layer.height=height;
+  const c=layer.getContext('2d');
+  function street(ctx,f,w,time,frozen,managed,detail){
+    if(!frozen||last==null)last=time;
+    const key=[Math.floor(last*30),w.key,detail].join('/');
+    if(stamp===key){
+      ctx.save();frame(ctx,f);ctx.drawImage(layer,0,0);ctx.restore();
+      return status;
+    }
+    stamp=key;
+    const {signal,list}=avenueLife(last,w),p=exposure(w);
+    c.save();c.clearRect(0,0,width,height);signalHead(c,signal);
+    buffer.clear();
+    const vehicles=[];
+    let pedestrians=0;
+    for(const a of list){
+      const pos=project(a.u,a.v,a.z);
+      if(pos.depth<4||pos.x< -3*pos.k||pos.x>width+3*pos.k||pos.y>height+5*pos.k)continue;
+      if(!a.vehicle&&pos.k<(detail===0?10:5))continue;
+      const full=model(a,w);
+      const mesh=pos.k<(detail===0?48:32)?distant(full):full;
+      const view={lamps,depth:pos.depth,sun:w.sunlit,x:(a.u-origin[0])/pos.depth,
+        y:(a.v-origin[1])/pos.depth,z:(a.z+.9-origin[2])/pos.depth};
+      const {shade}=shadeFor(a,null,p,w,last,view);
+      if(buffer.coverage(pos,pos.k*.12)>.25)contact(c,a,w,p.sun);
+      buffer.draw(mesh,a,1,shade);
+      if(a.vehicle)vehicles.push(a);
+      else pedestrians++;
+    }
+    buffer.print();
+    c.drawImage(buffer.paper,box.x,box.y);
+    c.globalCompositeOperation='lighter';
+    for(const a of vehicles)headlights(c,a,w,buffer);
     c.restore();
-    return {time:last,signal,vehicles:list.filter(a=>a.vehicle).length,pedestrians:list.filter(a=>!a.vehicle).length};
+    ctx.save();frame(ctx,f);ctx.drawImage(layer,0,0);ctx.restore();
+    status={time:last,signal,vehicles:vehicles.length,pedestrians};
+    return status;
   }
   return {draw,street,request(){},update(){},stop(){},serial:1,blending:false,status:{ready:true,mode:'manhattan'}};
 }

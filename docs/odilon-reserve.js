@@ -12,7 +12,7 @@ export async function cachePage(root){
   if(!registration)return;
   await navigator.serviceWorker.ready;
   const cache=await caches.open(cacheName(root));
-  const names=new Set(['index.html','new-york/index.html','lumiere/manhattan.webp','lumiere/masques.webp','presence.html','presence.css','presence.js','mark.svg',
+  const names=new Set(['index.html','new-york/index.html','lumiere/manhattan.webp','lumiere/manhattan-soir.webp','lumiere/nuages.webp','lumiere/masques.webp','presence.html','presence.css','presence.js','mark.svg',
     'vendor/inter.woff2','vendor/three.core.min.js','vendor/three.module.min.js']);
   for(const el of document.querySelectorAll('img[src],audio[src]')){
     if(el.src.startsWith(root)&&/^odilon(-[a-z]+)?\.(webp|mp3)$/.test(el.src.slice(root.length)))

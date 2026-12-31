@@ -32,91 +32,58 @@ function seated(mesh){
   }
   return {...mesh,vertices};
 }
-const coats=[0x354260,0x964a38,0xc3ac91,0x363339,0x52736f,0x647c99,0x835e70,0xb5b6b0];
-const paints=[0x455b70,0x9b443c,0xdddfe2,0x32353b,0x928981];
-const palette=[0xe9e9df,0x314256,0x171820,0x8e949b,0xf1351f,0xffa51b,0xfffcd3,0xf8250c,
-  0xffc95b,0xff7733,0x245697,0x292a34,0x342626,0xd19372,0x875552,0x423e53,0x644b37,
-  0xe89939,0x975e39,0xadd0df,0xc5c4ba,0xb68468,0x47372e,0xaa6347,0x343546,0xc9c7bc,
-  0x423529,0x4b362b,0x212429,0xb58a76,0x352927,0xe9d2be,0x989fac,0x262537,0x999999,
-  0x2a2a2a,0xaaaeb4,0x282929,0x1e2c36,0x758199,0x868d9b,0x323237,0xb75536];
 
-// Tampon de profondeur local à chaque pose. Un seul calcul pour tous les passants
-// vus sous le même angle, quelle que soit leur distance à la fenêtre.
-function raster(mesh,angle,colors,k){
-  const {vertices:v,faces:f,normals:n}=mesh;
-  const p=new Float32Array(v.length),s=Math.sin(angle),c=Math.cos(angle);
-  let left=0,top=0,right=0,bottom=0;
-  for(let i=0;i<v.length;i+=3){
-    const y=v[i+1]*c-v[i]*s;
-    const x=p[i]=k*(v[i]*c+v[i+1]*s);
-    const h=p[i+1]=-k*(v[i+2]*.94+y*.34);
-    p[i+2]=v[i+2]*.34-y*.94;
-    left=Math.min(left,Math.floor(x));right=Math.max(right,Math.ceil(x));
-    top=Math.min(top,Math.floor(h));bottom=Math.max(bottom,Math.ceil(h));
-  }
-  const canvas=document.createElement('canvas'),w=canvas.width=right-left+1,h=canvas.height=bottom-top+1;
-  const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h),pixels=image.data;
-  const z=new Float32Array(w*h).fill(-Infinity);
-  for(let i=0,j=0;i<f.length;i+=4,j+=3){
-    const a=3*f[i],b=3*f[i+1],d=3*f[i+2];
-    const x=p[a],y=p[a+1],u=p[b]-x,v=p[b+1]-y,l=p[d]-x,m=p[d+1]-y;
-    const det=u*m-v*l;
-    if(Math.abs(det)<.001)continue;
-    const color=colors[f[i+3]],light=.61+.49*Math.abs(n[j]*.35+n[j+1]*.32+n[j+2]*.88);
-    const x1=Math.floor(x+Math.max(0,u,l)),y1=Math.floor(y+Math.max(0,v,m));
-    for(let Y=Math.ceil(y+Math.min(0,v,m));Y<=y1;Y++){
-      for(let X=Math.ceil(x+Math.min(0,u,l));X<=x1;X++){
-        const r=((X-x)*m-(Y-y)*l)/det,q=((Y-y)*u-(X-x)*v)/det;
-        if(r<0||q<0||r+q>1)continue;
-        const depth=p[a+2]+r*(p[b+2]-p[a+2])+q*(p[d+2]-p[a+2]),index=(Y-top)*w+X-left;
-        if(depth<=z[index])continue;
-        z[index]=depth;
-        const t=index*4;
-        pixels[t]=(color>>16)*light;pixels[t+1]=(color>>8&255)*light;
-        pixels[t+2]=(color&255)*light;pixels[t+3]=255;
-      }
-    }
-  }
-  ctx.putImageData(image,0,0);
-  return {canvas,left,top,k};
-}
+// Les poses des articulations sont partagées. La projection de chaque sommet
+// est recalculée par le même tampon de profondeur que rue Laffitte.
 export function silhouettes(){
-  const cache=new Map();
+  const poses=new Map();
   return (a,w)=>{
     const {id,kind,vehicle,stopped}=a;
-    const far=a.k<17;
-    const coat=Math.floor(hash(id+96)*(far?3:8));
-    const angle=Math.round(a.angle*(far?1:6))/(far?1:6);
-    const pose=vehicle||stopped?0:far?Math.floor(a.gait*6)*4:Math.floor(a.gait*12)*2;
-    const cover=w.rain>.06&&hash(id+92)<.74&&kind==='walk';
-    const shade=Math.round((1-w.sky)*4);
-    const key=[kind,far,angle,kind==='taxi'||kind==='bus'?0:coat,pose,cover,stopped,shade].join('/');
-    if(cache.has(key)){
-      const hit=cache.get(key);cache.delete(key);cache.set(key,hit);return hit;
-    }
-    const colors=palette.slice();
-    let mesh;
     if(vehicle){
-      mesh=kind==='bus'?bus:automobile(kind);
-      colors[0]=kind==='taxi'?0xffb019:kind==='bus'?0xe4e8eb:paints[coat%5];
-    }else{
-      colors[10]=coats[coat];colors[14]=coats[(coat+3)%8];
-      colors[13]=[0xdeab89,0xc08d71,0x92624b,0xe8c2a8][coat%4];
-      mesh=kind==='bike'?traveller({id:coat,type:'bike',speed:3},pose):
-        traveller({type:'walk',person:coat+2,kind,state:kind==='chat'?'chat':stopped?'wait':'walk',
-          time:pose/24*3,expression:.6+.4*Math.sin(pose*Math.PI/12),
-          height:1.76,width:.42,speed:stopped?0:1.39,gait:pose/24,stride:1.39,
-          arm:.22,lean:.058,umbrella:cover?1:0,angle:0,dogX:1,dogY:8,u:0,v:0});
+      a.type=kind==='bus'?'van':kind;
+      a.brake=stopped?1:0;
+      if(kind==='taxi')a.paint=0xffb000;
+      if(kind==='bus'){a.paint=0xe4e8eb;a.coat=0x245697}
+      return kind==='bus'?bus:automobile(kind);
     }
-    if(kind==='sit')mesh=seated(mesh);
-    for(let i=0;i<colors.length;i++){
-      if(vehicle&&[4,6,7,8].includes(i))continue;
-      const v=colors[i],k=1-shade*.135;
-      colors[i]=(v>>16)*k<<16|(v>>8&255)*k<<8|Math.min(255,(v&255)*k+shade*4);
+    const pose=stopped?0:Math.floor(a.gait*24);
+    a.type=kind==='bike'?'bike':'walk';
+    a.person=id;
+    a.outfit=w.temperature<9?'winter':w.temperature>23?'summer':undefined;
+    if(kind==='bike')return traveller({...a,speed:3},pose);
+    const cover=w.rain>.06&&hash(id+92)<.74&&kind==='walk';
+    const person=2+id%6;
+    const key=[kind,person,pose,cover,stopped,a.outfit].join('/');
+    if(!poses.has(key)){
+      const mesh=traveller({type:'walk',person,kind,state:kind==='chat'?'chat':stopped?'wait':'walk',
+        time:pose/24*3,expression:.6+.4*Math.sin(pose*Math.PI/12),outfit:a.outfit,
+        height:1.76,width:.42,speed:stopped?0:1.39,gait:pose/24,stride:1.39,
+        arm:.22,lean:.058,umbrella:cover?1:0,angle:0,dogX:1,dogY:8,u:0,v:0});
+      if(poses.size>=360)poses.delete(poses.keys().next().value);
+      poses.set(key,kind==='sit'?seated(mesh):mesh);
     }
-    const sprite=raster(mesh,angle,colors,far?23:vehicle?58:68);
-    if(cache.size>=540)cache.delete(cache.keys().next().value);
-    cache.set(key,sprite);
-    return sprite;
+    return poses.get(key);
   };
+}
+
+// Pour une silhouette de quelques dizaines de pixels, fusionner les sommets
+// voisins dans le repère du corps avant la projection, jamais dans l’image.
+const reduced=new WeakMap();
+export function distant(mesh){
+  if(reduced.has(mesh))return reduced.get(mesh);
+  const g=new Volume(),points=new Map(),index=[];
+  const {vertices:v,faces:f}=mesh;
+  for(let i=0;i<v.length;i+=3){
+    const x=v[i],y=v[i+1],z=v[i+2];
+    const id=Math.round(x*11)+128*Math.round(y*11)+16384*Math.round(z*11);
+    if(!points.has(id))points.set(id,g.point(x,y,z));
+    index.push(points.get(id));
+  }
+  for(let i=0;i<f.length;i+=4){
+    const a=index[f[i]],b=index[f[i+1]],c=index[f[i+2]];
+    if(a!==b&&b!==c&&a!==c)g.face(f[i+3],a,b,c);
+  }
+  const result=g.finish();
+  reduced.set(mesh,result);
+  return result;
 }

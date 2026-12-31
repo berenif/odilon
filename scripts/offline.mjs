@@ -25,7 +25,7 @@ for(const [page,name] of [['index.html','Odilon.html'],['new-york/index.html','O
     .replace(/src="(odilon(?:-[a-z]+)?\.(webp|mp3))"/g,(_,name,ext)=>
       'src="'+data(ext==='webp'?'image/webp':'audio/mpeg',file(name))+'"')
     .replace('<script type="module" src="presence.js"></script>',()=>
-      lights(docs,file=>['manhattan.webp','masques.webp'].includes(file)===ny)+'\n<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+
+      lights(docs,file=>file==='nuages.webp'||['manhattan.webp','manhattan-soir.webp','masques.webp'].includes(file)===ny)+'\n<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+
       '<script type="module">import "'+entry+'";</script>\n'+
       '<script type="text/plain" id="licences">'+license+'</script>');
   assert(!/\bsrc="(?!data:)|\bhref="(?!https:|data:)|modulepreload/.test(html));

@@ -8,10 +8,10 @@ test('Central Park · circulation et traversées séparées même sous la neige'
   for(const snow of [0,1])for(let t=0;t<144;t+=.25){
     const {list,signal}=avenueLife(t,{...rush,snow});
     assert.deepEqual(signal,lights(t+72));
-    assert.ok(list.every(a=>Number.isFinite(a.x+a.y+a.angle+a.k)&&a.k>0));
+    assert.ok(list.every(a=>Number.isFinite(a.u+a.v+a.z+a.angle)));
     if(signal.walk){
       assert.equal(signal.signal,'red');
-      assert.ok(!list.some(a=>a.vehicle&&a.y>=743&&a.y<925));
+      assert.ok(!list.some(a=>a.vehicle&&a.v>=11.4&&a.v<20.6));
     }
   }
 });
@@ -20,7 +20,7 @@ test('Central Park · fréquentation, mouvement et accès direct',()=>{
   assert.deepEqual(a,avenueLife(52,rush));
   assert.ok(a.list.length>avenueLife(52,{...rush,h:3}).list.length);
   assert.ok(a.list.some(p=>p.kind==='bus'));
-  assert.ok(a.list.some(p=>p.y>765&&p.x>300&&p.x<1100&&!p.vehicle));
+  assert.ok(a.list.some(p=>p.crossing&&Math.abs(p.u)<7));
   assert.notDeepEqual(a.list,avenueLife(52.25,rush).list);
 });
 test('Central Park · heure locale, changements d’heure et clés séparées',()=>{
@@ -38,4 +38,27 @@ test('Central Park · heure locale, changements d’heure et clés séparées',(
     assert.match(weatherURL,/longitude=-73/);
     for(const key of [weatherKey,worldKey])assert.match(key,/new-york$/);
   `]);
+});
+
+test('Central Park · concordance de la caméra avec le Z de Cycles',async()=>{
+  const {default:sharp}=await import('sharp');
+  const {project,camera}=await import('../docs/odilon-projection.js');
+  const {fileURLToPath}=await import('node:url');
+  const path=fileURLToPath(new URL('../docs/lumiere/masques.webp',import.meta.url));
+  const {data,info}=await sharp(path).raw().toBuffer({resolveWithObject:true});
+  assert.equal(info.width,camera.width);
+  assert.equal(info.height,camera.height);
+  function sample(u,v,z=0){
+    const p=project(u,v,z);
+    const i=info.channels*(Math.floor(p.y)*info.width+Math.floor(p.x));
+    return {delta:p.depth-data.readUInt16BE(i)/100,material:data[i+2]};
+  }
+  for(const [u,v] of [[-5,24],[2,43],[0,16],[0,20],[-4,53],[1,60]]){
+    const {delta,material}=sample(u,v);
+    assert.equal(material,1);
+    assert.ok(Math.abs(delta)<.11);
+  }
+  assert.equal(sample(-7.4,23,4.15).material,9);
+  // Ce point au sol est derrière le mât du feu le plus proche.
+  assert.ok(sample(5,18).delta>5);
 });
