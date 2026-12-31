@@ -1,8 +1,9 @@
 // Les secondes de l'animation commandent le mouvement. L'heure civile de Paris
 // règle la fréquentation, indépendamment des visites et du hasard d'Odilon.
-import {clamp,mix,smooth} from './odilon-stage.js';
+import {mix,smooth} from './odilon-stage.js';
 import {hash} from './odilon-vent.js';
 import {section,signals} from './odilon-voie.js';
+import {allure,virage,transversale,traverser} from './odilon-conduite.js';
 
 const period=72,step=.125;
 const repeat=(t,n)=>t-n*Math.floor(t/n);
@@ -46,22 +47,22 @@ export const parked=[
 export function lane(v){
   return 9.18+.41*smooth(355,433,v)+.604*smooth(449,484,v)+1.826*smooth(526,554,v);
 }
+const decalage=(type,id)=>.16*(hash(id+22)-.5)+(type==='bike'?.41:0);
 export function passing(car,dt){
-  const {type,id,speed,brake}=car,distance=car.v+dt*speed;
-  const lateral=.16*(hash(id+22)-.5)+(type==='bike'?.41:0);
+  const {type,id,speed,brake}=car;
+  const distance=car.v+dt*(speed+.5*dt*(car.effort??0));
+  const lateral=car.finalOffset??decalage(type,id);
   let u,v,angle;
   if(distance<554){
     v=distance;
     u=lane(v)+lateral;
     angle=Math.atan((lane(v+1)-lane(v-1))*.5);
   }else{
-    // Quart de cercle à droite devant le perron de Lorette.
-    const r=6.4-lateral;
-    angle=Math.min(Math.PI*.5,(distance-554)/r);
-    u=lane(554)+6.4-r*Math.cos(angle)+Math.max(0,distance-554-angle*r);
-    v=554+r*Math.sin(angle);
+    const turn=virage(distance-554,lateral);
+    u=lane(554)+lateral+turn.x;
+    v=554+turn.y;angle=turn.angle;
   }
-  return {u,v,z:section(v).z,type,id,angle,distance,speed,brake};
+  return {u,v,z:section(v).z,type,id,angle,distance,speed:speed+dt*(car.effort??0),brake};
 }
 
 // Intégration à pas fixe, de la tête à la queue de la file. Les feux orange
@@ -72,13 +73,15 @@ function advance(queue,t,flow){
   if(t===4*slot&&hash(id)<.59*flow.cars&&(!queue.length||queue.at(-1).v>254)){
     const type=vehicle(id,flow);
     const cruise=type==='bike'?4.4+1.24*hash(id+18):6.44+1.85*hash(id+18);
-    queue.push({type,id,v:238,speed:cruise*flow.slow,cruise,brake:0,half:lengths[type]*.5});
+    queue.push({type,id,v:238,speed:cruise*flow.slow,cruise,brake:0,half:lengths[type]*.5,
+      accel:type==='bike'?1.16:1.75+.48*hash(id+12),decel:2.33+.52*hash(id+17),
+      finalOffset:decalage(type,id),reaction:.3+.47*hash(id+11)});
   }
   let lead;
   for(const car of queue){
     const {v,speed,half}=car,front=v+half;
     const braking=2.65*flow.slow;
-    let target=car.cruise*flow.slow,limit=Infinity;
+    let target=car.cruise*flow.slow,limit=Infinity,stop=Infinity;
     for(const s of signals){
       const gap=s.line-front;
       if(gap<0||gap>48||car.committed===s)continue;
@@ -89,17 +92,20 @@ function advance(queue,t,flow){
         continue;
       }
       limit=Math.min(limit,gap);
-      target=Math.min(target,Math.sqrt(2*braking*gap),gap*1.72);
+      stop=Math.min(stop,gap);
     }
     if(lead){
       const gap=Math.max(0,lead.v-lead.half-front-1.52);
       limit=Math.min(limit,gap);
       target=Math.min(target,Math.sqrt(lead.speed**2+2*braking*gap),gap*.83+.24*lead.speed);
     }
-    const change=clamp(target-speed,-3.15*step,step*(car.type==='bike'?1.06:1.89));
-    car.speed=Math.min(speed+change,limit/step);
-    car.brake=mix(car.brake,change<-.083||car.speed<.35?1:0,.68);
-    car.v+=step*car.speed;
+    let next=allure(car,step,flow.slow,target,stop);
+    if(next<.025&&speed<.04){car.untilGo=t+car.reaction;next=0;}
+    if(speed===0&&t<car.untilGo)next=0;
+    car.speed=Math.min(next,Math.max(0,2*limit/step-speed));
+    car.effort=(car.speed-speed)/step;
+    car.brake=mix(car.brake,car.effort<-.4||car.speed<.05?1:0,.68);
+    car.v+=Math.min(limit,step*(speed+car.speed)/2);
     lead=car;
   }
 }
@@ -109,16 +115,20 @@ function advance(queue,t,flow){
 function lateral(list,t,flow,s){
   const local=t-s.offset,n=Math.floor(local/period),phase=repeat(local,period);
   if(phase<40)return;
+  let libre=0;
   for(let i=0;i<5;i++){
     const id=n*227+s.offset*83+i*67+486;
     if(hash(id)>.95*flow.cars)continue;
-    const dt=phase-42.6-5.36*i-.88*hash(id+11);
-    if(dt<0||dt>5.1)continue;
-    const direction=s.offset||i%2===0?1:-1,speed=(6.3+1.62*hash(id+47))*flow.slow;
-    const v=s.side+.22*hash(id+3),u=11+direction*(dt*speed-12);
-    if(u<1||u>22)continue;
-    list.push({type:vehicle(id,flow),id,u,v,z:section(v).z,angle:direction*Math.PI*.5,
-      speed,brake:0,distance:dt*speed});
+    const prevu=42.6+5.36*i+.88*hash(id+11),depart=Math.max(prevu,libre);
+    if(phase<depart)break;
+    const dir=s.offset||i%2===0?1:-1,type=vehicle(id,flow);
+    const trajet=transversale(type,hash(id+47),flow.slow,depart-prevu>.25);
+    libre=depart+trajet.libre;
+    if(phase>libre||libre>71.75)continue;
+    const pose=traverser({...trajet,id,type,dir},phase-depart);
+    if(pose.u<1||pose.u>22)continue;
+    const v=s.side+.22*hash(id+3);
+    list.push({type,id,...pose,v,z:section(v).z,angle:dir*Math.PI*.5,brake:0});
   }
 }
 
