@@ -138,7 +138,7 @@ export function landingSpot(w,now,roost=false){
 }
 export function createWorld(now){
   const w={version:2,seed:seedOf(now),saved:now,paused:false,firstDay:0,
-    settings:{motion:'auto',quality:'auto',sound:true,contrast:false,descriptions:false},
+    settings:{motion:'auto',quality:'ultra',sound:true,contrast:false,descriptions:false},
     bond:{visits:1,trust:.16,first:now,last:now,history:[]},
     items:defaults(),recent:[],pending:null,cache:null,preferred:1,bird:null,mode:'balcon',outing:null};
   w.mode=whereabouts(w,now);
@@ -150,7 +150,7 @@ function settings(w,raw){
   // L'absence de préférence dans les anciens carnets suit le temps de Paris.
   if(raw?.localWeather===true)w.settings.localWeather=true;
   if(['auto','oui','non'].includes(raw?.motion))w.settings.motion=raw.motion;
-  if(raw?.quality==='ultra'||raw?.quality==='performance')w.settings.quality=raw.quality;
+  if(raw?.quality==='standard'||raw?.quality==='performance')w.settings.quality=raw.quality;
   w.settings.sound=raw?.sound!==false;
   w.settings.contrast=raw?.contrast===true;
   w.settings.descriptions=raw?.descriptions===true;

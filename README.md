@@ -39,7 +39,7 @@ Pour examiner le [cadrage de la rue Laffitte](blender/cadrage/README.md), lancer
 
 Pour examiner [l’architecture et les matières](blender/architecture/README.md) dans ce même cadre, lancer **npm run architecture** puis ouvrir **dist/architecture/Architecture.html**. Cliquer sur la rue pour comparer les ombres, la pierre, le verre et les toits. L’étude inclut la vue en plâtre, le cliché de 2010 et les mesures de contrôle.
 
-Dans **G → Qualité visuelle**, choisir **Performance** pour éviter de tracer les passants et les véhicules entièrement masqués par le relief ou par d’autres objets. Leurs mouvements, leurs ombres et leurs reflets continuent. Le mode conserve la résolution initiale d’**Auto** et les détails de la rue. Le choix reste enregistré sur cet appareil.
+Dans **G → Qualité visuelle**, choisir **Performance** pour éviter de tracer les passants et les véhicules entièrement masqués par le relief ou par d’autres objets. Leurs mouvements, leurs ombres et leurs reflets continuent. Le mode conserve la résolution initiale de **Standard** et les détails de la rue. Le choix reste enregistré sur cet appareil.
 
 Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouvrir le site puis **G → Météo à Paris**. La fenêtre indique l’heure du bulletin, le vent, la visibilité, le lever et le coucher du soleil. L’option **Recevoir la météo de Paris** permet de choisir la simulation locale.
 
@@ -51,7 +51,7 @@ Pour retrouver [les habitués de la rue Laffitte](references/rue-laffitte.md), r
 
 Pour suivre [vingt voisins au fil des semaines](references/voisins.md), lancer **npm run voisins** et ouvrir **dist/Voisins.html**. Aux onze scènes et vingt portraits s’ajoutent les [dix-neuf chroniques](references/chroniques.md) de l’onglet **Au fil des ans**. Un samedi, Pauline tient la porte à Madeleine. Le lendemain, elles se retrouvent devant le fournil. **Voisins.html** fonctionne hors ligne, indépendamment du carnet personnel.
 
-**G → Réglages → Qualité visuelle** permet de choisir **Auto** ou **Ultra**. Auto allège d’abord les ombres et les reflets lointains quand le dessin ralentit. Ultra conserve les détails au plus haut niveau pris en charge, y compris pendant l’envol. Ce choix reste sur l’appareil. Les mouvements réduits se règlent séparément.
+**G → Réglages → Qualité visuelle** permet de choisir **Ultra** (par défaut, y compris après Auto), **Standard** ou **Performance**. Standard allège d’abord les ombres et les reflets lointains quand le dessin ralentit. Ultra conserve les détails au plus haut niveau pris en charge, y compris pendant l’envol. Ce choix reste sur l’appareil. Les mouvements réduits se règlent séparément.
 
 Le [carnet d’essais](https://berenif.github.io/odilon/controle/) propose une épreuve de deux minutes sur l’appareil utilisé, un contrôle du retour de WebGL et des références pour comparer la lumière à Paris. Le [protocole](references/controle.md) décrit les mesures, la lecture des résultats et les essais hors ligne.
 
