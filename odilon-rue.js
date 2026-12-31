@@ -1,7 +1,9 @@
 import {closeImages,parallel,transfer} from './odilon-fil.js';
 import {cadrage} from './odilon-optique.js';
 import {hash} from './odilon-vent.js';
-import {sensor,streetBox} from './odilon-voie.js';
+import {cle} from './odilon-hasard.js';
+import {identite} from './odilon-population.js';
+import {project,sensor,streetBox} from './odilon-voie.js';
 import {traffic,parked} from './odilon-trafic.js';
 import {quartier} from './odilon-quartier.js';
 import {traveller} from './odilon-passants.js';
@@ -34,7 +36,7 @@ function compose(c,f,{road,water,paper,halos}){
   c.restore();
 }
 
-function renderer(){
+function renderer(live=false){
   const buffers=[],paving=asphalt();
   let simulate=traffic(),map,p,frame,dirty,last,world,origin,history,rangee;
   function remember(events){
@@ -55,7 +57,7 @@ function renderer(){
     if(!simulate||seed!==world||origin!==since){
       world=seed;
       origin=since;
-      simulate=seed==null?traffic():quartier(seed,undefined,since,history);
+      simulate=seed==null?traffic():quartier(seed,undefined,since,history,live||history?.expanded);
       frame=null;
     }
     if(!dirty&&frame&&t===frame.time&&last.status.detail===detail)return last;
@@ -74,6 +76,7 @@ function renderer(){
     if(dirty)buffer.develop(map);
     paving.begin(weather,p,detail,dirty);
     let cars=0,walking=0,riding=0;
+    const candidates=[];
     function draw(a){
       const walk=a.type==='walk',bike=a.type==='bike'||a.type==='scooter'||a.type==='kick';
       const material=shadeFor(a,map,p,weather,frame.time);
@@ -82,7 +85,11 @@ function renderer(){
       const model=walk||bike?traveller(a):automobile(a.type,a.signal!=null,a.delivery?.cargo);
       const scale=a.height?a.height/1.76:walk?.911+.144*hash(a.id+24):1;
       buffer.draw(model,a,scale,material.shade);
-      if(walk)walking++;
+      if(walk){
+        walking++;
+        if(live&&material.alpha>.6&&a.alpha>.75&&(a.resident||a.neighbor||a.figure&&a.i!=null))
+          candidates.push(a);
+      }
       else if(bike&&!a.parked)riding++;
       else if(!a.parked)cars++;
     }
@@ -101,6 +108,24 @@ function renderer(){
     buffer.print();
     paving.lights(buffer);
     const status={cars,walking,riding,signals:frame.signals,time:frame.time,detail};
+    if(live){
+      status.visible=[];
+      for(const a of candidates){
+        const point=project(a.u,a.v,a.z+a.height*.7);
+        // Le corps possède lui-même une épaisseur. Tester un peu devant
+        // le buste une fois toutes les voitures et les façades dessinées.
+        if(point.x<streetBox.x||point.x>=streetBox.x+streetBox.w||point.y<streetBox.y||point.y>=sensor.height||
+           buffer.coverage({...point,depth:point.depth-.32},point.k*.13)<.7)continue;
+        const group=a.infant?a.id:a.group;
+        if(a.infant){
+          const baby=project(a.u,a.v,a.z+a.height*.79);
+          if(buffer.coverage({...baby,depth:baby.depth-.4},baby.k*.09)>.78)
+            status.visible.push({who:a.infant,trip:cle(a.id,39214),group,x:baby.x,v:Math.round(a.v),coat:a.accent});
+        }
+        status.visible.push({who:a.resident??a.neighbor??identite(a.i+20),trip:a.id,
+          x:point.x,v:Math.round(a.v),group,code:a.garment?.code,outfit:a.outfit,coat:a.coat??0x495661});
+      }
+    }
     if(frame.events)Object.assign(status,{events:frame.events,sources:sources(frame,weather)});
     return last={road:paving.road,water:weather.road>.005?paving.water:null,
       paper:buffer.paper,halos:paving.halos,status};
@@ -111,7 +136,7 @@ function renderer(){
 // Le balcon peut confier le travail de profondeur à un autre fil. Un seul
 // instant en cours, sans file d'images à rattraper après une pause.
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
-  const job=renderer();
+  const job=renderer(true);
   self.onmessage=({data})=>{
     if(data.pixels)return job.develop(data.pixels,data.p);
     if(data.history)return job.remember(data.history);
@@ -194,7 +219,7 @@ export function streetView(animate=false){
       time-shown.status.time>Math.min(.55,.16+(advanced?lapse:0)));
     if(!live||!shown||refine||late){
       if(!local){
-        local=renderer();
+        local=renderer(animate);
         if(history)local.remember(history);
       }
       if(dirty){local.develop(pixels,light);dirty=false}

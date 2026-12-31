@@ -1,3 +1,4 @@
+import {carnetVoisins} from './odilon-carnet.js';
 import {Balcony,balconyImages} from './odilon-scene.js';
 import {parisView} from './odilon-lumiere.js';
 import {illumination} from './odilon-paris.js';
@@ -19,13 +20,16 @@ const sonsDeRue=paysage();
 const size=()=>frameOf(canvas.clientWidth||innerWidth||1,canvas.clientHeight||innerHeight||1);
 let f=size(),scene,life;
 const memory=new BalconyMemory(Date.now());
+const voisins=carnetVoisins(memory);
+const autonome=document.documentElement.hasAttribute('data-autonome');
+if(autonome)$('direct').parentElement.hidden=true;
 const settings=()=>memory.world.settings;
 const reduced=()=>settings().motion==='oui'||settings().motion==='auto'&&prefers.matches;
 let paused=false,away=false,failed=false,ready=false;
 let request,previous,painted=0,lastSave=0,observed=false;
 const running=()=>ready&&!failed&&!away&&!paused&&!panel.open;
 const standardMemory=$('memoire').textContent;
-const station=new Station({enabled:!settings().localWeather,online:navigator.onLine!==false,
+const station=new Station({enabled:!autonome&&!settings().localWeather,online:navigator.onLine!==false,
   change:showWeather});
 function showWeather(){
   if(!panel.open)return;
@@ -73,7 +77,7 @@ function visit(observe){
 }
 function syncControls(){
   const cfg=settings();
-  station.setEnabled(!cfg.localWeather);
+  station.setEnabled(!autonome&&!cfg.localWeather);
   $('direct').checked=station.enabled;
   showWeather();
   document.body.classList.toggle('paused',paused);
@@ -118,11 +122,14 @@ function repaint(interval=0){
     const previous=scene.passage;
     scene.draw(life,{reduced:reduced(),paused:paused||panel.open,interval});
     if(scene.passage&&previous!==scene.passage)announce(neighbours[scene.passage]);
+    if(running()&&!document.hidden)voisins.sample(scene.street,f);
     audio.outside(scene.weather);
     sonsDeRue.ecouter(audio,scene.street,running()&&!reduced());
   }catch(e){fail(e)}
 }
 function save(){
+  if(voisins.importing)return;
+  voisins.flush();
   if(!life||failed)return;
   const now=Date.now();
   // Un onglet masqué ne fait pas repartir la date de départ.
@@ -256,6 +263,7 @@ $('cancel').onclick=()=>{
   $('confirm').hidden=true;$('forget').hidden=false;$('forget').focus();
 };
 $('erase').onclick=()=>{
+  voisins.erase();
   oublierRue(memory.world);
   memory.world=createWorld(Date.now());
   life=visit(false);
@@ -297,7 +305,7 @@ function visibility(leaving=false){
     if(!observed||fresh||gap>=60||mode!==memory.world.mode)life=visit(!paused&&returned);
     else if(!paused&&returned)life.windowOpened();
     observed=true;
-    station.setEnabled(!settings().localWeather);
+    station.setEnabled(!autonome&&!settings().localWeather);
     resize(scene?.fallback);
     save();
     connect();
