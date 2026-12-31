@@ -154,7 +154,7 @@ export function clouds(c,f,light,t){
   c.restore();
 }
 
-export function showers(c,f,light,t,front){
+export function showers(c,f,light,t,front,cull=false){
   const {rain,wind,sky,night,snow}=light;
   const {w,h,sy}=f;
   if(snow>.004){
@@ -167,6 +167,7 @@ export function showers(c,f,light,t,front){
       const y=v*(front?h:f.seam);
       const x=w*fraction(hash(73*n+Math.floor(a))+.23*wind*v+.031*Math.sin(t*.86+9*n));
       const radius=Math.max(.56,sy*z*(1.64+.57*Math.sin(n+1.85*t)));
+      if(cull&&(x+1.17*radius+1<f.left||x-1.17*radius-1>f.right))continue;
       c.globalAlpha=Math.min(1,snow*5)*(.17+.46*k)*(.69+.31*sky);
       c.beginPath();c.ellipse(x,y,radius,radius*1.17,.77,0,Math.PI*2);c.fill();
     }
@@ -188,6 +189,8 @@ export function showers(c,f,light,t,front){
     const y=v*(front?h:f.seam);
     const x=w*fraction(hash(k*91+87*step)+drift*y/w);
     const len=(16+12*r)*sy*z;
+    const pad=1+Math.max(.45,sy*z)/2;
+    if(cull&&(x+Math.max(0,len*drift)+pad<f.left||x+Math.min(0,len*drift)-pad>f.right))continue;
     c.globalAlpha=(front?.13:.245)*Math.min(1,rain*4)*(.25+.75*sky)*(.44+.51*r);
     c.lineWidth=Math.max(.45,sy*z);
     c.beginPath();c.moveTo(x,y);c.lineTo(x+len*drift,y+len);c.stroke();

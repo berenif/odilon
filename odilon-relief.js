@@ -92,6 +92,77 @@ export function relief(sample=2){
     }
   }
 
+  // En mode Performance, ne calculer la lumière que pour la dernière
+  // face visible de chaque échantillon. Garder les poids en double pour
+  // retrouver exactement la même normale après le test de profondeur.
+  let pending;
+  function visibleFaces(faces,shade,normals,surface,local){
+    const {ids,indices,beta,gamma}=pending??={
+      ids:new Uint32Array(z.length),indices:new Uint32Array(z.length),
+      beta:new Float64Array(z.length),gamma:new Float64Array(z.length)
+    };
+    const p=coordinates;
+    let count=0;
+    for(let f=0;f<faces.length;f+=4){
+      const i=3*faces[f],j=3*faces[f+1],k=3*faces[f+2];
+      const ax=p[i],bx=p[j],cx=p[k];
+      const x0=max(0,ceil(min(ax,bx,cx))),x1=min(width-1,floor(max(ax,bx,cx)));
+      if(x1<x0)continue;
+      const ay=p[i+1],by=p[j+1],cy=p[k+1];
+      const y0=max(0,ceil(min(ay,by,cy))),y1=min(height-1,floor(max(ay,by,cy)));
+      if(y1<y0)continue;
+      const u=bx-ax,v=by-ay,m=cx-ax,q=cy-ay;
+      const det=u*q-v*m;
+      if(det>-.0001&&det<.0001)continue;
+      const dx=q/det,dy=-m/det,ex=-v/det,ey=u/det;
+      const db=p[j+2]-p[i+2],dc=p[k+2]-p[i+2],az=p[i+2];
+      for(let y=y0;y<=y1;y++){
+        let b=(x0-ax)*dx+(y-ay)*dy,c=(x0-ax)*ex+(y-ay)*ey;
+        for(let pos=y*width+x0,end=y*width+x1;pos<=end;pos++,b+=dx,c+=ex){
+          if(b<0){if(dx<=0)break;continue}
+          if(c<0){if(ex<=0)break;continue}
+          if(b+c>1){if(dx+ex>0)break;continue}
+          const d=az+b*db+c*dc;
+          if(d>z[pos])continue;
+          if(!ids[pos])indices[count++]=pos;
+          ids[pos]=f+1;
+          beta[pos]=b;gamma[pos]=c;
+          z[pos]=d;
+        }
+      }
+    }
+    // Les faces planes ont une couleur constante, même si plusieurs
+    // échantillons adjacents leur appartiennent.
+    let last=-1,pixel;
+    for(let index=0;index<count;index++){
+      const pos=indices[index],f=ids[pos]-1,n=f*3/4;
+      ids[pos]=0;
+      const i=3*faces[f],j=3*faces[f+1],k=3*faces[f+2],mat=faces[f+3];
+      const b=beta[pos],c=gamma[pos];
+      if(surface){
+        const a=1-b-c;
+        const nx=a*surface[i]+b*surface[j]+c*surface[k];
+        const ny=a*surface[i+1]+b*surface[j+1]+c*surface[k+1];
+        const nz=a*surface[i+2]+b*surface[j+2]+c*surface[k+2];
+        const l=nx*nx+ny*ny+nz*nz;
+        if(l>.12&&Math.abs(nx*normals[n]+ny*normals[n+1]+nz*normals[n+2])>.25){
+          const r=1/Math.sqrt(l);
+          colour[pos]=local?shade(mat,nx*r,ny*r,nz*r,
+            a*local[i]+b*local[j]+c*local[k],
+            a*local[i+1]+b*local[j+1]+c*local[k+1],
+            a*local[i+2]+b*local[j+2]+c*local[k+2]):
+            shade(mat,nx*r,ny*r,nz*r);
+          continue;
+        }
+      }
+      if(last!==f){
+        last=f;
+        pixel=shade(mat,normals[n],normals[n+1],normals[n+2]);
+      }
+      colour[pos]=pixel;
+    }
+  }
+
   // Les yeux et les doigts tiennent parfois dans un seul pixel du carnet.
   // Échantillonner quatre fois sur le seul rectangle de la silhouette, en
   // conservant les occultations du décor. La fenêtre garde son coût usuel.
@@ -136,7 +207,34 @@ export function relief(sample=2){
     }
   }
 
-  function draw(mesh,actor,scale,shade){
+  // Sonder quelques sommets avant de mesurer toute la silhouette.
+  // Une ouverture suffit pour conserver le tracé normal. Seul le test
+  // exhaustif du rectangle peut éliminer un modèle.
+  function hidden(length){
+    const p=coordinates;
+    for(let i=0;i<length;i+=3*128){
+      const x=Math.round(p[i]),y=Math.round(p[i+1]);
+      if(x>=0&&x<width&&y>=0&&y<height&&z[y*width+x]>=p[i+2]-.01)return false;
+    }
+    let x0=width,y0=height,x1=-1,y1=-1,nearest=Infinity;
+    for(let i=0;i<length;i+=3){
+      x0=min(x0,p[i]);y0=min(y0,p[i+1]);
+      x1=max(x1,p[i]);y1=max(y1,p[i+1]);
+      nearest=min(nearest,p[i+2]);
+    }
+    // Le décor, les voitures garées et les passants déjà dessinés
+    // partagent le même tampon. Préserver les égalités de profondeur.
+    x0=max(0,ceil(x0));x1=min(width-1,floor(x1));
+    y0=max(0,ceil(y0));y1=min(height-1,floor(y1));
+    for(let y=y0;y<=y1;y++){
+      for(let i=y*width+x0,end=y*width+x1;i<=end;i++){
+        if(z[i]>=nearest-.0001)return false;
+      }
+    }
+    return true;
+  }
+
+  function draw(mesh,actor,scale,shade,cull=false){
     const {vertices,faces}=mesh;
     if(vertices.length>coordinates.length)coordinates=new Float32Array(vertices.length);
     if(mesh.rotations&&vertices.length>roues.length)roues=new Float32Array(vertices.length);
@@ -174,6 +272,11 @@ export function relief(sample=2){
         x0=min(x0,out[i]);y0=min(y0,out[i+1]);
         x1=max(x1,out[i]);y1=max(y1,out[i+1]);
       }
+    }
+    if(cull&&!fin){
+      if(hidden(v.length))return false;
+      visibleFaces(faces,shade,normals,vertexNormals,mesh.carrosserie?v:null);
+      return;
     }
     let cible=scene;
     if(fin){
