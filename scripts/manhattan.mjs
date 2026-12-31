@@ -5,7 +5,8 @@ import {prise} from '../docs/odilon-prise.js';
 const source=name=>new URL('../dist/manhattan/'+name,import.meta.url);
 const dest=name=>new URL('../docs/lumiere/'+name+'.webp',import.meta.url).pathname;
 const {width,height}=prise;
-for(const mode of ['jour','soir']){
+const modes=process.argv.includes('--masques')?[]:['jour','soir'];
+for(const mode of modes){
   const img=sharp(await readFile(source(mode+'.png')));
   const meta=await img.metadata();
   if(meta.width!==width||meta.height!==height)throw Error('Dimensions de la prise incorrectes');
