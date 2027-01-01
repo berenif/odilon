@@ -334,5 +334,18 @@
     "c": {
       "D11 D12": "The changed threshold timing moves this walking pair later in the street. Extended the main shot and close view to 16 seconds and checked both glances and release again."
     }
+  },
+  "qpair2": {
+    "b": {
+      "D1 D2": "Eased the wrist down in advance of the elbow and moved part of the shorter step 39 cm earlier in the approach. Held the shoulder tuck through clearance.",
+      "D3 D4": "Preserved the oncoming speed and line. Advanced the reply by 0.24 s with the elbow nearer the body."
+    }
+  },
+  "qwindow2": {
+    "b": {
+      "E1 E2 E3": "Directed a shorter foot placement toward the glass. Preserved its angle until the next toe-off. Released part of the load on the waiting friend’s knee.",
+      "E4 E5": "Rechecked the reserved route as the pause moved closer to the window. Compared six moments on the opposite sidewalk with the original simulation. All matched.",
+      "E6 E7": "Transferred weight earlier. The first shoe lifts about 0.38 s after the pivot instead of 0.73 s. Extended both views by 3 s to check the return to ordinary walking."
+    }
   }
 }

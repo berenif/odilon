@@ -27,7 +27,7 @@ function giveWay(g,t,x,y,lag){
   const p=copy(t),v=t.speed,{path,d}=bend(g,t,x,y,3.8,1.28,4.52)
   const slow=Math.max(v*.568,v-.708*lag)
   const a=.75*(v*v-slow*slow)/1.452
-  const low=d-1.159,high=d-.454,end=high+1.452
+  const low=d-1.548,high=d-.812,end=high+1.452
   if(low<2||end+7.82>path.length)return
   onFoot(p,path,v,{v0:v,v1:slow,to:low,b:a})
   onFoot(p,path,slow,{from:low,to:high,v0:slow,v1:slow})
@@ -68,12 +68,12 @@ function passing(g,a,b,o,x,dir){
 }
 
 function windowTrip(g,t,x,y,role,dir){
-  const {path,d}=bend(g,t,x,y,3.84,role==='notice'?.918:.336,role==='notice'?5.66:4.18),v=t.speed
+  const {path,d}=bend(g,t,x,y,3.84,role==='notice'?.489:.336,role==='notice'?5.66:4.18),v=t.speed
   const p=copy(t),data=t.phases[0].data
   p.placements=true
   const b=.75*v*v/(role==='notice'?1.68:1.027)
   onFoot(p,path,v,{to:d,v0:v,v1:0,b,data})
-  const a=.75*v*v/1.316
+  const a=.75*v*v/.872
   const tail=new Speed(path.length-d,v,0,v,a,2.719)
   const stop=p.duration,cost=stop+tail.duration-t.duration
   return {stop:t.start+stop,cost,finish(extra,who,other,delay){
@@ -91,7 +91,7 @@ function windowTrip(g,t,x,y,role,dir){
 
 function linger(g,a,b,o,x,dir,choice){
   const wall=dir>0?b:a,street=dir>0?a:b
-  const first=windowTrip(g,wall,x,-2.613,'notice',dir)
+  const first=windowTrip(g,wall,x,-2.575,'notice',dir)
   const second=windowTrip(g,street,x+dir*1.397,-3.176,'wait',dir)
   const other=around(g,o,x+dir*.575,-4.014,5.831,2.077,5.108)
   const pass=other.start+point(other.phases[0].path,x)/o.speed

@@ -8,6 +8,7 @@ import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
 import {riderAttention,riding,cycleMotion} from '../../docs/le-quartier/app/rides.js'
 import {pedestrian,strideOf} from '../../docs/le-quartier/app/gait.js'
 import {activity} from '../../docs/le-quartier/app/acting.js'
+import {footfalls} from '../../docs/le-quartier/app/prints.js'
 import {point} from '../../docs/le-quartier/app/pose.js'
 import {len3,minus} from '../../docs/le-quartier/app/math.js'
 import {bookmark} from '../../docs/le-quartier/app/takes.js'
@@ -156,6 +157,23 @@ test('A pause along the florist keeps all three destinations and clears the onco
       assert.ok(v.x>u.x+1)
     }
   }
+})
+
+test('The stopping pair pivots before pushing off and leaves the far crossing alone',()=>{
+  const friends=sidewalk(vitrine+7000)
+  for(const t of friends.slice(0,2)){
+    const {stop,start}=measure(t,'window')
+    const mark=u=>footfalls(t.local(u),.5*strideOf(rigs[t.asset]),gaitProfile(t.seed))
+    const turn=mark(stop-.02)
+    assert.ok(turn.f.previousTurn*(turn.other.turn||turn.f.turn)>0)
+    const {f}=mark(start+.01)
+    assert.ok(f.up>.15&&f.up<.51&&f.landed<1)
+    assert.ok(t.local(start+f.up).speed<t.local(start+f.landed).speed)
+  }
+  // Opposite pavement, coordinates from the uninterrupted walk.
+  const at=s=>by(sim.frame(vitrine+s*1000),'walk/7424205/pass61')
+  assert.ok(Math.abs(at(7).x-8.244)<.002&&Math.abs(at(16).y+10.975)<.002)
+  assert.equal(at(7).speed,at(16).speed)
 })
 
 test('Paired walkers regroup without jumping a hand when speech is interrupted or resumed',()=>{

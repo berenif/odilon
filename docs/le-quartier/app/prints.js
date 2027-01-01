@@ -11,7 +11,7 @@ function plan(ph,step,style,trip){
   const turn=into?lerpAngle(into.inYaw,into.yaw,1)-into.inYaw:0
   const doorway=ph.path.end==='bakeryCounter'&&!travel.v0&&to-from>2
   const n=Math.max(2,Math.round((to-from)/step+(travel.v0?0:.24)))+(doorway?1:0)
-  const shortened=travel.v0?0:.24
+  const shortened=travel.v0?0:pause?.339:.24
   const size=(to-from)/(n-shortened)
   const list=[]
   // Start with the back foot. The other one stays on the same tile
@@ -19,7 +19,7 @@ function plan(ph,step,style,trip){
   for(let i=0;i<n;i++){
     // Compress the last two marks as a pair. This puts the rear shoe
     // under the hip while the other one takes the new direction.
-    const short=into&&n>6&&i<n-1?.34*size*ease(n-6,n-2,i):0
+    const short=into&&n>6&&i<n-1?.297*size*ease(n-6,n-2,i):0
     const d=(1+i-shortened)*size+short
     const heel=i===0&&!travel.v0?.356:into&&i===n-1?.281:.437
     const landed=travel.timeAt(d-size*heel)
@@ -46,6 +46,13 @@ function plan(ph,step,style,trip){
       // A long change of speed ends with a short step, not a long
       // suspension. Spend the spare time in double support.
       const last=into&&i>=n-1,first=!travel.v0&&i<2
+      // Set the far shoe diagonally in the lead-up. Carry that
+      // angle through toe-off until this shoe is free to turn back.
+      if(into&&i===n-2){
+        p.turn=.163*turn
+        p.height*=.84
+      }
+      if(old?.turn)p.previousTurn=old.turn
       if(last||first){
         p.up=Math.max(p.up,p.landed-(p.close?.441:i?.476:.416))
         if(p.close)p.roll=Math.min(.325,Math.max(0,p.up-list[i-1].landed-.028))
@@ -131,7 +138,7 @@ export function printAt(q,s,style,falls){
       pos.y=mix(a.y,end.y,p)+arc*(mid.y-(a.y+end.y)*.5)
     }
   }else pos.yaw=lerpAngle(pos.yaw,target.yaw,.7*ease(.08,.623,p))
-  if(step.turn)pos.yaw+=step.turn*ease(.086,.912,p)
+  if(step.turn||step.previousTurn)pos.yaw+=mix(step.previousTurn||0,step.turn||0,ease(.086,.912,p))
   const air=step.height*4*p*(1-p)*(close?.76+.68*p:1)
   const toe=ease(up-(step.roll||.042),up+.082,elapsed)*ease(.76,.27,p)
   const heel=ease(.53,.93,p)*ease(landed+.084,landed-.012,elapsed)
