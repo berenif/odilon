@@ -54,7 +54,8 @@ const directions=(seuil?[-1.59,-1.34]:group?[2.98,1.98]:[.57,Math.PI*.5]).map((t
 const key='rue-'+name+'-'+mode;
 await film(dir+'/'+key,{...meta,key,ids,diagnostic:seuil?'Two fixed views across the shop. The upper view is near eye level. The lower view shows depth. Service takes place indoors, outside the street mesh.':group?'Two oblique views of the same walkers. Neutral light.':fixes?'Fixed at the stopping position through the first metre of travel.':'Top front quarter / bottom side. Local frame. Neutral light.',width,height,...(seuil?{services}:{})},async(i,ms)=>{
   const rgb=Buffer.alloc(width*height*3);
-  const {actors,facades}=world(ms*.001,weather);
+  const {actors,facades,interieur=[]}=world(ms*.001,weather);
+  if(seuil)actors.push(...interieur);
   const shops=seuil&&facades.filter(f=>f.nom==='pain')
   if(seuil){
     const {service,file}=shops[0]

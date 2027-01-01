@@ -324,6 +324,13 @@
     "c": {
       "D5 D7 D8 D9": "Slowed the last shoulder turn after shortening the step. The rainy shopper looks away, returns to the gap and moves about a quarter second later under the revised doorway traffic.",
       "D6 D10": "Opened the door in anticipation of an admitted exit. Customers now leave from behind the panels and walk in through the opening, past the shop wall before the door closes. Tested the display, crossing traffic, umbrella retrieval, holding the door and serving only one customer at a time."
+    },
+    "d": {
+      "D5 D7 D8 D9": "Let queued customers leave the door shut. Moved the trailing toe earlier in the short step, then let the shoulders finish. A passing pair stays clear of a queue forming on the wall side.",
+      "D6 D10": "Extended the entrance floor to a recessed wall behind the longest indoor stride. A person carrying bread starts far enough inside for the panels to open in front of the parcel. The leaves start closing after the rear foot clears."
+    },
+    "e": {
+      "D5 D6 D7 D8 D9 D10": "Separated the last indoor step from the public sidewalk. Retained admission at the threshold. Only a customer carrying bread needs the extra clearance on departure. Retested the walk and the service in dry and rainy conditions."
     }
   },
   "rfamily2": {

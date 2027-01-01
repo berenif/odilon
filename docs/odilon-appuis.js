@@ -74,7 +74,7 @@ export function avancerAppuis(p,dt){
   }
   const depart=first?souhait:p.heading;
   const vitesse=p.kind==='cross'&&(p.across||p.visited&&Math.abs(v-p.goalX)<.817)?2.84:
-    p.avanceFile&&Math.abs(p.avanceFile.place-p.x)<.47||p.dernierPas!=null?3.14:4.8;
+    p.dernierPas!=null?2.45:p.avanceFile&&Math.abs(p.avanceFile.place-p.x)<.47?2.93:4.8;
   const delta=clamp(angle(souhait-depart),-dt*vitesse,dt*vitesse);
   p.heading=depart+delta;
   p.load+=clamp(poids(p.cargo??(p.kind==='groceries'?'shopping':null))-p.load,-dt*1.94,dt*1.68);
@@ -163,6 +163,11 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
     // Commencer à dérouler le talon sur le dernier appui plus tôt.
     // Les deux empreintes et l'instant de réception ne changent pas.
     const avance=.057*sortie*smooth(.398,.627,timing.phase)*smooth(.976,.733,timing.phase);
+    timing=footTiming(style,s,phase+avance,load,course);
+  }
+  if(a.avanceFile&&!a.avanceFile.late){
+    const fin=smooth(.74,.276,Math.abs(a.avanceFile.place-a.v));
+    const avance=.061*fin*smooth(.389,.609,timing.phase)*smooth(.955,.733,timing.phase);
     timing=footTiming(style,s,phase+avance,load,course);
   }
   const {phase:u,stance:contact,swing:vol,progress:swing}=timing;

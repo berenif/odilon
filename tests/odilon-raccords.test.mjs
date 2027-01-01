@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {quartier} from '../docs/odilon-quartier.js';
-import {lieux} from '../docs/odilon-adresses.js';
+import {lieux,fournil} from '../docs/odilon-adresses.js';
 import {timeOutside} from '../docs/odilon-paris.js';
 import {foulee,jambes} from '../docs/odilon-appuis.js';
 import {jambesConducteur} from '../docs/odilon-cycles.js';
@@ -218,28 +218,32 @@ test('Laffitte · les trois pointes restent au sol jusqu’au premier élan de l
 test('Laffitte · les deux clients passent entre les battants avant leur fermeture',()=>{
   const rue=quartier(seed),start=Date.parse('2026-06-02T06:08:20Z')*.001;
   const meteo=timeOutside(1000*start);
-  let ouvert,sortie,entree,ferme,precedent;
+  let ouvert,sortie,entree,ferme,precedent,cache;
   const arrivees=new Set();
   for(let i=100;i<=570;i++){
-    const t=i/20,{actors,facades}=rue(start+t,meteo);
+    const t=i/20,{actors,facades,interieur}=rue(start+t,meteo);
     const {porte,service}=facades.find(p=>p.nom==='pain');
     assert.ok(service===0||service===1);
     if(precedent!=null)assert.ok(Math.abs(porte-precedent)<.138,'battant à '+t);
     precedent=porte;
     if(porte>.34)ouvert??=t;
     if(t>9.25&&porte<.26)ferme??=t;
-    for(const p of actors){
-      if(p.seuilSortie===lieux.pain.u&&p.originX===lieux.pain.v&&p.rejoin&&p.u>lieux.pain.u)
-        sortie??=t;
+    for(const p of [...actors,...interieur]){
+      if(p.seuilSortie===lieux.pain.u&&p.originX===lieux.pain.v&&p.rejoin&&p.u>lieux.pain.u){
+        if(p.u-lieux.pain.u>.53)cache??=t;
+        if(p.u-lieux.pain.u<.28)sortie??=t;
+      }
       if(p.entering&&p.exitX===lieux.pain.v&&p.u>lieux.pain.u){
         assert.ok(Math.abs(p.v-lieux.pain.v)<.48);
-        assert.ok(porte>.91);
+        const profondeur=p.u-lieux.pain.u;
+        if(profondeur<.428)assert.ok(porte>.91);
+        assert.ok(profondeur+.712<fournil.fond);
         entree??=t;
-        if(p.u-lieux.pain.u>.22)arrivees.add(p.id);
+        if(profondeur>1.196&&porte<.15)arrivees.add(p.id);
       }
     }
   }
-  assert.ok(ouvert<sortie&&sortie<entree&&entree<ferme);
+  assert.ok(cache<ouvert&&ouvert<sortie&&sortie<entree&&entree<ferme);
   assert.ok(arrivees.has(3456514855)&&arrivees.has(3788048984));
 });
 

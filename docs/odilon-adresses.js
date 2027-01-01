@@ -14,7 +14,8 @@ export const lieux={
 export const points=Object.keys(lieux);
 // Le présentoir et la file sont exprimés dans le même repère le long
 // de la façade. La file côté étal commence au-delà du dernier montant.
-export const fournil={centre:1.332,bord:.797,demi:.402};
+export const fournil={centre:1.332,bord:.797,demi:.402,depart:.629,arrivee:1.427,fond:2.274};
+export const passagePorte=(v,age)=>v===lieux.pain.v?(age-.048)/.59:(age+.443)/.659;
 const amont=[1.73,2.84,3.98],aval=amont.map(x=>x+.527);
 export const fileAttente=(nom,dir)=>nom==='pain'&&dir<0?aval:amont;
 // Travées proposées dans les emprises Est de quartier.py. Le décalage
@@ -89,10 +90,13 @@ export function facades(plan,t,actors,portes){
     }
     for(const p of actors){
       if(p.type!=='walk'||p.side!==-1)continue;
+      if(nom==='pain'&&p.commerce?.nom==='pain'&&p.state==='shop'&&!p.courier&&!p.receiver)continue;
       if(p.fromDoor&&Math.abs(p.originX-v)<.4||Math.abs(p.exitX-v)<.4||p.receiver||
         p.courier&&p.state==='shop'){
         const sort=p.seuilSortie!=null&&p.rejoin&&p.state==='walk'&&p.originX===v;
-        const age=sort?Math.max(0,Math.min(1,(t-p.start+.443)/.659)):1;
+        const entre=nom==='pain'&&p.entering&&p.exitX===v&&p.seuilU!=null;
+        const course=sort?passagePorte(v,t-p.start):entre?(1.285-(p.u-p.seuilU))/.883:1;
+        const age=Math.max(0,Math.min(1,course));
         porte=Math.max(porte,Math.min(age*age*(3-2*age),(1.82-Math.abs(p.v-v))/1.08));
       }
     }

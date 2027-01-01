@@ -12,6 +12,7 @@ import {activity,lengths,passing,phaseAt,signalAt,vehicle} from './odilon-trafic
 import {departs} from './odilon-departs.js';
 import {pieton,avancerPietons} from './odilon-trottoir.js';
 import {familles} from './odilon-duos.js';
+import {lieux,passagePorte} from './odilon-adresses.js';
 import {vehicule,avancerTrafic,passageLibre} from './odilon-file.js';
 import {transversale,traverser} from './odilon-conduite.js';
 import {livraisons} from './odilon-livraisons.js';
@@ -192,12 +193,20 @@ function evolve(state,seed,report,agenda,since){
     }
     presenter(state,t);
   }
+  // Après le contrôle du dernier appui au seuil, le client finit
+  // de marcher dans le magasin sans retenir la file sur le trottoir.
+  if(state.entres.length){
+    avancerPietons(state.entres,t,dt,state.flow.rain,[]);
+    state.entres=state.entres.filter(p=>!p.done);
+  }
   avancerPietons(walkers,t,dt,state.flow.rain,cars);
   while(cars.length&&cars[0].v>575)cars.shift();
   for(let i=walkers.length-1;i>=0;i--){
     const p=walkers[i];
+    const dedans=p.done&&p.entering&&p.exitX===lieux.pain.v&&p.seuilU!=null;
+    if(dedans)state.entres.push({...p,dedans:true,done:false});
     if(p.resident)relever(state.events,p,state.next);
-    if(p.entering&&p.done&&p.seuilU!=null)state.portes={...state.portes,[p.exitX]:state.next};
+    if(!dedans&&p.entering&&p.done&&p.seuilU!=null)state.portes={...state.portes,[p.exitX]:state.next};
     if(p.commerce&&p.done)admettre(state,p,state.next);
     if(p.reprise&&p.done)ressortir(state,p,state.next);
     if(p.done||p.x>556&&p.dir>0||p.x<258&&p.dir<0)walkers.splice(i,1);
@@ -207,10 +216,12 @@ function evolve(state,seed,report,agenda,since){
 function walker(p,t){
   const {x,y,faceX,faceY}=p;
   const u=section(x).centre-y;
-  const exit=p.entering?p.seuilU!=null?1-smooth(.027,.421,u-p.seuilU):1-smooth(1.63,2.03,p.offset):
+  const dedans=p.seuilU!=null&&p.exitX===lieux.pain.v;
+  const exit=p.entering?dedans?1-smooth(1.217,1.426,u-p.seuilU):
+    p.seuilU!=null?1-smooth(.027,.421,u-p.seuilU):1-smooth(1.63,2.03,p.offset):
     p.toDoor||p.exitX===undefined?1:smooth(0,1.15,Math.abs(p.exitX-x));
   const arrivee=p.seuilSortie!=null&&p.rejoin&&p.state==='walk'?
-    smooth(.226,.009,u-p.seuilSortie):smooth(0,.63,t-p.start);
+    (p.originX===lieux.pain.v?1:smooth(.226,.009,u-p.seuilSortie)):smooth(0,.63,t-p.start);
   const alpha=exit*arrivee*(1-smooth(553,556,x));
   return {...p,type:'walk',u,v:x,z:sol(u,x),
     angle:p.heading??Math.atan2(-faceY,faceX),distance:p.step,speed:p.v,preferred:p.speed,
@@ -226,6 +237,7 @@ function poses(state){
     actors.push(a);
   }
   for(const p of state.walkers)if(p.x>272)actors.push(walker(p,t));
+  for(const p of state.entres)actors.push(walker(p,t));
   for(const a of state.side){
     if(t-a.at<=a.libre)actors.push({...a,...traverser(a,t-a.at)});
   }
@@ -291,7 +303,7 @@ function battants(bornes,t){
     if(t-fin<.76)largeur[v]=smooth(.76,.076,t-fin);
   for(const pose of bornes)for(const p of pose.sorties){
     const v=p.originX;
-    largeur[v]=Math.max(largeur[v]||0,smooth(-.443,.216,t-p.start));
+    largeur[v]=Math.max(largeur[v]||0,smooth(0,1,passagePorte(v,t-p.start)));
   }
   return largeur;
 }
@@ -304,7 +316,7 @@ export function quartier(seed,agenda=departs,since,history,profile){
   // joindre deux vraies empreintes, même après un changement de cap.
   const bornes=[];
   function initial(anchor){
-    return {anchor,portes:{},next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],
+    return {anchor,portes:{},entres:[],next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],
       history,settings,expanded:profile===true,events:new Map(),last:new Map()};
   }
   return (time,weather,report)=>{
@@ -376,8 +388,11 @@ export function quartier(seed,agenda=departs,since,history,profile){
       }
       return b;
     });
+    const facades=book?immeubles(book,time,actors,weather,events,comptoir,battants(bornes,time)):[];
+    const interieur=[];
+    for(let i=actors.length-1;i>=0;i--)if(actors[i].dedans)interieur.push(...actors.splice(i,1));
     familles(actors);
-    return {actors,events,stationnes,facades:book?immeubles(book,time,actors,weather,events,comptoir,battants(bornes,time)):[],
+    return {actors,interieur,events,stationnes,facades,
       signals:signals.map(s=>signalAt(time,s)),time};
   };
 }

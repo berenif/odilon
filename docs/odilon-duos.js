@@ -48,7 +48,7 @@ function conversation(a,b,t,dt,rain,ensemble){
 // À gauche et à droite d'un tiers, il faut dégager les deux épaules.
 // Si une seule des deux issues manque, se rabattre l'un derrière l'autre.
 function circulation(a,b,gens,centre){
-  let tiers=0,diviser=true,proche=false;
+  let tiers=0,diviser=true,proche=false,fileAuMur=false;
   for(const q of gens){
     if(q===a||q===b||q.done||q.side!==a.side&&!q.across)continue;
     const dx=(q.x-centre)*a.dir;
@@ -67,6 +67,7 @@ function circulation(a,b,gens,centre){
     if(q.dir===a.dir&&q.state==='walk'&&!q.turn&&!q.across&&q.kind!=='dog'&&q.pass==null&&
        q.v>Math.min(a.speed,b.speed)-.26)continue;
     tiers++;
+    if(q.offset>1.737&&(q.state==='shop'||q.rejoin||q.entering))fileAuMur=true;
     const r=q.radius+Math.max(a.radius,b.radius)+.064;
     // Quand le trottoir se libère juste avant le croisement, ne pas
     // traverser la trajectoire de l'arrivant pour gagner l'autre côté.
@@ -78,7 +79,7 @@ function circulation(a,b,gens,centre){
       q.offset>.71+r&&q.offset<1.99-r;
   }
   // Ne pas se rabattre devant le premier quand un second marche dans ses pas.
-  return {proche,tiers,diviser:diviser&&(tiers===1||tiers>1&&a.duoMode==='split')};
+  return {proche,tiers,fileAuMur,diviser:diviser&&(tiers===1||tiers>1&&a.duoMode==='split')};
 }
 
 function unir(a,b){
@@ -113,7 +114,7 @@ function marcher(a,b,gens,t,dt,rain,large){
   const fin=Math.min(a.exitX==null?Infinity:(a.exitX-a.x)*dir,b.exitX==null?Infinity:(b.exitX-b.x)*dir);
   const duo=x=>large(x,a.side,famille&&curb);
   const terrain=duo(a.x)&&duo(b.x)&&duo(centre+dir*3.6)&&fin>3;
-  const {proche,tiers,diviser}=circulation(a,b,gens,centre);
+  const {proche,tiers,diviser,fileAuMur}=circulation(a,b,gens,centre);
   const rattraper=Math.abs(lag)>2.25;
   const mode=rattraper?'catch':!terrain?'file':diviser&&!famille?'split':tiers?'file':'side';
   const obstacle=mode==='split'||mode==='file'&&tiers;
@@ -171,7 +172,7 @@ function marcher(a,b,gens,t,dt,rain,large){
         (duo(centre)||mur.offset>bas+.027||duo(mur.x+dir*.74))){
       // Lire la largeur un pas en avant. Céder la place avant l'étal,
       // puis rouvrir l'intervalle pendant que l'ami finit de passer.
-      const pret=duo(mur.x+dir*.74);
+      const pret=!fileAuMur&&duo(mur.x+dir*.74);
       const retrait=pret?(duo(mur.x-dir*.74)?1.664:1.524):bas;
       gauche=a.duoWall?retrait:bas;
       droite=a.duoWall?bas:retrait;

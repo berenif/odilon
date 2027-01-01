@@ -111,6 +111,7 @@ function renderer(live=false){
       dirty=false;
     }else buffer.clear();
     if(frame.facades)vitrines(buffer,frame.facades,map,p,weather,frame.time);
+    frame.interieur?.forEach(draw);
     frame.actors.forEach(draw);
     paving.finish(frame.signals);
     buffer.print();

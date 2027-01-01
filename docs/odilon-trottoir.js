@@ -55,7 +55,10 @@ export function pieton(options){
   if(kind==='dog')goalX-=dir*.82;
   const {half:edge}=section(x);
   const depart=options.fromDoor&&side===-1?seuils.get(x):undefined;
-  const offset=options.fromDoor?Math.max(2.03,(depart??0)-section(x).east+.221):lane(x,side,dir);
+  // Avec les bras chargés, approcher le seuil de plus loin pour
+  // que les battants aient le temps de s'écarter devant le pain.
+  const bras=x===lieux.pain.v&&options.cargo==='bread';
+  const offset=options.fromDoor?Math.max(2.03,(depart??0)-section(x).east+(bras?fournil.depart:.221)):lane(x,side,dir);
   const p={...options,id,person,kind,index,dir,side,x,y:side*(edge+offset),
     height,width,stride,speed,arm,lean,radius,step:0,v:options.fromDoor?0:speed,faceX:dir,faceY:0,
     style:allure(person),load:poids(options.cargo??(kind==='groceries'?'shopping':null)),
@@ -286,7 +289,8 @@ function along(p,walkers,t,dt,rain,near){
     // La largeur du trottoir varie. Finir le trajet derrière le
     // battant réel, pas à une distance fixe du caniveau.
     const profondeur=p.seuilU!=null?p.seuilU-section(x).east:0;
-    const target=p.entering?Math.max(2.03,profondeur+.497):p.rejoin||p.kind==='dog'?own:
+    const fond=p.dedans?fournil.arrivee:.497;
+    const target=p.entering?Math.max(2.03,profondeur+fond):p.rejoin||p.kind==='dog'?own:
       p.coteBord?.84:
       p.kind==='cross'||p.kind==='board'?curb(x,side):
         p.kind==='meet'&&p.index===1?1.49:wide(x,side)?1.99:1.28;
@@ -677,7 +681,7 @@ export function avancerPietons(walkers,t,dt,rain=0,cars=[]){
       pause(p,walkers,t,rain);
     }
   }
-  for(const p of walkers)if(!p.done){
+  for(const p of walkers)if(!p.done||p.entering&&p.seuilU!=null){
     if(p.kind==='dog')trotter(p,dt);
     avancerAppuis(p,dt);
     if(p.finGeste)achever(p,t);
