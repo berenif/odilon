@@ -242,11 +242,11 @@ export function familles(actors){
       const x=(u-a.u)*c-(v-a.v)*s,y=(v-a.v)*c+(u-a.u)*s;
       const main=Math.sign(x);
       const appui=file&&sens>0?cote*smooth(.951,.686,Math.abs(dv)):k;
-      a.liaison={main,k:appui,cible:[(x-main*.021)/taille,y/taille,(z-a.z)/taille]};
+      a.liaison={main,k:appui,sortie:sens<0?sortie:0,cible:[(x-main*.021)/taille,y/taille,(z-a.z)/taille]};
       if(!a.gesture||a.gesture==='talk'||a.gesture==='listen'){
         // Une seule intention conduit la tête. Une réplique peut
         // continuer de la main libre sans rappeler le visage à elle.
-        const contact=k*regard*(file?sens>0?smooth(.686,.285,Math.abs(dv)):smooth(.855,.52,Math.abs(dv)):1);
+        const contact=k*regard*(file?sens>0?smooth(.686,.285,Math.abs(dv)):smooth(.742,.408,Math.abs(dv)):1);
         const parole=1-.79*k;
         a.gaze=(a.gaze??0)+sens*.511*contact;
         a.headTurn=mix((a.headTurn??0)*parole,main*.934,contact);

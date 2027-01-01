@@ -720,8 +720,18 @@ function passant(a,detail){
       const {k,cible}=a.liaison;
       const pole=a.height>1.5?[root[0]+s*.056,root[1]-.156,root[2]-.304]:
         [root[0]+s*.15,root[1]-.184,root[2]-.26];
-      [elbow,hand]=atteindre(root,hand.map((v,i)=>mix(v,cible[i],k)),s,
-        elbow.map((v,i)=>mix(v,pole[i],k)),0,'main');
+      const point=hand.map((v,i)=>mix(v,cible[i],k));
+      if(a.height<1.5){
+        // Quand l'enfant passe en tête, sa main revient par l'extérieur
+        // du manteau avant de reprendre le balancier du pas.
+        const arc=4*k*(1-k),sortie=a.liaison.sortie;
+        point[0]+=s*arc*(.069+.114*sortie);
+        point[1]+=arc*.092*sortie;
+        point[2]-=arc*.082*sortie;
+        pole[0]+=s*.064*arc;
+        pole[2]-=.092*arc;
+      }
+      [elbow,hand]=atteindre(root,point,s,elbow.map((v,i)=>mix(v,pole[i],k)),0,'main');
     }
     if(lock&&!load||apple&&s===free){
       const u=clock-a.episode?.at;
