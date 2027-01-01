@@ -1,0 +1,246 @@
+{
+  "blender": "4.3.2",
+  "sha256": "e5f35bbb6d19405671db84c66b4bbf88bd7e7ab4850befcc7553d3a7b05ffe27",
+  "collections": 278,
+  "routes": 242,
+  "external": [],
+  "packedFonts": 3,
+  "packedImages": 19,
+  "cameraMarks": [
+    [
+      575.9996795654297,
+      439.00017499923706
+    ],
+    [
+      601.9996643066406,
+      150.30940532684326
+    ]
+  ],
+  "checks": [
+    {
+      "frame": 1,
+      "tracks": 57,
+      "bones": 700,
+      "architecture": 97,
+      "maxPose": [
+        1.6890048762263632e-05,
+        "walk/7423720/pass15 · walker · rose",
+        "Lower.L"
+      ],
+      "maxPlacement": [
+        1.2731802628268215e-07,
+        "Menuiserie · L4DEntry"
+      ],
+      "air": {
+        "shower": null,
+        "sunError": 8.42137428680445e-08,
+        "solarFluxError": 0.0,
+        "skyError": 2.2411346445316838e-08,
+        "treeErrorM": 8.146134466181787e-06,
+        "hemErrorM": 0.00010958612480493554,
+        "treeTravelMM": 21.4199,
+        "hemTravelMM": 10.4318
+      }
+    },
+    {
+      "frame": 181,
+      "tracks": 56,
+      "bones": 682,
+      "architecture": 97,
+      "maxPose": [
+        1.7786275840592225e-05,
+        "walk/7423720/pass16 · walker · blanche",
+        "Hand.R"
+      ],
+      "maxPlacement": [
+        1.2731802628268215e-07,
+        "Menuiserie · L4DEntry"
+      ],
+      "air": {
+        "shower": null,
+        "sunError": 1.5800994623837994e-07,
+        "solarFluxError": 0.0,
+        "skyError": 2.2411346445316838e-08,
+        "treeErrorM": 1.2332718208817386e-05,
+        "hemErrorM": 0.00012241336833515928,
+        "treeTravelMM": 24.0694,
+        "hemTravelMM": 9.1674
+      }
+    },
+    {
+      "frame": 361,
+      "tracks": 56,
+      "bones": 708,
+      "architecture": 97,
+      "maxPose": [
+        2.145871293836657e-05,
+        "home/20621/L4B/1 · resident · leon",
+        "Tail.L"
+      ],
+      "maxPlacement": [
+        1.2731802628268215e-07,
+        "Menuiserie · L4DEntry"
+      ],
+      "air": {
+        "shower": null,
+        "sunError": 2.9646709004405025e-08,
+        "solarFluxError": 0.0,
+        "skyError": 2.2411346445316838e-08,
+        "treeErrorM": 9.389446123349039e-06,
+        "hemErrorM": 0.00016786828079931072,
+        "treeTravelMM": 30.22,
+        "hemTravelMM": 12.7748
+      }
+    },
+    {
+      "frame": 541,
+      "tracks": 57,
+      "bones": 733,
+      "architecture": 97,
+      "maxPose": [
+        2.9787167605377363e-05,
+        "walk/7423720/market2 · customer · ines",
+        "Lower.L"
+      ],
+      "maxPlacement": [
+        1.2731802628268215e-07,
+        "Menuiserie · L4DEntry"
+      ],
+      "air": {
+        "shower": null,
+        "sunError": 9.399538636323257e-08,
+        "solarFluxError": 0.0,
+        "skyError": 2.2411346445316838e-08,
+        "treeErrorM": 5.8396159476423876e-06,
+        "hemErrorM": 0.00017592681785204463,
+        "treeTravelMM": 29.6742,
+        "hemTravelMM": 14.0076
+      }
+    },
+    {
+      "frame": 721,
+      "tracks": 58,
+      "bones": 742,
+      "architecture": 97,
+      "maxPose": [
+        3.0107771797460714e-05,
+        "home/20621/L4B/1 · resident · leon",
+        "Lower.L"
+      ],
+      "maxPlacement": [
+        1.2731802628268215e-07,
+        "Menuiserie · L4DEntry"
+      ],
+      "air": {
+        "shower": null,
+        "sunError": 6.568138227747156e-08,
+        "solarFluxError": 0.0,
+        "skyError": 2.2411346445316838e-08,
+        "treeErrorM": 8.267504205676512e-06,
+        "hemErrorM": 0.0001264210272254214,
+        "treeTravelMM": 17.3256,
+        "hemTravelMM": 11.635
+      }
+    },
+    {
+      "frame": 901,
+      "tracks": 53,
+      "bones": 675,
+      "architecture": 97,
+      "maxPose": [
+        3.463889964816502e-05,
+        "home/20621/L4B/1 · resident · leon",
+        "Lower.L"
+      ],
+      "maxPlacement": [
+        1.2731802628268215e-07,
+        "Menuiserie · L4DEntry"
+      ],
+      "air": {
+        "shower": null,
+        "sunError": 5.453362250662508e-08,
+        "solarFluxError": 0.0,
+        "skyError": 2.2411346445316838e-08,
+        "treeErrorM": 6.520581441970402e-06,
+        "hemErrorM": 9.325284553808166e-05,
+        "treeTravelMM": 17.0163,
+        "hemTravelMM": 10.4539
+      }
+    },
+    {
+      "frame": 1081,
+      "tracks": 55,
+      "bones": 675,
+      "architecture": 97,
+      "maxPose": [
+        4.338450177865383e-05,
+        "home/20621/L4B/1 · resident · leon",
+        "Lower.L"
+      ],
+      "maxPlacement": [
+        1.2731802628268215e-07,
+        "Menuiserie · L4DEntry"
+      ],
+      "air": {
+        "shower": null,
+        "sunError": 5.657838775263713e-08,
+        "solarFluxError": 0.0,
+        "skyError": 2.2411346445316838e-08,
+        "treeErrorM": 5.476486494644835e-06,
+        "hemErrorM": 0.00011522893793520714,
+        "treeTravelMM": 16.6364,
+        "hemTravelMM": 8.8193
+      }
+    },
+    {
+      "frame": 1261,
+      "tracks": 58,
+      "bones": 714,
+      "architecture": 97,
+      "maxPose": [
+        5.465203207677405e-05,
+        "home/20621/L4B/1 · resident · leon",
+        "Lower.L"
+      ],
+      "maxPlacement": [
+        1.2731802628268215e-07,
+        "Menuiserie · L4DEntry"
+      ],
+      "air": {
+        "shower": null,
+        "sunError": 4.5766399003888125e-09,
+        "solarFluxError": 0.0,
+        "skyError": 2.2411346445316838e-08,
+        "treeErrorM": 6.393163041002944e-06,
+        "hemErrorM": 0.00016856091862263965,
+        "treeTravelMM": 21.8857,
+        "hemTravelMM": 12.6674
+      }
+    },
+    {
+      "frame": 1441,
+      "tracks": 52,
+      "bones": 646,
+      "architecture": 97,
+      "maxPose": [
+        6.263939785000616e-05,
+        "home/20621/L4B/1 · resident · leon",
+        "Lower.L"
+      ],
+      "maxPlacement": [
+        1.2731802628268215e-07,
+        "Menuiserie · L4DEntry"
+      ],
+      "air": {
+        "shower": null,
+        "sunError": 1.258851751173573e-07,
+        "solarFluxError": 0.0,
+        "skyError": 2.2411346445316838e-08,
+        "treeErrorM": 1.072344830962556e-05,
+        "hemErrorM": 0.00018555280877768573,
+        "treeTravelMM": 30.0797,
+        "hemTravelMM": 14.092
+      }
+    }
+  ]
+}

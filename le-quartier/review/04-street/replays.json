@@ -1,0 +1,4476 @@
+{
+ "seed": 173618,
+ "physicsMilliseconds": 100,
+ "sceneSHA": "6e6ccb7943ef45f51494d7e7481b02930f84b8577aedd0e568f12379bedb2264",
+ "calendarSHA": "2e9592ca35e6b9757b765769a0b19f51e89b0f2803900c3f74e2a3a4826628d3",
+ "sampleMilliseconds": 500,
+ "location": {
+  "latitude": 48.87323,
+  "longitude": 2.33745,
+  "elevation": 40,
+  "timezone": "Europe/Paris",
+  "xBearing": 74
+ },
+ "timezone": "Europe/Paris",
+ "takes": {
+  "reference": {
+   "key": "reference",
+   "utc": "2026-06-17T10:42:00Z",
+   "ms": 1781692920000,
+   "duration": 60,
+   "focus": null,
+   "mode": "clear",
+   "paris": "2026-06-17 12:42",
+   "view": [
+    0.1,
+    0.1,
+    0.8,
+    0.8
+   ],
+   "url": "?review&take=reference",
+   "title": "The corner at 12.42, with the cyclist and shopper in the street",
+   "fingerprint": "7bd5d73c469cff100129045567a0e35a48f62f4cbcf8f6f2695ff86d94effa1d",
+   "group": {
+    "exit": 4,
+    "serve": 1,
+    "enter": 4,
+    "collect": 3,
+    "order": 3,
+    "queue": 1,
+    "cross": 11,
+    "yield": 5
+   },
+   "actors": {
+    "staff/20621/bakery": {
+     "asset": "baker",
+     "role": "staff",
+     "seed": 1011664770,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "wrap"
+     ]
+    },
+    "staff/20621/cafe": {
+     "asset": "server",
+     "role": "staff",
+     "seed": 3846490207,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [
+      {
+       "kind": "exit",
+       "utc": "2026-06-17T10:42:03.604Z",
+       "door": "cafe"
+      },
+      {
+       "kind": "serve",
+       "utc": "2026-06-17T10:42:12.778Z",
+       "shop": "cafe",
+       "slot": 0
+      },
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T10:42:32.671Z",
+       "door": "cafe"
+      }
+     ],
+     "tasks": [
+      "coffee",
+      "outward",
+      "serve",
+      "return",
+      "coffee"
+     ]
+    },
+    "staff/20621/market": {
+     "asset": "grocer",
+     "role": "staff",
+     "seed": 14309498,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "serve"
+     ]
+    },
+    "home/20621/L3C/0": {
+     "asset": "rachel",
+     "role": "resident",
+     "seed": 2356427953,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "cook"
+     ]
+    },
+    "home/20621/L2B/0": {
+     "asset": "nora",
+     "role": "resident",
+     "seed": 3197184113,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "paint"
+     ]
+    },
+    "staff/20621/florist": {
+     "asset": "florist",
+     "role": "staff",
+     "seed": 2675445979,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "flowers"
+     ]
+    },
+    "home/20621/L4B/1": {
+     "asset": "leon",
+     "role": "resident",
+     "seed": 3859648541,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "dine"
+     ]
+    },
+    "home/20621/L2A/1": {
+     "asset": "emile",
+     "role": "resident",
+     "seed": 2179345389,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "read"
+     ]
+    },
+    "walk/7423720/bakery0": {
+     "asset": "gabriel",
+     "role": "customer",
+     "seed": 1905226990,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:18.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass16": {
+     "asset": "blanche",
+     "role": "walker",
+     "seed": 1753352988,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:05.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/cafe0/0": {
+     "asset": "leon",
+     "role": "guest",
+     "seed": 2454932240,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "coffee"
+     ]
+    },
+    "walk/7423720/cafe0/1": {
+     "asset": "emile",
+     "role": "guest",
+     "seed": 2471709859,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "listen"
+     ]
+    },
+    "walk/7423720/pass21": {
+     "asset": "rachel",
+     "role": "walker",
+     "seed": 4286523194,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:05.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/cafe0": {
+     "asset": "paul",
+     "role": "customer",
+     "seed": 3976322905,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:09.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass20": {
+     "asset": "leon",
+     "role": "walker",
+     "seed": 8333517,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:12.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "dejeuner/20621/0": {
+     "asset": "jun",
+     "role": "customer",
+     "seed": 3488691319,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:35.500Z",
+     "events": [
+      {
+       "kind": "collect",
+       "utc": "2026-06-17T10:42:02.860Z",
+       "shop": "bakery"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-17T10:42:04.567Z",
+       "door": "bakery"
+      }
+     ],
+     "tasks": [
+      "order",
+      "walk"
+     ]
+    },
+    "yvette/20621": {
+     "asset": "yvette",
+     "role": "walker",
+     "seed": 1926931698,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:43.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/cafe2/0": {
+     "asset": "lea",
+     "role": "guest",
+     "seed": 700834374,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "coffee"
+     ]
+    },
+    "walk/7423720/pass28": {
+     "asset": "alban",
+     "role": "walker",
+     "seed": 4169079861,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:04.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "dejeuner/20621/1": {
+     "asset": "blanche",
+     "role": "customer",
+     "seed": 3471913700,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T10:42:07.628Z",
+       "door": "bakery"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-17T10:42:09.266Z",
+       "shop": "bakery"
+      },
+      {
+       "kind": "collect",
+       "utc": "2026-06-17T10:42:27.645Z",
+       "shop": "bakery"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-17T10:42:29.352Z",
+       "door": "bakery"
+      }
+     ],
+     "tasks": [
+      "queue",
+      "walk",
+      "order",
+      "walk"
+     ]
+    },
+    "walk/7423720/cafe2/1": {
+     "asset": "lucie",
+     "role": "guest",
+     "seed": 717611993,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "listen"
+     ]
+    },
+    "walk/7423720/pass27": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 4185857480,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:21.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass31": {
+     "asset": "david",
+     "role": "walker",
+     "seed": 4219265623,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:20.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "dejeuner/20621/2": {
+     "asset": "claire",
+     "role": "customer",
+     "seed": 3522246557,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [
+      {
+       "kind": "queue",
+       "utc": "2026-06-17T10:42:07.508Z",
+       "slot": 0
+      },
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T10:42:32.413Z",
+       "door": "bakery"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-17T10:42:34.051Z",
+       "shop": "bakery"
+      },
+      {
+       "kind": "collect",
+       "utc": "2026-06-17T10:42:45.200Z",
+       "shop": "bakery"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-17T10:42:46.908Z",
+       "door": "bakery"
+      }
+     ],
+     "tasks": [
+      "queue",
+      "walk",
+      "queue",
+      "walk",
+      "order",
+      "walk"
+     ]
+    },
+    "walk/7423720/pass34": {
+     "asset": "emile",
+     "role": "walker",
+     "seed": 4135377528,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:56.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:21.377Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass36": {
+     "asset": "adrien",
+     "role": "walker",
+     "seed": 4168932766,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:30.500Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:03.842Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass38": {
+     "asset": "mariam",
+     "role": "walker",
+     "seed": 4068267052,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:23.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass39": {
+     "asset": "lou",
+     "role": "walker",
+     "seed": 4085044671,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:38.500Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:04.486Z",
+       "zone": "avenue"
+      },
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:17.361Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass41": {
+     "asset": "karim",
+     "role": "walker",
+     "seed": 4084897576,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:45.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass43": {
+     "asset": "lucie",
+     "role": "walker",
+     "seed": 4118452814,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:49.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass40": {
+     "asset": "karim",
+     "role": "walker",
+     "seed": 4101675195,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:50.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "midday/cycle/20621": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 3363037646,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:25.500Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-17T10:42:00.228Z",
+       "zone": "avenue",
+       "cause": "yvette/20621",
+       "release": "2026-06-17T10:42:14.046Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "midday/saloon/20621": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 775068840,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:23.500Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-17T10:42:00.295Z",
+       "zone": "avenue",
+       "cause": "yvette/20621",
+       "release": "2026-06-17T10:42:14.046Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "midday/compact/20621": {
+     "asset": "compact",
+     "role": "driver",
+     "seed": 3739136701,
+     "extra": null,
+     "first": "2026-06-17T10:42:00.000Z",
+     "last": "2026-06-17T10:42:28.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-17T10:42:01.337Z",
+       "zone": "avenue",
+       "cause": "midday/cycle/20621",
+       "release": "2026-06-17T10:42:15.576Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "walk/7423720/pass46": {
+     "asset": "ines",
+     "role": "walker",
+     "seed": 4202340909,
+     "extra": null,
+     "first": "2026-06-17T10:42:06.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:35.136Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass48": {
+     "asset": "judith",
+     "role": "walker",
+     "seed": 3967454243,
+     "extra": null,
+     "first": "2026-06-17T10:42:06.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:41.934Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass49": {
+     "asset": "rachel",
+     "role": "walker",
+     "seed": 3950676624,
+     "extra": null,
+     "first": "2026-06-17T10:42:10.500Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7423720/37": {
+     "asset": "compact",
+     "role": "driver",
+     "seed": 1047417427,
+     "extra": null,
+     "first": "2026-06-17T10:42:19.000Z",
+     "last": "2026-06-17T10:42:53.500Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-17T10:42:20.835Z",
+       "zone": "avenue",
+       "cause": "walk/7423720/pass34",
+       "release": "2026-06-17T10:42:46.036Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "avenue/7423720/30": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 1131305522,
+     "extra": null,
+     "first": "2026-06-17T10:42:20.000Z",
+     "last": "2026-06-17T10:42:53.500Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-17T10:42:21.006Z",
+       "zone": "avenue",
+       "cause": "walk/7423720/pass34",
+       "release": "2026-06-17T10:42:46.036Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "walk/7423720/pass52": {
+     "asset": "david",
+     "role": "walker",
+     "seed": 1819771916,
+     "extra": null,
+     "first": "2026-06-17T10:42:20.500Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:36.571Z",
+       "zone": "avenue"
+      },
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:50.243Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass51": {
+     "asset": "leon",
+     "role": "walker",
+     "seed": 1870104773,
+     "extra": null,
+     "first": "2026-06-17T10:42:21.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:53.987Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass53": {
+     "asset": "rose",
+     "role": "walker",
+     "seed": 1836549535,
+     "extra": null,
+     "first": "2026-06-17T10:42:27.500Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:54.083Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass58": {
+     "asset": "mariam",
+     "role": "walker",
+     "seed": 1987548106,
+     "extra": null,
+     "first": "2026-06-17T10:42:30.500Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:59.697Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/market2": {
+     "asset": "ines",
+     "role": "customer",
+     "seed": 423702880,
+     "extra": null,
+     "first": "2026-06-17T10:42:35.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/cafe2": {
+     "asset": "lou",
+     "role": "customer",
+     "seed": 3942767667,
+     "extra": null,
+     "first": "2026-06-17T10:42:37.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T10:42:55.185Z",
+       "door": "cafe"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-17T10:42:56.862Z",
+       "shop": "cafe"
+      }
+     ],
+     "tasks": [
+      "walk",
+      "order"
+     ]
+    },
+    "walk/7423720/pass56": {
+     "asset": "gabriel",
+     "role": "walker",
+     "seed": 1752661440,
+     "extra": null,
+     "first": "2026-06-17T10:42:37.500Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass59": {
+     "asset": "blanche",
+     "role": "walker",
+     "seed": 2004325725,
+     "extra": null,
+     "first": "2026-06-17T10:42:42.500Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass61": {
+     "asset": "judith",
+     "role": "walker",
+     "seed": 1735736726,
+     "extra": null,
+     "first": "2026-06-17T10:42:47.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass62": {
+     "asset": "emile",
+     "role": "walker",
+     "seed": 1718959107,
+     "extra": null,
+     "first": "2026-06-17T10:42:50.500Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass60": {
+     "asset": "jun",
+     "role": "walker",
+     "seed": 1752514345,
+     "extra": null,
+     "first": "2026-06-17T10:42:52.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass67": {
+     "asset": "alban",
+     "role": "walker",
+     "seed": 1769291964,
+     "extra": null,
+     "first": "2026-06-17T10:42:57.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass70": {
+     "asset": "rose",
+     "role": "walker",
+     "seed": 1651701536,
+     "extra": null,
+     "first": "2026-06-17T10:42:58.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass68": {
+     "asset": "adrien",
+     "role": "walker",
+     "seed": 1886735297,
+     "extra": null,
+     "first": "2026-06-17T10:43:00.000Z",
+     "last": "2026-06-17T10:43:00.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  },
+  "crossing": {
+   "key": "crossing",
+   "utc": "2026-06-17T10:41:57Z",
+   "ms": 1781692917000,
+   "duration": 22,
+   "focus": [
+    0.639,
+    0.705,
+    1.96
+   ],
+   "mode": "clear",
+   "paris": "2026-06-17 12:41",
+   "view": [
+    0.40711836734693885,
+    0.4599183673469387,
+    0.40816326530612246,
+    0.40816326530612246
+   ],
+   "url": "?review&take=crossing",
+   "title": "Three people cross while the cyclist, saloon and following car stop",
+   "fingerprint": "299c95a1459e557ec9ab3a6060766bfb77f4b6ee48ab81950ba58b567627c409",
+   "group": {
+    "collect": 1,
+    "exit": 1,
+    "cross": 4,
+    "enter": 1,
+    "order": 1,
+    "queue": 2,
+    "yield": 3
+   },
+   "actors": {
+    "staff/20621/bakery": {
+     "asset": "baker",
+     "role": "staff",
+     "seed": 1011664770,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [],
+     "tasks": [
+      "wrap"
+     ]
+    },
+    "walk/7423720/bakery0": {
+     "asset": "gabriel",
+     "role": "customer",
+     "seed": 1905226990,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:42:12.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "dejeuner/20621/0": {
+     "asset": "jun",
+     "role": "customer",
+     "seed": 3488691319,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [
+      {
+       "kind": "collect",
+       "utc": "2026-06-17T10:42:02.860Z",
+       "shop": "bakery"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-17T10:42:04.567Z",
+       "door": "bakery"
+      }
+     ],
+     "tasks": [
+      "order",
+      "walk"
+     ]
+    },
+    "yvette/20621": {
+     "asset": "yvette",
+     "role": "walker",
+     "seed": 1926931698,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:41:57.658Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass28": {
+     "asset": "alban",
+     "role": "walker",
+     "seed": 4169079861,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:41:59.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "dejeuner/20621/1": {
+     "asset": "blanche",
+     "role": "customer",
+     "seed": 3471913700,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T10:42:07.628Z",
+       "door": "bakery"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-17T10:42:09.266Z",
+       "shop": "bakery"
+      }
+     ],
+     "tasks": [
+      "queue",
+      "walk",
+      "order"
+     ]
+    },
+    "walk/7423720/pass27": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 4185857480,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:41:58.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass31": {
+     "asset": "david",
+     "role": "walker",
+     "seed": 4219265623,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:41:59.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "dejeuner/20621/2": {
+     "asset": "claire",
+     "role": "customer",
+     "seed": 3522246557,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [
+      {
+       "kind": "queue",
+       "utc": "2026-06-17T10:41:58.085Z",
+       "slot": 1
+      },
+      {
+       "kind": "queue",
+       "utc": "2026-06-17T10:42:07.508Z",
+       "slot": 0
+      }
+     ],
+     "tasks": [
+      "walk",
+      "queue",
+      "walk",
+      "queue"
+     ]
+    },
+    "walk/7423720/pass36": {
+     "asset": "adrien",
+     "role": "walker",
+     "seed": 4168932766,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:03.842Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass39": {
+     "asset": "lou",
+     "role": "walker",
+     "seed": 4085044671,
+     "extra": null,
+     "first": "2026-06-17T10:41:57.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:04.486Z",
+       "zone": "avenue"
+      },
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:17.361Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass38": {
+     "asset": "mariam",
+     "role": "walker",
+     "seed": 4068267052,
+     "extra": null,
+     "first": "2026-06-17T10:41:58.000Z",
+     "last": "2026-06-17T10:42:17.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "midday/cycle/20621": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 3363037646,
+     "extra": null,
+     "first": "2026-06-17T10:41:58.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-17T10:42:00.228Z",
+       "zone": "avenue",
+       "cause": "yvette/20621",
+       "release": "2026-06-17T10:42:14.046Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "midday/saloon/20621": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 775068840,
+     "extra": null,
+     "first": "2026-06-17T10:41:59.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-17T10:42:00.295Z",
+       "zone": "avenue",
+       "cause": "yvette/20621",
+       "release": "2026-06-17T10:42:14.046Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "midday/compact/20621": {
+     "asset": "compact",
+     "role": "driver",
+     "seed": 3739136701,
+     "extra": null,
+     "first": "2026-06-17T10:42:01.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-17T10:42:01.337Z",
+       "zone": "avenue",
+       "cause": "midday/cycle/20621",
+       "release": "2026-06-17T10:42:15.576Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "walk/7423720/pass41": {
+     "asset": "karim",
+     "role": "walker",
+     "seed": 4084897576,
+     "extra": null,
+     "first": "2026-06-17T10:42:05.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass34": {
+     "asset": "emile",
+     "role": "walker",
+     "seed": 4135377528,
+     "extra": null,
+     "first": "2026-06-17T10:42:10.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass43": {
+     "asset": "lucie",
+     "role": "walker",
+     "seed": 4118452814,
+     "extra": null,
+     "first": "2026-06-17T10:42:16.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass40": {
+     "asset": "karim",
+     "role": "walker",
+     "seed": 4101675195,
+     "extra": null,
+     "first": "2026-06-17T10:42:17.000Z",
+     "last": "2026-06-17T10:42:19.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  },
+  "queue": {
+   "key": "queue",
+   "utc": "2026-06-17T10:41:59Z",
+   "ms": 1781692919000,
+   "duration": 14,
+   "focus": [
+    0.454,
+    0.568,
+    2.93
+   ],
+   "mode": "clear",
+   "paris": "2026-06-17 12:41",
+   "view": [
+    0.326681228668942,
+    0.41788122866894195,
+    0.273037542662116,
+    0.273037542662116
+   ],
+   "url": "?review&take=queue",
+   "title": "A customer takes a bag through the bakery doors. The next visitor enters",
+   "fingerprint": "ffe4a76f414e1c78e75e79a275860f32361a0a8c31f9a626b7226448c8df5f48",
+   "group": {
+    "collect": 1,
+    "exit": 1,
+    "enter": 1,
+    "order": 1,
+    "queue": 1,
+    "cross": 2,
+    "yield": 1
+   },
+   "actors": {
+    "staff/20621/bakery": {
+     "asset": "baker",
+     "role": "staff",
+     "seed": 1011664770,
+     "extra": null,
+     "first": "2026-06-17T10:41:59.000Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [],
+     "tasks": [
+      "wrap"
+     ]
+    },
+    "staff/20621/florist": {
+     "asset": "florist",
+     "role": "staff",
+     "seed": 2675445979,
+     "extra": null,
+     "first": "2026-06-17T10:41:59.000Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [],
+     "tasks": [
+      "flowers"
+     ]
+    },
+    "dejeuner/20621/0": {
+     "asset": "jun",
+     "role": "customer",
+     "seed": 3488691319,
+     "extra": null,
+     "first": "2026-06-17T10:41:59.000Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [
+      {
+       "kind": "collect",
+       "utc": "2026-06-17T10:42:02.860Z",
+       "shop": "bakery"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-17T10:42:04.567Z",
+       "door": "bakery"
+      }
+     ],
+     "tasks": [
+      "order",
+      "walk"
+     ]
+    },
+    "dejeuner/20621/1": {
+     "asset": "blanche",
+     "role": "customer",
+     "seed": 3471913700,
+     "extra": null,
+     "first": "2026-06-17T10:41:59.000Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T10:42:07.628Z",
+       "door": "bakery"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-17T10:42:09.266Z",
+       "shop": "bakery"
+      }
+     ],
+     "tasks": [
+      "queue",
+      "walk",
+      "order"
+     ]
+    },
+    "walk/7423720/pass27": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 4185857480,
+     "extra": null,
+     "first": "2026-06-17T10:41:59.000Z",
+     "last": "2026-06-17T10:42:03.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass31": {
+     "asset": "david",
+     "role": "walker",
+     "seed": 4219265623,
+     "extra": null,
+     "first": "2026-06-17T10:41:59.000Z",
+     "last": "2026-06-17T10:42:03.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "dejeuner/20621/2": {
+     "asset": "claire",
+     "role": "customer",
+     "seed": 3522246557,
+     "extra": null,
+     "first": "2026-06-17T10:41:59.000Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [
+      {
+       "kind": "queue",
+       "utc": "2026-06-17T10:42:07.508Z",
+       "slot": 0
+      }
+     ],
+     "tasks": [
+      "queue",
+      "walk",
+      "queue"
+     ]
+    },
+    "walk/7423720/pass36": {
+     "asset": "adrien",
+     "role": "walker",
+     "seed": 4168932766,
+     "extra": null,
+     "first": "2026-06-17T10:41:59.000Z",
+     "last": "2026-06-17T10:42:10.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:03.842Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "midday/cycle/20621": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 3363037646,
+     "extra": null,
+     "first": "2026-06-17T10:42:02.000Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-17T10:42:00.228Z",
+       "zone": "avenue",
+       "cause": "yvette/20621",
+       "release": "2026-06-17T10:42:14.046Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield"
+     ]
+    },
+    "yvette/20621": {
+     "asset": "yvette",
+     "role": "walker",
+     "seed": 1926931698,
+     "extra": null,
+     "first": "2026-06-17T10:42:02.500Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass34": {
+     "asset": "emile",
+     "role": "walker",
+     "seed": 4135377528,
+     "extra": null,
+     "first": "2026-06-17T10:42:04.500Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass39": {
+     "asset": "lou",
+     "role": "walker",
+     "seed": 4085044671,
+     "extra": null,
+     "first": "2026-06-17T10:42:08.000Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T10:42:04.486Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass41": {
+     "asset": "karim",
+     "role": "walker",
+     "seed": 4084897576,
+     "extra": null,
+     "first": "2026-06-17T10:42:09.500Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass43": {
+     "asset": "lucie",
+     "role": "walker",
+     "seed": 4118452814,
+     "extra": null,
+     "first": "2026-06-17T10:42:12.000Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423720/pass40": {
+     "asset": "karim",
+     "role": "walker",
+     "seed": 4101675195,
+     "extra": null,
+     "first": "2026-06-17T10:42:13.000Z",
+     "last": "2026-06-17T10:42:13.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  },
+  "turns": {
+   "key": "turns",
+   "utc": "2026-06-16T06:31:45Z",
+   "ms": 1781591505000,
+   "duration": 21,
+   "focus": [
+    0.368,
+    0.802,
+    1.73
+   ],
+   "mode": "rain",
+   "paris": "2026-06-16 08:31",
+   "view": [
+    0.16318612716763004,
+    0.5103861271676301,
+    0.46242774566473993,
+    0.46242774566473993
+   ],
+   "url": "?review&take=turns",
+   "title": "A compact car and a saloon make opposite turns from the side street",
+   "fingerprint": "6c6c49b8d277f085492d47c9799b5b428620757987125911a40542f53550d168",
+   "group": {
+    "enter": 1,
+    "order": 1,
+    "collect": 1,
+    "exit": 1,
+    "turn": 2,
+    "signal": 2
+   },
+   "actors": {
+    "staff/20620/bakery": {
+     "asset": "baker",
+     "role": "staff",
+     "seed": 1011664770,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:32:06.000Z",
+     "events": [],
+     "tasks": [
+      "wrap"
+     ]
+    },
+    "staff/20620/cafe": {
+     "asset": "server",
+     "role": "staff",
+     "seed": 3846490207,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:32:06.000Z",
+     "events": [],
+     "tasks": [
+      "coffee"
+     ]
+    },
+    "walk/7423297/queue1/1": {
+     "asset": "rachel",
+     "role": "customer",
+     "seed": 1649777466,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:31:57.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423297/queue1/2": {
+     "asset": "paul",
+     "role": "customer",
+     "seed": 1632999847,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:32:06.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-16T06:31:45.312Z",
+       "door": "bakery"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-16T06:31:46.950Z",
+       "shop": "bakery"
+      },
+      {
+       "kind": "collect",
+       "utc": "2026-06-16T06:32:00.444Z",
+       "shop": "bakery"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-16T06:32:02.152Z",
+       "door": "bakery"
+      }
+     ],
+     "tasks": [
+      "walk",
+      "order",
+      "walk"
+     ]
+    },
+    "walk/7423297/pass74": {
+     "asset": "nora",
+     "role": "walker",
+     "seed": 601993347,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:31:48.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423297/pass79": {
+     "asset": "emile",
+     "role": "walker",
+     "seed": 786547156,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:32:06.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "rue/7423297/5": {
+     "asset": "compact",
+     "role": "driver",
+     "seed": 2827211103,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:31:58.000Z",
+     "events": [
+      {
+       "kind": "turn",
+       "utc": "2026-06-16T06:31:51.868Z",
+       "direction": "east"
+      },
+      {
+       "kind": "signal",
+       "utc": "2026-06-16T06:31:46.968Z"
+      }
+     ],
+     "tasks": [
+      "yield",
+      "turn"
+     ]
+    },
+    "walk/7423297/pass84": {
+     "asset": "karim",
+     "role": "walker",
+     "seed": 837027108,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:31:59.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7423297/53": {
+     "asset": "van",
+     "role": "driver",
+     "seed": 1141378018,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:31:50.500Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "avenue/7423297/46": {
+     "asset": "estate",
+     "role": "driver",
+     "seed": 1057342828,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:31:45.500Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "avenue/7423297/48": {
+     "asset": "estate",
+     "role": "driver",
+     "seed": 1158008542,
+     "extra": null,
+     "first": "2026-06-16T06:31:45.000Z",
+     "last": "2026-06-16T06:31:50.000Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "rue/7423297/6": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 2843988722,
+     "extra": null,
+     "first": "2026-06-16T06:31:54.000Z",
+     "last": "2026-06-16T06:32:06.000Z",
+     "events": [
+      {
+       "kind": "turn",
+       "utc": "2026-06-16T06:32:00.054Z",
+       "direction": "west"
+      },
+      {
+       "kind": "signal",
+       "utc": "2026-06-16T06:31:55.154Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "turn",
+      "drive"
+     ]
+    }
+   }
+  },
+  "rain": {
+   "key": "rain",
+   "utc": "2026-06-16T06:34:14Z",
+   "ms": 1781591654000,
+   "duration": 24,
+   "focus": [
+    0.492,
+    0.735,
+    1.482
+   ],
+   "mode": "rain",
+   "paris": "2026-06-16 08:34",
+   "view": [
+    0.2236944669365722,
+    0.4180944669365722,
+    0.5398110661268556,
+    0.5398110661268556
+   ],
+   "url": "?review&take=rain",
+   "title": "A car gives way at the side street. Two drivers stop at the main crossing",
+   "fingerprint": "39c55be66a4a450dedfd1e292056147e0705a6739f49e683185b2f1b2edac6d3",
+   "group": {
+    "cross": 2,
+    "enter": 1,
+    "order": 1,
+    "collect": 1,
+    "exit": 1,
+    "yield": 3,
+    "turn": 1,
+    "signal": 1
+   },
+   "actors": {
+    "staff/20620/bakery": {
+     "asset": "baker",
+     "role": "staff",
+     "seed": 1011664770,
+     "extra": null,
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [],
+     "tasks": [
+      "wrap"
+     ]
+    },
+    "staff/20620/cafe": {
+     "asset": "server",
+     "role": "staff",
+     "seed": 3846490207,
+     "extra": null,
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [],
+     "tasks": [
+      "coffee"
+     ]
+    },
+    "home/20620/L1A/0": {
+     "asset": "lea",
+     "role": "resident",
+     "seed": 3303543765,
+     "extra": null,
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [],
+     "tasks": [
+      "paint"
+     ]
+    },
+    "home/20620/L2B/0": {
+     "asset": "nora",
+     "role": "resident",
+     "seed": 3197184113,
+     "extra": null,
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [],
+     "tasks": [
+      "breakfast"
+     ]
+    },
+    "walk/7423298/queue0/2": {
+     "asset": "claire",
+     "role": "customer",
+     "seed": 863761021,
+     "extra": null,
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:25.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423298/pass34": {
+     "asset": "judith",
+     "role": "walker",
+     "seed": 3843441580,
+     "extra": null,
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:22.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423298/pass35": {
+     "asset": "david",
+     "role": "walker",
+     "seed": 3860219199,
+     "extra": null,
+     "wear": "umbrella",
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:18.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423298/pass42": {
+     "asset": "mariam",
+     "role": "walker",
+     "seed": 3978795365,
+     "extra": null,
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-16T06:34:14.878Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423298/cafe1": {
+     "asset": "karim",
+     "role": "customer",
+     "seed": 4234599026,
+     "extra": null,
+     "wear": "umbrella",
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-16T06:34:15.973Z",
+       "door": "cafe"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-16T06:34:17.675Z",
+       "shop": "cafe"
+      },
+      {
+       "kind": "collect",
+       "utc": "2026-06-16T06:34:31.590Z",
+       "shop": "cafe"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-16T06:34:33.424Z",
+       "door": "cafe"
+      }
+     ],
+     "tasks": [
+      "walk",
+      "order",
+      "walk"
+     ]
+    },
+    "avenue/7423298/28": {
+     "asset": "van",
+     "role": "driver",
+     "seed": 1446290979,
+     "extra": null,
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:15.500Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "avenue/7423298/35": {
+     "asset": "estate",
+     "role": "driver",
+     "seed": 3576798329,
+     "extra": null,
+     "first": "2026-06-16T06:34:14.000Z",
+     "last": "2026-06-16T06:34:21.500Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "rue/7423298/3": {
+     "asset": "estate",
+     "role": "driver",
+     "seed": 3349743280,
+     "extra": null,
+     "first": "2026-06-16T06:34:17.000Z",
+     "last": "2026-06-16T06:34:31.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-16T06:34:17.858Z",
+       "zone": "rue",
+       "cause": "walk/7423298/pass42",
+       "release": "2026-06-16T06:34:20.596Z"
+      },
+      {
+       "kind": "turn",
+       "utc": "2026-06-16T06:34:24.840Z",
+       "direction": "west"
+      },
+      {
+       "kind": "signal",
+       "utc": "2026-06-16T06:34:19.940Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "turn",
+      "drive"
+     ]
+    },
+    "walk/7423298/bakery1": {
+     "asset": "lou",
+     "role": "customer",
+     "seed": 579831877,
+     "extra": null,
+     "first": "2026-06-16T06:34:17.500Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-16T06:34:24.712Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7423298/30": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 3627131186,
+     "extra": null,
+     "first": "2026-06-16T06:34:21.500Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-16T06:34:22.844Z",
+       "zone": "avenue",
+       "cause": "walk/7423298/bakery1",
+       "release": "2026-06-16T06:34:34.621Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "avenue/7423298/37": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 3543243091,
+     "extra": null,
+     "first": "2026-06-16T06:34:22.500Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-16T06:34:22.219Z",
+       "zone": "avenue",
+       "cause": "walk/7423298/bakery1",
+       "release": "2026-06-16T06:34:34.621Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "walk/7423298/pass53": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 3827649699,
+     "extra": null,
+     "first": "2026-06-16T06:34:29.500Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423298/pass52": {
+     "asset": "jules",
+     "role": "walker",
+     "seed": 3810872080,
+     "extra": null,
+     "wear": "umbrella",
+     "first": "2026-06-16T06:34:34.500Z",
+     "last": "2026-06-16T06:34:38.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  },
+  "shower": {
+   "key": "shower",
+   "utc": "2026-06-16T08:25:30Z",
+   "ms": 1781598330000,
+   "duration": 18,
+   "focus": null,
+   "mode": "rain",
+   "paris": "2026-06-16 10:25",
+   "view": [
+    0.1,
+    0.1,
+    0.8,
+    0.8
+   ],
+   "url": "?review&take=shower",
+   "title": "Beneath the umbrellas, drivers wait for people crossing in both directions",
+   "fingerprint": "a0e30b3add7be8a6eb0b963856046db9fee5ff6c0bf874e71d65319f1d32fdc0",
+   "group": {
+    "cross": 1,
+    "yield": 2
+   },
+   "actors": {
+    "staff/20620/bakery": {
+     "asset": "baker",
+     "role": "staff",
+     "seed": 1011664770,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "wrap"
+     ]
+    },
+    "staff/20620/cafe": {
+     "asset": "server",
+     "role": "staff",
+     "seed": 3846490207,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "coffee"
+     ]
+    },
+    "staff/20620/market": {
+     "asset": "grocer",
+     "role": "staff",
+     "seed": 14309498,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "serve"
+     ]
+    },
+    "home/20620/L3C/0": {
+     "asset": "rachel",
+     "role": "resident",
+     "seed": 2356427953,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "leaf"
+     ]
+    },
+    "home/20620/L3B/0": {
+     "asset": "adrien",
+     "role": "resident",
+     "seed": 132309401,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "cook"
+     ]
+    },
+    "home/20620/L4C/0": {
+     "asset": "claire",
+     "role": "resident",
+     "seed": 2223194293,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "leaf"
+     ]
+    },
+    "home/20620/L2B/0": {
+     "asset": "nora",
+     "role": "resident",
+     "seed": 3197184113,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "leaf"
+     ]
+    },
+    "staff/20620/florist": {
+     "asset": "florist",
+     "role": "staff",
+     "seed": 2675445979,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "flowers"
+     ]
+    },
+    "walk/7423325/cafe3": {
+     "asset": "blanche",
+     "role": "customer",
+     "seed": 3407141363,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:40.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423326/pass8": {
+     "asset": "lise",
+     "role": "walker",
+     "seed": 299185291,
+     "extra": null,
+     "wear": "umbrella",
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423326/florist0": {
+     "asset": "adrien",
+     "role": "customer",
+     "seed": 856902315,
+     "extra": null,
+     "wear": "umbrella",
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "order"
+     ]
+    },
+    "rue/7423326/0": {
+     "asset": "compact",
+     "role": "driver",
+     "seed": 1513719187,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "yield"
+     ]
+    },
+    "walk/7423326/pass17": {
+     "asset": "claire",
+     "role": "walker",
+     "seed": 1049320181,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423326/pass16": {
+     "asset": "david",
+     "role": "walker",
+     "seed": 1032542562,
+     "extra": null,
+     "wear": "umbrella",
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423326/pass20": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 3381850507,
+     "extra": null,
+     "wear": "umbrella",
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:39.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423326/pass18": {
+     "asset": "rose",
+     "role": "walker",
+     "seed": 1066097800,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:44.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423326/pass23": {
+     "asset": "lou",
+     "role": "walker",
+     "seed": 3398628126,
+     "extra": null,
+     "wear": "umbrella",
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423326/pass25": {
+     "asset": "oscar",
+     "role": "walker",
+     "seed": 3432183364,
+     "extra": null,
+     "wear": "umbrella",
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423326/pass24": {
+     "asset": "nora",
+     "role": "walker",
+     "seed": 3448960983,
+     "extra": null,
+     "wear": "umbrella",
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-16T08:25:35.946Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7423326/15": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 1564870037,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:42.000Z",
+     "events": [],
+     "tasks": [
+      "yield",
+      "drive"
+     ]
+    },
+    "avenue/7423326/24": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 3997374529,
+     "extra": null,
+     "first": "2026-06-16T08:25:30.000Z",
+     "last": "2026-06-16T08:25:39.500Z",
+     "events": [],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "avenue/7423326/17": {
+     "asset": "scooter",
+     "role": "driver",
+     "seed": 1531314799,
+     "extra": null,
+     "first": "2026-06-16T08:25:32.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-16T08:25:34.112Z",
+       "zone": "avenue",
+       "cause": "walk/7423326/pass24",
+       "release": "2026-06-16T08:25:45.392Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "avenue/7423326/25": {
+     "asset": "scooter",
+     "role": "driver",
+     "seed": 3980596910,
+     "extra": null,
+     "first": "2026-06-16T08:25:32.500Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-16T08:25:35.164Z",
+       "zone": "avenue",
+       "cause": "walk/7423326/pass24",
+       "release": "2026-06-16T08:25:45.392Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "avenue/7423326/20": {
+     "asset": "estate",
+     "role": "driver",
+     "seed": 4064485005,
+     "extra": null,
+     "first": "2026-06-16T08:25:47.000Z",
+     "last": "2026-06-16T08:25:48.000Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    }
+   }
+  },
+  "parking": {
+   "key": "parking",
+   "utc": "2026-06-15T08:39:14Z",
+   "ms": 1781512754000,
+   "duration": 23,
+   "focus": [
+    0.085,
+    0.414,
+    2.34
+   ],
+   "mode": "clear",
+   "paris": "2026-06-15 10:39",
+   "view": [
+    0,
+    0.26025982905982903,
+    0.3418803418803419,
+    0.3418803418803419
+   ],
+   "url": "?review&take=parking",
+   "title": "A compact car reverses into the upper bay and the driver gets out",
+   "fingerprint": "6a36cd18da4add2b9d18b7073fd43c98245e2586137f6185a17b70368e5eff82",
+   "group": {
+    "cross": 1,
+    "signal": 1,
+    "reverse": 1,
+    "park": 1
+   },
+   "actors": {
+    "walk/7422969/pass72": {
+     "asset": "lou",
+     "role": "walker",
+     "seed": 3505936378,
+     "extra": null,
+     "first": "2026-06-15T08:39:14.000Z",
+     "last": "2026-06-15T08:39:25.500Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-15T08:39:33.288Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "vehicle/parkWalk/20619/4227502957": {
+     "asset": "compact",
+     "role": "driver",
+     "seed": 4227502957,
+     "extra": null,
+     "first": "2026-06-15T08:39:14.000Z",
+     "last": "2026-06-15T08:39:37.000Z",
+     "events": [
+      {
+       "kind": "signal",
+       "utc": "2026-06-15T08:39:14.023Z"
+      },
+      {
+       "kind": "reverse",
+       "utc": "2026-06-15T08:39:21.428Z"
+      },
+      {
+       "kind": "park",
+       "utc": "2026-06-15T08:39:30.018Z"
+      }
+     ],
+     "tasks": [
+      "pullOver",
+      "shift",
+      "reverse",
+      "park"
+     ]
+    },
+    "walk/7422969/pass58": {
+     "asset": "adrien",
+     "role": "walker",
+     "seed": 1123911838,
+     "extra": null,
+     "first": "2026-06-15T08:39:15.000Z",
+     "last": "2026-06-15T08:39:37.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422969/pass77": {
+     "asset": "rachel",
+     "role": "walker",
+     "seed": 3455603521,
+     "extra": null,
+     "first": "2026-06-15T08:39:17.500Z",
+     "last": "2026-06-15T08:39:35.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "parkWalk/20619/4227502957": {
+     "asset": "paul",
+     "role": "customer",
+     "seed": 4227502957,
+     "extra": null,
+     "first": "2026-06-15T08:39:31.500Z",
+     "last": "2026-06-15T08:39:37.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422969/cafe3": {
+     "asset": "mariam",
+     "role": "customer",
+     "seed": 2802205236,
+     "extra": null,
+     "first": "2026-06-15T08:39:34.500Z",
+     "last": "2026-06-15T08:39:37.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  },
+  "merge": {
+   "key": "merge",
+   "utc": "2026-06-15T08:41:17Z",
+   "ms": 1781512877000,
+   "duration": 34,
+   "focus": [
+    0.173,
+    0.612,
+    1.51
+   ],
+   "mode": "clear",
+   "paris": "2026-06-15 10:41",
+   "view": [
+    0,
+    0.32469933774834436,
+    0.5298013245033113,
+    0.5298013245033113
+   ],
+   "url": "?review&take=merge",
+   "title": "The customer returns, pulls out, gives way and turns west",
+   "fingerprint": "6550e4ca4086da910a896c2f3d79180bcd3ae9a075ae529f9eb17cf07d5bbe39",
+   "group": {
+    "exit": 2,
+    "serve": 1,
+    "depart": 1,
+    "signal": 2,
+    "yield": 4,
+    "turn": 1,
+    "cross": 4,
+    "collect": 1
+   },
+   "actors": {
+    "staff/20619/bakery": {
+     "asset": "baker",
+     "role": "staff",
+     "seed": 1011664770,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "wrap"
+     ]
+    },
+    "staff/20619/cafe": {
+     "asset": "server",
+     "role": "staff",
+     "seed": 3846490207,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [
+      {
+       "kind": "exit",
+       "utc": "2026-06-15T08:41:28.440Z",
+       "door": "cafe"
+      },
+      {
+       "kind": "serve",
+       "utc": "2026-06-15T08:41:40.642Z",
+       "shop": "cafe",
+       "slot": 2
+      }
+     ],
+     "tasks": [
+      "coffee",
+      "outward",
+      "serve"
+     ]
+    },
+    "home/20619/L3B/0": {
+     "asset": "adrien",
+     "role": "resident",
+     "seed": 132309401,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "cook"
+     ]
+    },
+    "home/20619/L2B/0": {
+     "asset": "nora",
+     "role": "resident",
+     "seed": 3197184113,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "paint"
+     ]
+    },
+    "vehicle/parkWalk/20619/4227502957": {
+     "asset": "compact",
+     "role": "driver",
+     "seed": 4227502957,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:48.000Z",
+     "events": [
+      {
+       "kind": "depart",
+       "utc": "2026-06-15T08:41:24.529Z"
+      },
+      {
+       "kind": "signal",
+       "utc": "2026-06-15T08:41:22.829Z"
+      },
+      {
+       "kind": "yield",
+       "utc": "2026-06-15T08:41:36.897Z",
+       "zone": "junction",
+       "cause": "avenue/7422970/25",
+       "release": "2026-06-15T08:41:39.065Z"
+      },
+      {
+       "kind": "turn",
+       "utc": "2026-06-15T08:41:43.283Z",
+       "direction": "west"
+      },
+      {
+       "kind": "signal",
+       "utc": "2026-06-15T08:41:38.383Z"
+      }
+     ],
+     "tasks": [
+      "park",
+      "pullOut",
+      "merge",
+      "drive",
+      "yield",
+      "turn"
+     ]
+    },
+    "parkWalk/20619/4227502957": {
+     "asset": "paul",
+     "role": "customer",
+     "seed": 4227502957,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:23.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422970/pass2": {
+     "asset": "gabriel",
+     "role": "walker",
+     "seed": 3652474045,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:23.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422970/cafe0/0": {
+     "asset": "jun",
+     "role": "guest",
+     "seed": 3127999774,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "coffee"
+     ]
+    },
+    "walk/7422970/cafe0/1": {
+     "asset": "blanche",
+     "role": "guest",
+     "seed": 3144777393,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "listen"
+     ]
+    },
+    "walk/7422970/pass11": {
+     "asset": "rose",
+     "role": "walker",
+     "seed": 853164911,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:18.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422970/pass13": {
+     "asset": "adrien",
+     "role": "walker",
+     "seed": 886720149,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:28.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422970/cafe2/0": {
+     "asset": "karim",
+     "role": "guest",
+     "seed": 3646140552,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "coffee"
+     ]
+    },
+    "walk/7422970/pass14": {
+     "asset": "emile",
+     "role": "walker",
+     "seed": 769276816,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:47.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-15T08:41:24.839Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422970/cafe2/1": {
+     "asset": "david",
+     "role": "guest",
+     "seed": 3662918171,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "listen"
+     ]
+    },
+    "walk/7422970/pass16": {
+     "asset": "ines",
+     "role": "walker",
+     "seed": 802832054,
+     "extra": null,
+     "first": "2026-06-15T08:41:17.000Z",
+     "last": "2026-06-15T08:41:43.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-15T08:41:20.544Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7422970/16": {
+     "asset": "compact",
+     "role": "driver",
+     "seed": 2714649320,
+     "extra": null,
+     "first": "2026-06-15T08:41:20.500Z",
+     "last": "2026-06-15T08:41:33.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-15T08:41:19.671Z",
+       "zone": "avenue",
+       "cause": "walk/7422970/pass15",
+       "release": "2026-06-15T08:41:31.152Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "walk/7422970/pass15": {
+     "asset": "nora",
+     "role": "walker",
+     "seed": 786054435,
+     "extra": null,
+     "first": "2026-06-15T08:41:21.000Z",
+     "last": "2026-06-15T08:41:25.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7422970/23": {
+     "asset": "scooter",
+     "role": "driver",
+     "seed": 516634136,
+     "extra": null,
+     "first": "2026-06-15T08:41:34.500Z",
+     "last": "2026-06-15T08:41:37.500Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-15T08:41:20.061Z",
+       "zone": "avenue",
+       "cause": "walk/7422970/pass15",
+       "release": "2026-06-15T08:41:31.152Z"
+      }
+     ],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "walk/7422969/market3": {
+     "asset": "blanche",
+     "role": "customer",
+     "seed": 1695152923,
+     "extra": null,
+     "first": "2026-06-15T08:41:35.000Z",
+     "last": "2026-06-15T08:41:43.000Z",
+     "events": [
+      {
+       "kind": "collect",
+       "utc": "2026-06-15T08:41:17.898Z",
+       "shop": "market"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-15T08:41:19.854Z",
+       "door": "market"
+      },
+      {
+       "kind": "cross",
+       "utc": "2026-06-15T08:41:39.201Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7422970/25": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 617299850,
+     "extra": null,
+     "first": "2026-06-15T08:41:38.000Z",
+     "last": "2026-06-15T08:41:41.000Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "walk/7422970/pass27": {
+     "asset": "blanche",
+     "role": "walker",
+     "seed": 1088492862,
+     "extra": null,
+     "first": "2026-06-15T08:41:43.000Z",
+     "last": "2026-06-15T08:41:47.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422970/pass36": {
+     "asset": "judith",
+     "role": "walker",
+     "seed": 1071568148,
+     "extra": null,
+     "first": "2026-06-15T08:41:43.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7422970/19": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 2697871701,
+     "extra": null,
+     "first": "2026-06-15T08:41:43.500Z",
+     "last": "2026-06-15T08:41:46.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-15T08:41:45.082Z",
+       "zone": "avenue",
+       "cause": "walk/7422970/pass20",
+       "release": "2026-06-15T08:41:51.281Z"
+      }
+     ],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "walk/7422970/pass34": {
+     "asset": "claire",
+     "role": "walker",
+     "seed": 1105123386,
+     "extra": null,
+     "first": "2026-06-15T08:41:44.500Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422970/pass35": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 1121901005,
+     "extra": null,
+     "first": "2026-06-15T08:41:46.500Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422970/pass20": {
+     "asset": "leon",
+     "role": "walker",
+     "seed": 1138825719,
+     "extra": null,
+     "first": "2026-06-15T08:41:47.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-15T08:41:38.605Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422970/pass29": {
+     "asset": "lucie",
+     "role": "walker",
+     "seed": 987827148,
+     "extra": null,
+     "first": "2026-06-15T08:41:47.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7422970/cafe1": {
+     "asset": "lou",
+     "role": "customer",
+     "seed": 2237073368,
+     "extra": null,
+     "first": "2026-06-15T08:41:48.000Z",
+     "last": "2026-06-15T08:41:51.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  },
+  "loading": {
+   "key": "loading",
+   "utc": "2026-06-17T07:03:45Z",
+   "ms": 1781679825000,
+   "duration": 34,
+   "focus": [
+    0.168,
+    0.505,
+    2.47
+   ],
+   "mode": "clear",
+   "paris": "2026-06-17 09:03",
+   "view": [
+    0.07245668016194333,
+    0.3420566801619433,
+    0.32388663967611336,
+    0.32388663967611336
+   ],
+   "url": "?review&take=loading",
+   "title": "A van reverses into the delivery bay. The driver opens the shutter and lifts a box",
+   "fingerprint": "fce20813053c8fb4134e686f89685fcf04868a1da0e7ea064c7d9ccf62da1648",
+   "group": {
+    "cross": 3,
+    "enter": 1,
+    "order": 1,
+    "reverse": 1,
+    "park": 1,
+    "unload": 1,
+    "collect": 1,
+    "exit": 1
+   },
+   "actors": {
+    "staff/20621/cafe": {
+     "asset": "server",
+     "role": "staff",
+     "seed": 3846490207,
+     "extra": null,
+     "first": "2026-06-17T07:03:45.000Z",
+     "last": "2026-06-17T07:04:19.000Z",
+     "events": [],
+     "tasks": [
+      "coffee"
+     ]
+    },
+    "home/20621/L2A/0": {
+     "asset": "emile",
+     "role": "resident",
+     "seed": 2179345389,
+     "extra": null,
+     "first": "2026-06-17T07:03:45.000Z",
+     "last": "2026-06-17T07:04:19.000Z",
+     "events": [],
+     "tasks": [
+      "read"
+     ]
+    },
+    "walk/7423665/market1": {
+     "asset": "leon",
+     "role": "customer",
+     "seed": 698594397,
+     "extra": null,
+     "first": "2026-06-17T07:03:45.000Z",
+     "last": "2026-06-17T07:03:47.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/queue1/1": {
+     "asset": "lucie",
+     "role": "customer",
+     "seed": 2672631765,
+     "extra": null,
+     "first": "2026-06-17T07:03:45.000Z",
+     "last": "2026-06-17T07:03:57.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/pass69": {
+     "asset": "leon",
+     "role": "walker",
+     "seed": 4292461570,
+     "extra": null,
+     "first": "2026-06-17T07:03:45.000Z",
+     "last": "2026-06-17T07:03:53.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/pass76": {
+     "asset": "blanche",
+     "role": "walker",
+     "seed": 2161556862,
+     "extra": null,
+     "first": "2026-06-17T07:03:45.000Z",
+     "last": "2026-06-17T07:03:46.500Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T07:03:52.898Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/cafe3": {
+     "asset": "lea",
+     "role": "customer",
+     "seed": 1935515204,
+     "extra": null,
+     "first": "2026-06-17T07:03:45.000Z",
+     "last": "2026-06-17T07:04:19.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T07:03:56.722Z",
+       "zone": "rue"
+      },
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T07:04:07.781Z",
+       "door": "cafe"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-17T07:04:09.587Z",
+       "shop": "cafe"
+      }
+     ],
+     "tasks": [
+      "walk",
+      "order"
+     ]
+    },
+    "vehicle/unload/20621/florist": {
+     "asset": "van",
+     "role": "driver",
+     "seed": 2239882659,
+     "extra": null,
+     "first": "2026-06-17T07:03:45.000Z",
+     "last": "2026-06-17T07:04:19.000Z",
+     "events": [
+      {
+       "kind": "reverse",
+       "utc": "2026-06-17T07:03:49.991Z"
+      },
+      {
+       "kind": "park",
+       "utc": "2026-06-17T07:03:58.581Z"
+      }
+     ],
+     "tasks": [
+      "pullOver",
+      "shift",
+      "reverse",
+      "unload"
+     ]
+    },
+    "unload/20621/florist": {
+     "asset": "driver",
+     "role": "delivery",
+     "seed": 2239882659,
+     "extra": null,
+     "first": "2026-06-17T07:04:00.000Z",
+     "last": "2026-06-17T07:04:19.000Z",
+     "events": [
+      {
+       "kind": "unload",
+       "utc": "2026-06-17T07:04:10.521Z",
+       "shop": "florist"
+      }
+     ],
+     "tasks": [
+      "alight",
+      "load",
+      "carry"
+     ]
+    },
+    "walk/7423665/pass92": {
+     "asset": "rachel",
+     "role": "walker",
+     "seed": 2229653076,
+     "extra": null,
+     "first": "2026-06-17T07:04:00.500Z",
+     "last": "2026-06-17T07:04:17.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/pass82": {
+     "asset": "karim",
+     "role": "walker",
+     "seed": 4008227785,
+     "extra": null,
+     "first": "2026-06-17T07:04:02.500Z",
+     "last": "2026-06-17T07:04:10.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T07:04:02.173Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/queue1/2": {
+     "asset": "adrien",
+     "role": "customer",
+     "seed": 2622298908,
+     "extra": null,
+     "first": "2026-06-17T07:04:06.000Z",
+     "last": "2026-06-17T07:04:19.000Z",
+     "events": [
+      {
+       "kind": "collect",
+       "utc": "2026-06-17T07:03:58.598Z",
+       "shop": "bakery"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-17T07:04:00.305Z",
+       "door": "bakery"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/pass94": {
+     "asset": "gabriel",
+     "role": "walker",
+     "seed": 2196097838,
+     "extra": null,
+     "first": "2026-06-17T07:04:09.500Z",
+     "last": "2026-06-17T07:04:19.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/pass88": {
+     "asset": "mariam",
+     "role": "walker",
+     "seed": 4108893499,
+     "extra": null,
+     "first": "2026-06-17T07:04:14.000Z",
+     "last": "2026-06-17T07:04:19.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/pass96": {
+     "asset": "ines",
+     "role": "walker",
+     "seed": 2162542600,
+     "extra": null,
+     "first": "2026-06-17T07:04:14.500Z",
+     "last": "2026-06-17T07:04:19.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  },
+  "parcel": {
+   "key": "parcel",
+   "utc": "2026-06-17T07:04:36Z",
+   "ms": 1781679876000,
+   "duration": 25,
+   "focus": [
+    0.664,
+    0.417,
+    2.84
+   ],
+   "mode": "clear",
+   "paris": "2026-06-17 09:04",
+   "view": [
+    0.49035492957746485,
+    0.29275492957746474,
+    0.28169014084507044,
+    0.28169014084507044
+   ],
+   "url": "?review&take=parcel",
+   "title": "The same delivery reaches the florist and changes hands",
+   "fingerprint": "49cbacda4fad6d05a4002a6b03a6bdc42494fd8047af148e7936854be311ca9a",
+   "group": {
+    "enter": 3,
+    "handover": 1,
+    "exit": 1,
+    "order": 2,
+    "queue": 1,
+    "cross": 2,
+    "yield": 1
+   },
+   "actors": {
+    "staff/20621/market": {
+     "asset": "grocer",
+     "role": "staff",
+     "seed": 14309498,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:05:01.000Z",
+     "events": [],
+     "tasks": [
+      "serve"
+     ]
+    },
+    "home/20621/L3C/0": {
+     "asset": "rachel",
+     "role": "resident",
+     "seed": 2356427953,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:05:01.000Z",
+     "events": [],
+     "tasks": [
+      "coffee"
+     ]
+    },
+    "home/20621/L3B/0": {
+     "asset": "adrien",
+     "role": "resident",
+     "seed": 132309401,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:05:01.000Z",
+     "events": [],
+     "tasks": [
+      "leaf"
+     ]
+    },
+    "home/20621/L2B/0": {
+     "asset": "nora",
+     "role": "resident",
+     "seed": 3197184113,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:05:01.000Z",
+     "events": [],
+     "tasks": [
+      "tea"
+     ]
+    },
+    "staff/20621/florist": {
+     "asset": "florist",
+     "role": "staff",
+     "seed": 2675445979,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:05:01.000Z",
+     "events": [],
+     "tasks": [
+      "receive"
+     ]
+    },
+    "walk/7423665/bakery3": {
+     "asset": "judith",
+     "role": "customer",
+     "seed": 1581347103,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:04:55.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/pass92": {
+     "asset": "rachel",
+     "role": "walker",
+     "seed": 2229653076,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:04:38.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423665/pass98": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 2128987362,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:04:52.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "unload/20621/florist": {
+     "asset": "driver",
+     "role": "delivery",
+     "seed": 2239882659,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:05:01.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T07:04:44.432Z",
+       "door": "florist"
+      },
+      {
+       "kind": "handover",
+       "utc": "2026-06-17T07:04:46.369Z",
+       "shop": "florist"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-17T07:05:00.694Z",
+       "door": "florist"
+      }
+     ],
+     "tasks": [
+      "carry",
+      "deliver",
+      "walk"
+     ]
+    },
+    "walk/7423666/queue0/0": {
+     "asset": "lou",
+     "role": "customer",
+     "seed": 510201492,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:04:55.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T07:04:56.085Z",
+       "door": "bakery"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-17T07:04:57.723Z",
+       "shop": "bakery"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7423666/11": {
+     "asset": "compact",
+     "role": "driver",
+     "seed": 1506293968,
+     "extra": null,
+     "first": "2026-06-17T07:04:36.000Z",
+     "last": "2026-06-17T07:04:48.500Z",
+     "events": [],
+     "tasks": [
+      "drive",
+      "yield",
+      "drive"
+     ]
+    },
+    "walk/7423665/pass96": {
+     "asset": "ines",
+     "role": "walker",
+     "seed": 2162542600,
+     "extra": null,
+     "first": "2026-06-17T07:04:39.000Z",
+     "last": "2026-06-17T07:04:58.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423666/queue0/1": {
+     "asset": "alban",
+     "role": "customer",
+     "seed": 526979111,
+     "extra": null,
+     "first": "2026-06-17T07:04:40.500Z",
+     "last": "2026-06-17T07:05:01.000Z",
+     "events": [
+      {
+       "kind": "queue",
+       "utc": "2026-06-17T07:05:00.819Z",
+       "slot": 0
+      }
+     ],
+     "tasks": [
+      "walk",
+      "queue"
+     ]
+    },
+    "walk/7423665/pass100": {
+     "asset": "mariam",
+     "role": "walker",
+     "seed": 2934083334,
+     "extra": null,
+     "first": "2026-06-17T07:04:43.500Z",
+     "last": "2026-06-17T07:04:48.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T07:04:36.196Z",
+       "zone": "avenue"
+      },
+      {
+       "kind": "cross",
+       "utc": "2026-06-17T07:04:50.938Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7423666/market0": {
+     "asset": "leon",
+     "role": "customer",
+     "seed": 1473046315,
+     "extra": null,
+     "first": "2026-06-17T07:04:45.000Z",
+     "last": "2026-06-17T07:05:01.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T07:04:48.724Z",
+       "door": "market"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-17T07:04:50.587Z",
+       "shop": "market"
+      }
+     ],
+     "tasks": [
+      "walk",
+      "order"
+     ]
+    },
+    "walk/7423666/queue0/2": {
+     "asset": "lucie",
+     "role": "customer",
+     "seed": 543756730,
+     "extra": null,
+     "first": "2026-06-17T07:04:46.000Z",
+     "last": "2026-06-17T07:05:01.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7423666/5": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 1041345549,
+     "extra": null,
+     "first": "2026-06-17T07:04:52.000Z",
+     "last": "2026-06-17T07:04:52.500Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-17T07:04:41.214Z",
+       "zone": "avenue",
+       "cause": "walk/7423665/pass100",
+       "release": "2026-06-17T07:04:46.350Z"
+      }
+     ],
+     "tasks": [
+      "drive"
+     ]
+    }
+   }
+  },
+  "dawn": {
+   "key": "dawn",
+   "utc": "2026-06-17T03:18:21Z",
+   "ms": 1781666301000,
+   "duration": 25,
+   "focus": [
+    0.405,
+    0.558,
+    2.48
+   ],
+   "mode": "clear",
+   "paris": "2026-06-17 05:18",
+   "view": [
+    0.2627096774193548,
+    0.38510967741935487,
+    0.32258064516129037,
+    0.32258064516129037
+   ],
+   "url": "?review&take=dawn",
+   "title": "The baker receives an early delivery across the glass pastry case",
+   "fingerprint": "f071e60b38cf523bfaaf95e171334bf9d3d2bd14f75846967e94070d346776f9",
+   "group": {
+    "enter": 1,
+    "handover": 1
+   },
+   "actors": {
+    "staff/20621/bakery": {
+     "asset": "baker",
+     "role": "staff",
+     "seed": 1011664770,
+     "extra": null,
+     "first": "2026-06-17T03:18:21.000Z",
+     "last": "2026-06-17T03:18:46.000Z",
+     "events": [],
+     "tasks": [
+      "receive"
+     ]
+    },
+    "unload/20621/bakery": {
+     "asset": "driver",
+     "role": "delivery",
+     "seed": 2275790954,
+     "extra": null,
+     "first": "2026-06-17T03:18:21.000Z",
+     "last": "2026-06-17T03:18:46.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-17T03:18:33.075Z",
+       "door": "bakery"
+      },
+      {
+       "kind": "handover",
+       "utc": "2026-06-17T03:18:34.817Z",
+       "shop": "bakery"
+      }
+     ],
+     "tasks": [
+      "carry",
+      "deliver"
+     ]
+    },
+    "avenue/7423609/37": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 3160751597,
+     "extra": null,
+     "first": "2026-06-17T03:18:22.500Z",
+     "last": "2026-06-17T03:18:23.500Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "walk/7423609/pass46": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 782733607,
+     "extra": null,
+     "first": "2026-06-17T03:18:27.500Z",
+     "last": "2026-06-17T03:18:33.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7423609/31": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 3060085883,
+     "extra": null,
+     "first": "2026-06-17T03:18:31.000Z",
+     "last": "2026-06-17T03:18:31.000Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "avenue/7423609/40": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 3212217287,
+     "extra": null,
+     "first": "2026-06-17T03:18:46.000Z",
+     "last": "2026-06-17T03:18:46.000Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    }
+   }
+  },
+  "family": {
+   "key": "family",
+   "utc": "2026-06-21T10:08:48Z",
+   "ms": 1782036528000,
+   "duration": 23,
+   "focus": [
+    0.484,
+    0.693,
+    1.85
+   ],
+   "mode": "clear",
+   "paris": "2026-06-21 12:08",
+   "view": [
+    0.2709837837837838,
+    0.43818378378378375,
+    0.43243243243243235,
+    0.43243243243243235
+   ],
+   "url": "?review&take=family",
+   "title": "An adult and child walk the two crossings in succession",
+   "fingerprint": "acbfe25b0bcd6d2478907c404fc699d317b6ac1b11c929d7b059d119920fb1a3",
+   "group": {
+    "cross": 3,
+    "enter": 1,
+    "order": 1,
+    "queue": 1,
+    "sit": 1,
+    "collect": 1,
+    "exit": 1
+   },
+   "actors": {
+    "staff/20625/florist": {
+     "asset": "florist",
+     "role": "staff",
+     "seed": 2675445979,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "flowers"
+     ]
+    },
+    "home/20625/L1A/0": {
+     "asset": "lea",
+     "role": "resident",
+     "seed": 3303543765,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "paint"
+     ]
+    },
+    "staff/20625/bakery/2": {
+     "asset": "louise",
+     "role": "staff",
+     "seed": 1972935586,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "wrap"
+     ]
+    },
+    "walk/7425151/florist2": {
+     "asset": "blanche",
+     "role": "customer",
+     "seed": 3106652127,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-21T10:08:50.514Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/pass0": {
+     "asset": "gabriel",
+     "role": "walker",
+     "seed": 3982956024,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:08:57.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/pass1": {
+     "asset": "nora",
+     "role": "walker",
+     "seed": 3999733643,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:08:58.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/pass2": {
+     "asset": "karim",
+     "role": "walker",
+     "seed": 4016511262,
+     "extra": "child",
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-21T10:08:59.505Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/pass3": {
+     "asset": "lucie",
+     "role": "walker",
+     "seed": 4033288881,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:05.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/pass5": {
+     "asset": "leon",
+     "role": "walker",
+     "seed": 4066844119,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/pass6": {
+     "asset": "blanche",
+     "role": "walker",
+     "seed": 4083621738,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:04.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/market0": {
+     "asset": "karim",
+     "role": "customer",
+     "seed": 573601707,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7425152/5": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 1759993453,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "yield"
+     ]
+    },
+    "avenue/7425152/12": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 3945768425,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "yield"
+     ]
+    },
+    "walk/7425152/queue0/0": {
+     "asset": "emile",
+     "role": "customer",
+     "seed": 2573079576,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.500Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [
+      {
+       "kind": "enter",
+       "utc": "2026-06-21T10:09:05.099Z",
+       "door": "bakery"
+      },
+      {
+       "kind": "order",
+       "utc": "2026-06-21T10:09:06.736Z",
+       "shop": "bakery"
+      }
+     ],
+     "tasks": [
+      "walk",
+      "order"
+     ]
+    },
+    "walk/7425152/pass9": {
+     "asset": "emile",
+     "role": "walker",
+     "seed": 3865512691,
+     "extra": null,
+     "first": "2026-06-21T10:08:48.500Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-21T10:08:57.676Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/pass11": {
+     "asset": "adrien",
+     "role": "walker",
+     "seed": 105535950,
+     "extra": null,
+     "first": "2026-06-21T10:08:51.000Z",
+     "last": "2026-06-21T10:09:04.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/queue0/1": {
+     "asset": "lea",
+     "role": "customer",
+     "seed": 2589857195,
+     "extra": null,
+     "first": "2026-06-21T10:08:53.500Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [
+      {
+       "kind": "queue",
+       "utc": "2026-06-21T10:09:09.081Z",
+       "slot": 0
+      }
+     ],
+     "tasks": [
+      "walk",
+      "queue"
+     ]
+    },
+    "walk/7425152/cafe2/0": {
+     "asset": "david",
+     "role": "guest",
+     "seed": 2856627411,
+     "extra": null,
+     "first": "2026-06-21T10:08:57.500Z",
+     "last": "2026-06-21T10:09:07.500Z",
+     "events": [
+      {
+       "kind": "sit",
+       "utc": "2026-06-21T10:09:09.169Z"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/cafe2/1": {
+     "asset": "claire",
+     "role": "guest",
+     "seed": 2839849792,
+     "extra": null,
+     "first": "2026-06-21T10:09:01.500Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/pass12": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 88758331,
+     "extra": null,
+     "first": "2026-06-21T10:09:03.500Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/pass18": {
+     "asset": "rose",
+     "role": "walker",
+     "seed": 4283059913,
+     "extra": null,
+     "first": "2026-06-21T10:09:07.500Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425151/market3": {
+     "asset": "nora",
+     "role": "customer",
+     "seed": 4060561847,
+     "extra": null,
+     "first": "2026-06-21T10:09:09.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [
+      {
+       "kind": "collect",
+       "utc": "2026-06-21T10:09:03.200Z",
+       "shop": "market"
+      },
+      {
+       "kind": "exit",
+       "utc": "2026-06-21T10:09:05.073Z",
+       "door": "market"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/pass13": {
+     "asset": "rachel",
+     "role": "walker",
+     "seed": 71980712,
+     "extra": null,
+     "first": "2026-06-21T10:09:09.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425152/florist0": {
+     "asset": "lou",
+     "role": "customer",
+     "seed": 1084452272,
+     "extra": null,
+     "first": "2026-06-21T10:09:10.000Z",
+     "last": "2026-06-21T10:09:11.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  },
+  "pram": {
+   "key": "pram",
+   "utc": "2026-06-21T15:29:26Z",
+   "ms": 1782055766000,
+   "duration": 17,
+   "focus": [
+    0.553,
+    0.726,
+    2.28
+   ],
+   "mode": "clear",
+   "paris": "2026-06-21 17:29",
+   "view": [
+    0.36696140350877193,
+    0.5053614035087719,
+    0.3508771929824562,
+    0.3508771929824562
+   ],
+   "url": "?review&take=pram",
+   "title": "A pushchair rolls across the avenue",
+   "fingerprint": "f5a2458920c50701a0db52f9fe41f12c4b8e7681b60266e9764733ab6eff6ba9",
+   "group": {
+    "cross": 2,
+    "yield": 1
+   },
+   "actors": {
+    "walk/7425232/pass18": {
+     "asset": "ines",
+     "role": "walker",
+     "seed": 1389313992,
+     "extra": "stroller",
+     "first": "2026-06-21T15:29:26.000Z",
+     "last": "2026-06-21T15:29:43.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-21T15:29:32.149Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7425232/22": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 80045563,
+     "extra": null,
+     "first": "2026-06-21T15:29:26.000Z",
+     "last": "2026-06-21T15:29:27.000Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "walk/7425232/pass22": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 3738621937,
+     "extra": null,
+     "first": "2026-06-21T15:29:26.500Z",
+     "last": "2026-06-21T15:29:43.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7425232/24": {
+     "asset": "estate",
+     "role": "driver",
+     "seed": 180711277,
+     "extra": null,
+     "first": "2026-06-21T15:29:28.500Z",
+     "last": "2026-06-21T15:29:43.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-21T15:29:27.812Z",
+       "zone": "avenue",
+       "cause": "walk/7425232/pass18",
+       "release": "2026-06-21T15:29:48.540Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield"
+     ]
+    },
+    "walk/7425232/pass25": {
+     "asset": "adrien",
+     "role": "walker",
+     "seed": 3755399556,
+     "extra": null,
+     "first": "2026-06-21T15:29:30.500Z",
+     "last": "2026-06-21T15:29:43.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-21T15:29:38.374Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425232/pass29": {
+     "asset": "mariam",
+     "role": "walker",
+     "seed": 3554068128,
+     "extra": null,
+     "first": "2026-06-21T15:29:42.000Z",
+     "last": "2026-06-21T15:29:43.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425232/pass28": {
+     "asset": "lou",
+     "role": "walker",
+     "seed": 3570845747,
+     "extra": null,
+     "first": "2026-06-21T15:29:42.500Z",
+     "last": "2026-06-21T15:29:43.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  },
+  "spaniel": {
+   "key": "spaniel",
+   "utc": "2026-06-21T15:32:24Z",
+   "ms": 1782055944000,
+   "duration": 16,
+   "focus": [
+    0.615,
+    0.73,
+    2.41
+   ],
+   "mode": "clear",
+   "paris": "2026-06-21 17:32",
+   "view": [
+    0.4260248962655602,
+    0.5180248962655603,
+    0.33195020746887965,
+    0.33195020746887965
+   ],
+   "url": "?review&take=spaniel",
+   "title": "A walker and a small dog cross the avenue",
+   "fingerprint": "7871a688446bb8e3f4e6265769b12e3db60a358e388a33705f6b81b33781af24",
+   "group": {
+    "cross": 2,
+    "yield": 1
+   },
+   "actors": {
+    "walk/7425232/pass88": {
+     "asset": "lea",
+     "role": "walker",
+     "seed": 3638941961,
+     "extra": "dog",
+     "first": "2026-06-21T15:32:24.000Z",
+     "last": "2026-06-21T15:32:39.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7425233/8": {
+     "asset": "cycle",
+     "role": "driver",
+     "seed": 1409673630,
+     "extra": null,
+     "first": "2026-06-21T15:32:24.000Z",
+     "last": "2026-06-21T15:32:40.000Z",
+     "events": [],
+     "tasks": [
+      "drive",
+      "yield"
+     ]
+    },
+    "walk/7425232/pass95": {
+     "asset": "leon",
+     "role": "walker",
+     "seed": 1608702967,
+     "extra": null,
+     "first": "2026-06-21T15:32:25.000Z",
+     "last": "2026-06-21T15:32:40.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-21T15:32:34.880Z",
+       "zone": "avenue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7425233/3": {
+     "asset": "saloon",
+     "role": "driver",
+     "seed": 1258675059,
+     "extra": null,
+     "first": "2026-06-21T15:32:27.000Z",
+     "last": "2026-06-21T15:32:40.000Z",
+     "events": [
+      {
+       "kind": "yield",
+       "utc": "2026-06-21T15:32:26.375Z",
+       "zone": "avenue",
+       "cause": "walk/7425232/pass88",
+       "release": "2026-06-21T15:32:46.433Z"
+      }
+     ],
+     "tasks": [
+      "drive",
+      "yield"
+     ]
+    },
+    "walk/7425232/cafe3": {
+     "asset": "emile",
+     "role": "customer",
+     "seed": 437316090,
+     "extra": null,
+     "first": "2026-06-21T15:32:31.500Z",
+     "last": "2026-06-21T15:32:34.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-21T15:32:32.776Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  },
+  "scooter": {
+   "key": "scooter",
+   "utc": "2026-06-21T15:33:42Z",
+   "ms": 1782056022000,
+   "duration": 10,
+   "focus": [
+    0.626,
+    0.715,
+    1.68
+   ],
+   "mode": "clear",
+   "paris": "2026-06-21 17:33",
+   "view": [
+    0.3627047619047619,
+    0.4339047619047619,
+    0.47619047619047616,
+    0.47619047619047616
+   ],
+   "url": "?review&take=scooter",
+   "title": "A scooter travels west on the avenue",
+   "fingerprint": "6a7521021603a6e93800dfa04615eb5b951711f0c86f6a9f38762e9ba74bf8c5",
+   "group": {
+    "cross": 1
+   },
+   "actors": {
+    "home/20625/L1B/1": {
+     "asset": "rose",
+     "role": "resident",
+     "seed": 3510202573,
+     "extra": null,
+     "first": "2026-06-21T15:33:42.000Z",
+     "last": "2026-06-21T15:33:52.000Z",
+     "events": [],
+     "tasks": [
+      "coffee"
+     ]
+    },
+    "walk/7425233/pass20": {
+     "asset": "judith",
+     "role": "walker",
+     "seed": 2481610650,
+     "extra": null,
+     "first": "2026-06-21T15:33:42.000Z",
+     "last": "2026-06-21T15:33:43.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425233/pass21": {
+     "asset": "david",
+     "role": "walker",
+     "seed": 2498388269,
+     "extra": null,
+     "first": "2026-06-21T15:33:42.000Z",
+     "last": "2026-06-21T15:33:51.500Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425233/pass22": {
+     "asset": "paul",
+     "role": "walker",
+     "seed": 2448055412,
+     "extra": null,
+     "first": "2026-06-21T15:33:42.000Z",
+     "last": "2026-06-21T15:33:52.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425233/pass25": {
+     "asset": "adrien",
+     "role": "walker",
+     "seed": 2431277793,
+     "extra": null,
+     "first": "2026-06-21T15:33:42.000Z",
+     "last": "2026-06-21T15:33:47.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425233/pass26": {
+     "asset": "jun",
+     "role": "walker",
+     "seed": 2380944936,
+     "extra": null,
+     "first": "2026-06-21T15:33:42.000Z",
+     "last": "2026-06-21T15:33:52.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425233/pass28": {
+     "asset": "blanche",
+     "role": "walker",
+     "seed": 2347389698,
+     "extra": null,
+     "first": "2026-06-21T15:33:42.000Z",
+     "last": "2026-06-21T15:33:52.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "walk/7425233/pass29": {
+     "asset": "nora",
+     "role": "walker",
+     "seed": 2364167317,
+     "extra": null,
+     "first": "2026-06-21T15:33:42.000Z",
+     "last": "2026-06-21T15:33:52.000Z",
+     "events": [],
+     "tasks": [
+      "walk"
+     ]
+    },
+    "avenue/7425233/25": {
+     "asset": "scooter",
+     "role": "driver",
+     "seed": 1547037263,
+     "extra": null,
+     "first": "2026-06-21T15:33:42.000Z",
+     "last": "2026-06-21T15:33:50.000Z",
+     "events": [],
+     "tasks": [
+      "yield",
+      "drive"
+     ]
+    },
+    "avenue/7425233/20": {
+     "asset": "estate",
+     "role": "driver",
+     "seed": 1463149168,
+     "extra": null,
+     "first": "2026-06-21T15:33:42.000Z",
+     "last": "2026-06-21T15:33:47.500Z",
+     "events": [],
+     "tasks": [
+      "drive"
+     ]
+    },
+    "walk/7425233/pass32": {
+     "asset": "lou",
+     "role": "walker",
+     "seed": 2079094889,
+     "extra": null,
+     "first": "2026-06-21T15:33:45.500Z",
+     "last": "2026-06-21T15:33:52.000Z",
+     "events": [
+      {
+       "kind": "cross",
+       "utc": "2026-06-21T15:33:44.920Z",
+       "zone": "rue"
+      }
+     ],
+     "tasks": [
+      "walk"
+     ]
+    }
+   }
+  }
+ }
+}

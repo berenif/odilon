@@ -1,0 +1,167 @@
+{
+  "boarding": {
+    "samples": 364,
+    "affected": 0,
+    "raysHit": 0,
+    "maxCut": {
+      "label": "estate/out/-1.3750",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 145.61,
+      "stretch": 2.269
+    },
+    "worstCount": {
+      "label": "estate/out/-1.3750",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 145.61,
+      "stretch": 2.269
+    },
+    "peakStretch": {
+      "label": "estate/out/0.4167",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 157.06,
+      "stretch": 2.969
+    },
+    "longestEdge": {
+      "label": "estate/out/2.2083",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 177.71,
+      "stretch": 2.123
+    }
+  },
+  "jules": {
+    "samples": 218,
+    "affected": 0,
+    "raysHit": 0,
+    "maxCut": {
+      "label": "walk/0.55/0",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 138.3,
+      "stretch": 1.736
+    },
+    "worstCount": {
+      "label": "walk/0.55/0",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 138.3,
+      "stretch": 1.736
+    },
+    "peakStretch": {
+      "label": "walk/0.55/42",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 138.17,
+      "stretch": 2.23
+    },
+    "longestEdge": {
+      "label": "walk/0.55/18",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 180.61,
+      "stretch": 2.116
+    }
+  },
+  "leon": {
+    "samples": 218,
+    "affected": 0,
+    "raysHit": 0,
+    "maxCut": {
+      "label": "walk/0.55/0",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 120.83,
+      "stretch": 1.366
+    },
+    "worstCount": {
+      "label": "walk/0.55/0",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 120.83,
+      "stretch": 1.366
+    },
+    "peakStretch": {
+      "label": "walk/0.55/42",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 119.96,
+      "stretch": 1.812
+    },
+    "longestEdge": {
+      "label": "walk/1.51/18",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 156.74,
+      "stretch": 1.738
+    }
+  },
+  "paul": {
+    "samples": 218,
+    "affected": 0,
+    "raysHit": 0,
+    "maxCut": {
+      "label": "walk/0.55/0",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 135.39,
+      "stretch": 1.746
+    },
+    "worstCount": {
+      "label": "walk/0.55/0",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 135.39,
+      "stretch": 1.746
+    },
+    "peakStretch": {
+      "label": "walk/0.55/42",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 135.44,
+      "stretch": 2.22
+    },
+    "longestEdge": {
+      "label": "walk/0.55/18",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 177.45,
+      "stretch": 2.101
+    }
+  },
+  "emile": {
+    "samples": 218,
+    "affected": 0,
+    "raysHit": 0,
+    "maxCut": {
+      "label": "walk/0.55/0",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 125.46,
+      "stretch": 1.404
+    },
+    "worstCount": {
+      "label": "walk/0.55/0",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 125.46,
+      "stretch": 1.404
+    },
+    "peakStretch": {
+      "label": "walk/0.55/41",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 124.62,
+      "stretch": 1.873
+    },
+    "longestEdge": {
+      "label": "walk/1.51/18",
+      "hits": 0,
+      "segment_mm": 0.0,
+      "longestEdge_mm": 160.92,
+      "stretch": 1.798
+    }
+  }
+}

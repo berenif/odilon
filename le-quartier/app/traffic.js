@@ -1,0 +1,361 @@
+import {Trip,Speed,vehicleSpec} from './kinematics.js'
+import {random,clamp,keyOf,mix,ease} from './math.js'
+import {blocked,intervals,firstOverlap} from './contacts.js'
+import {BLOCK,memo,overlapping,referenceSecond} from './walking.js'
+import {localSeconds,localDay,MATCH} from './time.js'
+import {dayAt,demand} from './calendar.js'
+
+// Geometry and priorities come from the same crossing rectangles used in
+// the plan. All reservation times below are UTC seconds. Front and back
+// overhangs are applied to the rear-axle path, including the clearing time.
+export function crossings(scene){
+  return Object.fromEntries(scene.street.conflicts.map(c=>[c.id,c.rectangle]))
+}
+const pad={avenue:.591,rue:.693,junction:1.021}
+function segment(path,id,front,back,lo,hi){
+  const [a,b]=[path.nearest(lo),path.nearest(hi)].sort((x,y)=>x-y)
+  return {id,s:clamp(a-front-.143,0,path.length),e:clamp(b+back+.173,0,path.length)}
+}
+function openGap(windows,busy,arrival){
+  let t=arrival,first=null
+  for(let i=0;i<172;i++){
+    let next=t
+    for(const z of windows){
+      const q=firstOverlap(busy[z.id],t+z.a,t+z.b,pad[z.id])
+      if(!q)continue
+      if(!first)first={cause:q.owner,zone:z.id}
+      next=Math.max(next,q.end+pad[z.id]-z.a+.024)
+    }
+    if(next<=t+.000001)return {t,first}
+    t=next
+  }
+  throw Error('Could not clear junction within forecast')
+}
+function addWindow(trip,path,z,fields={}){
+  const a=trip.reach(path,z.s),b=trip.reach(path,z.e)
+  trip.occupy(z.id,a,b,{vehicle:true,...fields})
+  return [a,b]
+}
+export function mainRoad(g,zones,busy,{id,seed,asset,west,speed,start,colour=0,rider=null,follow=null}){
+  const t=vehicleSpec(g.scene,id,asset,seed,{colour,rider,west,main:true})
+  const cycle=t.type==='cycle'
+  const path=g.path(cycle?west?'bikeWest':'bikeEast':west?'west':'east')
+  const f=t.fleet
+  const y=path.start[1]
+  function range(key){
+    const rect=zones[key]
+    return segment(path,key,f.front,f.back,[rect[0],y],[rect[2],y])
+  }
+  const cross=range('avenue'),j=range('junction')
+  const veh={west,priority:2}
+  const obstacle=firstOverlap(busy.avenue,start+cross.s/speed,start+cross.e/speed,pad.avenue)
+  let stop=cross.s-(cycle?.847:1.217),earliest=start
+  // Keep the hold point behind an admitted lead vehicle, including its
+  // rear overhang. Recheck the crossing when the lead vehicle pulls away.
+  let cause=obstacle?.owner
+  if(follow&&follow.west===west){
+    const waiting=follow.phases.find(p=>p.action==='yield')
+    if(waiting){
+      const pullAway=follow.start+waiting.t+waiting.dt
+      const safety=3.965+Math.max(0,speed-4)*.881
+      const lead=waiting.path.at(waiting.from)
+      const hold=path.nearest([lead.x,lead.y])-follow.fleet.back-f.front-safety
+      if(hold>14&&hold<stop&&start+hold/speed<pullAway+.913){
+        stop=hold
+        earliest=pullAway+1.53
+        cause=follow.id
+      }
+    }
+  }
+  if(!cause)t.go(path,{speed,v0:speed,v1:speed,action:'drive'})
+  else{
+    const b=cycle?2.16:earliest>start?1.711:2.757,a=cycle?1.222:1.947
+    t.go(path,{to:stop,speed,v0:speed,b,action:'drive'})
+    const brake=t.phases[0]
+    const after=new Speed(path.length-stop,speed,0,speed,a,b)
+    const ahead=after.timeAt(cross.s-stop),clear=after.timeAt(cross.e-stop)
+    const q=openGap([{id:'avenue',a:ahead,b:clear}],busy,Math.max(earliest,start+t.duration+.761))
+    // Wait until the pedestrian has left rather than rolling up to the ramp
+    // while the last foot is still on the tactile strip.
+    let depart=q.t
+    for(let i=0;i<64;i++){
+      const occupied=firstOverlap(busy.avenue,depart,depart+clear,pad.avenue)
+      if(!occupied)break
+      depart=occupied.end+pad.avenue+.064
+    }
+    t.note('yield',{zone:'avenue',cause,stopped:t.duration,release:depart-start},brake.travel.downAt)
+    t.hold(depart-start-t.duration,'yield',null,{zone:'avenue',cause})
+    t.go(path,{from:stop,speed,v1:speed,a,action:'drive'})
+  }
+  addWindow(t,path,cross,veh)
+  addWindow(t,path,j,veh)
+  return t.anchor(start)
+}
+function zonesForSide(g,zones,p,t,west){
+  const f=t.fleet,ox=p.start[0],ay=p.finish[1]
+  const cross=segment(p,'rue',f.front,f.back,[ox,zones.rue[3]],[ox,zones.rue[1]])
+  const turning=p.mark(west?'turnWest':'turnEast')
+  const exit=p.nearest([zones.junction[west?0:2],ay])
+  const junction={id:'junction',s:Math.max(cross.s,turning.s-f.front-.126),e:exit+f.back+1.336}
+  const out=[cross,junction]
+  if(!west)out.push(segment(p,'avenue',f.front,f.back,[zones.avenue[0],ay],[zones.avenue[2],ay]))
+  return out
+}
+function afterTurn(t,path,from,v,west,free,initial=0){
+  const a=1.872,b=2.476
+  const exit=Math.min(path.length-12.31,free+2.6)
+  t.go(path,{from,to:exit,speed:v,v0:initial,v1:v,a,b,action:'turn'})
+  t.go(path,{from:exit,speed:5.627,v0:v,v1:5.627,a,b,action:'drive'})
+}
+function approach(t,p,to,v,park,stop){
+  if(to<.01)return
+  const cut=park?0:Math.min(to-10.4,27.05)
+  const speed=park?2.262:5.57
+  let cursor=0
+  if(cut>4){
+    t.go(p,{to:cut,speed,v0:speed,v1:v,b:2.317,action:'drive'})
+    cursor=cut
+  }
+  t.go(p,{from:cursor,to,speed:park?Math.min(v,speed):v,v0:park?0:v,v1:stop?0:v,a:1.597,b:2.387,action:'drive'})
+}
+function turn(g,zones,busy,t,west,bay=null){
+  const p=g.path((bay?bay+'Rejoin':'inbound')+' '+(west?'turnWest':'turnEast'))
+  const spans=zonesForSide(g,zones,p,t,west),rue=spans[0]
+  // Hold before the side crossing if the avenue is not free. The narrow
+  // space after the stripes cannot store a long van clear of both crossings.
+  const stop=bay==='delivery'?0:Math.max(.0,rue.s-1.189)
+  const v=bay?2.998:3.168,free=spans.at(-1).e
+  const previews=west?busy.westPriority:busy.allPriority
+  const full={...busy,junction:previews}
+  const test=new Trip('lookahead',t.asset,t.seed,{type:t.type,fleet:t.fleet})
+  // Predict the earliest legal traverse, then re-evaluate after a smooth
+  // braking manoeuvre if we need to wait.
+  if(!bay)approach(test,p,stop,v,bay,false)
+  else test.stand(p)
+  const before=test.duration
+  const begin=bay?0:stop
+  afterTurn(test,p,begin,v,west,free,bay?0:v)
+  const windows=spans.map(z=>({id:z.id,a:test.reach(p,z.s)-before,b:test.reach(p,z.e)-before}))
+  const possible=openGap(windows,full,t.end+before)
+  if(possible.first){
+    const old=t.end
+    approach(t,p,stop,v,bay,true)
+    const first=t.duration
+    const release=new Speed(free+2.6-stop,v,0,v,1.872,2.476)
+    const moves=spans.map(z=>({id:z.id,a:release.timeAt(z.s-stop),b:release.timeAt(z.e-stop)}))
+    const gap=openGap(moves,full,t.end+.747)
+    const decision=t.phases.at(-1)
+    const who=possible.first
+    t.note('yield',{...who,stopped:first,release:gap.t-t.start},
+      decision.travel?decision.t+decision.travel.downAt:decision.t)
+    t.hold(Math.max(.037,gap.t-t.end),'yield',null,who)
+    afterTurn(t,p,stop,v,west,free)
+  }else if(!bay){
+    approach(t,p,stop,v,bay,false)
+    afterTurn(t,p,stop,v,west,free,v)
+  }else afterTurn(t,p,0,v,west,free)
+  const turnMark=p.mark(west?'turnWest':'turnEast')
+  const at=t.reach(p,turnMark.s)
+  t.note('turn',{direction:west?'west':'east'},at)
+  t.note('signal',{side:west?'right':'left',until:t.reach(p,turnMark.end)+.242},Math.max(0,at-4.9))
+  for(const z of spans)addWindow(t,p,z,{west,priority:3})
+  t.west=west
+  t.main=false
+  return t
+}
+export function sideRoad(g,zones,busy,{id,asset,west,seed,start,colour=0}){
+  const t=vehicleSpec(g.scene,id,asset,seed,{colour}).anchor(start)
+  return turn(g,zones,busy,t,west)
+}
+export function pullIn(g,zones,busy,event,delay=0){
+  const {kind:bay,time,finish,asset,seed,id}=event
+  const t=vehicleSpec(g.scene,'vehicle/'+id,asset,seed,{colour:bay==='delivery'?0:2,appointment:event.id,bay})
+  const p=g.path(bay+'Approach'),q=g.path(bay+'Reverse'),r=g.path(bay+'Exit')
+  const s=p.length-12.892
+  t.go(p,{to:s,speed:5.168,v0:5.168,v1:2.564,b:2.409,action:'drive'})
+  t.go(p,{from:s,speed:2.564,v0:2.564,b:1.657,action:'pullOver'})
+  t.note('signal',{side:'left',until:t.duration+21},t.duration-6)
+  t.hold(1.405,'shift')
+  t.note('reverse',{bay})
+  t.go(q,{speed:1.087,a:.871,b:.93,action:'reverse'})
+  t.anchor(time-t.duration-1.419)
+  t.note('park',{bay})
+  t.driverAway=[time-t.start,finish-t.start]
+  if(event.actor){
+    const {id,asset,colour,role,seed}=event.actor
+    t.operator={id,asset,colour,role,seed}
+    const load=event.actor.phases.find(p=>p.action==='load')
+    if(load)t.loadAt=t.driverAway[0]+load.t
+  }
+  t.occupy(bay,t.duration,finish+1.421+delay-t.start)
+  if(delay)t.note('awaitMerge',{seconds:delay})
+  t.hold(finish+1.421+delay-t.end,bay==='delivery'?'unload':'park')
+  t.note('depart',{bay})
+  t.note('signal',{side:'right',until:t.duration+11},t.duration-1.7)
+  t.go(r,{speed:1.217,a:.89,b:1.063,action:'pullOut'})
+  t.hold(.519,'merge')
+  return turn(g,zones,busy,t,true,bay)
+}
+function stream(people,trunk){
+  const p=intervals(people,['rue','avenue'])
+  const priority=intervals(trunk,['junction']).junction||[]
+  const west=new Set(trunk.filter(t=>t.west).map(t=>t.id))
+  return {...p,westPriority:priority.filter(e=>west.has(e.owner)),allPriority:priority}
+}
+const crayon=['saloon','compact','estate','compact','saloon']
+function study(g,zones,busy,day){
+  const pace=referenceSecond(day)
+  const result=[]
+  const n=day-localDay(MATCH)
+  for(const [asset,west,x,speed] of [['cycle',true,11.436+3.625*Math.sin(2.27*n),3.717],
+      ['saloon',false,-10.492+7.61*Math.sin(.513*n),4.157],['compact',true,24.161+6.037*Math.sin(1.379*n),3.676]]){
+    const id='midday/'+asset+'/'+day
+    const s=(west?53-x:53+x)
+    const start=pace-s/speed
+    const follow=result.find(q=>q.west===west)
+    const t=mainRoad(g,zones,busy,{id,seed:keyOf(id),asset,west,start,speed,rider:asset==='cycle'?'thomas':null,follow})
+    if(!blocked(t,result))result.push(t)
+  }
+  return result
+}
+
+
+export class Streets{
+  constructor(pavement){
+    this.walk=pavement;this.g=pavement.g;this.seed=pavement.seed;this.zones=crossings(this.g.scene)
+    this.main=new Map();this.minor=new Map();this.events=new Map();this.noon=new Map()
+    this.stats={through:0,turns:0,declined:0}
+  }
+  midday(a,b){
+    const out=[]
+    for(let n=dayAt(a);n<=dayAt(b);n++){
+      const t=referenceSecond(n)
+      if(t-41>b||t+133<a)continue
+      if(!this.noon.has(n)){
+        const streams=stream(this.walk.during(t-104,t+273),[])
+        memo(this.noon,n,study(this.g,this.zones,streams,n),4)
+      }
+      out.push(...overlapping(this.noon.get(n),a,b))
+    }
+    return out
+  }
+  artery(k){
+    if(this.main.has(k))return this.main.get(k)
+    const start=BLOCK*k,end=start+BLOCK
+    const people=this.walk.during(start,end+BLOCK)
+    const busy=stream(people,[])
+    const reserved=this.midday(start,end+BLOCK)
+    if(k&1)reserved.push(...overlapping(this.artery(k-1),start,end),...this.artery(k+1))
+    const offset=reserved.length
+    const weather=this.walk.weather
+    const u=(i,c)=>random(this.seed^i,k,990+c)
+    // An upstream signal sends small waves of traffic, followed by quiet
+    // gaps. No light is placed on either of the pedestrian crossings here.
+    for(let i=0;i<4;i++)for(let d=0;d<2;d++)for(let j=0;j<7;j++){
+      const slot=i*14+d*7+j,west=d===1
+      const time=start+i*60+2.42+5.661*j+u(slot,0)*3.29
+      const w=weather(time)
+      const rate=demand(time,'motor',w)
+      const rider=j===1||j===5
+      const active=rider?(w.rain>.741?.25:.52):.901
+      if(u(slot,1)>=active*rate)continue
+      const asset=rider?'cycle':u(slot,2)<.108?'scooter':u(slot,3)<.142?'van':crayon[Math.floor(u(slot,4)*crayon.length)]
+      const speed=(rider?3.518+u(slot,5)*.939:5.779+u(slot,5)*1.956)*(1-ease(.02,4,w.rain)*.166)
+      const id='avenue/'+k+'/'+slot
+      const state={id,asset,speed,west,seed:keyOf(id,this.seed),colour:1+Math.floor(u(slot,6)*9),
+         rider:rider?u(slot,7)<.576?'thomas':'marie':asset==='scooter'?'marcel':null}
+      let accepted=false
+      for(const dt of [0,1.694,-1.147,3.575]){
+        const a=time+dt
+        if(a<start||a>=end)continue
+        const t=mainRoad(this.g,this.zones,busy,{...state,start:a})
+        if(t.duration>=BLOCK||t.duration>111.146)continue
+        if(!blocked(t,reserved)){
+          reserved.push(t);accepted=true;break
+        }
+      }
+      if(accepted)this.stats.through++
+      else this.stats.declined++
+    }
+    return memo(this.main,k,reserved.slice(offset))
+  }
+  primary(a,b){
+    const trips=this.midday(a,b)
+    for(let k=Math.floor(a/BLOCK)-1;k<=Math.floor(b/BLOCK);k++)
+      trips.push(...overlapping(this.artery(k),a,b))
+    return trips
+  }
+  parking(a,b){
+    const result=[]
+    const days=this.walk.schedules(a-361,b+81)
+    for(const day of days)for(const visit of day.loading){
+      if(visit.time-62>b||visit.finish+BLOCK<a)continue
+      if(!this.events.has(visit.id)){
+        const from=visit.time-76,to=visit.finish+BLOCK+72
+        const primary=this.primary(from,to)
+        const busy=stream(this.walk.during(from,to),primary)
+        // A gap at the junction may still leave insufficient headway
+        // downstream. If so, finish the job and stay parked until a suitable
+        // gap opens. Evaluate the full merge, including its acceleration.
+        let delay=0,t,bad
+        do{
+          t=pullIn(this.g,this.zones,busy,visit,delay)
+          bad=blocked(t,primary)
+          if(!bad)break
+          const at=t.events.find(e=>e.kind==='turn').at+t.start
+          const clear=bad.other.intervals.find(e=>e.kind==='junction').end+bad.other.start
+          delay+=Math.max(1.63,Math.min(11.727,clear-at+.902))
+        }while(delay<176)
+        if(bad)throw Error('Unsafe bay release '+[t.id,bad.other.id,bad.at])
+        if(t.end>to-66)throw Error('Insufficient forecast for delivery '+t.id)
+        memo(this.events,visit.id,t,40)
+      }
+      const t=this.events.get(visit.id)
+      if(t.start<b&&t.end>a)result.push(t)
+    }
+    return result
+  }
+  street(k){
+    if(this.minor.has(k))return this.minor.get(k)
+    const start=BLOCK*k,end=start+BLOCK
+    const primary=this.primary(start,end+BLOCK)
+    const busy=stream(this.walk.during(start,end+BLOCK),primary)
+    const prior=this.parking(start,end+BLOCK)
+    if(k&1)prior.push(...overlapping(this.street(k-1),start,end),...this.street(k+1))
+    const first=prior.length
+    const u=(j,c)=>random(this.seed^j,k,c+732)
+    for(let j=0;j<7;j++){
+      const stamp=start+(j+.1+.783*u(j,1))*BLOCK/7
+      const w=this.walk.weather(stamp)
+      if(u(j,2)>.857*demand(stamp,'motor',w))continue
+      const id='rue/'+k+'/'+j,seed=keyOf(id,this.seed)
+      const asset=u(j,3)<.194?'van':crayon[Math.floor(u(j,4)*crayon.length)]
+      const west=u(j,5)<.599
+      const colour=1+Math.floor(u(j,6)*8)
+      let ok=false
+      for(const dt of [0,4.212,-3.651,8.524,12.919]){
+        const a=stamp+dt
+        if(a<start||a>=end)continue
+        const t=sideRoad(this.g,this.zones,busy,{id,seed,asset,west,colour,start:a})
+        if(t.duration>95.32||blocked(t,primary)||blocked(t,prior))continue
+        if(prior.some(q=>q.bay&&t.start<q.end&&t.end>q.start))continue
+        // Do not advance to the junction unless there is room on the far
+        // side to complete the merge at a safe following distance.
+        prior.push(t);ok=true;break
+      }
+      if(ok)this.stats.turns++
+      else this.stats.declined++
+    }
+    return memo(this.minor,k,prior.slice(first))
+  }
+  during(a,b){
+    const result=[...this.primary(a,b),...this.parking(a,b)]
+    for(let k=Math.floor(a/BLOCK)-1;k<=Math.floor(b/BLOCK);k++)
+      result.push(...overlapping(this.street(k),a,b))
+    return result
+  }
+  invalidate(){
+    for(const c of [this.main,this.minor,this.events,this.noon])c.clear()
+  }
+}
+

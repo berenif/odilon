@@ -1,0 +1,113 @@
+{
+  "seed": 173618,
+  "day": 1781692920000,
+  "fps": 48,
+  "tests": [
+    {
+      "shop": "bakery",
+      "load": "2026-06-17T03:18:05.899Z",
+      "meeting": "2026-06-17T03:18:34.817Z",
+      "counterState": "receive",
+      "trips": [
+        "unload/20621/bakery",
+        "staff/20621/bakery",
+        "vehicle/unload/20621/bakery"
+      ],
+      "n": 3572,
+      "peak": {
+        "dimension_error": 8.881784197001252e-16,
+        "parcel_speed": 2.48647384970363,
+        "courier_grip_error": 0.00910416000000197,
+        "case_error": 2.220446049250313e-16,
+        "keeper_grip_error": 0.00841776000000094,
+        "splice_error": 0.0000021467290066182973
+      },
+      "where": {
+        "dimension_error": -25.93839,
+        "parcel_speed": 36.41577,
+        "courier_grip_error": -22.85506,
+        "case_error": 3.20744,
+        "keeper_grip_error": 39.18661,
+        "splice_error": 5.84
+      }
+    },
+    {
+      "shop": "florist",
+      "load": "2026-06-17T07:04:05.899Z",
+      "meeting": "2026-06-17T07:04:46.368Z",
+      "counterState": "receive",
+      "trips": [
+        "unload/20621/florist",
+        "staff/20621/florist",
+        "vehicle/unload/20621/florist"
+      ],
+      "n": 3571,
+      "peak": {
+        "dimension_error": 9.43689570931383e-16,
+        "parcel_speed": 2.2642675881178955,
+        "courier_grip_error": 0.009104160000002026,
+        "keeper_grip_error": 0.006927530000001403,
+        "splice_error": 7.699123855353628e-10
+      },
+      "where": {
+        "dimension_error": 29.61398,
+        "parcel_speed": 24.86398,
+        "courier_grip_error": -3.13602,
+        "keeper_grip_error": 28.25981,
+        "splice_error": 29.07048
+      }
+    },
+    {
+      "shop": "market",
+      "load": "2026-06-17T05:11:05.899Z",
+      "meeting": "2026-06-17T05:11:54.803Z",
+      "counterState": "receive",
+      "trips": [
+        "unload/20621/market",
+        "staff/20621/market",
+        "vehicle/unload/20621/market"
+      ],
+      "n": 3680,
+      "peak": {
+        "dimension_error": 1.8318679906315083e-15,
+        "parcel_speed": 2.280664892087591,
+        "courier_grip_error": 0.009104160000003692,
+        "keeper_grip_error": 0.008093280000003977,
+        "splice_error": 7.843786725409863e-10
+      },
+      "where": {
+        "dimension_error": 23.03373,
+        "parcel_speed": 16.42957,
+        "courier_grip_error": 0.03373,
+        "keeper_grip_error": 23.3879,
+        "splice_error": 22.91259
+      }
+    },
+    {
+      "shop": "cafe",
+      "load": "2026-06-17T04:35:05.899Z",
+      "meeting": "2026-06-17T04:35:40.572Z",
+      "counterState": "receive",
+      "trips": [
+        "unload/20621/cafe",
+        "staff/20621/cafe",
+        "vehicle/unload/20621/cafe"
+      ],
+      "n": 3518,
+      "peak": {
+        "dimension_error": 9.992007221626409e-16,
+        "parcel_speed": 2.031051808406039,
+        "courier_grip_error": 0.00910416000000197,
+        "keeper_grip_error": 0.006904270000001933,
+        "splice_error": 1.8041511040465315e-10
+      },
+      "where": {
+        "dimension_error": 34.20176,
+        "parcel_speed": 30.6601,
+        "courier_grip_error": -28.61074,
+        "keeper_grip_error": 8.30593,
+        "splice_error": 0
+      }
+    }
+  ]
+}

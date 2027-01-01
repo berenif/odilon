@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Le Quartier · alignement</title>
+<style>body{margin:0;color:#e5e3df;background:#18262d;font:16px system-ui}main{width:min(100vw,158vh);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:1em;gap:8px;flex-wrap:wrap}strong{font:26px Georgia}label{cursor:pointer}input{vertical-align:middle;accent-color:#e4b570}figure{position:relative;margin:0}img{width:100%;display:block}#a{position:absolute;inset:0;opacity:.8}</style>
+<main><header><strong>Le Quartier</strong><label>Choose the original locally &nbsp;<input id="ref" type="file" accept="image/*"></label><label>Opacity <input id="fade" type="range" min="0" max="1" value=".8" step=".01"></label><button id="reset">Show traced lines</button></header><figure><img alt="Blender render" src="warm-daylight.png"><img alt="Reference" id="a" src="trace.png"></figure></main>
+<script>
+{const byId=id=>document.getElementById(id)
+const layer=byId('a'),ref=byId('ref'),fade=byId('fade')
+let url=''
+fade.oninput=()=>layer.style.opacity=fade.value
+ref.onchange=()=>{if(ref.files[0]){
+ if(url)URL.revokeObjectURL(url)
+ url=URL.createObjectURL(ref.files[0])
+ layer.src=url
+}}
+byId('reset').onclick=()=>{layer.src='trace.png';ref.value='';if(url)URL.revokeObjectURL(url);url=''}
+}
+</script>

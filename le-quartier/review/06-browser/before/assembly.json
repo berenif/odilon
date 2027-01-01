@@ -1,0 +1,535 @@
+{
+  "book": {
+    "schema": "fr.le-quartier.take",
+    "version": "1.2.0",
+    "start": 1781692920000,
+    "utc": "2026-06-17T10:42:00.000Z",
+    "paris": {
+      "day": 20621,
+      "second": 45720,
+      "hour": 12,
+      "minute": 42,
+      "weekday": 2,
+      "date": "2026-06-17",
+      "time": "12:42",
+      "offset": 7200000,
+      "weekend": false
+    },
+    "seed": 173618,
+    "weather": "clear",
+    "fps": 24,
+    "stride": 1,
+    "duration": 60,
+    "count": 1441,
+    "scene": "15e43fd64cb5ca01eb01372fdfb6f032493f46a68ab366fdca7991a3db3365e5",
+    "calendar": "5f659073fb93e64a972965ff97b056fea15d8697c74f6340ac44e8b2006d138f",
+    "cast": "9051c976b6f43b5c7647226995bd3d55256da54e7fd3559ad0787ec8edadc41d",
+    "extras": "58c15ae73404776499318ea1e6c7fc4fa6e74c68ee7945c36e936981e2244516",
+    "names": [
+      "Attique 0 · store",
+      "Attique 1 · store",
+      "Attique 2 · store",
+      "Attique 3 · store",
+      "Attique 4 · store",
+      "Attique 5 · store",
+      "Dîner sur le toit",
+      "Fleurs à sortir 1",
+      "Fleurs à sortir 2",
+      "L1A · W1 · store",
+      "L1A · W2 · store",
+      "L1A · W2 · voilage D",
+      "L1A · W2 · voilage G",
+      "L1B · C0 · store",
+      "L1B · C0 · voilage D",
+      "L1B · C0 · voilage G",
+      "L1B · E1 · store",
+      "L1B · W3 · store",
+      "L1B · W3 · voilage D",
+      "L1B · W3 · voilage G",
+      "L1C · E2 · store",
+      "L1C · E2 · voilage D",
+      "L1C · E2 · voilage G",
+      "L1C · E3 · store",
+      "L1D · E4 · store",
+      "L1D · E4 · voilage D",
+      "L1D · E4 · voilage G",
+      "L1D · E5 · store",
+      "L2A · W1 · store",
+      "L2A · W2 · store",
+      "L2A · W2 · voilage D",
+      "L2A · W2 · voilage G",
+      "L2B · C0 · store",
+      "L2B · C0 · voilage D",
+      "L2B · C0 · voilage G",
+      "L2B · E1 · store",
+      "L2B · W3 · store",
+      "L2B · W3 · voilage D",
+      "L2B · W3 · voilage G",
+      "L2C · E2 · store",
+      "L2C · E2 · voilage D",
+      "L2C · E2 · voilage G",
+      "L2C · E3 · store",
+      "L2D · E4 · store",
+      "L2D · E4 · voilage D",
+      "L2D · E4 · voilage G",
+      "L2D · E5 · store",
+      "L3A · W1 · store",
+      "L3A · W2 · store",
+      "L3A · W2 · voilage D",
+      "L3A · W2 · voilage G",
+      "L3B · C0 · store",
+      "L3B · C0 · voilage D",
+      "L3B · C0 · voilage G",
+      "L3B · E1 · store",
+      "L3B · W3 · store",
+      "L3B · W3 · voilage D",
+      "L3B · W3 · voilage G",
+      "L3C · E2 · store",
+      "L3C · E2 · voilage D",
+      "L3C · E2 · voilage G",
+      "L3C · E3 · store",
+      "L3D · E4 · store",
+      "L3D · E4 · voilage D",
+      "L3D · E4 · voilage G",
+      "L3D · E5 · store",
+      "Menuiserie · L1AEntry",
+      "Menuiserie · L1BEntry",
+      "Menuiserie · L1CEntry",
+      "Menuiserie · L1DEntry",
+      "Menuiserie · L1DInner",
+      "Menuiserie · L2AEntry",
+      "Menuiserie · L2BEntry",
+      "Menuiserie · L2CEntry",
+      "Menuiserie · L2DEntry",
+      "Menuiserie · L2DInner",
+      "Menuiserie · L3AEntry",
+      "Menuiserie · L3BEntry",
+      "Menuiserie · L3CEntry",
+      "Menuiserie · L3DEntry",
+      "Menuiserie · L3DInner",
+      "Menuiserie · L4AEntry",
+      "Menuiserie · L4BEntry",
+      "Menuiserie · L4CEntry",
+      "Menuiserie · L4DEntry",
+      "Petit-déjeuner 1",
+      "Petit-déjeuner 2",
+      "Petit-déjeuner 3",
+      "Porte-fenêtre · coulissant sur rail",
+      "bakery · vantail droit",
+      "bakery · vantail gauche",
+      "cafe · vantail gauche",
+      "florist · vantail gauche",
+      "home · vantail droit",
+      "home · vantail gauche",
+      "market · vantail gauche",
+      "Étal 1",
+      "Étal 2"
+    ]
+  },
+  "atmosphere": {
+    "sun": "Soleil",
+    "trees": 48,
+    "curtains": 30,
+    "rain": {
+      "object": "Averse · 89 × 89 × 21 m",
+      "count": 10496,
+      "active": false
+    },
+    "wet": []
+  },
+  "routes": 242,
+  "activeTracks": 87,
+  "definitions": 67,
+  "animatedArchitecture": 98,
+  "objects": 2057,
+  "vertices": 4982733,
+  "materials": 1151,
+  "images": 19,
+  "fonts": 3,
+  "actions": 185,
+  "timeline": {
+    "channels": 5973,
+    "keys": 5170542
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "rigs": 57,
+      "worst": [
+        1.52587890625e-05,
+        "Mouvement · 20 · Rose · professeure"
+      ]
+    },
+    {
+      "frame": 721,
+      "rigs": 58,
+      "worst": [
+        3.0040740966796875e-05,
+        "Mouvement · 11 · Léon · luthier"
+      ]
+    },
+    {
+      "frame": 1441,
+      "rigs": 52,
+      "worst": [
+        6.246566772460938e-05,
+        "Mouvement · 11 · Léon · luthier"
+      ]
+    }
+  ],
+  "tracks": {
+    "staff/20621/bakery · staff · baker": [
+      "01 · Antoine · boulanger",
+      "Mouvement · 01 · Antoine · boulanger"
+    ],
+    "staff/20621/cafe · staff · server": [
+      "02 · Anna · serveuse",
+      "Mouvement · 02 · Anna · serveuse"
+    ],
+    "staff/20621/cafe · prop · cup": [
+      "03 · Café serré",
+      "Mouvement · 03 · Café serré"
+    ],
+    "staff/20621/market · staff · grocer": [
+      "04 · Manuel · primeurs",
+      "Mouvement · 04 · Manuel · primeurs"
+    ],
+    "home/20621/L3C/0 · resident · rachel": [
+      "05 · Rachel · relieuse",
+      "Mouvement · 05 · Rachel · relieuse"
+    ],
+    "home/20621/L3C/0 · prop · knife": [
+      "06 · Couteau à pain",
+      "Mouvement · 06 · Couteau à pain"
+    ],
+    "home/20621/L2B/0 · resident · nora": [
+      "07 · Nora · créatrice textile",
+      "Mouvement · 07 · Nora · créatrice textile"
+    ],
+    "home/20621/L2B/0 · prop · brush": [
+      "08 · Pinceau",
+      "Mouvement · 08 · Pinceau"
+    ],
+    "staff/20621/florist · staff · florist": [
+      "09 · Samira · fleuriste",
+      "Mouvement · 09 · Samira · fleuriste"
+    ],
+    "staff/20621/florist · prop · stems": [
+      "10 · Renoncules",
+      "Mouvement · 10 · Renoncules"
+    ],
+    "home/20621/L4B/1 · resident · leon": [
+      "11 · Léon · luthier",
+      "Mouvement · 11 · Léon · luthier"
+    ],
+    "home/20621/L2A/1 · resident · emile": [
+      "12 · Émile · lecteur",
+      "Mouvement · 12 · Émile · lecteur"
+    ],
+    "home/20621/L2A/1 · prop · book": [
+      "13 · Livre ouvert",
+      "Mouvement · 13 · Livre ouvert"
+    ],
+    "walk/7423719/market3 · customer · gabriel": [
+      "14 · Gabriel · compositeur",
+      "Mouvement · 14 · Gabriel · compositeur"
+    ],
+    "walk/7423719/market3 · prop · marketBag": [
+      "15 · Panier en osier",
+      "Mouvement · 15 · Panier en osier"
+    ],
+    "walk/7423720/florist0 · customer · alban": [
+      "16 · Alban · étudiant",
+      "Mouvement · 16 · Alban · étudiant"
+    ],
+    "walk/7423720/florist0 · prop · flowers": [
+      "17 · Bouquet de saison",
+      "Mouvement · 17 · Bouquet de saison"
+    ],
+    "walk/7423720/bakery0 · customer · gabriel": [
+      "18 · Gabriel · compositeur",
+      "Mouvement · 18 · Gabriel · compositeur"
+    ],
+    "walk/7423720/bakery0 · prop · paper": [
+      "19 · Sac à pain",
+      "Mouvement · 19 · Sac à pain"
+    ],
+    "walk/7423720/pass15 · walker · rose": [
+      "20 · Rose · professeure",
+      "Mouvement · 20 · Rose · professeure"
+    ],
+    "walk/7423720/pass15 · prop · phone": [
+      "21 · Téléphone",
+      "Mouvement · 21 · Téléphone"
+    ],
+    "walk/7423720/pass16 · walker · blanche": [
+      "22 · Blanche · couturière",
+      "Mouvement · 22 · Blanche · couturière"
+    ],
+    "walk/7423720/pass14 · walker · nora": [
+      "23 · Nora · créatrice textile",
+      "Mouvement · 23 · Nora · créatrice textile"
+    ],
+    "walk/7423720/cafe0/0 · guest · leon": [
+      "24 · Léon · luthier",
+      "Mouvement · 24 · Léon · luthier"
+    ],
+    "walk/7423720/cafe0/0 · prop · cup": [
+      "25 · Café serré",
+      "Mouvement · 25 · Café serré"
+    ],
+    "walk/7423720/cafe0/1 · guest · emile": [
+      "26 · Émile · lecteur",
+      "Mouvement · 26 · Émile · lecteur"
+    ],
+    "walk/7423720/pass21 · walker · rachel": [
+      "27 · Rachel · relieuse",
+      "Mouvement · 27 · Rachel · relieuse"
+    ],
+    "walk/7423720/pass21 · prop · marketBag": [
+      "28 · Panier en osier",
+      "Mouvement · 28 · Panier en osier"
+    ],
+    "walk/7423720/cafe0 · customer · paul": [
+      "29 · Paul · architecte",
+      "Mouvement · 29 · Paul · architecte"
+    ],
+    "walk/7423720/pass20 · walker · leon": [
+      "30 · Léon · luthier",
+      "Mouvement · 30 · Léon · luthier"
+    ],
+    "walk/7423720/pass26 · walker · judith": [
+      "31 · Judith · libraire",
+      "Mouvement · 31 · Judith · libraire"
+    ],
+    "dejeuner/20621/0 · customer · jun": [
+      "32 · Jun · urbaniste",
+      "Mouvement · 32 · Jun · urbaniste"
+    ],
+    "dejeuner/20621/0 · prop · paper": [
+      "33 · Sac à pain",
+      "Mouvement · 33 · Sac à pain"
+    ],
+    "yvette/20621 · walker · yvette": [
+      "34 · Yvette · au marché",
+      "Mouvement · 34 · Yvette · au marché"
+    ],
+    "walk/7423720/cafe2/0 · guest · lea": [
+      "35 · Léa · promenade",
+      "Mouvement · 35 · Léa · promenade"
+    ],
+    "walk/7423720/cafe2/0 · prop · cup": [
+      "36 · Café serré",
+      "Mouvement · 36 · Café serré"
+    ],
+    "walk/7423720/pass28 · walker · alban": [
+      "37 · Alban · étudiant",
+      "Mouvement · 37 · Alban · étudiant"
+    ],
+    "dejeuner/20621/1 · customer · blanche": [
+      "38 · Blanche · couturière",
+      "Mouvement · 38 · Blanche · couturière"
+    ],
+    "walk/7423720/cafe2/1 · guest · lucie": [
+      "39 · Lucie · traductrice",
+      "Mouvement · 39 · Lucie · traductrice"
+    ],
+    "walk/7423720/pass27 · walker · paul": [
+      "40 · Paul · architecte",
+      "Mouvement · 40 · Paul · architecte"
+    ],
+    "walk/7423720/pass31 · walker · david": [
+      "41 · David · ingénieur",
+      "Mouvement · 41 · David · ingénieur"
+    ],
+    "dejeuner/20621/2 · customer · claire": [
+      "42 · Claire · architecte",
+      "Mouvement · 42 · Claire · architecte"
+    ],
+    "walk/7423720/pass34 · walker · emile": [
+      "43 · Émile · lecteur",
+      "Mouvement · 43 · Émile · lecteur"
+    ],
+    "walk/7423720/pass36 · walker · adrien": [
+      "44 · Adrien · ébéniste",
+      "Mouvement · 44 · Adrien · ébéniste"
+    ],
+    "walk/7423720/pass38 · walker · mariam": [
+      "45 · Mariam · promenade",
+      "Mouvement · 45 · Mariam · promenade"
+    ],
+    "walk/7423720/pass39 · walker · lou": [
+      "46 · Lou · étudiante",
+      "Mouvement · 46 · Lou · étudiante"
+    ],
+    "walk/7423720/pass41 · walker · karim": [
+      "47 · Karim · photographe",
+      "Mouvement · 47 · Karim · photographe"
+    ],
+    "walk/7423720/pass43 · walker · lucie": [
+      "48 · Lucie · traductrice",
+      "Mouvement · 48 · Lucie · traductrice"
+    ],
+    "walk/7423720/pass43 · prop · phone": [
+      "49 · Téléphone",
+      "Mouvement · 49 · Téléphone"
+    ],
+    "walk/7423720/pass40 · walker · karim": [
+      "50 · Karim · photographe",
+      "Mouvement · 50 · Karim · photographe"
+    ],
+    "midday/cycle/20621 · driver · cycle": [
+      "51 · Vélo de ville · cadre acier",
+      "Mouvement · 51 · Vélo de ville · cadre acier"
+    ],
+    "midday/cycle/20621 · rider · thomas": [
+      "52 · Thomas · cycliste",
+      "Mouvement · 52 · Thomas · cycliste"
+    ],
+    "midday/saloon/20621 · driver · saloon": [
+      "53 · Berline",
+      "Mouvement · 53 · Berline"
+    ],
+    "walk/7423720/pass46 · walker · ines": [
+      "54 · Inès · voisine",
+      "Mouvement · 54 · Inès · voisine"
+    ],
+    "midday/compact/20621 · driver · compact": [
+      "55 · Citadine",
+      "Mouvement · 55 · Citadine"
+    ],
+    "walk/7423720/pass48 · walker · judith": [
+      "56 · Judith · libraire",
+      "Mouvement · 56 · Judith · libraire"
+    ],
+    "walk/7423720/pass49 · walker · rachel": [
+      "57 · Rachel · relieuse",
+      "Mouvement · 57 · Rachel · relieuse"
+    ],
+    "staff/20621/cafe · prop · tray": [
+      "58 · Plateau",
+      "Mouvement · 58 · Plateau"
+    ],
+    "walk/7423720/pass52 · walker · david": [
+      "59 · David · ingénieur",
+      "Mouvement · 59 · David · ingénieur"
+    ],
+    "staff/20621/bakery · prop · loaf": [
+      "60 · Pain au levain",
+      "Mouvement · 60 · Pain au levain"
+    ],
+    "walk/7423720/pass51 · walker · leon": [
+      "61 · Léon · luthier",
+      "Mouvement · 61 · Léon · luthier"
+    ],
+    "walk/7423720/pass53 · walker · rose": [
+      "62 · Rose · professeure",
+      "Mouvement · 62 · Rose · professeure"
+    ],
+    "avenue/7423720/30 · driver · saloon": [
+      "63 · Berline",
+      "Mouvement · 63 · Berline"
+    ],
+    "walk/7423720/pass56 · walker · gabriel": [
+      "64 · Gabriel · compositeur",
+      "Mouvement · 64 · Gabriel · compositeur"
+    ],
+    "walk/7423720/pass58 · walker · mariam": [
+      "65 · Mariam · promenade",
+      "Mouvement · 65 · Mariam · promenade"
+    ],
+    "walk/7423720/cafe2 · customer · lou": [
+      "66 · Lou · étudiante",
+      "Mouvement · 66 · Lou · étudiante"
+    ],
+    "avenue/7423720/37 · driver · compact": [
+      "67 · Citadine",
+      "Mouvement · 67 · Citadine"
+    ],
+    "walk/7423720/pass59 · walker · blanche": [
+      "68 · Blanche · couturière",
+      "Mouvement · 68 · Blanche · couturière"
+    ],
+    "dejeuner/20621/1 · prop · paper": [
+      "69 · Sac à pain",
+      "Mouvement · 69 · Sac à pain"
+    ],
+    "walk/7423720/market2 · customer · ines": [
+      "70 · Inès · voisine",
+      "Mouvement · 70 · Inès · voisine"
+    ],
+    "walk/7423720/pass61 · walker · judith": [
+      "71 · Judith · libraire",
+      "Mouvement · 71 · Judith · libraire"
+    ],
+    "walk/7423720/pass60 · walker · jun": [
+      "72 · Jun · urbaniste",
+      "Mouvement · 72 · Jun · urbaniste"
+    ],
+    "walk/7423720/pass62 · walker · emile": [
+      "73 · Émile · lecteur",
+      "Mouvement · 73 · Émile · lecteur"
+    ],
+    "walk/7423720/pass62 · prop · paper": [
+      "74 · Sac à pain",
+      "Mouvement · 74 · Sac à pain"
+    ],
+    "dejeuner/20621/2 · prop · paper": [
+      "75 · Sac à pain",
+      "Mouvement · 75 · Sac à pain"
+    ],
+    "walk/7423720/pass67 · walker · alban": [
+      "76 · Alban · étudiant",
+      "Mouvement · 76 · Alban · étudiant"
+    ],
+    "walk/7423720/pass67 · prop · phone": [
+      "77 · Téléphone",
+      "Mouvement · 77 · Téléphone"
+    ],
+    "walk/7423720/pass66 · walker · nora": [
+      "78 · Nora · créatrice textile",
+      "Mouvement · 78 · Nora · créatrice textile"
+    ],
+    "walk/7423720/pass69 · walker · blanche": [
+      "79 · Blanche · couturière",
+      "Mouvement · 79 · Blanche · couturière"
+    ],
+    "walk/7423720/pass69 · prop · phone": [
+      "80 · Téléphone",
+      "Mouvement · 80 · Téléphone"
+    ],
+    "walk/7423720/pass68 · walker · adrien": [
+      "81 · Adrien · ébéniste",
+      "Mouvement · 81 · Adrien · ébéniste"
+    ],
+    "walk/7423720/pass71 · walker · mariam": [
+      "82 · Mariam · promenade",
+      "Mouvement · 82 · Mariam · promenade"
+    ],
+    "walk/7423720/pass70 · walker · rose": [
+      "83 · Rose · professeure",
+      "Mouvement · 83 · Rose · professeure"
+    ],
+    "walk/7423720/pass70 · prop · journal": [
+      "84 · Le journal",
+      "Mouvement · 84 · Le journal"
+    ],
+    "walk/7423720/pass73 · walker · leon": [
+      "85 · Léon · luthier",
+      "Mouvement · 85 · Léon · luthier"
+    ],
+    "walk/7423720/pass74 · walker · blanche": [
+      "86 · Blanche · couturière",
+      "Mouvement · 86 · Blanche · couturière"
+    ],
+    "walk/7423720/cafe2 · prop · cup": [
+      "87 · Café serré",
+      "Mouvement · 87 · Café serré"
+    ]
+  },
+  "blend": {
+    "file": "Le-Quartier.blend",
+    "bytes": 219504071,
+    "sha256": "e5f35bbb6d19405671db84c66b4bbf88bd7e7ab4850befcc7553d3a7b05ffe27"
+  }
+}

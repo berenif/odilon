@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Threshold",
+    "reference": [
+      576,
+      439
+    ],
+    "render": [
+      576.0,
+      439.0
+    ],
+    "delta": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "name": "Terrace",
+    "reference": [
+      602,
+      151
+    ],
+    "render": [
+      602.0,
+      150.31
+    ],
+    "delta": [
+      0.0,
+      -0.69
+    ]
+  },
+  {
+    "name": "Main east return",
+    "reference": [
+      925,
+      338
+    ],
+    "render": [
+      920.0,
+      272.28
+    ],
+    "delta": [
+      -5.0,
+      -65.72
+    ]
+  },
+  {
+    "name": "Main west return",
+    "reference": [
+      371,
+      360
+    ],
+    "render": [
+      361.2,
+      346.86
+    ],
+    "delta": [
+      -9.8,
+      -13.14
+    ]
+  },
+  {
+    "name": "Avenue crossing",
+    "reference": [
+      819,
+      538
+    ],
+    "render": [
+      818.0,
+      538.87
+    ],
+    "delta": [
+      -1.0,
+      0.87
+    ]
+  },
+  {
+    "name": "Side crossing",
+    "reference": [
+      409,
+      539
+    ],
+    "render": [
+      409.4,
+      536.22
+    ],
+    "delta": [
+      0.4,
+      -2.78
+    ]
+  },
+  {
+    "name": "Tree",
+    "reference": [
+      1079,
+      607
+    ],
+    "render": [
+      1079.0,
+      606.99
+    ],
+    "delta": [
+      0.0,
+      -0.01
+    ]
+  },
+  {
+    "name": "Bench",
+    "reference": [
+      992,
+      628
+    ],
+    "render": [
+      992.0,
+      627.89
+    ],
+    "delta": [
+      0.0,
+      -0.11
+    ]
+  }
+]
