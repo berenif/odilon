@@ -12,22 +12,24 @@ test('Choix local, migration et validation du niveau de détail',()=>{
   let raw=null;
   const storage=()=>({getItem:()=>raw,setItem:(_,s)=>raw=s});
   const m=new BalconyMemory(now,storage);
-  assert.equal(m.world.settings.quality,'auto');
-  Object.assign(m.world.settings,{quality:'ultra',motion:'oui'});
+  assert.equal(m.world.settings.quality,'ultra');
+  Object.assign(m.world.settings,{quality:'standard',motion:'oui'});
   m.save(now);
   const loaded=new BalconyMemory(now+130,storage).world;
-  assert.equal(loaded.settings.quality,'ultra');
+  assert.equal(loaded.settings.quality,'standard');
   assert.equal(loaded.settings.motion,'oui');
   const w=createWorld(now);
-  for(const quality of ['auto','Ultra','oui',null,1,{},['ultra'],undefined]){
+  Object.assign(w.settings,{motion:'oui',sound:false,contrast:true,descriptions:true});
+  for(const quality of ['auto','ultra','Ultra','oui',null,1,{},['ultra'],undefined]){
     w.settings.quality=quality;
     const saved=readWorld(JSON.stringify(w),now);
-    assert.equal(saved.settings.quality,'auto');
+    assert.deepEqual(saved.settings,{...w.settings,quality:'ultra'});
+    assert.deepEqual(saved.bond,w.bond);
   }
 });
 
 test('La rue cède avant le plumage, puis le détail revient par étapes',()=>{
-  const q=new VisualQuality();
+  const q=new VisualQuality('standard');
   frames(q,1,120,125);
   frames(q,20,7,17);
   assert.equal(q.detail,1);
@@ -51,7 +53,7 @@ test('La rue cède avant le plumage, puis le détail revient par étapes',()=>{
 });
 
 test('Les retards de composition comptent, les poses, la pause et la cadence réduite ne dégradent rien',()=>{
-  const q=new VisualQuality();
+  const q=new VisualQuality('standard');
   frames(q,40,120,0);
   frames(q,60,8,66,true);
   frames(q,90,8,33);
@@ -63,11 +65,11 @@ test('Les retards de composition comptent, les poses, la pause et la cadence ré
   assert(q.detail===1&&!q.compact);
   q.reset();
   assert.equal(q.mode,'ultra');
-  assert.equal(new VisualQuality('autre').mode,'auto');
+  assert.equal(new VisualQuality('autre').mode,'ultra');
 });
 
 test('Une copie WebGL lente peut se reposer sans sacrifier le premier battement du retour',()=>{
-  const q=new VisualQuality();
+  const q=new VisualQuality('standard');
   for(let i=0;i<5;i++)q.observe(230,250,false,169);
   assert(q.compact&&q.software&&q.detail===0);
   frames(q,260,8,17);

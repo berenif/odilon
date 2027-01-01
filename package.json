@@ -7,6 +7,11 @@
     "node": ">=22.8"
   },
   "scripts": {
+    "paris": "node scripts/vie.mjs serve",
+    "paris:offline": "node scripts/vie.mjs build",
+    "paris:review": "node scripts/vie.mjs review",
+    "paris:bakery": "node scripts/vie.mjs bakery",
+    "test:paris": "node scripts/vie.mjs build && node tests/vie-browser.mjs",
     "voisins": "node scripts/voisins.mjs",
     "test:voisins": "node scripts/voisins.mjs && node tests/voisins.mjs",
     "lumiere": "node scripts/lumiere.mjs",
@@ -39,6 +44,7 @@
     "offline": "node scripts/offline.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "playwright": "1.57.0",
     "sharp": "0.35.6"
   }

@@ -7,8 +7,8 @@ Dans **Voisins.html**, ouvrir **Allures**. Chaque prise commence à mi-vitesse d
 | Prises | Où regarder |
 | --- | --- |
 | 1 et 2 | Les épaules d’Abel libre de ses mains puis les coudes d’Abel chargé de deux cartons. |
-| 3 à 5 | Le départ de Luc au seuil du fournil, le chapeau d’André qui passe d’un appui sur l’autre, les deux pieds de Nora en l’air entre deux foulées. |
-| 6 à 9 | L’écharpe rouge de Madeleine lorsqu’elle lève les yeux, la sacoche ramenée sur la hanche, les doigts à la joue et la main qui tâte une poche. |
+| 3 à 5 | Le départ de Luc au seuil du fournil, la barbe blanche d’André qui passe d’un appui sur l’autre, les deux pieds de Nora en l’air entre deux foulées. |
+| 6 à 9 | Le carré blanc de Madeleine lorsqu’elle lève les yeux, la sacoche ramenée sur la hanche, les doigts à la joue et la main qui tâte une poche. |
 | 10 et 11 | La manche d’André puis, vers la onzième seconde, son épaule contre le mur. Devant la vitrine, un autre passant prend du recul. |
 | 12 à 14 | Rose et Félix laissent passer quelqu’un entre eux, se rangent en file puis, un autre soir, échangent leurs places vers la dixième seconde. |
 
@@ -40,7 +40,7 @@ Un observateur indépendant a repris les prises 1, 2, 7, 10 et 14 et sept poses 
 
 1. **Les grandes formes.** Dans le film d’OpenCV vers 53,8 s et dans [MOT17-11](https://motchallenge.net/sequenceVideos/MOT17-11-raw.mp4) entre 12 et 19 s, la lumière passe progressivement de l’épaule au dos. Sur les premiers modèles, des triangles sombres traversaient le tissu et les mains disparaissaient dans les cartons. Les surfaces courbes partagent maintenant leurs normales. Dans la prise 2, le pouce reste sur le côté du carton et les doigts passent dessous.
 2. **Les raccords.** Dans [MOT17-02](https://motchallenge.net/sequenceVideos/MOT17-02-raw.mp4) entre 11,9 et 16 s, la bandoulière reste visible sur l’épaule. Dans la prise 7, elle traversait la veste quand le buste tournait. Elle suit désormais la coupe du vêtement. La [manche](../docs/odilon-manches.js) se plie sans s’ouvrir au coude. La main se pose sur le rabat du sac.
-3. **Les détails visibles du balcon.** Dans MOT17-11 vers 8 s, 22,9 s et de 26,8 à 27,2 s, le nez éclairé sépare les ombres autour des yeux. Les [visages](../docs/odilon-visage.js) varient par le front, les arcades, le menton et l’implantation des cheveux. Regarder aussi le pli du dos dans la prise 1, puis les [doigts](../docs/odilon-mains.js) de Rose et le retour de son écharpe dans la prise 14.
+3. **Les détails visibles du balcon.** Dans MOT17-11 vers 8 s, 22,9 s et de 26,8 à 27,2 s, le nez éclairé sépare les ombres autour des yeux. Les [visages](../docs/odilon-visage.js) varient par le front, les arcades, le menton et l’implantation des cheveux. Regarder aussi le pli du dos dans la prise 1, puis les [doigts](../docs/odilon-mains.js) de Rose et le mouvement de ses cheveux dans la prise 14.
 
 Les cadrages rapprochés calculent quatre échantillons par axe et par pixel du décor, puis subdivisent en quatre chaque échantillon de la silhouette pour adoucir les petits contours. La vue d’ensemble et la fenêtre gardent deux échantillons par axe. Le modelé reste stylisé à cette distance. Les doigts se replient selon la forme de l’objet et les plis suivent les articulations, sans simulation de contact entre chaque surface. Les films de référence ne sont pas inclus dans les versions autonomes.
 

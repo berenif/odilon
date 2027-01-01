@@ -21,7 +21,7 @@ function canvas(w,h){
 }
 
 export function sources(p){
-  const list=['relief','ciel','versants'];
+  const list=['relief','ciel','versants','logement'];
   if(p.beam[0]>.0001){
     list.push('mur');
     for(const k of [p.lo,p.hi])list.push('soleil-'+k+'-0','soleil-'+k+'-1');
@@ -29,7 +29,6 @@ export function sources(p){
   if(p.rooms>.00001||p.lamps>.00001)list.push('circuits');
   if(p.lamps>.00001)list.push('veille');
   if(p.road>.002)list.push('eau');
-  if(p.rooms>.00001)list.push('logement');
   return list;
 }
 

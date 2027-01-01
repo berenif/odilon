@@ -1,0 +1,33 @@
+#importVideo {width:min(760px,95vw)}
+#clip fieldset {border:0;padding:0;margin:0;min-width:0;display:grid;gap:14px}
+#clip .clip-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#clip label,#clip input,#clip select {min-width:0;max-width:100%}
+#clip input:not([type=checkbox]) {width:100%}
+#clip input[type=file] {overflow:hidden;text-overflow:ellipsis}
+#clip input::file-selector-button {color:var(--ink);font:inherit;border:0;background:transparent;cursor:pointer;padding:0 6px 0 0;margin-right:6px;border-right:1px solid var(--rule)}
+#clip .clip-times {grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+#clip .clip-modes,#clip .clip-action,#clip .clip-check {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#clip .clip-check {flex-wrap:nowrap}
+#clip .clip-check input {width:17px;height:17px;margin:0;flex:none}
+#clip .clip-modes [aria-pressed=true] {color:var(--paper);background:var(--ink);border-color:var(--ink)}
+#clip .clip-screen {background:var(--ink);display:flex;justify-content:center;overflow:hidden;border-radius:4px}
+#clip .clip-frame {display:flex;position:relative;max-width:100%}
+#clip video {display:block;width:auto;height:auto;max-height:min(34vh,330px);max-width:100%;margin:0;border:0;border-radius:0}
+#clip svg {position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#clip svg>* {pointer-events:none;filter:drop-shadow(0 1px 2px #191509ad)}
+#clip .clip-roi {fill:#49e4c119;stroke:#44edc8;stroke-width:2}
+#clip .clip-gate {stroke:#ffb342;stroke-width:3;stroke-linecap:round;stroke-dasharray:6 5}
+#clip .clip-seek {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-variant-numeric:tabular-nums;margin-top:8px}
+#clip .clip-seek input {padding:0;margin:0}
+#clip .clip-action span,#clip .clip-hint,#clip details p {font-size:13px;line-height:1.45}
+#clip .clip-hint,#clip details p {margin:8px 0}
+#clip details {padding:10px 0;border-block:1px solid var(--rule)}
+#clip summary {cursor:pointer;font-size:13px}
+#clip .clip-message {font-size:14px;margin:10px 0 0;color:var(--brick);overflow-wrap:anywhere}
+#clip .clip-message:empty {display:none}
+@media(max-width:580px){
+  #clip .clip-grid:not(.clip-times) {grid-template-columns:minmax(0,1fr)}
+  #clip fieldset,#clip .clip-grid {gap:10px}
+  #clip .clip-modes button {padding:8px;font-size:13px}
+  #clip .clip-seek {gap:6px}
+}

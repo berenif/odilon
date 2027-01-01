@@ -134,7 +134,7 @@
       <figcaption class="captions"><span>Desktop 1,600 × 900 and portrait 390 × 844 · Simulated weather</span><span id="counts"></span></figcaption>
     </figure>
     <details id="compare">
-      <summary>Compare Auto and Ultra at this instant</summary>
+      <summary>Compare Standard and Ultra at this instant</summary>
       <div class="options">
         <div class="choices" id="pressure" role="group" aria-label="Simulated load">
           <button data-key="fond">First adjustment</button>
@@ -144,12 +144,12 @@
       </div>
       <div class="pixels">
         <figure><div id="full"></div><figcaption>Ultra</figcaption></figure>
-        <figure><div id="soft"></div><figcaption>Auto</figcaption></figure>
+        <figure><div id="soft"></div><figcaption>Standard</figcaption></figure>
         <figure><div id="mask"></div><figcaption>Pixel differences · 16× gain</figcaption></figure>
       </div>
       <output id="difference"></output>
       <p>These lossless crops show the bottom 234 pixels of the portrait view. The third panel amplifies the largest red, green or blue change at each pixel. Black means an exact match.</p>
-      <p>The test holds the scene still and feeds Auto either 13 or 19 frame intervals of 50 ms. With spare capacity and again after 3.5 seconds of simulated recovery, both modes produced identical images at 1× density. See <a href="#speed">measured performance</a> for real frame times.</p>
+      <p>The test holds the scene still and feeds Standard either 13 or 19 frame intervals of 50 ms. With spare capacity and again after 3.5 seconds of simulated recovery, both modes produced identical images at 1× density. See <a href="#speed">measured performance</a> for real frame times.</p>
     </details>
     <section id="hours">
       <div class="kicker">01 · Light</div>
@@ -225,7 +225,7 @@
       <div class="kicker">03 · Quality</div>
       <h2>Rainy rush hour</h2>
       <div class="intro guide">
-        <p><strong>Auto</strong> is the default for new and older saves. It softens distant reflections and shadows first. If pressure continues, it can simplify the feathers and use Canvas 2D for the bird. Detail returns as rendering recovers.</p>
+        <p><strong>Ultra</strong> is the default unless you saved Standard. <strong>Standard</strong> softens distant reflections and shadows first. If pressure continues, it can simplify the feathers and use Canvas 2D for the bird. Detail returns as rendering recovers.</p>
         <p><strong>Ultra</strong> maintains fine roof edges, reflections, shadows and the detailed bird while WebGL is available. The added graphics work can cost frames. The choice is saved locally, independently of reduced motion.</p>
       </div>
       <p id="device"></p>
@@ -321,7 +321,7 @@
     function compare(){
       const {comparison}=data.views[weather],side=comparison[pressure];
       el('full').replaceChildren(photo(comparison.ultra,'Ultra detail on the sill and in the street'));
-      el('soft').replaceChildren(photo(side.auto,'Auto at the same instant'));
+      el('soft').replaceChildren(photo(side.standard,'Standard at the same instant'));
       el('mask').replaceChildren(photo(side.mask,'Location and strength of the differences'));
       rep('adjustment',pressure==='fond'?'Softer distant shadows and reflections':'Softer street detail and simplified feathers');
       rep('difference',qty(side.tall)+' pixels changed in the portrait view and '+qty(side.wide)+' in the wide view.');
@@ -376,7 +376,7 @@
     for(const {mode,initial,summary:s,peakPss} of data.modes){
       const tr=document.createElement('tr');
       const [w,h,dpr]=initial.screen;
-      const name=(mode==='auto'?'Auto':'Ultra')+' · '+qty(w)+' × '+h+' @'+dpr+'×';
+      const name=(mode==='standard'?'Standard':'Ultra')+' · '+qty(w)+' × '+h+' @'+dpr+'×';
       if(s.street){
         const row=document.createElement('li');
         const change=data.signals.appearances[mode+'-'+w];

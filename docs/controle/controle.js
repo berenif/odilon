@@ -35,7 +35,7 @@ function download(parent,name,report){
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   };
 }
-const label=q=>q.fallback?'Secours 2D':q.mode==='ultra'?'Ultra':q.software?'Auto · 2D':'Auto';
+const label=q=>q.fallback?'Secours 2D':q.mode==='ultra'?'Ultra':q.software?'Standard · 2D':'Standard';
 
 // Un même repère UTC pour les trois observations humaines. L'heure visible
 // dans un lecteur peut différer. Garder les blancs et le retard éventuel.
@@ -108,8 +108,8 @@ async function start(kind){
   if(stop)return;
   const destination=$('results'),stage=$('stage'),counter=$('counter');
   const crossing=kind==='switch';
-  const mode=kind==='ultra'?'ultra':'auto';
-  const name=crossing?'Reprise':mode==='auto'?'Auto':'Ultra';
+  const mode=kind==='ultra'?'ultra':'standard';
+  const name=crossing?'Reprise':mode==='standard'?'Standard':'Ultra';
   let session,reason,step=0,lost=false,restored=false;
   const events=[];
   stop=message=>{reason=message;counter.textContent=message};
@@ -131,7 +131,7 @@ async function start(kind){
     }else if(step===2&&t>=5.6&&lost){
       scene.fault?.restoreContext();step++;
     }else if(step===3&&t>=12.45&&restored){
-      scene.change('auto');step++;
+      scene.change('standard');step++;
     }
   }
   function update({t,seconds,quality}){
@@ -161,7 +161,7 @@ async function start(kind){
       'Pic du tas JavaScript observé à '+number(s.maxHeap/1048576)+' Mio.':'Mesure mémoire indisponible.'));
     if(crossing)add(block,!session.fault?'Extension de perte WebGL indisponible.':
       !lost?'Perte non observée.':!restored?'Perte observée, reprise non observée.':
-      'Secours Canvas 2D et retour de WebGL observés.'+(step===4?' Retour en Auto.':''));
+      'Secours Canvas 2D et retour de WebGL observés.'+(step===4?' Retour en Standard.':''));
     else if(initial.quality.fallback)add(block,'Cette prise a démarré en mode de secours Canvas 2D.');
     download(block,kind,{created,browser:navigator.userAgent,events,...result});
   }catch(e){
@@ -203,7 +203,7 @@ function connect(id,out,read,show){
     }finally{button.disabled=false}
   };
 }
-for(const kind of ['auto','ultra','switch'])$(kind).onclick=()=>start(kind);
+for(const kind of ['standard','ultra','switch'])$(kind).onclick=()=>start(kind);
 connect('now','report',current,(p,{paris,observation:o})=>{
   add(p,'Bulletin validé · Paris · '+paris,'strong');
   add(p,'Nuages '+number(o.clouds*100)+' % · visibilité '+number(o.visibility/1000)+' km · '+

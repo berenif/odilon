@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; media-src blob:; worker-src 'self' blob:; connect-src 'self'">
+<title>Odilon · Paris street studies</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top wrap">
+    <div class="identity"><b>Odilon</b><span>Street studies</span></div>
+    <div class="actions">
+      <button id="open" class="plain">Import JSON</button>
+      <input id="files" type="file" accept=".json,application/json" hidden multiple>
+      <button id="save">Export study ↓</button><button id="addVideo" class="primary">＋ Add footage</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="print">
+    <div class="eyebrow">01 &nbsp; / &nbsp; Paris IXᵉ &nbsp; · &nbsp; France</div>
+    <h1>Rue Laffitte</h1>
+    <span id="mode"></span>
+  </div>
+  <nav aria-label="Study">
+    <button data-go="lab" aria-pressed="true">Simulation lab</button>
+    <button data-go="library">Observations <span id="count"></span></button>
+    <button data-go="editor">Neighborhood</button>
+  </nav>
+  <div id="notice" role="status" hidden></div>
+  <section id="lab" class="columns">
+    <div>
+      <div class="spread">
+        <div><div class="eyebrow" id="where"></div><h2 id="windowTitle"></h2></div>
+        <select id="choose" aria-label="Observation window"></select>
+      </div>
+      <div class="meta" id="when"></div>
+      <div class="stage">
+        <canvas id="street" aria-label="Simulated view of the street from above. The dotted line counts pedestrians on the shop side."></canvas>
+        <div id="loading" role="status">Reconstructing the street…</div>
+      </div>
+      <div class="controls">
+        <button id="play" class="primary">Play</button>
+        <input type="range" min="0" max="60" step=".05" value="0" id="time" aria-label="Replay time">
+        <output id="clock">00:00</output>
+        <select id="rate" aria-label="Replay speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select>
+      </div>
+      <div class="spread">
+        <h3>Street comparison</h3><span id="verdict" class="tag"></span>
+      </div>
+      <div id="metrics"></div>
+      <p class="meta" id="basis"></p>
+      <div id="fitted" hidden></div>
+    </div>
+    <aside>
+      <div class="eyebrow">Experiment</div>
+      <h3 id="profileTitle"></h3>
+      <div class="meta" id="settings"></div>
+      <button data-go="editor" class="text">Edit neighborhood →</button>
+      <hr>
+      <form id="review">
+        <div class="fields">
+          <label>Runs per window<input id="runs" required type="number" min="3" max="5000" value="5"></label>
+          <label>First seed<input id="seed" required type="number" min="1" max="2147483647" value="71129"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="fit"> Fit and apply traffic settings</label>
+        <div class="meta" id="eligibility"></div>
+        <button id="run" class="primary full">Review all windows</button>
+      </form>
+      <div id="busy" hidden><progress id="progress"></progress><div class="spread"><span id="work" role="status"></span><button id="cancel">Stop</button></div></div>
+      <hr>
+      <label>Replay<select id="case"><option value="typicalSeed">Typical run</option><option value="outlierSeed">Largest difference</option></select></label>
+      <p class="meta" id="replayInfo"></p>
+      <button class="text" data-go="library">Inspect observations →</button>
+    </aside>
+  </section>
+  <section id="library" hidden>
+    <div class="spread">
+      <div><div class="eyebrow">Source material</div><h2>Observation library</h2></div>
+      <div class="actions"><button id="flagged" aria-pressed="false" hidden>Flagged only</button><button id="manual">＋ Manual count</button><button class="primary" data-go="lab">Open lab →</button></div>
+    </div>
+    <p class="meta">Use a fixed view of one sidewalk. Reserve separate recordings for the holdout check.</p>
+    <div class="columns">
+      <div>
+        <div id="windows"></div>
+        <button class="text" id="loadExamples">Load demo windows</button>
+      </div>
+      <aside id="evidence" hidden>
+        <div id="origin" class="eyebrow"></div>
+        <h3 id="source"></h3><p id="method" class="meta"></p>
+        <div id="warnings"></div>
+        <div id="movie" hidden>
+          <div class="preview"><video id="take" muted controls playsinline></video>
+            <svg id="guide" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><line/></svg>
+          </div>
+          <button id="attach" class="text">Link local video</button>
+          <input id="attachFile" hidden type="file" accept="video/*">
+          <p class="meta" id="eventLabel"></p><div id="events"></div>
+        </div>
+        <form id="correct">
+          <div class="fields">
+            <label>Crossings<input id="crossings" type="number" required min="0"></label>
+            <label>Median m/s<input id="speed" type="number" min="0" max="100" step="any" placeholder="Unknown"></label>
+          </div>
+          <label>Notes<textarea id="notes" rows="2" maxlength="2000" placeholder="Rain, queues, blocked view…"></textarea></label>
+          <label class="check"><input type="checkbox" id="confirmed"> I checked this window</label>
+          <div class="actions"><button class="primary">Save observation</button><button type="button" class="plain" id="remove">Remove</button></div>
+        </form>
+      </aside>
+    </div>
+  </section>
+  <section id="editor" class="columns" hidden>
+    <div>
+      <div class="eyebrow">Eight weeks &nbsp; / &nbsp; Le Four du matin</div>
+      <h2>Émile &amp; Solène</h2>
+      <p>How often do two neighbors reach maximum familiarity when one starts buying bread a few minutes later?</p>
+      <div id="bakery" aria-live="polite"></div>
+      <div class="spread">
+        <label>Simulated schedules<select id="histories"><option>100</option><option>500</option><option>1000</option><option>5000</option></select></label>
+        <button id="five">Try five minutes later</button>
+      </div>
+      <p class="meta">Same seeds from 1, same start on 28 April 2026. Familiarity comes from scheduled overlaps at the bakery. This is a story experiment, independent of the street measurements.</p>
+    </div>
+    <aside>
+      <form id="profile">
+        <div class="eyebrow">Neighborhood editor</div>
+        <label>Profile name<input id="name" required maxlength="80"></label>
+        <div id="dials"></div>
+        <button class="primary full">Apply to lab →</button>
+      </form>
+      <div class="actions"><button class="text" id="reset">Paris defaults</button><button class="text" id="saveProfile">Export profile ↓</button></div>
+      <p class="meta">Changes stay in this study. Paris geometry, weather simulation, calendar and residents remain in place.</p>
+    </aside>
+  </section>
+  <footer>
+    <span id="storage">Saved on this device</span>
+    <span>Europe/Paris &nbsp; · &nbsp; Photograph by Tangopaso, public domain</span>
+  </footer>
+</main>
+<dialog id="importVideo">
+  <div class="spread"><h2>Add footage</h2><button data-close aria-label="Close">✕</button></div>
+  <div id="clip"></div>
+</dialog>
+<dialog id="countDialog">
+  <div class="spread"><h2>Manual count</h2><button data-close aria-label="Close">✕</button></div>
+  <form id="entry">
+    <label>Recording or field note<input name="source" required maxlength="180"></label>
+    <label>Window start with UTC offset<input name="at" required placeholder="2026-05-22T08:30:00+02:00"></label>
+    <div class="fields">
+      <label>Window in seconds<input name="durationS" type="number" required min="1" max="180" value="60"></label>
+      <label>Crossings<input name="crossings" type="number" required min="0"></label>
+      <label>Median m/s<input name="speed" type="number" min="0" step="any" placeholder="Unknown"></label>
+      <label>Use for<select name="split"><option value="calibration">Calibration</option><option value="holdout">Holdout check</option></select></label>
+    </div>
+    <p class="meta">Count each pedestrian passing the line once, in either direction. Only include speed with a known distance scale.</p>
+    <p role="alert" id="entryError"></p>
+    <button class="primary">Add observation</button>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

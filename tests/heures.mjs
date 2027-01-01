@@ -9,10 +9,14 @@ import {createHash} from 'node:crypto';
 import {film} from './tirage.mjs';
 import {conditions,Weather} from '../docs/odilon-meteo.js';
 import {sun} from '../docs/odilon-soleil.js';
-import {rushHour} from '../atelier/lumiere/sequences.js';
+import {rushHour,sceneAt} from '../atelier/lumiere/sequences.js';
+import {frameOf} from '../docs/odilon-stage.js';
+import {cadrage} from '../docs/odilon-optique.js';
 
 const root=new URL('../',import.meta.url),site=new URL(process.env.ODILON_SITE??'docs/',root);
-const base='https://horaires.invalid/odilon/',out=new URL('dist/controle/',root);
+const pilot=process.argv.includes('--pilote');
+const base='https://horaires.invalid/odilon/';
+const out=new URL(pilot?(process.env.ODILON_RESULTATS??'dist/pilote/apres/'):'dist/controle/',root);
 const fixed={temperature:14,humidity:59,clouds:.22,low:.11,visibility:28500,
   speed:3.1,gust:4.7,cross:2.4,along:1.96,rate:0,snow:0,dni:null,dhi:null,code:1};
 const pad=x=>String(x).padStart(2,'0');
@@ -71,7 +75,7 @@ const pair=new Map(),measurements=[],levels=[];
 async function compareLevels(page,tag,format,reference,shot){
   const {width,height}=shot;
   const base=await sharp(reference).removeAlpha().raw().toBuffer();
-  for(const name of ['auto','fond','plumage','retour','ultra']){
+  for(const name of ['standard','fond','plumage','retour','ultra']){
     const {image,quality,street,feet}=await page.evaluate(key=>window.level(key),name);
     const pixels=Buffer.from(image,'base64');
     const {detail,...common}=street;
@@ -79,7 +83,7 @@ async function compareLevels(page,tag,format,reference,shot){
     assert.deepEqual(common,same);
     assert.deepEqual(feet,shot.feet);
     assert.equal(fine,1);
-    assert.equal(quality.mode,name==='ultra'?'ultra':'auto');
+    assert.equal(quality.mode,name==='ultra'?'ultra':'standard');
     assert.equal(quality.compact,name==='plumage');
     assert(!quality.software&&!quality.fallback);
     const full=name!=='fond'&&name!=='plumage';
@@ -154,7 +158,7 @@ try{
       // Appliquer des durées prescrites au contrôleur réel, sans avancer
       // l'oiseau, la rue ni le ciel. La cadence réelle est mesurée séparément.
       window.level=name=>{
-        if(name==='auto'||name==='ultra')scene.resize(f,name);
+        if(name==='standard'||name==='ultra')scene.resize(f,name);
         if(name==='fond'||name==='plumage'){
           for(let i=0;i<(name==='fond'?13:6);i++)scene.quality.observe(42,50,false,14);
         }
@@ -203,6 +207,38 @@ try{
       assert(data.roofs.sd>2&&data.dome.sd>1&&data.dome.clipped===0,shot.tag+' '+JSON.stringify(data.dome));
       return {pixels:Buffer.from(image,'base64'),data};
     };
+    if(pilot){
+      // Coordonnées du cliché de référence, comme dans blender/architecture/controle.py.
+      const {point}=cadrage(frameOf(width,height));
+      const boxes={lorette:[860,2010,2000,3330],lucarne:[2340,1770,3120,2840],
+        montmartre:[650,410,2380,1470]};
+      const noon=Date.UTC(2026,5,21,12);
+      for(const [tag,state] of Object.entries({
+        couvert:bulletin(noon,{clouds:1,low:.85,code:3}),
+        rasant:sceneAt('pluie',.77),pluie:sceneAt('pluie',.404),
+        crepuscule:sceneAt('pluie',.88),nuit:sceneAt('pluie',1)
+      })){
+        const shot={tag,light:state.light,t:51};
+        const {pixels,data}=await render(shot);
+        const replay=await render(shot);
+        assert(pixels.equals(replay.pixels),tag+' · prise instable');
+        await writeFile(filename(tag,format),pixels);
+        const crops={};
+        for(const [name,[x,y,u,v]] of Object.entries(boxes)){
+          const [left,top]=point([x,y]).map(Math.round);
+          const [right,bottom]=point([u,v]).map(Math.round);
+          // La lucarne est hors champ en portrait. Ne pas déplacer la caméra.
+          if(left>=width||right<=0){crops[name]=null;continue}
+          const crop={left:Math.max(0,left),top,width:Math.min(width,right)-Math.max(0,left),height:bottom-top};
+          crops[name]=crop;
+          await sharp(pixels).extract(crop).toFile(filename(tag+'-'+name,format));
+        }
+        measurements.push({tag,format,at:new Date(state.at).toISOString(),crops,...data});
+      }
+      assert.deepEqual(errors,[]);
+      await page.close();
+      continue;
+    }
     if(movie){
       // Une minute civile par photogramme. Les quarante-huit heures
       // entières peuvent être confrontées aux PNG sans décoder le H.264.
@@ -265,7 +301,10 @@ try{
     assert.deepEqual(errors,[]);
     await page.close();
   }
-  if(!movie){
+  if(pilot){
+    await writeFile(new URL('prises.json',out),JSON.stringify(measurements,null,2)+'\n');
+    console.log(measurements.length,'prises répétées · recadrages limités au champ visible');
+  }else if(!movie){
     const frames=measurements.filter(item=>item.tag.startsWith('heures/'));
     assert.equal(frames.length,figures?0:96);
     const report={browser:browser.version(),fixed,homeCircuits:homes.length,measurements};

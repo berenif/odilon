@@ -2,7 +2,8 @@
 // le tampon de profondeur du quartier, y compris derrière les passants.
 import {lieux,travees} from './odilon-adresses.js';
 import {oriel,aLaFenetre,pierre,zinc,terre,feuillage,fleur,fond,abatJour,rideau,pli,
-  habit,peau,cheveux,arrosoir,eau,page,cuisine,visiteur} from './odilon-oriels.js';
+  habit,peau,cheveux,arrosoir,eau,page,cuisine,visiteur,decorOriel,fermeture,
+  bois,tissu,livre,plante} from './odilon-oriels.js';
 import {clamp,mix} from './odilon-stage.js';
 import {tirage} from './odilon-hasard.js';
 import {Volume} from './odilon-volumes.js';
@@ -322,25 +323,36 @@ export function vitrines(buffer,faces,map,p,weather,time){
     for(let i=0;i<Math.min(2,f.rooms.length);i++){
       const room=f.rooms[i],lit=clamp(room.lit??0);
       const pose={v:v+decalage,u,z:actor.z+sol+pas*i,angle:0};
-      const glow=paint(i?0xffbe76:0xf6d199,.065+.08*jour+.58*lit);
-      const lamp=paint(0xffcb71,clamp(.24*jour+(room.lampe??lit)*.819));
-      const arriere=paint(0xf0bc8a,.065+.08*jour+.58*(room.second??lit));
-      const textile=room.tenant?0x3c8888:i?0x918b77:0xb48461;
+      const {mur,textile:lin,store,position}=decorOriel(f.nom,i);
+      const textile=room.tenant?0x3c8888:lin;
+      const lampe=room.lampe??lit,second=room.second??lit;
+      const reflet=jour*(.055+.083*p.veil+.07*wet)*(1-.5*((room.aile??0)+(room.battant??0)));
+      const jourPiece=jour*(.32-.19*store)+.13*sun*Math.max(0,-p.sun[1]);
+      const gauche=room.tenant||position>.5;
+      const glow=paint(mur,clamp(jourPiece+.59*(gauche?second:lampe)));
+      const lamp=paint(0xffcb71,clamp(.26*jour+lampe*.86));
+      const arriere=paint(mur,clamp(jourPiece*.78+.56*(gauche?lampe:second)));
+      const meuble=jourPiece+.42*lampe+.12*second;
       function chambre(m,x,y,z){
         if(m===fond)return glow;
         if(m===cuisine)return arriere;
         if(m===visiteur)return paint(0x356365,.38*jour+.24*lit);
         if(m===abatJour)return lamp;
+        if(m===bois||m===tissu||m===livre||m===plante){
+          const rgb=m===bois?0x754533:m===tissu?textile:m===livre?0xedd4a1:0x426644;
+          return paint(rgb,clamp(meuble*(.8+.2*z)+reflet));
+        }
         if(m===rideau||m===pli)return paint(textile,(.41*jour+.27*lit)*(m===pli?.66:1));
         if(m>=habit&&m<=page){
-          const rgb=m===habit?room.coat??0x6c4a34:m===peau?0xcf9369:m===cheveux?0x33262b:
+          const rgb=m===habit?room.coat??0x6c4a34:m===peau?room.traits?.skin??0xcf9369:m===cheveux?room.traits?.hair??0x33262b:
             m===arrosoir?0x39897e:m===eau?0xb7e6ea:0xe5d6b1;
-          return paint(rgb,.38*jour+.19*lit+.118*Math.max(0,z));
+          return paint(rgb,clamp(.28*jour+reflet+.19*lit+.118*Math.max(0,z)));
         }
         return shade(m,x,y,z);
       }
       buffer.draw(oriel(f,i),pose,1,chambre);
-      if(room.person&&(room.curtain??0)<.998)buffer.draw(aLaFenetre(f,i),pose,1,chambre);
+      if(room.person&&!room.vacant&&fermeture(room)<1)
+        buffer.draw(aLaFenetre(f,i),pose,1,chambre);
       if(room.gouttes){
         const gouttes=new Volume(),w=travees[f.nom].saillie;
         for(let j=0;j<5;j++){

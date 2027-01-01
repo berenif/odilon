@@ -17,10 +17,11 @@ export const habitues=(seed,sec,since)=>programme(seed,sec,since).list;
 
 // Une occasion par créneau, à une seconde irrégulière. Les identifiants
 // dépendent du créneau absolu et de la famille de trajet, jamais des voisins.
-export function departs(seed,minute,since,events){
+export function departs(seed,minute,since,events,settings){
   const start=minute*60;
-  const book=programme(seed,start,since,events);
+  const book=programme(seed,start,since,events,settings);
   const {plan,list:trips,visitors}=book;
+  const scale=settings?.flowScale??1;
   const day=sun((start+30)*1000),flow=activity({...day,rain:0,snow:0});
   const key=cle(seed,minute),list=[];
   const put=trip=>list.push({...trip,at:Math.floor(trip.at*8)/8,
@@ -42,10 +43,14 @@ export function departs(seed,minute,since,events){
   const ouverts=Object.keys(lieux).filter(n=>ouvert(plan,n,start)).map(n=>lieux[n].v);
   const doors=[260,302,...ouverts,425.5,460,539.5,555].sort((a,b)=>a-b);
   const sortie=plan.scolaire&&(Math.abs(day.h-8.32)<.24||Math.abs(day.h-16.66)<.32);
-  for(let i=0;i<8;i++){
+  // Les huit créneaux d'origine conservent leurs tirages. Un second
+  // passage indépendant permet de doubler le flux même aux heures pleines.
+  const chance=Math.min(1,(sortie?1.05:plan.conges?.78:.92)*flow.people*pulse*flux.passants);
+  const slots=scale>1?16:scale>0?8:0;
+  for(let i=0;i<slots;i++){
     const id=cle(key,200+i),r=k=>tirage(id,400+k);
-    if(r(0)>(sortie?1.05:plan.conges?.78:.92)*flow.people*pulse*flux.passants)continue;
-    const dir=r(1)<inbound?1:-1,at=start+7.5*i+.14+7.1*r(2);
+    if(r(0)>chance*(i<8?Math.min(scale,1):scale-1))continue;
+    const dir=r(1)<inbound?1:-1,at=start+7.5*(i%8)+.14+7.1*r(2);
     const n=r(3);
     const kind=n<.19?'cross':n<.31?'groceries':n<.38?'phone':n<.45?'shop':
       n<.50?'run':n<.60?'shelter':n<.64?'dog':'walk';
@@ -69,7 +74,7 @@ export function departs(seed,minute,since,events){
   }
   // Un rendez-vous a une heure limite commune. Un contretemps peut
   // laisser le premier arrivé seul devant la vitrine.
-  if(tirage(key,501)<.31*flow.people*flux.passants){
+  if(tirage(key,501)<.31*flow.people*flux.passants*scale){
     const group=cle(key,502),n=tirage(key,503)<.25?3:2;
     for(let i=0;i<n;i++){
       const id=cle(group,510+i),from=i!==0;
@@ -78,9 +83,12 @@ export function departs(seed,minute,since,events){
         kind:'meet',goalX:342.4,until:start+73,exitX:from?260:425.5});
     }
   }
-  clientsDuJour(book,minute,put);
-  interventions(plan,minute,put);
-  for(const a of figures(plan))if(a.at>=start&&a.at<start+60)put(a);
+  const passant=a=>{
+    if(a.resident||scale>=1||scale>0&&tirage(a.group??a.person??a.id,7884)<scale)put(a);
+  };
+  clientsDuJour(book,minute,passant);
+  interventions(plan,minute,passant);
+  for(const a of figures(plan))if(a.at>=start&&a.at<start+60)passant(a);
   for(const a of trips)if(a.at>=start&&a.at<start+60)put(a);
   for(const a of visitors)if(a.at>=start&&a.at<start+60)put(a);
   return list.sort((a,b)=>a.at-b.at||a.id-b.id);

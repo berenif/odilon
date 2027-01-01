@@ -72,16 +72,21 @@ async function session({disk,software=false}){
   try{
     const first=await enter();
     assert(first.reduced&&first.reading&&first.head);
-    assert.equal(first.settings.quality,'auto');
+    assert.equal(first.settings.quality,'ultra');
+    assert.equal(first.quality.mode,'ultra');
     assert.equal(first.quality.fallback,software);
     assert.equal(await p.locator('#secours').isVisible(),software);
     const list=p.locator('#quality');
+    await list.selectOption('standard');
+    const light=await state(p);
+    still(first,light);
+    assert.equal(light.quality.mode,'standard');
     await list.selectOption('ultra');
     const ultra=await state(p);
     still(first,ultra);
     assert.equal(ultra.quality.mode,'ultra');
     assert(ultra.reduced&&ultra.quality.detail===1&&ultra.quality.compact===software);
-    if(!software)assert(ultra.quality.width>first.quality.width);
+    if(!software)assert(ultra.quality.width>light.quality.width);
     assert.equal(await p.evaluate(k=>JSON.parse(localStorage[k]).settings.quality,worldKey),'ultra');
     await snap('ultra');
     if(!software){
@@ -115,16 +120,21 @@ async function session({disk,software=false}){
     await p.waitForFunction(t=>window.__odilon.state.t>t,normal.t);
     const again=await enter();
     assert(!again.reduced&&again.quality.mode==='ultra');
-    await list.selectOption('auto');
-    const auto=await state(p);
-    still(again,auto);
-    assert.equal(auto.settings.quality,'auto');
-    assert.equal(auto.quality.width,first.quality.width);
+    await list.selectOption('standard');
+    const standard=await state(p);
+    still(again,standard);
+    assert.equal(standard.settings.quality,'standard');
+    assert.equal(standard.quality.width,light.quality.width);
+    if(!software){
+      const reopened=await enter();
+      assert.equal(reopened.quality.mode,'standard');
+      assert(!reopened.reduced);
+    }
     if(software){
       await p.evaluate(()=>{window.blockGL=false});
       await list.selectOption('ultra');
       const restored=await state(p);
-      still(auto,restored);
+      still(standard,restored);
       assert.equal(restored.renderer,'WebGL2');
       assert.equal(restored.quality.mode,'ultra');
       assert(!restored.quality.fallback&&!restored.quality.compact);
@@ -132,7 +142,7 @@ async function session({disk,software=false}){
       assert(!await p.locator('#secours').isVisible());
     }
     assert.deepEqual(errors,[]);
-    console.log(where,first.renderer,first.quality.width,'→',ultra.quality.width,
+    console.log(where,first.renderer,light.quality.width,'→',ultra.quality.width,
       '· choix, pause, mouvements, mémoire, rendu et continuité OK');
   }finally{await ctx.close()}
 }

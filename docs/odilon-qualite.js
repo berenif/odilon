@@ -8,7 +8,7 @@ export class VisualQuality {
     this.reset(mode);
   }
   reset(mode=this.mode){
-    this.mode=mode==='ultra'?'ultra':'auto';
+    this.mode=mode==='standard'?'standard':'ultra';
     this.detail=1;
     this.compact=false;
     this.slow=0;
@@ -19,7 +19,7 @@ export class VisualQuality {
     this.software=false;
   }
   observe(work,interval,reduced=false,bird=0){
-    if(this.mode!=='auto'||!(interval>0))return;
+    if(this.mode!=='standard'||!(interval>0))return;
     // Les copies WebGL et la composition peuvent finir après draw().
     // Tolérer une dalle à 30 Hz et un retard isolé du navigateur.
     const dt=Math.min(interval*.001,.25);

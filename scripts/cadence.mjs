@@ -5,7 +5,7 @@ export function frameTimes(runs){
   const svg=[
     '<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1016" viewBox="0 0 1440 1016" role="img" aria-labelledby="name description">',
     '<title id="name">Odilon · Two minutes of rainy rush hour</title>',
-    '<desc id="description">Four frame interval plots for desktop and emulated portrait browsers running Auto and Ultra. The shaded periods mark the five departures and five returns. Coral markers indicate raised wings skipped by the renderer.</desc>',
+    '<desc id="description">Four frame interval plots for desktop and emulated portrait browsers running Standard and Ultra. The shaded periods mark the five departures and five returns. Coral markers indicate raised wings skipped by the renderer.</desc>',
     '<rect width="1440" height="1016" fill="#12191f"/>',
     '<g font-family="Inter,DejaVu Sans,sans-serif" fill="'+white+'">'
   ];
@@ -23,13 +23,13 @@ export function frameTimes(runs){
   text(965,79,'Departure or return',15);
   dot(942,106,4);
   text(965,111,'Missed high-wing pose',15);
-  line(1237,68,1256,sea,3);text(1267,73,'Auto',15);
+  line(1237,68,1256,sea,3);text(1267,73,'Standard',15);
   line(1237,100,1256,ochre,3);text(1267,105,'Ultra',15);
   const left=245,right=1392,x=t=>Math.min(right,left+(right-left)*t/120000);
   const maximum=Math.max(...runs.map(r=>r.summary.frame.max));
   const scale=Math.max(500,Math.ceil(maximum/500)*500);
   for(const [i,row] of runs.entries()){
-    const s=row.summary,auto=row.initial.quality.mode==='auto',color=auto?sea:ochre;
+    const s=row.summary,standard=row.initial.quality.mode==='standard',color=standard?sea:ochre;
     const top=220+160*i+(i>1?52:0),low=top+113;
     if(i%2===0){
       line(48,top-54,1392);
@@ -45,7 +45,7 @@ export function frameTimes(runs){
       line(left,level,right,mark===250?'#47555a':'#334149');
       text(left-12,level+4,mark,13,muted,'end');
     }
-    text(48,top+22,auto?'Auto':'Ultra',25,color);
+    text(48,top+22,standard?'Standard':'Ultra',25,color);
     text(48,top+52,s.fps.toFixed(1)+' fps',17);
     text(48,top+77,Math.round(s.frame.p95)+' ms p95',15,muted);
     text(48,top+100,s.missed+'/'+s.highStrokes+' missed',15,muted);

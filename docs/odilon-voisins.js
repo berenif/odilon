@@ -5,32 +5,32 @@ import {souvenirs} from './odilon-souvenirs.js';
 import {cle,tirage} from './odilon-hasard.js';
 import {calendrier,jourLocal,ouvert} from './odilon-adresses.js';
 
-const portrait=(slug,nom,signature,accent,coat,speed,stride,lean,arm)=>({
-  slug,nom,signature,accent,coat,profile:{speed,stride,lean,arm}
-});
-// La coupe, le port de tête, la cadence et l'accessoire survivent à
-// plusieurs changements de manteau. Les quatre premiers gardent leur clé.
+// Garder les vitesses de trajet pour les rendez-vous, varier le geste et la posture.
+function portrait(slug,nom,signature,speed,stride,lean,arm,height,width,cut,skin,hair,beard,glasses,style,coat,accent,repere){
+  return {slug,nom,signature,accent,coat,repere,profile:{speed,stride,lean,arm,height,width,
+    design:{cut,skin,hair,beard,glasses,style}}};
+}
 export const habitants=[
-  portrait('nora','Nora','cap',0xf3c44c,0x35466b,1.58,1.53,.036,.31),
-  portrait('andre','André','hat',0xcb9b5b,0x494941,1.18,1.29,.108,.16),
-  portrait('madeleine','Madeleine','scarf',0xd95641,0x395b65,1.27,1.33,.047,.21),
-  portrait('sam','Sam','pack',0xc57a32,0x364a3c,1.46,1.48,.058,.17),
-  portrait('luc','Luc','cap',0xeddfb7,0x67503a,1.53,1.35,.076,.25),
-  portrait('alma','Alma','bun',0x973b3c,0x353544,1.41,1.59,.005,.14),
-  portrait('samir','Samir','scarf',0xdbbe62,0x425444,1.62,1.42,.09,.26),
-  portrait('chiara','Chiara','hat',0xde9455,0x7d3649,1.29,1.21,.025,.32),
-  portrait('yan','Yan','pack',0x698696,0x614032,1.55,1.57,.087,.19),
-  portrait('pauline','Pauline','satchel',0xb75933,0x303c5e,1.37,1.29,.029,.27),
-  portrait('abel','Abel','cap',0x417064,0x95764a,1.44,1.61,.045,.244),
-  portrait('lila','Lila','scarf',0x489996,0x6e3b4c,1.61,1.54,.064,.23),
-  portrait('mado','Mado','hat',0xaa5263,0x777152,1.16,1.18,.103,.155),
-  portrait('emile','Émile','satchel',0xb78135,0x405971,1.31,1.58,.08,.134),
-  portrait('solene','Solène','pack',0xf0af42,0x9f4b39,1.5,1.32,.014,.324),
-  portrait('louise','Louise','bun',0xae9264,0x52505f,1.48,1.41,.03,.165),
-  portrait('felix','Félix','cap',0x863a43,0x506651,1.64,1.57,.082,.231),
-  portrait('rose','Rose','scarf',0xb4d0bd,0x754054,1.21,1.36,.008,.17),
-  portrait('marcel','Marcel','cap',0xcc773e,0x345368,1.43,1.45,.085,.19),
-  portrait('ines','Inès','bun',0xdfb251,0x3c563f,1.57,1.4,.046,.263)
+  portrait('nora','Nora','none',1.58,1.492,0.024,0.342,1.69,.381,'coils',2,0,'none',false,3,0x197679,0xe48152,'Boucles noires hautes'),
+  portrait('andre','André','none',1.18,1.328,0.120,0.128,1.78,.404,'fade',5,7,'full',true,1,0x474638,0x8b9772,'Barbe blanche et lunettes'),
+  portrait('madeleine','Madeleine','none',1.27,1.292,0.035,0.242,1.57,.46,'bob',6,7,'none',true,4,0x663852,0xd2a378,'Carré blanc et lunettes'),
+  portrait('sam','Sam','none',1.46,1.518,0.070,0.138,1.84,.491,'short',1,0,'full',false,2,0x41475f,0x78977f,'Barbe noire et épaules larges'),
+  portrait('luc','Luc','none',1.53,1.312,0.064,0.282,1.64,.482,'crop',4,2,'moustache',false,2,0x495d78,0xb98652,'Moustache brune et coupe courte'),
+  portrait('alma','Alma','none',1.41,1.628,0.017,0.108,1.81,.378,'waves',5,4,'none',false,5,0x382f39,0xb86645,'Ondulations cuivrées'),
+  portrait('samir','Samir','none',1.62,1.382,0.078,0.292,1.76,.463,'fade',3,0,'stubble',true,0,0x344e55,0xe5cfa5,'Tempes rasées et lunettes'),
+  portrait('chiara','Chiara','none',1.29,1.248,0.037,0.288,1.59,.427,'bun',4,6,'none',true,6,0x734432,0x849d99,'Chignon gris et lunettes'),
+  portrait('yan','Yan','none',1.55,1.532,0.075,0.222,1.89,.394,'waves',5,0,'none',true,3,0x3f495a,0xb46847,'Mèches noires et lunettes'),
+  portrait('pauline','Pauline','satchel',1.37,1.328,0.041,0.238,1.72,.429,'bob',3,1,'none',false,1,0x57514c,0x91b4ba,'Carré brun très net'),
+  portrait('abel','Abel','none',1.44,1.572,0.033,0.276,1.83,.506,'crop',4,6,'full',false,2,0x37504c,0xc5855f,'Barbe poivre et sel'),
+  portrait('lila','Lila','none',1.61,1.578,0.076,0.198,1.61,.384,'tail',2,0,'none',true,4,0x734753,0x8a9873,'Queue de cheval noire et lunettes'),
+  portrait('mado','Mado','none',1.16,1.142,0.091,0.187,1.53,.449,'coils',5,7,'none',false,5,0x484665,0xc77d68,'Boucles blanches'),
+  portrait('emile','Émile','satchel',1.31,1.618,0.092,0.102,1.86,.413,'short',6,4,'moustache',true,0,0x524737,0x80a097,'Moustache rousse et lunettes'),
+  portrait('solene','Solène','none',1.5,1.282,0.002,0.356,1.7,.397,'bob',6,5,'none',false,3,0x4a596d,0xc07582,'Carré blond'),
+  portrait('louise','Louise','none',1.48,1.448,0.042,0.133,1.74,.401,'crop',1,0,'none',true,1,0x512e3b,0xd4a484,'Cheveux ras et lunettes'),
+  portrait('felix','Félix','none',1.64,1.532,0.070,0.263,1.88,.448,'bun',4,2,'stubble',false,3,0x343739,0xa3795f,'Chignon brun et barbe courte'),
+  portrait('rose','Rose','none',1.21,1.398,0.020,0.138,1.65,.418,'waves',6,5,'none',true,6,0x5a604d,0xce8259,'Ondulations blondes et lunettes'),
+  portrait('marcel','Marcel','none',1.43,1.412,0.073,0.222,1.77,.512,'short',3,6,'moustache',false,2,0x604738,0x95abac,'Moustache grise et carrure large'),
+  portrait('ines','Inès','none',1.57,1.438,0.058,0.231,1.68,.472,'tail',4,4,'none',false,0,0x314958,0xd48f69,'Queue de cheval cuivrée')
 ];
 const annuaire=new Map(habitants.map((p,i)=>[p.slug,{...p,index:i+1}]));
 const liens=[
@@ -45,7 +45,7 @@ const liens=[
 // Une visite est un intervalle passé à l'intérieur. Les temps d'approche
 // incluent le trajet depuis le domicile. Un jour de fermeture ne compte
 // jamais dans l'histoire commune, ni une course sans l'autre personne.
-function courses(plan,arrival){
+function courses(plan,arrival,delay){
   const {base,key,day,weekday,parti}=plan;
   const t=base+Math.round((weekday===0?9.5:8.06)*3600+(tirage(key,340)-.5)*1060);
   const visits={};
@@ -53,7 +53,7 @@ function courses(plan,arrival){
   if(!parti(14)&&!(weekday===6&&tirage(key,341)<.26)&&tirage(key,342)<.91)
     visits.emile=[t,t+148+cle(key,343)%97];
   if(day>arrival&&!parti(15)&&tirage(key,344)<.83){
-    const time=t+Math.round((tirage(key,345)-.5)*554);
+    const time=t+Math.round((tirage(key,345)-.5)*554)+delay;
     visits.solene=[time,time+119+cle(key,346)%103];
   }
   return visits;
@@ -66,8 +66,10 @@ function permanence(p){
     !p.parti(12)&&!p.parti(17)&&!p.parti(18)&&tirage(p.key,348)<.84;
 }
 
-export function memoire(plan,firstDay){
+export function memoire(plan,firstDay,settings){
   const {seed,day}=plan;
+  // Le décalage d'une habitude s'applique aux jours absents et au jour courant.
+  const delay=settings?.soleneDelaySeconds??0;
   const arrival=firstDay+2+cle(seed,451)%5;
   const episodes=[];
   let points=0,rencontres=0,last,ensemble=0,services=0;
@@ -104,7 +106,7 @@ export function memoire(plan,firstDay){
     }
     if(permanence(hier))services++;
     if(d<=arrival)continue;
-    const {emile:a,solene:b}=courses(hier,arrival);
+    const {emile:a,solene:b}=courses(hier,arrival,delay);
     if(!a||!b)continue;
     const overlap=Math.min(a[1],b[1])-Math.max(a[0],b[0]);
     if(overlap<42)continue;
@@ -114,15 +116,15 @@ export function memoire(plan,firstDay){
   }
   if(day-last>10)points*=.6;
   const niveau=points>=8?4:points>=4.5?3:points>=2.2?2:points>0?1:0;
-  return {arrival,rencontres,ensemble,last,niveau,episodes,courses:courses(plan,arrival),
+  return {arrival,rencontres,ensemble,last,niveau,episodes,courses:courses(plan,arrival,delay),
     permanence:permanence(plan),services};
 }
 
-export function voisinage(seed,sec,since,events){
+export function voisinage(seed,sec,since,events,settings){
   const day=jourLocal(sec);
   const firstDay=since==null?-100000:jourLocal(since);
   const plan=annees(calendrier(seed,day),firstDay);
-  const histoire=memoire(plan,firstDay);
+  const histoire=memoire(plan,firstDay,settings);
   const ties=Object.fromEntries(habitants.map(p=>[p.slug,{}]));
   const ecole=histoire.services>=6?3:histoire.services>=3?2:1;
   for(const [a,b,n] of liens.concat([['emile','solene',histoire.niveau],['lila','rose',ecole]])){
@@ -132,9 +134,7 @@ export function voisinage(seed,sec,since,events){
   for(const [slug,{index,profile,signature,coat,accent}] of annuaire){
     const person=cle(seed,8101+index),id=cle(plan.key,8101+index);
     const outfit=plan.saison;
-    const alternative=tirage(id,461)<.31;
-    const teint=alternative?(outfit==='winter'?0x313947:outfit==='summer'?0xcac1a3:0x697077):coat;
-    people[slug]={person,resident:slug,regular:true,profile,signature,coat:teint,accent,outfit,
+    people[slug]={person,resident:slug,regular:true,profile,signature,coat,accent,outfit,
       ties:ties[slug],id};
     parcours(people[slug],plan,histoire.arrival);
   }

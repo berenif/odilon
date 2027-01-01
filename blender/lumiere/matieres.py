@@ -60,6 +60,62 @@ def skyline(scene):
         return np.maximum(horizon, scan['altitude'][0]*.1).round(1)
 
 
+def lorette(path, faces, index, origins, normals, pixels, diffuse, ambient):
+    """Patines locales dans les deux passes linéaires, avant compression."""
+    names = json.loads((path/'geometrie.json').read_text(encoding='utf-8'))['objects']
+    objects = np.load(path/'objet.npy', mmap_mode='r')[faces]
+    def select(*prefixes):
+        return np.isin(objects, [int(i) for i, name in names.items() if name.startswith(prefixes)])
+
+    # La couleur diffuse porte la croûte de l'ancien tirage. Remonter son
+    # albédo, sans supprimer l'occlusion des chapiteaux et des modillons.
+    church = select('Nef, marches', 'Portique · colonne', 'Entablement et fronton',
+                    'Tympan et trois vertus', 'Clocher · baie')
+    stone = church & (index >= 1) & (index <= 5)
+    if not stone.any():
+        raise ValueError('Notre-Dame-de-Lorette absente du relevé')
+    albedo = diffuse.reshape(-1, 3)
+    sky = ambient.reshape(-1, 3)
+    ids = pixels[stone]
+    # Pierre, calcaire, fûts, fond du tympan et sculpture. Garder une
+    # différence de teinte entre les sculptures et le fond en retrait.
+    clean = np.array([[.66,.606,.512], [.714,.664,.576], [.704,.643,.535],
+                      [.387,.348,.286], [.636,.581,.493]], 'f')[index[stone]-1]
+    old = albedo[ids]
+    gain = np.clip(clean/np.maximum(old, .05), .93, 3.65)
+    amount = .79-.32*np.maximum(0, -normals[stone, 2:3])
+    factor = 1+amount*(gain-1)
+    albedo[ids] *= factor
+    sky[ids] *= factor
+
+    # Les joints et les couronnements sont déjà modélisés. Moduler les
+    # feuilles entre eux en mètres, suivant la ligne de niveau du versant.
+    street = select('Est · ', 'Ouest · ', 'Rue Laffitte · Combles', 'IGN · ')
+    roof = (street & (origins[:,1] > 170) & (origins[:,1] < 900)
+            & (np.abs(origins[:,0]-10) < 44) & (origins[:,2] > 49))
+    material = index % 100
+    zinc = roof & np.isin(material, [12,13]) & (normals[:,2] > .18)
+    x,y,z = origins[zinc].T
+    a,b,_ = normals[zinc].T
+    slope = np.hypot(a,b)
+    u = np.where(slope > .04, (b*x-a*y)/np.maximum(.04,slope), x)
+    phase = objects[zinc]*1.719
+    pitch = .565+.048*np.sin(phase)
+    sheet = np.floor(u/pitch+phase)
+    batch = np.floor((u+.14*z)/(5*pitch))
+    # Fondre les écarts entre feuilles quand elles passent sous cinq pixels.
+    detail = np.clip((pitch*diffuse.shape[0]*5.12/y-2)/3, 0, 1)
+    tone = 1+.14*detail*np.sin(sheet*13.73+phase)+.15*np.cos(batch*7.14+phase)
+    # Une partie des mitrons est plus cuite ou noircie que ses voisins.
+    pots = roof & (material == 10)
+    x,y,z = origins[pots].T
+    clay = .91+.23*np.cos(np.floor(x*3.1)*5.31+np.floor(y*2.7)*3.76)
+    for layer in (albedo,sky):
+        layer[pixels[zinc]] *= tone[:,None]
+        layer[pixels[pots]] *= clay[:,None]
+    print('Lorette, zinc, terre cuite :', len(ids), len(tone), len(clay), flush=True)
+
+
 def materials(path, dest, h):
     w = round(h*2.4)
     data = np.load(path/f'points-{h}.npz')
@@ -95,6 +151,8 @@ def materials(path, dest, h):
     # les normales de deux immeubles séparés par un bord de silhouette.
     bump = np.column_stack([scale(src('Normal.'+a), w, h).ravel()[p] for a in 'XYZ'])
     bump /= np.maximum(.0001, np.linalg.norm(bump, axis=1, keepdims=True))
+    indirect = ambient[:,:,:3]/divisor
+    lorette(path, data['faces'], index, origins, normal, p, diffuse, indirect)
     normal += ((normal*bump).sum(axis=1)>.884)[:,None]*(bump-normal)*.6
     del buffer, bump, gloss
     # Représentation octaédrique dans le repère (U, Z, −V).
@@ -118,7 +176,7 @@ def materials(path, dest, h):
     orient = matrix(np.rint(x*96)+128, np.rint(z*96)+128, np.rint(wet*15)*17)
     save(dest,'relief',relief,True)
     save(dest,'versants',orient,True)
-    for name, value in [('mur',diffuse),('ciel',ambient[:,:,:3]/divisor)]:
+    for name, value in [('mur',diffuse),('ciel',indirect)]:
         value[sky & ~fringe]=0
         value[fringe] = value[nearest]
         save(dest,name,np.sqrt(np.clip(value,0,1))*255)

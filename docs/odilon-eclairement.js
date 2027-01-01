@@ -170,8 +170,13 @@ export function cityKernel(){
           const norm=1/sqrt(1+u*u+v*v);
           const ax=sx-(vx+u*right[0])*norm,ay=sy-(vy+u*right[1])*norm,az=sz-(vz+u*right[2])*norm;
           const half=max(0,(ax*nx+ay*ny+az*nz)*inv/sqrt(ax*ax+ay*ay+az*az+.000001));
-          const spread=glass?580:metal?54:24+80*water;
-          const intensity=glass?1.26:metal?.26+water*.64:id===19?.088:.057*water;
+          // Une tôle laminée accroche un éclat plus étroit que le cuivre
+          // oxydé. Le film d'eau resserre le reflet sur les pans exposés.
+          const zinc=id>=12&&id<=14,copper=id===17||id===18;
+          const spread=glass?580:zinc?(id===12?56:id===13?73:91)+38*water:
+            copper?32+30*water:id===15?39+24*water:24+80*water;
+          const intensity=glass?1.26:zinc?.28+water*.67:copper?.16+water*.46:
+            id===15?.09+water*.36:id===19?.088:.057*water;
           spec=half>.723?intensity*exp((half-1)*spread)*sunOn:0;
         }
         // Un même front traverse tous les plans. La part réfléchie du verre
@@ -186,6 +191,31 @@ export function cityKernel(){
         let r=sky[0]*(linear[base[j]]*env+sheen*.72+frost)+beam[0]*(linear[pig[j]]*dir+reflection);
         let g=sky[1]*(linear[base[j+1]]*env+sheen*.89+frost)+beam[1]*(linear[pig[j+1]]*dir+reflection);
         let b=sky[2]*(linear[base[j+2]]*env+sheen+frost)+beam[2]*(linear[pig[j+2]]*dir+reflection);
+        // Toits proches, jusqu'au pan coupé (portée codée en racine
+        // carrée, 74 ≈ 184 m). Le relief exclut meneaux et garde-corps.
+        // Relire le décor de Cycles en lumière diffuse, sans allumer les
+        // ampoules. La réflexion du ciel reste devant le mobilier.
+        const proche=glass&&z<=74&&!!room;
+        let transmission=1;
+        if(proche){
+          // Bord gauche de la lucarne à coquille, projeté depuis le
+          // châssis de Haussmann. Le lin retombe en plis derrière le verre.
+          const u=x+x0-2068-(y-788)*.016;
+          if(id===28&&y>=788&&y<862&&u>=0&&u<17){
+            const pli=.5+.5*Math.cos(u*1.48);
+            const lin=limit(15-u+2*Math.cos((y-788)*.067))*(.48+.38*pli);
+            transmission-=lin;
+            r+=sky[0]*lin*.114;
+            g+=sky[1]*lin*.079;
+            b+=sky[2]*lin*.049;
+          }
+          const clair=(1-night)*(1-.57*p.veil)*(1-.37*water);
+          const detail=limit((room[j]+room[j+1]+room[j+2]-54)/315);
+          const diffus=transmission*clair*detail*(.093+.051*sunOn*facing);
+          r+=sky[0]*diffus;
+          g+=sky[1]*diffus*.89;
+          b+=sky[2]*diffus*.76;
+        }
         let display=contrast[z];
         if(dark||interior){
           let lr=0,lg=0,lb=0;
@@ -207,7 +237,9 @@ export function cityKernel(){
             lr*=energy;lg*=energy;lb*=energy;
           }
           if(interior){
-            const level=rooms*(groups&&p.homes?p.homes[groups[j]+(groups[j+1]<<8)]:1);
+            const circuit=groups?groups[j]+(groups[j+1]<<8):0;
+            const voile=proche&&circuit?.66+.44*((circuit*7)%11)/10:1;
+            const level=rooms*transmission*voile*(groups&&p.homes?p.homes[circuit]:1);
             lr+=level*emit[room[j]];lg+=level*emit[room[j+1]];lb+=level*emit[room[j+2]];
           }
           if(lit)display+=(spark[z]-display)*limit(lr*8);

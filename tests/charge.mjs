@@ -18,7 +18,7 @@ const repeat=process.argv.includes('--reprises');
 const secondPass=process.argv.includes('--detour');
 assert(!(repeat&&switches),'Choisir la pose fixe ou les reprises en mouvement.');
 const seconds=quick?17:120;
-const modes=process.argv.includes('--auto')?['auto']:process.argv.includes('--ultra')?['ultra']:['auto','ultra'];
+const modes=process.argv.includes('--standard')?['standard']:process.argv.includes('--ultra')?['ultra']:['standard','ultra'];
 const sizes=[[1600,900,1],[390,844,2]];
 await mkdir(out,{recursive:true});
 
@@ -61,12 +61,12 @@ async function replay(p,name){
     const {quality,...one}=a,{quality:other,...two}=b;
     assert.deepEqual(one,two);
   };
-  const auto=await sample('auto');
-  assert.equal(auto.kind,'depart');
-  assert.equal(auto.street,rushStart/1000+auto.t);
+  const standard=await sample('standard');
+  assert.equal(standard.kind,'depart');
+  assert.equal(standard.street,rushStart/1000+standard.t);
   await p.evaluate(()=>window.session.change('ultra'));
   const ultra=await sample('ultra');
-  still(auto,ultra);
+  still(standard,ultra);
   assert(!ultra.quality.compact&&ultra.quality.mode==='ultra');
   await p.evaluate(()=>window.session.fault.loseContext());
   await p.waitForFunction(()=>window.session.status.fallback);
@@ -77,13 +77,13 @@ async function replay(p,name){
   await p.waitForFunction(()=>!window.session.status.fallback);
   const back=await sample('retour');
   assert.deepEqual(ultra,back);
-  await p.evaluate(()=>window.session.change('auto'));
-  still(auto,await sample('suite'));
+  await p.evaluate(()=>window.session.change('standard'));
+  still(standard,await sample('suite'));
   await p.evaluate(()=>window.session.draw(4.835));
   const later=await sample('battement');
   assert.notEqual(back.beat,later.beat);
   assert.equal(later.street,rushStart/1000+later.t);
-  return {auto,ultra,lost,back,later};
+  return {standard,ultra,lost,back,later};
 }
 
 // Garder les incidents provoqués dans une prise distincte des mesures
@@ -99,7 +99,7 @@ async function recoveries(seconds){
     const before=session.instant();
     if(event===0||event===3){
       if(before.kind!==(event===0?'depart':'retour')||before.quality.fallback)return;
-      session.change(event===0?'ultra':'auto');
+      session.change(event===0?'ultra':'standard');
     }else if(event===1){
       session.fault.loseContext();
     }else{
@@ -115,7 +115,7 @@ async function recoveries(seconds){
 
 function checkRecovery(result){
   const cycles=quick?1:5;
-  const sequence=[['ultra',false],['ultra',true],['ultra',false],['auto',false]];
+  const sequence=[['ultra',false],['ultra',true],['ultra',false],['standard',false]];
   assert.deepEqual(result.events.map(q=>[q.mode,q.fallback]),Array.from({length:cycles},()=>sequence).flat());
   assert.equal(result.actions.length,cycles*4);
   for(const [i,{t,event,before,after}] of result.actions.entries()){
@@ -132,7 +132,7 @@ function checkRecovery(result){
 }
 for(const [width,height,deviceScaleFactor] of sizes){
   if(width===390&&process.argv.includes('--bureau')||width===1600&&process.argv.includes('--mobile'))continue;
-  for(const mode of switches||repeat?['auto']:modes){
+  for(const mode of switches||repeat?['standard']:modes){
     const tag=(switches?'bascule':repeat?'reprises':mode)+'-'+width+(quick?'-court':'')+(secondPass?'-detour':'');
     const browser=await chromium.launch({args:['--enable-precise-memory-info']});
     const client=await browser.newBrowserCDPSession();

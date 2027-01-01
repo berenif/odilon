@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {fileURLToPath} from 'node:url';
 import {mkdir} from 'node:fs/promises';
-import {allures,quotidien,seed,since} from '../atelier/voisins/prises.js';
+import {allures,quotidien,seed,since,portraits} from '../atelier/voisins/prises.js';
 import {quartier} from '../docs/odilon-quartier.js';
 import {timeOutside} from '../docs/odilon-paris.js';
 import {project} from '../docs/odilon-voie.js';
@@ -189,6 +189,12 @@ try{
   assert(await page.locator('#ralenti').isHidden());
   assert.equal(await page.inputValue('#vitesse'),'1');
   assert.equal(await page.locator('#choisir option').count(),20);
+  for(const [i,portrait] of portraits.entries()){
+    if(i)await page.selectOption('#choisir',String(i));
+    await ready();await seek(6);
+    assert.equal(await page.textContent('h1'),portrait.titre);
+    await photo('portrait-'+portrait.slug);
+  }
   await page.selectOption('#choisir','14');await ready();
   await seek(6);await photo('solene');
   await page.click('#apres');await ready();

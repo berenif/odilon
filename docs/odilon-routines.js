@@ -7,10 +7,12 @@ import {eleve} from './odilon-annees.js';
 // Les heures intérieures relient l'entrée et la sortie. Un salarié venu
 // de la cour repart de son lieu de travail. Un livreur retourne au fourgon.
 const cache=new Map();
-export function programme(seed,sec,since,events){
-  const day=jourLocal(sec),memo=seed+'/'+day+'/'+(since==null?'':jourLocal(since));
+export function programme(seed,sec,since,events,settings){
+  const day=jourLocal(sec);
+  // Seul le décalage des courses modifie ici le calendrier des habitants.
+  const memo=[seed,day,since==null?'':jourLocal(since),settings?.soleneDelaySeconds??0].join('/');
   if(cache.has(memo)&&cache.get(memo).events===events)return cache.get(memo);
-  const {plan,people,histoire}=voisinage(seed,sec,since,events);
+  const {plan,people,histoire}=voisinage(seed,sec,since,events,settings);
   const {key,base,weekday:j,weekend,ranges:r,parti}=plan;
   const heure=(n,h,spread=800)=>base+Math.round(h*3600+spread*(tirage(key,n)-.5));
   const chance=(n,p)=>tirage(key,n)<p;

@@ -66,7 +66,7 @@ function marcher(a,walkers,t,retour){
   if(walkers.some(p=>!p.done&&(p.person===who.person||
     (p.side===-1||p.across)&&(Math.abs(p.x-x)<1.02||p.kind==='dog'&&Math.abs(p.dogX-x)<.86))))return;
   const dir=Math.sign(door-bord)*(retour?-1:1);
-  const p=pieton({...who,id:cle(a.id,retour?9257:9256),vehicleId:a.vehicleId,ride:a.id,
+  const p=pieton({...who,lookbook:a.lookbook&&{...a.lookbook,head:'none'},id:cle(a.id,retour?9257:9256),vehicleId:a.vehicleId,ride:a.id,
     start:t,originX:x,x,side:-1,dir,fromDoor:retour,visit:a.journey.place,
     cargo:retour||mode==='dropoff'?cargo:undefined,
     ...retour?{kind:'board',goalX:bord}:{kind:'walk',toDoor:true,exitX:door}});

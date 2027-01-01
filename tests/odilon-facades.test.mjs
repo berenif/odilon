@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
 import {facades,calendrier,jourLocal} from '../docs/odilon-adresses.js';
 import {devanture,seuil,vitrines} from '../docs/odilon-devantures.js';
-import {oriel,aLaFenetre} from '../docs/odilon-oriels.js';
+import {oriel,aLaFenetre,decorOriel,bois,tissu,livre,plante} from '../docs/odilon-oriels.js';
 import {relief} from '../docs/odilon-relief.js';
 import {streetBox} from '../docs/odilon-voie.js';
 import {illumination,timeOutside} from '../docs/odilon-paris.js';
@@ -24,6 +24,23 @@ function valide(m){
   assert.equal(3*m.faces.length,4*m.normals.length);
   return m;
 }
+
+test('Façades · les meubles et les étoffes restent à leur adresse',()=>{
+  const couleurs=new Set();
+  for(const f of rue){
+    const [bas,haut]=[0,1].map(i=>decorOriel(f.nom,i));
+    assert.notEqual(bas.type,haut.type);
+    for(const i of [0,1]){
+      couleurs.add(decorOriel(f.nom,i).textile);
+      const piece=fields=>valide(oriel({...f,rooms:f.rooms.map(r=>({...r,...fields}))},i));
+      const jour=piece({lit:0,person:null});
+      assert.equal(jour,piece({lit:1,action:'read'}));
+      const meuble=m=>m.faces.some((v,j)=>j%4===3&&[bois,tissu,livre,plante].includes(v));
+      assert(meuble(jour)&&!meuble(piece({vacant:true})));
+    }
+  }
+  assert.equal(couleurs.size,2*rue.length);
+});
 
 test('Façades · les voilages passent devant les gestes sans immobiliser la personne',()=>{
   const formes=new Set();
@@ -113,6 +130,13 @@ test('Façades · les chambres et les enseignes restent visibles dans le relief 
   change('table',{rooms:rue[5].rooms.map(r=>({...r,person:null}))},25);
   change('pain',{stock:0},100);
   change('table',{stock:0},40);
+  for(const fields of [{curtain:1},{curtain:.99},{vacant:true}]){
+    const closed=person=>rue.map(f=>({...f,rooms:f.rooms.map(r=>({...r,...fields,person}))}));
+    draw(closed('lea'));
+    const hidden=pixels.slice();
+    draw(closed(null));
+    assert.deepEqual(pixels,hidden);
+  }
   draw(rue);
   assert.deepEqual(pixels,initial);
 });
