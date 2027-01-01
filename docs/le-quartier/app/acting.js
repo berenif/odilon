@@ -95,7 +95,8 @@ export function dialogue(q,rows){
       const attention=near*(speaking?1:ease(duration,duration-.38,age))
       const line=walkingSpeech(t.seed,age,duration,speaking,Math.sign(side),attention)
       if(line&&speaking&&encounter?.kind==='makeRoom'){
-        line.expression*=ease(.107,.663,age)*ease(duration-.044,duration-.35,age)
+        line.expression=Math.min(line.expression*ease(.107,.663,age),
+          .82*ease(duration+.013,duration-.598,age))
       }
       return line
     }
@@ -517,7 +518,7 @@ export function activity(registry,scene,q,world,state,options={}){
         if(!seat&&t.events.some(e=>e.kind==='makeRoom')){
           // Let the hand clear the bag at the hip. The answering chin
           // leads this single beat and the elbow settles back afterwards.
-          const k=ease(.014,.806,v)
+          const k=mix(v,ease(.014,.806,v),.522)
           aim(1,[.302+.035*beat,.128+.027*k,1.282+.041*beat],-1.646,.291,-.18,.983*k*free)
           opts.glance*=1.143
           opts.twist+=.113*opts.glance
