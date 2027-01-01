@@ -163,7 +163,7 @@ kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
 .branche button.parent:hover {background:#bb935523}
 .genealogie .parent canvas,#observations .genealogie canvas {background:none;width:78px;max-width:100%;height:auto}
 
-#ville { display:inline-block; margin-top:.4rem; text-underline-offset:.2em }
+#ville, #quartier { display:block; width:fit-content; margin-top:.4rem; text-underline-offset:.2em }
 
 [data-city="new-york"] main { max-width: none }
 [data-city="new-york"] #presence {
