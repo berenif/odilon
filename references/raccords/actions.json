@@ -67,7 +67,7 @@
         "C2",
         "3",
         "Unload one pedal, swing clear, plant and settle",
-        "stop hold"
+        "stop ams_pose hold"
       ],
       [
         "C3",
@@ -85,7 +85,7 @@
         "C5",
         "3",
         "Followers notice the leader, yield in turn, then resume",
-        "follow delay"
+        "follow delay ams_file"
       ]
     ]
   ],

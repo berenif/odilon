@@ -1,0 +1,326 @@
+{
+  "qstop1": {
+    "b": {
+      "A1 A2": "Strengthened the head turn on approach. Delayed the shoulder by 168 ms and adjusted the reach to the fixed grips.",
+      "A3 A4 A5": "Held the second sight line through the pass with a quieter return to the road.",
+      "B1 B2": "Increased the curb check, angled the route a little further and shortened the landing by adding 49 cm to gait phase without adding any travel.",
+      "B3 B4": "Compressed the supporting knee after heel strike and used a lower swing between the stripes.",
+      "C1 C2 C3": "Added a 21 mm settling movement after the foot comes down and a small weight shift while waiting.",
+      "C4": "Locked the toe against axle travel and started the heel peel during the push.",
+      "C5": "Brought the rear rider 60 cm closer while preserving braking clearance."
+    },
+    "c": {
+      "A1 A2": "Reduced the break in the first look, put the shoulder 123 ms behind the head and brought the rider forward enough to reach both grips.",
+      "A3 A4 A5": "Checked the two successive sight lines, road check and recovery with the shorter shoulder delay.",
+      "B1 B2 B3": "Increased the visible shoulder check, spread the short step across the first stripe and made the next heel land closer to the hips.",
+      "B4": "Kept the inside forearm close when opposing walkers pass within arm’s reach.",
+      "C1 C2 C3 C4": "Rechecked the brake, plant, long hold and push through the new shoulder and grip adjustment.",
+      "C5": "Added a forward shift in response to the leader starting, before the follower lifts a foot."
+    }
+  },
+  "qroll1": {
+    "b": {
+      "A6 B5": "Aimed the rider ahead of the moving walker. Also checked the entry and clearance from the west.",
+      "C6 C7 C8": "Let the rider travel further before freewheeling. The revised approach reached about 2 m/s, with a held crank and a visible first stroke on exit."
+    },
+    "c": {
+      "A6": "Looked 0.63 s along the crossing path, releasing the glance as the walker reaches the apron before the occluding lamp.",
+      "B5 C6 C7 C8": "Replayed both directions with the new landing and ankle profiles, checking wheel travel and the transition back to power."
+    }
+  },
+  "qsolo1": {
+    "b": {
+      "B6": "Chose the leading leg at the turn from the path tangent so the inside foot steers the change.",
+      "B7": "Lowered the swing over the stripes and absorbed 11 mm at the pelvis just after heel contact."
+    },
+    "c": {
+      "B6 B7": "Started ankle recovery earlier, reduced clearance in mid-crossing and reserved 6 mm of additional knee flexion. Measured minimum flexion increased from about 7° to 15° in the test stride."
+    }
+  },
+  "qqueue1": {
+    "b": {
+      "D5": "Softened the unloaded knee during the hold and kept both shoes at their resting marks.",
+      "D6 D10": "Held the door through closely spaced passages, deepened contact shadows over the mat and gave the customer a small lean at the counter.",
+      "D7 D9": "Replaced speed-scaled steps with timed, alternating prints including a first and a closing step.",
+      "D8": "Prevented a second watch check, blended the hand back to the same neutral position and lifted the gaze before moving."
+    },
+    "c": {
+      "D5 D6 D10": "Added a woven binding and visible tile around the flat entrance mat. The route and the counter stayed in place.",
+      "D7": "Added a placement through the turn and oriented the lifting shoe earlier toward its destination.",
+      "D8 D9": "Checked the single hand release while raising the closing heel until it comes alongside its partner."
+    }
+  },
+  "rstop1": {
+    "b": {
+      "A1 A2 A3 A4 A5": "Strengthened the delayed shoulder turn and let the head follow the second walker before returning to the road. Added an approach from the opposite pavement.",
+      "B1 B2 B3 B4": "Preloaded the first foot, shortened the reach and ramped up speed from the curb. The measured first foot separation fell from 80 to 60 cm.",
+      "C1 C2 C3 C4": "Kept the foot on the pedal until the last half-second, shifted the hips, prepared the high pedal during the wait and peeled the heel on release.",
+      "C5": "Offset the middle rider slightly while braking, counting actual wheel travel for the bend."
+    },
+    "c": {
+      "A1 A2 A3 A4 A5": "Lengthened the second fixation and checked the grips, shoulders, gaze and release in the diagnostic views.",
+      "B1 B2 B3 B4": "Took the landing height into account during swing, kept the free knee softer and turned toward the sidewalk earlier. Added a pass with the second walker arriving sooner.",
+      "C1 C2 C3 C4": "Tried clearer bracing, a smaller delayed pedal reset on the third rider and a longer fixed-toe pivot. Added matching side and front-quarter views.",
+      "C5": "Eased the lateral return over distance to remove the third rider’s abrupt steering change."
+    },
+    "d": {
+      "A1 A2 A3 A4 A5 C5": "Rechecked head, shoulders, palms, steering and the order of starts after adjusting the elbow and shoe paths.",
+      "B1 B2 B3 B4": "Joined each lifted shoe to its next measured print over the whole swing. Anticipated the corner with a wider landing.",
+      "C1 C2 C3 C4": "Changed the elbow pole under braking and moved the shoe back in over the pedal earlier, reducing the clearance arc on ascent."
+    },
+    "e": {
+      "A1 A2 A3 A4 A5 B1 B2 B3 B4 C1 C2 C3 C4 C5": "Rechecked both exits with the slightly narrower final print tested on the solo crossing. The stop and push use D."
+    }
+  },
+  "rroll1": {
+    "b": {
+      "A6": "Let the rider look a fraction ahead of the moving target and return to the road after the walker passes the lane.",
+      "B5": "Shorter launch from the curb. Added a reverse crossing for the previously hidden landing.",
+      "C6 C7 C8": "Held about 2.2 m/s on the approach and removed a brief brake flash before resuming the stroke."
+    },
+    "c": {
+      "A6 B5": "Tracked the walker farther across, and set the next shoe’s height earlier when climbing the curb.",
+      "C6 C7 C8": "Tried extra time after the second direction cleared, with more forward pressure to regain speed."
+    },
+    "d": {
+      "A6 B5": "Anticipated the moving walker. Used the measured next print through the street corner, carrying the knee forward earlier.",
+      "C6 C7 C8": "Restored the more prompt restart from B. Began transferring weight as the walker left the lane while withholding pedal power until the whole crossing cleared."
+    },
+    "e": {
+      "A6 C6 C7 C8": "Let the chest transfer more weight onto the high pedal as soon as the person is at least a metre past the front wheel. Kept the pedals still and delayed power until the crossing was clear.",
+      "B5": "Brought the two shoe prints closer as the walker straightens up on the far sidewalk."
+    },
+    "f": {
+      "A6 B5 C6 C7 C8": "Let the high pedal descend under the shifting weight after the person clears this lane. The crank turns slower than the freewheel and the bike gains speed only after the whole crossing clears."
+    }
+  },
+  "rsolo1": {
+    "b": {
+      "B6 B7": "Loaded the front leg before leaving the curb and reduced the long launch step. Also checked the opposite approach."
+    },
+    "c": {
+      "B6 B7": "Started lifting toward the height of the landing during the swing, before the heel reaches the curb lip."
+    },
+    "d": {
+      "B6 B7": "Rechecked entry and recovery after connecting the foot to its next actual print and changing the step onto the far sidewalk."
+    },
+    "e": {
+      "B6 B7": "Reduced the width and reach of the first forward print out of the turn, with the early toe release from D."
+    }
+  },
+  "rqueue1": {
+    "b": {
+      "D5": "Added a little knee flexion and let the torso settle farther over the loaded leg.",
+      "D6 D7": "Checked for a person coming out before entering and moved the queue on the display side farther along the façade.",
+      "D8 D9": "Turned the chin ahead of the shoulders toward the opening and let the person finish looking up before advancing.",
+      "D10": "Kept companions in single file around the stand, reserved its footprint and checked for doorway traffic."
+    },
+    "c": {
+      "D5 D8": "Lowered a raised arm over 0.37 seconds when the line starts moving again. The look lingers another 0.18 seconds before returning.",
+      "D6 D7": "At adjacent bakery places the incoming customer checks the person stepping away and reduces the lateral step. The two rainy positions are 2.25 m apart along the wall.",
+      "D9 D10": "Retested both turns with the next actual footprint and earlier curb lift from the road study."
+    },
+    "d": {
+      "D5 D6 D7 D8 D9": "Rechecked steps, arms and doorway space through the change to the curb and hand release. Used separate unobstructed views as a contact check.",
+      "D10": "Moved the bread out from behind the counter on a sliding tray in just over two seconds. The stock ledger still changes on the exact bake time."
+    },
+    "e": {
+      "D5": "Left the front shopper’s arm by the thigh and kept one leg loaded during the wait. The next person can change support independently.",
+      "D6 D7 D8 D9 D10": "When a gesture is still active as space opens, allowed time to lower the hand and start returning the gaze before the first heel lifts. Checked the two queues and the tray again."
+    },
+    "f": {
+      "D5 D7": "Kept the second customer’s elbow bent while turning toward the opening. Lowered the arm over the first stride instead of switching on the change of slot.",
+      "D6 D8 D9 D10": "Tied the presence and side of a wristwatch to the wearer’s identity so that a short wait behind another shopper cannot add or remove a watch."
+    }
+  },
+  "qsolo2": {
+    "b": {
+      "B6": "Tried the turn with the leading heel a fraction of a stride nearer the curb.",
+      "B7": "Reduced counter-rotation and elbow flare through free crossings and let the arm lag slightly on reversal."
+    },
+    "c": {
+      "B6": "Retained the landing from B while checking both curb exits again.",
+      "B7": "Reduced sideways travel of the free elbow through a tight turn."
+    },
+    "d": {
+      "B6 B7": "Softened the backward reach of the upper arm. Let the wrist complete its movement as the elbow comes down, preserving both foot timings."
+    }
+  },
+  "qstop2": {
+    "b": {
+      "A1 A2 A3 A4 A5": "Added 0.22 seconds before the second fixation after coming to rest and kept the delayed upper body response. Tested a quicker pre-load while still watching the road.",
+      "B1 B2 B3 B4": "Reserved the opposing walker's shorter step on the ramp. Finished looking for traffic before checking the person approaching on the stripes. In this take the extra crossing time is 0.17 seconds.",
+      "C1 C2 C3 C4": "Opened the free leg 0.19 seconds earlier, loaded the first stroke before the wheels moved and pivoted off the forefoot.",
+      "C5": "Used the actual launch ahead, a reaction interval and a fraction of headway when following another bicycle with space already in reserve. The rear rider starts 0.88 seconds after the first."
+    },
+    "c": {
+      "A1 A2 A3 A4 A5 B1 B2 B3 B4": "Kept the two walkers and the late change of gaze. Checked the interval between returning the gaze to the road and setting off again.",
+      "C1 C2 C3 C4 C5": "Applied part of the waiting buffer to the distance from the hold point to the line. Thomas starts at 15.57 seconds after the last walker clears at 14.96. Pulled the heel up earlier and preserved the fixed toe a little longer. Checked both views from the side."
+    },
+    "d": {
+      "A1 A2 A3 A4 A5 B1 B2 B3 B4 C1 C2 C3 C5": "Replayed the unchanged approach, crossing and reactions with the correction to the supporting shoe.",
+      "C4": "The body continues to preload before launch. The heel now pivots only once the wheels begin to roll. The toe stays fixed throughout the standstill, including the last 0.12 seconds."
+    }
+  },
+  "qroll2": {
+    "b": {
+      "A6 B5": "Moved the gaze ahead along the actual walking path and returned it to the road sooner. Retested the crossing footfalls including the shorter corner arm swing.",
+      "C6 C7 C8": "Let the last stroke fade a little earlier. After clearance, eased into the first 0.68 m of pedal drive, preserving wheel distance and the original acceleration buffer."
+    },
+    "c": {
+      "A6 B5 C6 C7 C8": "Checked the rear foot against the actual edge of the road before taking up slack on a long exit ramp. The westbound crank starts at 8.00 seconds. The bike still respects the full right of way."
+    }
+  },
+  "rfamily1": {
+    "b": {
+      "D11": "Let the child build sideways speed gradually. Lowered the grip and elbow and moved the adult's tote to the free side for the whole walk. Added two unobstructed views of this pair.",
+      "D12": "Damped conversational glances while holding hands. Let the parent look down and the child tip the chin up without moving the clasp."
+    },
+    "c": {
+      "D11": "Kept the handhold until the child has a clear lead on the narrowing pavement. Moved the tote behind the free forearm and let the two hands drop at different times.",
+      "D12": "Had the adult look forward before the child on entering single file. Extended the unobstructed view by two seconds to see the release."
+    }
+  },
+  "qfamily1": {
+    "b": {
+      "D11": "Lowered the clasp and folded the parent’s elbow toward the ribs. Cancelled the different ground heights of the two walkers at the grip. The palm centres stay 24 mm apart even on the ramps.",
+      "D12": "Tried a small inward shoulder dip as the child answers and kept the later release of the child’s gaze."
+    }
+  },
+  "qqueue2": {
+    "b": {
+      "D5 D8 D10": "Moved the look up earlier while lowering the first hand. Delayed the next sleeve check by almost half a second.",
+      "D6": "Folded the free elbow closer during the first pavement step beside the waiting person.",
+      "D7 D9": "Looked into the curve ahead of the chest and pointed both feet toward the bakery during swing. Kept the upper body advancing into the next move and lowered the second and closing steps."
+    },
+    "c": {
+      "D5 D8 D10": "Retained B’s first look up. Started the next watch check after the counter turn, and made it shorter.",
+      "D6 D7": "Held the free elbow in through the pass and separated the two approaching footprints on the turn into the doorway.",
+      "D9": "Led the foot with a 46 mm forward movement of the hips and a slight lean. Delayed the first heel lift on a short advance by 0.07 seconds."
+    },
+    "d": {
+      "D5 D8 D9": "Began shifting across the gap earlier with a slightly larger lean and a 64 mm transfer before the first short step. Preserved the two landing times.",
+      "D6 D10": "Moved the parcel across the 1.45 m high glass display sooner. Wrist and bag lower together as soon as the bag is clear. Held the free elbow in for longer as the first customer goes out.",
+      "D7": "Let the hips turn over the two supports by averaging the planned bearings a quarter metre either side of the walker. Kept the print itself fixed."
+    },
+    "e": {
+      "D5 D6 D8 D9 D10": "Retained D’s timing at the counter, in the line and at the door. Brought the free elbow closer during the brief pass beside the waiting person.",
+      "D7": "Let the pelvis finish turning behind the shoulders by looking six centimetres farther back than in D toward the last supporting step."
+    },
+    "f": {
+      "D5 D6 D8 D9 D10": "Retained E’s elbow tuck, shortened steps, departure time and order.",
+      "D7": "The swinging shoe follows a low continuous arc across the sharp turn of the reserved route. It lands on the same print. The other sole stays on the floor while the knee moves through."
+    }
+  },
+  "qfamily2": {
+    "b": {
+      "D11": "Lowered the elbow pole on the child’s held arm. Left the shared grasp and independent step rates unchanged.",
+      "D12": "Checked the distance in time to both sides of each curb. The adult eases back into the exchange before the child. A glance missed while watching the far curb gets little or no reply."
+    }
+  },
+  "qpair1": {
+    "b": {
+      "D1 D4": "Raised the speaking wrist above the bag in one bent-elbow gesture. The chin leads and the listening partner answers with a small turn before the next pause.",
+      "D2 D3": "The inside walker now shortens a step about half a metre sooner. Both arms draw in while the companions take slightly wider lines. The oncoming person still has the same route through."
+    },
+    "c": {
+      "D1 D4": "The speaking arm comes up over another three frames, blending with a free walking arm even at the start of the phrase. The answer waits until both are almost abreast again.",
+      "D2 D3": "Rechecked B’s staggered paths, shoulders, bag and shoe contacts through the interruption."
+    }
+  },
+  "qwindow1": {
+    "b": {
+      "E1 E2": "Angled the near shoe towards the glass while it was in swing. Kept the trailing shoe on the ground through the transfer and closed in a 0.42 s swing with 28 mm of lift.",
+      "E3 E4 E5": "The companion checks behind sooner and steps another 11 cm before stopping, facing the other walker with a wider base. Rechecked the stranger’s reservation and the distant walker in the wide shot.",
+      "E6 E7": "Started leaving on two supports, shifted over the standing leg and sent the other foot low to the first mark. Kept the pair farther apart through two steps of the return."
+    },
+    "c": {
+      "E1 E2 E3 E4 E5 E6": "Rechecked the unchanged footfalls and stranger’s passage with the revised conversational gesture.",
+      "E7": "A new speaking gesture inherited the hand position of someone carrying a load. Both ends now blend with the free arm swing and the listener has time to release the glance."
+    },
+    "d": {
+      "E1 E2 E3": "Reduced the gap between the last two marks, rolled the trailing heel over the planted forefoot before the 0.44 s closing swing and transferred more weight onto the companion’s planted shoe. Checked the skirt at each step.",
+      "E4 E5 E6 E7": "Kept the stranger and far walker on their paths and retained B’s spacing and C’s free arm on resuming the conversation."
+    },
+    "e": {
+      "E1 E2 E4 E5 E6 E7": "Kept the two approaches, clearance, departure and later hand gesture from D.",
+      "E3": "Moved the pelvis about 25 mm over the near shoe after the turn. The supporting knee straightens to about 8 degrees of flexion while the other can rest. The wrists lower and the fingers relax until the gap opens."
+    }
+  },
+  "rstop2": {
+    "b": {
+      "A1 A2 A3 A4 A5": "When two walkers pass, reduce the priority of the one moving away from the wheel. The parallel crossing now draws the rider’s gaze back across the road toward the second walker.",
+      "B1 B2 B3 B4": "Rotated the landing shoe towards the pavement. Spread body rotation over two steps and curved the free foot around the supporting leg.",
+      "C1 C2 C4": "Lowered the front of the shoe first and continued lowering the heel and hips after contact. Varied the push-off interval between riders.",
+      "C3": "Shortened the release delay for an uncluttered departure. In Line, blue only clears after 14 seconds so the suggested earlier launch would still meet the walker on the road.",
+      "C5": "Adjusted braking to the actual gap to another bike under braking and the time it takes each rider to reload the pedal."
+    },
+    "c": {
+      "A1 A2 A3 A4 A5 B1 B2 B3 B4": "Kept the two looks and the stop. Turned the new footprint farther along the pavement and carried the trailing ankle past the actual position of the supporting shoe.",
+      "C1 C2 C3 C4": "Anchored the toe at the first positive motion under acceleration. Held it until the shoe started rising. The middle rider had the largest measured horizontal drift under load at 0.08 mm.",
+      "C5": "Let riders under light braking finish more or less of the last stroke and react to the growing gap ahead. In Line, wheel starts are now spaced 0.875 s then 1.125 s."
+    }
+  },
+  "rroll2": {
+    "b": {
+      "A6 B5": "Let the shoe anticipate the far curb and reduced the maximum rate of turning the trunk. Checked the reverse view from the same crossing.",
+      "C6 C7 C8": "Move the first loading of the high pedal closer to the end of the crossing. Release depends on both distance past the wheel and distance to the far curb. Increase the hip movement over the first stroke."
+    },
+    "c": {
+      "A6 C6 C7 C8": "Let the rider lean and take up the crank earlier as lateral clearance builds. The two pedestrians step off the roadway together, so both waits still end on the same step. Checked release and acceleration on both sides.",
+      "B5": "Brought the free ankle around earlier during the turn and shortened its outward arc. Kept all landings and the upper body timing."
+    },
+    "d": {
+      "A6 B5 C6 C7 C8": "Rechecked C’s release with the new ankle path and the earlier roll off the trailing shoe on the return crossing."
+    }
+  },
+  "rsolo2": {
+    "b": {
+      "B6": "The rear foot now rests slightly behind. A walker facing an empty road checks over the loaded leg during the wait, before stepping down.",
+      "B7": "Anticipated the curb with a slightly angled landing. Slowed and spread the turn over two supports, carried the free leg forward in an arc and retained arm movement."
+    },
+    "c": {
+      "B6 B7": "Preserved the turn of the shoulders and all landings. Reduced the outward arc of the free ankle by 46 mm and led the knee with the turn of the toe."
+    },
+    "d": {
+      "B6 B7": "Started rolling the rear heel earlier as the walker reaches the other curb. Brought the shoe under the knee, reduced the lift and kept the landing and incoming arm unchanged."
+    }
+  },
+  "rpair1": {
+    "b": {
+      "D1 D2": "Gave the companions more of the approach before the first phrase. The person nearest the street checks the lane before slowing, and the companion stays farther towards the wall until the stand.",
+      "D3 D4": "Increased clearance on the bag side. The approaching person keeps to the curb through the pass. The friends reopen gradually with lateral travel spread over several steps. Rechecked all three actors together."
+    },
+    "c": {
+      "D1 D2 D3 D4": "Kept the extra space for bags when the pair yields on the wall side. Limited the response to that configuration after testing two-way traffic with runners and dogs."
+    }
+  },
+  "rwindow1": {
+    "b": {
+      "E1 E2 E3": "Stopped slightly farther along the glass and clear of the wall. Let the lead and following walker take weight on opposite sides and keep the last and first toe arcs low.",
+      "E4 E5": "Gave the stranger longer to pass the bag before moving in. Checked the distant walker through the same gate with the revised companion paths.",
+      "E6 E7": "The moving foot leaves the glass at the end of the gap check. Shortened the friend’s delay so both can keep moving past the stand with the new staggered departure."
+    }
+  },
+  "rqueue2": {
+    "b": {
+      "D5": "Closed the arm on its own gesture clock. A look with a different intensity no longer reopens the elbow in the last two frames of a pocket check.",
+      "D6": "Checked down the street 0.32 s sooner with a little more shoulder turn. Separated perspective overlap from a real pass using two additional stationary views.",
+      "D7 D8 D9": "Let the turn begin twelve centimetres earlier and slowed the last short step. Preserved the prompt and distracted starts and both original service appointments.",
+      "D10": "Added two stationary views of the same doorway, including other arrivals, and recorded the service count over time. Service inside the building has no visible handoff in this street."
+    },
+    "c": {
+      "D5 D7 D8 D9": "Slowed the last shoulder turn after shortening the step. The rainy shopper looks away, returns to the gap and moves about a quarter second later under the revised doorway traffic.",
+      "D6 D10": "Opened the door in anticipation of an admitted exit. Customers now leave from behind the panels and walk in through the opening, past the shop wall before the door closes. Tested the display, crossing traffic, umbrella retrieval, holding the door and serving only one customer at a time."
+    }
+  },
+  "rfamily2": {
+    "b": {
+      "D11": "Let the free wrist describe a downward arc on the outside of the coat when the pair narrows to single file. Kept the shared palm target and bent the elbow slightly on the reach.",
+      "D12": "Started to release the child’s second look when the lead reaches 41 cm. The earlier gaze exchange still follows the adult’s step. Traffic changes since the first round brought the pair to the narrowing earlier."
+    },
+    "c": {
+      "D11 D12": "The changed threshold timing moves this walking pair later in the street. Extended the main shot and close view to 16 seconds and checked both glances and release again."
+    }
+  }
+}

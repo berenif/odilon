@@ -341,6 +341,20 @@
       118.94,
       "Long stretches of pavement stay open while a rider advances. Walkers act locally at the crossing. There is no shared beat on the rest of the block.",
       "Limit attention by range and relevance. Keep ordinary trips without extra gestures."
+    ],
+    "ams_pose": [
+      "ams",
+      57.2,
+      60.45,
+      "The leg in pink trousers tracks beside the white bike. One ankle turns away, then comes down toe first. The foot is briefly behind the wheel at 59.45 and reappears near 59.95. Use the clear side view for the actual contact time.",
+      "Lower the toe as the cyclist brakes and settle the heel after the point of contact. The wheel must already be still before taking full weight."
+    ],
+    "ams_file": [
+      "ams",
+      36.15,
+      39.9,
+      "White, maroon and blue leave in order. The first rider inclines over the pedals and the next two wait for space. The intervals and first downstrokes differ.",
+      "Use each rider’s view of the bicycle ahead, the available gap and the crank position to decide how to load the first stroke."
     ]
   }
 }
