@@ -16,7 +16,7 @@ import {mobilier,pigments,affiche,carmin,brique} from './odilon-mobilier.js';
 
 const {coat,cloth,glass,steel,rubber,plate,boots,bag}=materials;
 const interieur=30,ampoule=31,kraft=37,epi=38,ocre=39,peinture=50,usure=51,mouille=52;
-const ardoise=53,craie=54,bac=55;
+const ardoise=53,craie=54,bac=55,eclaboussure=70;
 const toiles=[0xd09d57,0xa66052,0x697f89,0x8c9148,0x706093];
 const reprise={pain:0x326674,table:0xa74c3e,galerie:0x354065,
   porche:0x4c5369,bureau:0x7f4733,cour:0x416654};
@@ -247,7 +247,7 @@ export function seuil(f){
   }
   if(splash){
     const {saillie,decalage}=travees[f.nom],r=splash/12;
-    g.oval(mouille,-saillie,decalage-.592,section(v+decalage-.592).z-s.z+.025,
+    g.oval(eclaboussure,-saillie,decalage-.592,section(v+decalage-.592).z-s.z+.025,
       .264*r,.337*r,.016,7);
   }
   if(wet){
@@ -287,7 +287,7 @@ export function vitrines(buffer,faces,map,p,weather,time){
       coat:patine(refait?reprise[f.nom]:color,age,wet),accent:f.nom==='galerie'?art:0xe5bd73};
     const material=shadeFor(actor,map,p,weather,time);
     const [r,g,b]=p.horizon,d=transmission(v+12,weather.visibility);
-    const paint=(rgb,l)=>rgba(r+((rgb>>16)*l-r)*d+.5,g+((rgb>>8&255)*l-g)*d+.5,b+((rgb&255)*l-b)*d+.5);
+    const paint=(rgb,l,alpha)=>rgba(r+((rgb>>16)*l-r)*d+.5,g+((rgb>>8&255)*l-g)*d+.5,b+((rgb&255)*l-b)*d+.5,alpha);
     // L'éclairement des réverbères dépasse l'unité au crépuscule.
     // Limiter la couleur avant l'empaquetage des canaux sur huit bits.
     const nuit=Math.min(1,p.lamps/2.08);
@@ -299,7 +299,7 @@ export function vitrines(buffer,faces,map,p,weather,time){
     colours[feuillage]=f.season==='winter'?0x485642:0x537745;
     colours[fleur]=f.season==='summer'?0xf15247:0xe2a348;
     colours[kraft]=0xbd8956;colours[epi]=0xf1ad4b;colours[ocre]=0xd88936;
-    colours[peinture]=art;colours[usure]=0xd2b99a;colours[mouille]=0x636877;
+    colours[peinture]=art;colours[usure]=0xd2b99a;colours[mouille]=colours[eclaboussure]=0x636877;
     colours[ardoise]=0x202c2e;colours[craie]=0xe4ddc3;colours[bac]=0x234f3d;
     for(let i=0;i<pigments.length;i++)colours[brique+i]=pigments[i];
     function shade(m,x,y,z){
@@ -308,7 +308,10 @@ export function vitrines(buffer,faces,map,p,weather,time){
       if(m<pierre)return material.shade(m,x,y,z);
       const key=Math.max(0,p.sun[0]*x+p.sun[1]*y+p.sun[2]*z);
       const ambient=(.533+.214*Math.max(0,z))*jour+.026*nuit+.351*sun*key;
-      return paint(colours[m],Math.min(1,ambient)*(1-.216*wet));
+      // L'eau laisse voir le grain et l'éclairage du trottoir. La pluie
+      // et les gouttes de l'arrosoir sèchent indépendamment.
+      const alpha=m===mouille?Math.round(76*wet):m===eclaboussure?Math.round(76*clamp(f.splash)):255;
+      return paint(colours[m],Math.min(1,ambient)*(1-.216*wet),alpha);
     }
     buffer.draw(devanture(f),actor,1,shade);
     const traces=seuil(f);

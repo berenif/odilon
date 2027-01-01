@@ -16,16 +16,30 @@ import {cibleGant} from './odilon-gant.js';
 const {steel,rubber,tail,hair,bag,cloth,lining,fur,screen,reverse}=materials;
 const turn=Math.PI*2;
 
-function umbrella(g,side=1,hunch=0,ouvert=1){
-  const x=(.129+.164*(1-ouvert))*side,y=.134+.144*(1-ouvert);
-  const rayon=.089+.911*ouvert;
-  g.rod(steel,[x,y,1.11],[x,y,2.088],.014);
-  const tip=g.point(x,y,2.096);
+// La poignée et le poignet ont un seul repère. La main relève le bord
+// de la toile avant qu'il ne passe au-dessus de la coiffure.
+function parapluie(tete,side,lean,shoulder,hunch,ouvert=1){
+  const bord=side>0?tete.right:tete.left;
+  const marge=.057+.119*(1-ouvert);
+  const plie=.089,largeur=.589;
+  const rayon=mix(plie,1,ouvert),ourlet=largeur*rayon;
+  const base=.347+.341*ouvert,dx=.065*ouvert,dy=-.119*hunch*ouvert;
+  const bas=base-Math.hypot(dx,dy);
+  const repos=shoulder-.19;
+  const lever=smooth(largeur*plie,marge,ourlet);
+  const z=mix(repos,Math.max(repos,tete.top+.035-bas),lever);
+  const prise=[bord+side*marge,lean+.237+.067*(1-ouvert),z];
+  return {prise,rayon,ourlet,ouvert,base,dx,dy};
+}
+
+function umbrella(g,{prise:[x,y,z],rayon,ourlet,ouvert,base,dx,dy}){
+  g.rod(steel,[x,y,z-.016],[x,y,z+.962],.014);
+  const tip=g.point(x,y,z+.97);
   const crown=[],hem=[];
   for(let i=0;i<16;i++){
     const a=turn*i/16,c=Math.cos(a),s=Math.sin(a);
-    crown.push(g.point(x+rayon*.343*c,y+rayon*.343*s,1.741+ouvert*(.267+.035*c-.06*hunch*s)));
-    hem.push(g.point(x+rayon*.589*c,y+rayon*.589*s,1.473+ouvert*(.341+.065*c+.05*(i%2)-.119*hunch*s)));
+    crown.push(g.point(x+rayon*.343*c,y+rayon*.343*s,z+.615+.267*ouvert+.5*(dx*c+dy*s)));
+    hem.push(g.point(x+ourlet*c,y+ourlet*s,z+base+dx*c+dy*s+.05*ouvert*(i%2)));
   }
   for(let i=0;i<16;i++){
     const j=(i+1)%16,colour=i%4<2?cloth:lining;
@@ -364,6 +378,8 @@ function passant(a){
     .062*flinch+.049*pull+.069*sniff+.026*listen+.015*talk*Math.sin(tempo*3.47)+
     .078*squat+.05*shield+.05*act('avert')+.069*frotte+r.bend;
   const head=port(a,pas,{rock,lean,shoulder,yaw,bend,listen});
+  const tete=visage(g,person,signature,head,rock,lean,shoulder);
+  const abri=cover&&parapluie(tete,handle,lean,shoulder,hunch,a.ouverture);
   const roll=pas.roll*.72+.008*(tirage(person,3515)-.5);
   const tissu=veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,legs,
     pelvis:pas.pelvis,person,summer,winter});
@@ -476,7 +492,7 @@ function passant(a){
       hand.map((x,i)=>mix(x,manche(.837)[i],frotte))):
       heavy?[loadX+s*(cargo==='crate'?.283:cargo==='frame'?.279:.278),
         loadY+(cargo==='frame'?0:.011),loadZ-.069]:
-      raised?[(.129+.164*(1-(a.ouverture??1)))*s,.134+.144*(1-(a.ouverture??1)),1.126]:
+      raised?abri.prise:
       !load&&!leash&&!mobile&&!lock?viser(a,s,{rock,lean,w,shoulder,hip,head},hand):null;
     if(but)[elbow,hand]=atteindre(root,but,s,heavy||raised||balai&&s>0?null:elbow,smooth(0,.67,strength));
     if(lock&&!load||apple&&s===free){
@@ -506,10 +522,9 @@ function passant(a){
     g.oval(tail,x,y,z,.081/scale,.077/scale,.077/scale,6);
     g.rod(bag,[x,y,z+.055],[x+.026,y,z+.117],.013);
   }
-  visage(g,person,signature,head,rock,lean,shoulder);
   accessoire(g,signature,{rock,lean,w,shoulder,hip,flow:swing,tissu,
     bagY:r.bagY,bagZ:r.bagZ});
-  if(cover)umbrella(g,handle,hunch,a.ouverture);
+  if(cover)umbrella(g,abri);
   return g.finish();
 }
 

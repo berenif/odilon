@@ -48,7 +48,7 @@ try{
      }
      return result;
    }
-   const first=capture(),paused=compare(first,capture()),still=capture(true);
+   const first=capture(),paused=compare(first,capture());
    const history=[];
    for(let j=1;j<=6;j++){
      for(let i=0;i<36;i++){
@@ -57,10 +57,30 @@ try{
      }
      history.push(compare(first,capture()));
    }
+   // Immobiliser le ciel là où il se trouve après les neuf secondes de
+   // mouvement, puis le comparer après neuf secondes en mode réduit.
+   const still=capture(true);
+   for(let i=0;i<216;i++){
+     clock+=1000/24;
+     life.update(1/24,true);
+   }
    const reduced=compare(still,capture(true));
+   const {showers,timeOutside}=await import('./odilon-paris.js');
+   // Le banc d'ombre couvre la fenêtre. Le changement de mode ne doit
+   // ni le renvoyer à son point de départ ni rattraper les minutes d'arrêt.
+   const cloud=(t,reduced=false)=>{
+     life.t=t;
+     scene.draw(life,{reduced});
+     const {cloudsAbove,travel,sunlit,shade}=scene.weather;
+     return {cloudsAbove,travel,sunlit,shade};
+   };
+   life.weather=timeOutside(Date.UTC(2026,5,5,11));
+   cloud(0);
+   const sky=[cloud(80),cloud(80,true),cloud(200,true),cloud(200),cloud(201)];
+   life.weather=timeOutside(Date.UTC(2026,5,5,23));
+   sky.push(cloud(202,true));
    // Isoler la pluie sur fond noir. Le plan de rue ne doit garder ni la
    // limite de l'appui ni les éclaboussures destinées à la pierre.
-   const {showers,timeOutside}=await import('./odilon-paris.js');
    const {ctx}=scene,{w,h,sy}=f,edge=Math.ceil(f.seam);
    const bottom=()=>ctx.getImageData(0,edge,w,h-edge).data;
    const clear=()=>ctx.clearRect(0,0,w,h);
@@ -80,8 +100,15 @@ try{
    const back={...f,ground:null};
    const rain={street,far:onStone(back),snow:onStone(back,false,1),
      impacts:onStone(f),near:onStone(f,true)};
-   return {paused,reduced,history,rain};
+   return {paused,reduced,history,rain,sky};
  });
+ const [sun,stop,hold,resume,next,night]=stats.sky;
+ assert(sun.shade>.9&&Number.isFinite(sun.travel));
+ for(const frame of [stop,hold,resume])assert.deepEqual(frame,sun);
+ assert.notEqual(next.cloudsAbove.x,sun.cloudsAbove.x);
+ assert.notEqual(next.travel,sun.travel);
+ assert.equal(night.travel,next.travel);
+ assert.equal(night.sunlit,0);
  assert.deepEqual(stats.rain,{street:true,far:false,snow:false,impacts:true,near:true});
  console.log('reduced mode',stats.reduced);
  for(const k of Object.keys(stats.paused))assert.equal(stats.paused[k].peak,0,'pause '+k);

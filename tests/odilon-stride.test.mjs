@@ -96,8 +96,13 @@ test('Le bond décolle et se reçoit une patte après l’autre sans casser la c
       return life.sample(rig);
     };
     const contacts=[];
+    const from=life.frame.at(life.current.from),to=life.frame.at(life.current.to);
     for(let j=0;j<=200;j++){
       const u=j/200,q=sample(u);
+      // L'appui sous l'oiseau suit la profondeur du bond indépendamment
+      // de la flexion des pattes et de la hauteur de la trajectoire.
+      const progress=(q.feet.x-from.x)/(to.x-from.x);
+      assert(Math.abs(q.floor-(from.y+(to.y-from.y)*progress))<1e-6);
       const low=checkFeet(legs,q,u>.14&&u<.86);
       const mask=q.a.feet.reduce((m,f,i)=>m+(f.touch?1<<i:0),0);
       if(mask!==contacts.at(-1))contacts.push(mask);

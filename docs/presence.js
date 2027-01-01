@@ -131,7 +131,7 @@ function repaint(interval=0){
   try{
     const previous=scene.passage;
     const still=reduced();
-    view=target?planRue(f,target,scene.paris.status.crop):null;
+    view=target?planRue(f,target):null;
     scene.draw(life,{reduced:still,paused:paused||panel.open,interval,view});
     if(scene.passage&&previous!==scene.passage)announce(neighbours[scene.passage]);
     if(running()&&!document.hidden){

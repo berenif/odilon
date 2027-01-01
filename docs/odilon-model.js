@@ -3,7 +3,7 @@
 // Toutes les pièces sont des volumes projetés par les deux moteurs.
 import {Euler,Group,Mesh,Quaternion,Vector3} from './vendor/three.module.min.js';
 import {ankleDepth,clamp,hipShift,mix,smooth} from './odilon-stage.js';
-import {bindPrimary,drawElbow,foldWing,releaseFold,unfoldWing} from './odilon-fold.js';
+import {bindPrimary,carpus,drawElbow,foldWing,releaseFold,setWrist,unfoldWing} from './odilon-fold.js';
 import {bend,fanTail} from './odilon-remiges.js';
 import {toeRoll} from './odilon-launch.js';
 import {bib,nape,neckPose,chestPose,combCoverts} from './odilon-posture.js';
@@ -502,7 +502,6 @@ function tail(g,rng){
 // Le bras porte les secondaires. Le carpe, à 188 unités de l'épaule,
 // entraîne les primaires sur un second arc. Les plumes externes n'ont
 // pas toutes la même courbure ni le même retard pendant la battue.
-const carpus=188;
 const openUV=(x,z)=>[clamp(35+Math.abs(z)*3.29,30,1510),1024+clamp(224-x*3.13,158,883)];
 function forearm(g,side,rng){
   const bone=V(0,0,0);
@@ -592,7 +591,7 @@ function flightRig(torso,material,side,rng){
   const arm=pivot(torso,armAt(side).sub(pelvis));
   arm.name=side===1?'secondaires droites':'secondaires gauches';
   const armSkin=piece(arm,material,g=>forearm(g,side,rng));
-  const wrist=pivot(arm,V(0,16,side*carpus));
+  const wrist=pivot(arm,setWrist(V(),side));
   const hand=piece(wrist,material,g=>fingers(g,side,rng));
   return {arm,armSkin,wrist,hand};
 }
@@ -600,7 +599,7 @@ function flightRig(torso,material,side,rng){
 function sweep(rig,side,opening,stroke,folded,flex,contact,launch,motion){
   const {arm,wrist,hand}=rig;
   releaseFold(rig);
-  wrist.position.set(0,16,side*carpus);
+  setWrist(wrist.position,side);
   arm.visible=opening>.011;
   if(!arm.visible)return;
   const landing=contact!=null&&contact>=0;

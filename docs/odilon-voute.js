@@ -3,6 +3,7 @@
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {rooftop} from './odilon-soleil.js';
 import {cadrage} from './odilon-optique.js';
+import {skySpeed} from './odilon-eclaircies.js';
 
 const palette=[
   // Hauteur solaire, haut du cadre, ligne d'horizon, lumière et ombre des nuages
@@ -85,7 +86,7 @@ export function weatherSky(source){
     const seek=t<prior||t===prior&&(l.h!==hour||l.yearDay!==day);
     if(key!==sig||seek){paint(l,col);key=sig}
     const dt=t-(prior??t);
-    if(!reduced&&dt>0&&dt<2)travel+=dt*(l.cross+.31*l.wind)/3052;
+    if(l.travel==null&&!reduced&&dt>0&&dt<2)travel+=dt*skySpeed(l);
     prior=t;hour=l.h;day=l.yearDay;
     const span=height*5.87;
     const offset=((l.travel??travel)/5.87+.44)%1;

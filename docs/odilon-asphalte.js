@@ -1,5 +1,5 @@
 import {clamp,smooth} from './odilon-stage.js';
-import {project,lens,signals,streetBox,section} from './odilon-voie.js';
+import {project,lensPosition,signals,streetBox,section} from './odilon-voie.js';
 import {lightsOn} from './odilon-phares.js';
 import {bodywork,foyer} from './odilon-vehicules.js';
 import {optiques,demiEmpattement} from './odilon-cycles.js';
@@ -196,10 +196,14 @@ export function asphalt(){
   function finish(states){
     for(let i=0;i<signals.length;i++){
       const signal=signals[i],state=states[i],colour=bulbs[state];
-      const pos=lens(signal,state==='rouge'?2:state==='orange'?1:0);
+      const [u,v,z]=lensPosition(signal,state==='rouge'?2:state==='orange'?1:0);
+      const pos=project(u,v,z);
       const power=Math.exp(-2.09*pos.depth/view.visibility);
       sources.push({pos,colour,size:pos.k*.139,power:power*(1+.36*night),signal:true});
-      reflection(signal.u-1.6,signal.v,signal.top-2.87,2.4,colour,power*night*.69);
+      // Refléter la lentille allumée dans le plan de la chaussée. Le film
+      // découpe la traînée à la bordure, même si son centre tombe sur le trottoir.
+      const level=section(v).z;
+      reflection(u,v,level,z-level,colour,power*night*.69);
     }
     mask(road,ground);
     if(wet>.005)mask(water,film);

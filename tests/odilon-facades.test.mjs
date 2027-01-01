@@ -108,6 +108,18 @@ test('Façades · les chambres et les enseignes restent visibles dans le relief 
   const draw=faces=>{buffer.clear();vitrines(buffer,faces,map,p,weather,time)};
   draw(rue);
   const initial=pixels.slice();
+  // Les deux sources d'eau teintent la pierre sans la recouvrir.
+  const opacity=fields=>{
+    draw(rue.map(f=>({...f,...fields})));
+    const data=new Uint8Array(pixels.buffer);
+    let peak=0;
+    for(let i=0;i<pixels.length;i++)if(!initial[i])peak=Math.max(peak,data[4*i+3]);
+    return peak;
+  };
+  for(const field of ['wet','splash']){
+    const damp=opacity({[field]:.5}),soaked=opacity({[field]:1});
+    assert(damp>0&&damp<soaked&&soaked<255,field+' · '+damp+' / '+soaked);
+  }
   function change(nom,fields,min){
     draw(rue.map(a=>a.nom===nom?{...a,...fields}:a));
     let n=0;

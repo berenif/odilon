@@ -81,6 +81,24 @@ test('Les deux ailes se rangent sur le corps sans rétraction dans l’épaule n
   }
 });
 
+test('Les primaires intérieures déjà rangées suivent le dernier mouvement du carpe',()=>{
+  for(const compact of [false,true]){
+    const {sample,pairs}=approach(compact,1,.8);
+    const {a:{skew}}=sample(0);
+    for(const {arm,wrist,hand,side} of pairs){
+      const {attributes,userData}=hand.geometry;
+      const roots=t=>{
+        sample(t+skew*side);
+        assert(arm.visible);
+        return userData.shafts.slice(-2).map(r=>V().fromBufferAttribute(attributes.position,r.first+1));
+      };
+      const start=roots(.4),joint=wrist.position.clone(),end=roots(.466);
+      assert(wrist.position.distanceTo(joint)>1);
+      for(const [i,p] of end.entries())assert(p.distanceTo(start[i])<.1);
+    }
+  }
+});
+
 test('Le bec vise la pierre avant le contact et la main remonte au-dessus de la queue',()=>{
   for(const compact of [false,true])for(const sign of [-1,1]){
     const {sample,pairs}=approach(compact,sign,.8);

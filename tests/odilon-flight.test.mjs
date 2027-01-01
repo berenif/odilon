@@ -78,6 +78,7 @@ test('Les primaires plient sans dérive et ne traversent pas la pierre au poser 
       let seen=0;
       for(let u=first;u<first+.27;u+=.002){
         const pose=sample(u);
+        assert.equal(pose.floor,height);
         const gap=(height-pose.feet.y)/pose.s;
         for(const arm of arms)arm.traverseVisible(mesh=>{
           if(!mesh.geometry)return;

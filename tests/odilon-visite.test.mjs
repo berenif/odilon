@@ -161,6 +161,7 @@ test('par vent de travers, les battements bas dégagent le bord de la pierre',()
     for(let i=-60;i<=60;i++){
       const t=(i<0?v.touch:v.lift)+i/120;
       const p=pigeonPose(v,t,f,{wind,turbulence:1.31});
+      assert.equal(p.floor,f.at(v.spot).y);
       pigeon.pose(p);
       box.setFromObject(pigeon.root,true);
       const limit=Math.max(p.y,f.seam);

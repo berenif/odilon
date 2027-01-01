@@ -124,7 +124,7 @@ export function pigeonPose(visit,t,f,weather){
   const headY=bodyY+77-55*flight+20*braking-9*press-4*settle+6*peer-19*dip-14*push-.65*bounce-.68*breath;
   const look=sign*(.16+.5*check+.97*awayLook-.22*peer+.12*dip)*(1-flight);
   const nod=.07+.17*braking+.32*press+.51*dip-.15*check+.13*push-.21*away;
-  return {x,y,s,turn,at,out,flight,opening,braking,beat,bank,press,pitch,tail,eye,
+  return {x,y,s,floor:goal.y,turn,at,out,flight,opening,braking,beat,bank,press,pitch,tail,eye,
     look,nod,bodyX,bodyY,headX,headY,shift,air:at<0||out>0};
 }
 

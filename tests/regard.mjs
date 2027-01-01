@@ -116,6 +116,20 @@ async function vendredi(disk){
   assert(calm.view&&calm.view.x<1812&&calm.view.x+calm.view.w>1812);
   assert.equal(calm.street.sample,4);
   assert.equal(calm.street.time,still.street.time);
+  // Saisir le premier cadrage demandé pendant la rotation, avant même que
+  // le nouveau tirage ne soit disponible. Le porche ne doit pas sauter.
+  await page.waitForFunction(()=>!window.__odilon.state.light.waiting,null,{polling:100});
+  await page.evaluate(()=>window.addEventListener('resize',()=>{
+    window.firstView=window.__odilon.state.view;
+  },{once:true}));
+  await page.setViewportSize({width:844,height:390});
+  await page.waitForFunction(()=>window.firstView&&!window.__odilon.state.light.waiting,null,{polling:100});
+  await page.clock.fastForward(100);
+  const firstView=await page.evaluate(()=>window.firstView);
+  const rotated=await state(page);
+  assert(Math.abs((1812-firstView.x)/firstView.w-.64)<1e-8);
+  assert.deepEqual(rotated.view,firstView);
+  assert(rotated.quality.width>rotated.quality.height);
   assert.deepEqual(errors,[]);
   console.log(disk?'29 mai · attente hors ligne':'22 mai · silhouette familière sur le site','· clavier, toucher, pause et mouvement réduit OK');
   await page.close();

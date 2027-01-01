@@ -29,6 +29,11 @@ function buffer(w,h){
   return c;
 }
 
+// Portées dans le repère du modèle. La trajectoire fournit le plan
+// d'appui, même après le lâcher des doigts et pendant un bond.
+const shadowRange=218,reflectionRange=41,contactRange=21;
+const heightAboveStone=pose=>Math.max(0,(pose.floor-pose.feet.y)/pose.s);
+
 // Sur la pierre rugueuse, le reflet s'estompe en s'éloignant des pattes.
 function wetStone(reflection,source,{top,h}){
   const {width,height}=reflection,r=reflection.getContext('2d');
@@ -38,7 +43,7 @@ function wetStone(reflection,source,{top,h}){
   if('filter' in r)r.filter='blur(1px)';
   r.drawImage(source,0,0);
   r.restore();
-  const fade=r.createLinearGradient(0,foot+1,0,foot-41*scale);
+  const fade=r.createLinearGradient(0,foot+1,0,foot-reflectionRange*scale);
   fade.addColorStop(0,'#000');
   fade.addColorStop(.4,'#0008');
   fade.addColorStop(1,'#0000');
@@ -86,69 +91,64 @@ function silhouette(shadow,penumbra,skin,reflection,extent){
 
 // Garder le plus grand cadre des ailes, même pendant le flou du vol.
 // Une ombre peut encore toucher la pierre après la sortie de l'oiseau.
-function horsChamp(f,{air,s,a,feet:{x,y}}){
-  if(!air)return false;
-  const ground=mix(f.mid,f.barY(x)+3.6*f.sy,a.perch);
-  if(ground-y<=218*s)return false;
+function horsChamp(f,pose){
+  if(!pose.air||heightAboveStone(pose)<=shadowRange)return false;
+  const {s,feet:{x,y}}=pose;
   const {w,h,top}=spreadExtent;
   return x+w*s/2<f.left-2||x-w*s/2>f.right+2||y+(h-top)*s<-2||y-top*s>f.h+2;
 }
 
-function shadows(c,f,mask,extent,pose,light,reflection,digits){
-  const {s,a,toes,feet:{x,y},air}=pose;
+function shadows(c,mask,extent,pose,light,reflection,digits,altitude){
+  const {s,a,toes,feet:{x,y},floor}=pose;
   const {w,h,top}=extent;
   const {night,soleil,wet,sunlit}=light;
   const size=pose.small?.63:1;
-  const ground=mix(f.mid,f.barY(x)+3.6*f.sy,a.perch);
-  const altitude=air?Math.max(0,(ground-y)/s):0;
-  const elevation=smooth(0,218,altitude);
+  const elevation=smooth(0,shadowRange,altitude);
+  const rise=altitude*s;
   c.save();
-  const floor=air?ground:y;
   c.translate(x,floor);
   const project=(angle,d,opacity)=>{
     if(opacity<.012)return;
     const px=w*s/(mask.width-10),py=h*s/(mask.height-10);
     c.save();
     c.globalAlpha=opacity;
-    c.transform(1,0,-angle,-d,0,1.3);
+    c.transform(1,0,-angle,-d,angle*rise,1.3+d*rise);
     c.drawImage(mask,-w*s*.5-5*px,-top*s-5*py,w*s+10*px,h*s+10*py);
     c.restore();
   };
-  if(elevation<1){
-    // L'ombre du jour avance à mesure que le soleil descend.
-    const strength=1-elevation;
-    if(light.projection)project(...light.projection,.44*sunlit*strength);
-    else project(.13+.33*soleil-.11*night,.128+.03*night,(.031+.34*sunlit)*strength);
-    project(.016,.16,.069*strength);
-    if(reflection){
-      c.save();
-      c.globalAlpha=.28*smooth(.06,.91,wet)*strength;
-      c.scale(1,-1);
-      c.drawImage(reflection,5,5,reflection.width-10,reflection.height-10,-w*s*.5,-top*s,w*s,h*s);
-      c.restore();
-    }
-    // L'occlusion diffuse suit le ventre. Son empreinte s'élargit en
-    // hauteur et se concentre quand il se couche ou fléchit les tarses.
-    const crouch=clamp(a.crouch+.38*a.tuck);
-    haze(c,pose.body.x-x,3*s,(173*size+altitude*.35)*s,((24-5*crouch)*size+altitude*.15)*s,
-      '#17151a',(.32+.18*crouch+.08*night)*strength);
-    if(!air){
-      haze(c,-97*Math.cos(a.turn)*s*size,1.9*s,115*s*size,9*s*size,'#131216',.16+.1*crouch);
-    }
+  // L'ombre du jour avance à mesure que le soleil descend.
+  const strength=1-elevation;
+  if(light.projection)project(...light.projection,.44*sunlit*strength);
+  else project(.13+.33*soleil-.11*night,.128+.03*night,(.031+.34*sunlit)*strength);
+  project(.016,.16,.069*strength);
+  if(reflection){
+    c.save();
+    c.globalAlpha=.28*smooth(.06,.91,wet)*(1-smooth(0,reflectionRange,altitude));
+    c.translate(0,rise);
+    c.scale(1,-1);
+    c.drawImage(reflection,5,5,reflection.width-10,reflection.height-10,-w*s*.5,-top*s,w*s,h*s);
+    c.restore();
   }
+  // L'occlusion diffuse suit le ventre. Son empreinte s'élargit en
+  // hauteur et se concentre quand il se couche ou fléchit les tarses.
+  const crouch=clamp(a.crouch+.38*a.tuck);
+  haze(c,pose.body.x-x,3*s,(173*size+altitude*.35)*s,((24-5*crouch)*size+altitude*.15)*s,
+    '#17151a',(.32+.18*crouch+.08*night)*strength);
+  haze(c,-97*Math.cos(a.turn)*s*size,1.9*s,115*s*size,9*s*size,'#131216',
+    (.16+.1*crouch)*(1-smooth(0,contactRange,altitude)));
   c.restore();
 
-  if(altitude>17)return;
   for(const [i,p] of toes.entries()){
     const near=(i===1?1:-1)===a.near;
     if(near&&(a.stretch>.05||a.scratch>.04)||!near&&a.fold>.035)continue;
     const step=a.feet?.[i];
     const lift=(step?.lift??0)+(step?.floor!=null?0:altitude);
     const mx=Math.cos(a.turn),d=Math.sin(a.turn);
-    const strength=clamp(1-lift/21);
+    const strength=clamp(1-lift/contactRange);
+    if(!strength)continue;
     // Au posé, l'ombre du doigt arrière précède celles des trois
     // pointes avant. La hauteur de chaque ongle commande sa densité.
-    if(digits&&strength>0){
+    if(digits){
       const base=step?.floor??p.y+lift*s;
       for(const tip of digits[i]){
         const height=(base-y)/s+tip.y;
@@ -166,7 +166,7 @@ function shadows(c,f,mask,extent,pose,light,reflection,digits){
       haze(c,cx,cy+.9*s,(39-30*roll)*s,3.3*s,'#080606',.86*strength);
       continue;
     }
-    const anchor=step?.floor??(air?ground:p.y+lift*s);
+    const anchor=step?.floor??(p.y+lift*s);
     haze(c,p.x+8*s*mx,anchor+1.6*s,(49-9*d)*s*size,(7.3+d*2+lift*.19)*s*size,'#100d0b',.62*strength);
     haze(c,p.x+4*s*mx,anchor+.9*s,39*s*size,3.3*s*size,'#080606',.86*strength);
   }
@@ -251,6 +251,20 @@ export class Balcony {
     }
     return exposure;
   }
+  // Les deux oiseaux projettent la même pose sur la même surface. Une
+  // ombre, y compris celle d'une griffe, ne peut jamais atteindre la rue.
+  groundEffects(skin,pose,light){
+    const altitude=heightAboveStone(pose);
+    if(altitude>=shadowRange)return;
+    const {ctx:c,f,crow}=this;
+    const reflection=light.wet>.06&&altitude<reflectionRange?this.reflection:null;
+    const mask=silhouette(this.shadow,this.penumbra,skin,reflection,crow.extent);
+    const digits=!pose.small&&altitude<contactRange?crow.bird.toeEnds():null;
+    c.save();
+    clipStone(c,f);
+    shadows(c,mask,crow.extent,pose,light,reflection,digits,altitude);
+    c.restore();
+  }
   drawPigeon(life,weather){
     const {crow,f,ctx:c,r}=this;
     const p=pigeonPose(life.guest,life.t,f,weather);
@@ -263,13 +277,9 @@ export class Balcony {
     const ratio=r*f.scaleAtCenter*(this.pose?.a.perch>.99?.96:1.04);
     const skin=crow.render(ratio,weather,x/f.w,.14*clamp(1-s/(.91*f.scaleAtCenter)),p);
     const e=crow.extent;
-    if(y>f.seam-210*s){
-      const reflection=!air&&weather.wet>.06?this.reflection:null;
-      const mask=silhouette(this.shadow,this.penumbra,skin,reflection,e);
-      const a={turn:p.turn,near:1,perch:1,tuck:0,crouch:p.press,
-        feet:toes.map(v=>({lift:Math.max(0,(y-v.y)/s)}))};
-      shadows(c,f,mask,e,{a,feet:{x,y},s,air,toes,body:{x},small:true},weather,reflection);
-    }
+    const a={turn:p.turn,near:1,tuck:0,crouch:p.press,
+      feet:toes.map(v=>({lift:Math.max(0,(y-v.y)/s)}))};
+    this.groundEffects(skin,{a,feet:{x,y},floor:p.floor,s,toes,body:{x},small:true},weather);
     c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);
   }
   draw(life,{reduced=false,paused=false,panorama=null,managed=false,cityTime=life.t,interval=0,view=null}={}){
@@ -277,9 +287,12 @@ export class Balcony {
     const cull=this.quality.mode==='performance';
     crow.select(this.quality.compact,this.quality.software,cull);
     const pose=this.pose=life.sample(crow.bird,reduced);
-    const time=reduced?0:life.t;
-    if(!managed)this.drift=drift(life.weather,time,this.drift);
-    const weather=this.weather=illumination(life.weather,time,managed?undefined:this.drift);
+    // L'heure et les bulletins continuent en mouvement réduit. Seul
+    // le déplacement du ciel s'arrête, à son dernier instant visible.
+    const wind=managed?null:(this.drift=drift(life.weather,life.t,this.drift,reduced));
+    const time=wind?.elapsed??(reduced?0:life.t);
+    const weather=this.weather=illumination(life.weather,time,wind);
+    if(wind)weather.travel=wind.travel;
     weather.basinWater=life.water;
     const {t}=life;
     if(managed){
@@ -293,11 +306,9 @@ export class Balcony {
     const live=!panorama&&this.paris;
     const fore=this.foreground=live?ledgeLight(weather,f,pose):weather;
     if(live&&!managed){
-      live.update(f,weather,t,reduced);
-      // En passant du portrait au paysage, le tirage étroit laisserait
-      // deux pans de ciel à la place des façades. Garder la dernière image
-      // entière jusqu'à ce que le tirage couvre la nouvelle ouverture.
-      if(!view&&!live.covers(f))return;
+      // Garder la dernière image entière jusqu'à ce que le tirage couvre
+      // la nouvelle ouverture ou le cadre exact de la vue rapprochée.
+      if(!live.update(f,weather,t,reduced,view))return;
     }
     if(this.canvas.width!==this.background.width)this.canvas.width=this.background.width;
     if(this.canvas.height!==this.background.height)this.canvas.height=this.background.height;
@@ -381,13 +392,7 @@ export class Balcony {
       const birdStart=performance.now();
       const skin=this.expose(life,pose,{...fore,featherWet:life.wetness},reduced);
       const e=crow.extent;
-      const reflection=!pose.air&&weather.wet>.06?this.reflection:null;
-      const mask=pose.air&&y<f.mid-f.h*.38?this.penumbra:
-        silhouette(this.shadow,this.penumbra,skin,reflection,e);
-      c.save();
-      clipStone(c,f);
-      shadows(c,f,mask,e,pose,fore,reflection,pose.air?null:crow.bird.toeEnds());
-      c.restore();
+      this.groundEffects(skin,pose,fore);
       paintTraces(c,f,life,art.bits,pose,false,reduced,fore);
       c.imageSmoothingQuality='high';
       c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);

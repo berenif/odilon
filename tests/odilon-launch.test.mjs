@@ -75,6 +75,27 @@ test('La patte se déplie sur la griffe médiane et la poitrine garde son élan 
   }
 });
 
+test('Le poignet emporte les dix rémiges encore superposées dès que le coude se déplie',()=>{
+  for(const compact of [false,true])for(const face of [-1,1]){
+    const {sample,pairs}=departure(compact,face,'pierre');
+    const measure=t=>{
+      sample(t);
+      return pairs.map(({arm,wrist,hand})=>{
+        assert(arm.visible);
+        const {attributes,userData}=hand.geometry;
+        // Dans le repère du poignet, chaque calamus doit rester immobile.
+        const bases=userData.shafts.map(r=>V().fromBufferAttribute(attributes.position,r.first+1));
+        return {joint:wrist.position.clone(),bases};
+      });
+    };
+    const start=measure(-.149),raised=measure(-.139);
+    for(const [i,{joint,bases}] of raised.entries()){
+      assert(joint.distanceTo(start[i].joint)>1);
+      for(const [j,p] of bases.entries())assert(p.distanceTo(start[i].bases[j])<.001);
+    }
+  }
+});
+
 test('Le poignet monte avant que les rémiges extérieures ne s’écartent',()=>{
   for(const compact of [false,true])for(const face of [-1,1]){
     const {sample,pairs}=departure(compact,face,compact?'fer':'pierre');

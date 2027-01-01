@@ -135,6 +135,42 @@ for(const [view,viewport] of Object.entries(views)){
       if(!held.some((v,i)=>i%4===0&&v>0)||held.some((v,i)=>v!==released[i]))
         throw Error(id+' changed at release'+(hidden?' under leaf':''));
     }
+    // Isolate both birds' shadows on a wet slab. No shadow may fall
+    // above its edge, and the mirror must stay put at the instant of release.
+    {
+      const stamp=Date.UTC(2026,5,15,12),world=createWorld(stamp);
+      Object.assign(world,{seed:8,mode:'balcon',bird:{site:'pierre',x:-.27,z:.78,face:1}});
+      const life=new Odilon(world,f,{now:()=>stamp,observe:false,random:()=>.18});
+      const light=illumination({...life.weather,rain:0,wet:1},0);
+      const {ctx}=scene,paint=ctx.drawImage.bind(ctx);
+      canvas.width=w;canvas.height=h;
+      const edge=Math.floor(f.seam);
+      const take=draw=>{
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+        let mirror;
+        ctx.drawImage=(image,...args)=>{
+          if(image===scene.reflection)mirror=ctx.getTransform().f;
+          if(image===scene.penumbra||image===scene.reflection)paint(image,...args);
+        };
+        try{draw()}finally{ctx.drawImage=paint}
+        const strip=(y,n)=>ctx.getImageData(0,y,w,n).data.some(v=>v<255);
+        if(strip(edge-50,50)||!strip(edge,h-edge))throw Error('Shadow outside the sill');
+        return mirror;
+      };
+      life.guest={spot:{site:'fer',x:.1,z:0},touch:1,lift:5,seed:8,sign:1,close:0};
+      life.t=life.guest.lift+.09;
+      take(()=>scene.drawPigeon(life,light));
+      life.guest=null;
+      life.startTrip('depart',{launch:'low'});
+      const floor=f.at(life.trip.bird).y;
+      for(const dt of [0,.000001,.01]){
+        life.t=life.trip.start+life.trip.release+dt;
+        const pose=life.sample(scene.crow.bird);
+        const skin=scene.crow.render(1,light,.5);
+        const mirror=take(()=>scene.groundEffects(skin,pose,light));
+        if(!(Math.abs(mirror+pose.feet.y-2*floor)<.01))throw Error('Reflection jumps on release');
+      }
+    }
     const fps=24,names=['landing','pickup','turn','empty'];
     // Paired takes use exactly one simulation. Only the amount of water
     // on Odilon changes between the two exposures of the same instant.

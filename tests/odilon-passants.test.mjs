@@ -74,6 +74,35 @@ test('Passants · une autre tenue garde les appuis, le balancement et la carnati
   assert(height({...a,umbrella:1})>height({...a,umbrella:1,state:'shelter'})+.2);
 });
 
+test('Parapluie · le manche reste en main et la toile s’ouvre au-dessus de la coiffure',()=>{
+  for(const kind of ['walk','groceries'])for(const person of [4,6,1,7]){
+    const a=walk(kind,person),side=kind==='walk'?1:-1;
+    const signature=['hat','bun','cap','pack'][person%4];
+    for(const k of [0,2,3,6])for(const ouverture of [0,.15,.25,.35,.6,1]){
+      const {faces,vertices}=traveller({...a,signature,umbrella:1,ouverture,hunch:person%4/3,
+        distance:a.stride*k/8,look:Math.sin(k*Math.PI/4),chestTurn:.73*Math.cos(k*Math.PI/4)});
+      // La coiffe et le parapluie utilisent les mêmes étoffes, de part et d'autre du manche.
+      const debut=faces.findIndex((v,i)=>i%4===3&&v===materials.steel)-3;
+      assert(debut>0);
+      const corps={vertices,faces:faces.subarray(0,debut)};
+      const abri={vertices,faces:faces.subarray(debut)};
+      const tete=['hair','brow','socket','cloth','lining'].flatMap(m=>points(corps,materials[m]))
+        .filter(p=>p[2]>1.45);
+      const bord=Math.max(...tete.map(p=>side*p[0]));
+      const tige=points(abri,materials.steel);
+      const centre=i=>tige.reduce((s,p)=>s+p[i],0)/tige.length;
+      const x=centre(0),y=centre(1),z=Math.min(...tige.map(p=>p[2]));
+      const rayon=Math.hypot(tige[0][0]-x,tige[0][1]-y);
+      assert(side*x-rayon>bord);
+      assert(points(corps,materials.face).some(([u,v,h])=>
+        h>=z&&h<=z+.1&&Math.hypot(u-x,v-y)<=rayon));
+      const toile=[...points(abri,materials.cloth),...points(abri,materials.lining)];
+      if(toile.some(p=>side*p[0]<=bord))
+        assert(Math.min(...toile.map(p=>p[2]))>Math.max(...tete.map(p=>p[2])));
+    }
+  }
+});
+
 test('Deux-roues · la position des manivelles reste fixe en roue libre',()=>{
   const a={id:745,type:'bike',distance:3,speed:4,pedal:.23};
   assert.equal(traveller(a),traveller({...a,distance:6}));

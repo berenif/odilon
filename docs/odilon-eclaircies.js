@@ -5,15 +5,18 @@ import {noise} from './odilon-vent.js';
 import {ny} from './odilon-ville.js';
 import {optics} from './odilon-optique.js';
 
-// Déplacement en mètres dans les axes de la rue. En direct, intégrer les
-// vents successifs sans déplacer tout le ciel à la réception d'un bulletin.
-// Les prises de l'atelier peuvent revenir à un instant sans lire les précédents.
+// Les deux altitudes partagent la même horloge de mouvement. Conserver
+// le temps écoulé et les positions pendant un arrêt, y compris si le vent
+// change entre-temps. Seul un rembobinage ramène le ciel à son origine.
 const angle=(optics.bearing-optics.street)*Math.PI/180;
 const sin=Math.sin(angle),cos=Math.cos(angle);
-export function drift({cross=0,along=0},t,previous){
-  const last=previous&&t>=previous.t?previous:{t:0,x:0,y:0};
-  const dt=t-last.t;
-  return {t,x:last.x+dt*(cos*cross+sin*along),y:last.y+dt*(cos*along-sin*cross)};
+export const skySpeed=({cross=0,wind=0})=>(cross+.31*wind)/3052;
+export function drift(light,t,previous,still=false){
+  const {cross=0,along=0}=light;
+  const last=previous&&t>=previous.t?previous:{t:0,elapsed:0,travel:0,x:0,y:0};
+  const dt=still||last.still?0:t-last.t;
+  return {t,still,elapsed:last.elapsed+dt,travel:last.travel+dt*skySpeed(light),
+    x:last.x+dt*(cos*cross+sin*along),y:last.y+dt*(cos*along-sin*cross)};
 }
 
 export function bank(light,t,uniform,wind){
