@@ -1,13 +1,12 @@
 import {Trip,Speed,vehicleSpec} from './kinematics.js'
 import {random,clamp,keyOf} from './math.js'
 import {blocked,intervals,firstOverlap} from './contacts.js'
-import {BLOCK,memo,overlapping,referenceSecond} from './walking.js'
+import {BLOCK,referenceSecond,memo,overlapping} from './walking.js'
+import {arrival,lunchRide,gripAt,crayon} from './arrivals.js'
 import {localDay,MATCH} from './time.js'
 import {dayAt,demand} from './calendar.js'
-import {rainIntensity} from '../../shared/weather.js'
-import {braking,cornerSpeed,crossingDelay,crossingSetback,cruiseSpeed,driverProfile,followingSpeed,roadGrip} from '../../shared/driving.js'
+import {braking,cornerSpeed,crossingDelay,crossingSetback,cruiseSpeed,driverProfile,followingSpeed} from '../../shared/driving.js'
 
-const gripAt=w=>roadGrip(rainIntensity(w.rain,w.snow),w.snow)
 
 // Geometry and priorities come from the same crossing rectangles used in
 // the plan. All reservation times below are UTC seconds. Front and back
@@ -42,6 +41,58 @@ function addWindow(trip,path,z,fields={}){
   trip.occupy(z.id,a,b,{vehicle:true,...fields})
   return [a,b]
 }
+// Hitting the clear gap while rolling is one candidate, never permission
+// to go through a pedestrian. Reserve the entire sweep including both
+// overhangs. A second arrival or a doubtful projection forces a stop.
+function rollThrough(t,path,cross,busy,start,stop,speed,a,b,entry,rect){
+  if(!entry||t.grip<.81||speed<2.2)return false
+  const {reaction,notice}=t.driver
+  const clear=entry.end+crossingDelay(reaction,t.grip)+.044
+  const free=start+stop/speed,delay=clear-free
+  if(delay>2.66||delay<-.85)return false
+  const duration=Math.min(stop/speed-.4,(25-speed*reaction)/speed,3.05+.59*notice)
+  const from=stop-duration*speed
+  const decel=Math.min(1.09*t.grip,b*.76)
+  if(duration<2.94||entry.start>start+from/speed-.21)return false
+  // Integral of a cubic fall, then constant rolling until the push.
+  const rollTime=v=>{
+    const fall=1.5*(speed-v)/decel
+    return fall+(stop-from-fall*(speed+v)/2)/v
+  }
+  let lo=Math.max(1.56,speed*.435),hi=speed
+  const wanted=duration+Math.max(.26,delay)
+  if(rollTime(lo)<wanted)return false
+  for(let i=0;i<24;i++){
+    const v=(lo+hi)*.5
+    if(rollTime(v)>wanted)lo=v
+    else hi=v
+  }
+  const v=lo,fall=1.5*(speed-v)/decel,settle=from+fall*(speed+v)/2
+  if(settle>stop-.16)return false
+  const resume=from/speed+rollTime(v)
+  const out=new Speed(path.length-stop,speed,v,speed,a,b)
+  const last=start+resume+out.timeAt(cross.e-stop)+pad.avenue
+  if(busy.avenue.some(p=>p!==entry&&p.end>entry.end-.63&&p.start<last))return false
+  if(firstOverlap(busy.avenue,start+resume-crossingDelay(reaction,t.grip),last))return false
+  t.go(path,{to:settle,speed,v0:speed,v1:v,b:decel,action:'drive'})
+  t.go(path,{from:settle,to:stop,speed:v,v0:v,v1:v,action:'drive'})
+  // The last unloaded turn runs out after the initial easing. Allow a
+  // sustained freewheel before picking the chain up at the far kerb.
+  const coast=from/speed+Math.min(fall+.268,(resume-from/speed)*.615)
+  // Take up the slack when the last shoe is clear. Acceleration waits
+  // until the end of the reserved buffer at the paint.
+  // A long exit ramp can leave the road clear before the end of the
+  // pedestrian reservation. Only take up the chain if the rear shoe
+  // has room to leave the last stripe. The right of way is unchanged.
+  const owner=busy.walkers?.find(q=>q.id===entry.owner)
+  const rear=owner?.sample(entry.end-.72)
+  const apron=rear&&Math.max(rect[1]-rear.y,rear.y-rect[3])>.806
+  const release=Math.min(resume,Math.max(coast+.6,entry.end-start+(apron?-.629:.095)))
+  t.note('coast',{zone:'avenue',cause:entry.owner,coast,release},from/speed)
+  t.go(path,{from:stop,speed,v0:v,v1:speed,a,action:'drive'})
+  return true
+}
+
 export function mainRoad(g,zones,busy,{id,seed,asset,west,speed,start,colour=0,rider=null,follow=null,grip=1}){
   const driver=driverProfile(seed,asset)
   const t=vehicleSpec(g.scene,id,asset,seed,{colour,rider,west,main:true,driver,grip})
@@ -65,7 +116,7 @@ export function mainRoad(g,zones,busy,{id,seed,asset,west,speed,start,colour=0,r
     const waiting=follow.phases.find(p=>p.action==='yield')
     if(waiting){
       const pullAway=follow.start+waiting.t+waiting.dt
-      const safety=driver.gap+3.35
+      const safety=driver.gap+(cycle&&follow.type==='cycle'?2.75:3.35)
       const lead=waiting.path.at(waiting.from)
       const hold=path.nearest([lead.x,lead.y])-follow.fleet.back-f.front-safety
       if(hold>14&&hold<stop&&start+hold/speed<pullAway+driver.reaction){
@@ -73,7 +124,11 @@ export function mainRoad(g,zones,busy,{id,seed,asset,west,speed,start,colour=0,r
         // Ease off early enough to keep the closing-speed buffer even
         // midway through the cubic brake ramp behind a stationary car.
         b=Math.min(b,1.71*grip)
-        earliest=pullAway+driver.headway+driver.reaction
+        // The stationary gap is already reserved. Behind a bicycle the
+        // new motion only has to register before the next start. Keep
+        // the full delay behind anything with a less open sight line.
+        const tandem=cycle&&follow.type==='cycle'
+        earliest=pullAway+driver.reaction+driver.headway*(tandem?.167:1)
         cause=follow.id
       }
     }
@@ -83,9 +138,10 @@ export function mainRoad(g,zones,busy,{id,seed,asset,west,speed,start,colour=0,r
     const free=path.length-follow.fleet.back-f.front-driver.gap
     speed=Math.min(speed,cause?exitSpeed:followingSpeed(driver.headway+follow.end-start,b,free,exitSpeed))
   }
-  cause??=firstOverlap(busy.avenue,start+cross.s/speed,start+cross.e/speed,pad.avenue)?.owner
+  const entry=!cause&&firstOverlap(busy.avenue,start+cross.s/speed,start+cross.e/speed,pad.avenue)
+  cause??=entry?.owner
   if(cause==null)t.go(path,{speed,v0:speed,v1:speed,action:'drive'})
-  else{
+  else if(!cycle||!rollThrough(t,path,cross,busy,start,stop,speed,a,b,entry,zones.avenue)){
     // A short remaining approach may require braking before entering the
     // graph. Speed uses a cubic ramp whose stopping length is .75*v²/b.
     speed=Math.min(speed,Math.sqrt(stop*b/.75))
@@ -94,7 +150,11 @@ export function mainRoad(g,zones,busy,{id,seed,asset,west,speed,start,colour=0,r
     const after=new Speed(path.length-stop,speed,0,speed,a,b)
     // Keep checking from standstill through the far ramp. A second
     // pedestrian arriving during the reaction delay retains priority.
-    const window={id:'avenue',a:0,b:after.timeAt(cross.e-stop),clearance:crossingDelay(driver.reaction,grip)}
+    // A waiting cyclist can prepare while the walker is on the far
+    // ramp. The front wheel must still travel to the line from rest.
+    const buffer=crossingDelay(driver.reaction,grip)
+    const recover=cycle?Math.min(.412,after.timeAt(cross.s-stop),buffer*.41):0
+    const window={id:'avenue',a:0,b:after.timeAt(cross.e-stop),clearance:buffer-recover}
     const depart=openGap([window],busy,Math.max(earliest,start+t.duration+driver.reaction)).t
     t.note('yield',{zone:'avenue',cause,stopped:t.duration,release:depart-start},brake.travel.downAt)
     t.hold(depart-start-t.duration,'yield',null,{zone:'avenue',cause})
@@ -236,9 +296,8 @@ function stream(people,trunk){
   const p=intervals(people,['rue','avenue'])
   const priority=intervals(trunk,['junction']).junction||[]
   const west=new Set(trunk.filter(t=>t.west).map(t=>t.id))
-  return {...p,westPriority:priority.filter(e=>west.has(e.owner)),allPriority:priority}
+  return {...p,walkers:people,westPriority:priority.filter(e=>west.has(e.owner)),allPriority:priority}
 }
-const crayon=['saloon','compact','estate','compact','saloon']
 function leader(trips,west,start){
   let lead=null
   for(const trip of trips)if(trip.west===west&&trip.start<=start&&trip.end>start&&
@@ -247,13 +306,21 @@ function leader(trips,west,start){
 }
 function study(g,zones,busy,day,grip){
   const pace=referenceSecond(day)
-  const result=[]
+  const result=[mainRoad(g,zones,busy,lunchRide(day,grip))]
   const n=day-localDay(MATCH)
-  for(const [asset,west,x,cruise] of [['cycle',true,11.436+3.625*Math.sin(2.27*n),3.717],
+  // Two regulars leave the upstream light in succession. Reserve the rear
+  // rider with exactly the same following rules as a random arrival.
+  const leaderBike=result[0],seed=keyOf('peloton',leaderBike.seed)
+  const wheel=mainRoad(g,zones,busy,{id:'midday/follower/'+day,asset:'cycle',west:true,
+    start:leaderBike.start+2.32+.24*random(seed,445),seed,grip,rider:'marie',
+    speed:leaderBike.phases[0].travel.v0,follow:leaderBike,colour:4})
+  if(!blocked(wheel,result))result.push(wheel)
+  for(const [asset,west,x,cruise] of [
       ['saloon',false,-10.492+7.61*Math.sin(.513*n),4.157],['compact',true,24.161+6.037*Math.sin(1.379*n),3.676]]){
     const id='midday/'+asset+'/'+day
     const s=(west?53-x:53+x)
-    const speed=cruise*grip,start=pace-s/speed
+    const speed=cruise*grip,start=Math.max(pace-s/speed,
+      west&&result.includes(wheel)?wheel.start+3.06:-Infinity)
     const follow=leader(result,west,start)
     const t=mainRoad(g,zones,busy,{id,seed:keyOf(id),asset,west,start,speed,grip,rider:asset==='cycle'?'thomas':null,follow})
     if(!blocked(t,result))result.push(t)
@@ -290,23 +357,16 @@ export class Streets{
     if(k&1)reserved.push(...overlapping(this.artery(k-1),start,end),...this.artery(k+1))
     const offset=reserved.length
     const weather=this.walk.weather
-    const u=(i,c)=>random(this.seed^i,k,990+c)
-    // An upstream signal sends small waves of traffic, followed by quiet
-    // gaps. No light is placed on either of the pedestrian crossings here.
-    for(let i=0;i<4;i++)for(let d=0;d<2;d++)for(let j=0;j<7;j++){
-      const slot=i*14+d*7+j,west=d===1
-      const time=start+i*60+2.42+5.661*j+u(slot,0)*3.29
-      const w=weather(time)
-      const rate=demand(time,'motor',w)
-      const rider=j===1||j===5
-      const active=rider?(w.rain>.741?.25:.52):.901
-      if(u(slot,1)>=active*rate)continue
-      const asset=rider?'cycle':u(slot,2)<.108?'scooter':u(slot,3)<.142?'van':crayon[Math.floor(u(slot,4)*crayon.length)]
-      const grip=gripAt(w)
-      const speed=cruiseSpeed(asset,u(slot,5))*grip
-      const id='avenue/'+k+'/'+slot
-      const state={id,asset,speed,grip,west,seed:keyOf(id,this.seed),colour:1+Math.floor(u(slot,6)*9),
-         rider:rider?u(slot,7)<.576?'thomas':'marie':asset==='scooter'?'marcel':null}
+    // Book the first cyclists of the middle wave before admitting the
+    // remainder. Their departure was visible while negotiating the curb.
+    const entries=[]
+    for(let slot=0;slot<56;slot++){
+      const state=arrival(this.seed,weather,k,slot)
+      if(state)entries.push(state)
+    }
+    entries.sort((a,b)=>Number(b.booked)-Number(a.booked))
+    for(const state of entries){
+      const {start:time,west}=state
       let accepted=false
       for(const dt of [0,1.694,-1.147,3.575]){
         const a=time+dt

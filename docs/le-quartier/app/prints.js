@@ -1,0 +1,103 @@
+// Walks which actually come to rest need a last pair of footprints and
+// a first pair on departure. A gait oscillator scaled by speed would pull
+// both feet under the hips while they were still on the ground.
+import {ease,mix,lerpAngle,mod} from './math.js'
+
+const prints=new WeakMap()
+function plan(ph,step,style){
+  const {travel,from,to}=ph
+  const doorway=ph.path.end==='bakeryCounter'&&!travel.v0&&to-from>2
+  const n=Math.max(2,Math.round((to-from)/step+(travel.v0?0:.24)))+(doorway?1:0)
+  const shortened=travel.v0?0:.24
+  const size=(to-from)/(n-shortened)
+  const list=[]
+  // Start with the back foot. The other one stays on the same tile
+  // until the first heel has touched down.
+  for(let i=0;i<n;i++){
+    const d=(1+i-shortened)*size
+    const landed=travel.timeAt(d-size*(i===0&&!travel.v0?.356:.437))
+    list.push({s:i%2?-style.dominant:style.dominant,d:from+d,landed})
+  }
+  if(!travel.v1)list.push({s:-list[n-1].s,d:to,landed:ph.dt-.055,close:true})
+  const stagger=.61*style.repos
+  for(let i=0;i<list.length;i++){
+    const p=list[i],old=list[i-2]
+    p.start=old?.d??from
+    p.a=old?.b??(-p.s*style.dominant*stagger)
+    p.b=!travel.v1&&i>=n-1?-p.s*style.dominant*stagger:0
+    p.up=i?list[i-1].landed+.044:travel.v0?-.18:.064
+    if(!i&&!travel.v0&&n<=2)p.up+=.069
+    p.up=Math.min(p.up,p.landed-.153)
+    p.height=n<=2?(i?.036:.048):p.close?.061:.84*style.degagement
+    p.inside=doorway&&i<2
+    p.leaving=!!old?.inside
+    p.small=n<=2
+    p.wide=doorway&&i<3?.042:0
+    p.prevWide=old?.wide||0
+  }
+  return list
+}
+
+// The pose, including which foot bears the weight, depends only on
+// elapsed trip time. Skipping a frame cannot skip the end of a step.
+export function footfalls(q,step,style){
+  const ph=q.phase,u=q.elapsed
+  if(!ph?.travel)return
+  let list=prints.get(ph)
+  if(!list){list=plan(ph,step,style);prints.set(ph,list)}
+  let lo=0,hi=list.length-1
+  while(lo<hi){
+    const i=(lo+hi)>>1
+    if(list[i].landed<u)lo=i+1
+    else hi=i
+  }
+  const f=list[lo],last=list[lo-1]?.landed??0
+  const beat=lo-1+(u-last)/Math.max(.15,f.landed-last)
+  return {cycle:mod(.5*beat+(style.dominant<0?.5:0),1),f,other:list[lo-1]??list[1]}
+}
+
+export function printAt(q,s,style,falls){
+  const {phase:ph,elapsed}=q
+  const step=falls&&(s===falls.f.s?falls.f:falls.other)
+  if(!step){
+    const pos=ph.path.at(ph.from,{},false)
+    let lift=0
+    if(ph.action==='window'||ph.action==='phone'){
+      // Open the near shoe in one short placement. The other sole can
+      // carry the weight until the same foot points back into the flow.
+      const turn=lerpAngle(ph.inYaw,ph.yaw,1)-ph.inYaw
+      if(s*turn>0){
+        const span=Math.min(.583,.476*ph.dt)
+        const p=ease(.038,span,elapsed)*ease(.025,span,ph.dt-elapsed)
+        pos.yaw=ph.inYaw+turn*.813*p
+        lift=.034*4*p*(1-p)
+      }
+    }
+    if(ph.action==='order'){
+      // Turn away from the counter in two small placements rather than
+      // twisting both soles on the mat as the parcel changes hands.
+      const k=elapsed-ph.dt
+      const dir=lerpAngle(ph.inYaw,ph.outYaw,1)-ph.inYaw
+      const lead=s*dir>0
+      const p=lead?ease(-.862,-.443,k):ease(-.45,-.04,k)
+      pos.yaw=ph.inYaw+dir*p
+      lift=.046*4*p*(1-p)
+    }
+    return {pos,lead:-s*style.dominant*.61*style.repos,air:lift,pitch:0,contact:0}
+  }
+  const {up,landed,close}=step
+  const p=ease(up,landed,elapsed)
+  const pos=ph.path.at(mix(step.start,step.d,p),{},false)
+  const lead=mix(step.a,step.b,p)
+  const ahead=step.inside?.283:0
+  const target=ph.path.at(step.d+ahead,{},false)
+  if(step.inside||step.leaving){
+    const before=ph.path.at(step.start+(step.leaving?.283:0),{},false)
+    pos.yaw=lerpAngle(before.yaw,target.yaw,ease(.053,.791,p))
+  }else pos.yaw=lerpAngle(pos.yaw,target.yaw,.7*ease(.08,.623,p))
+  const air=step.height*4*p*(1-p)*(close?.76+.68*p:1)
+  const toe=ease(up-.042,up+.082,elapsed)*ease(.76,.27,p)
+  const heel=ease(.53,.93,p)*ease(landed+.084,landed-.012,elapsed)
+  const pitch=(step.small?.341:close?.392:.462)*toe-(close?.089:.149)*heel
+  return {pos,lead,air,pitch,spread:mix(step.prevWide,step.wide,p),contact:mix(.144,-.053,ease(.28,.64,p))}
+}

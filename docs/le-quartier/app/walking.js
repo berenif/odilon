@@ -1,10 +1,14 @@
+import {streetEncounter} from './sidewalk.js'
 import {Network} from './network.js'
 import {Trip,onFoot} from './kinematics.js'
 import {staffing,counterFacing,job} from './trades.js'
 import {purchases} from './counter.js'
 import {assignShifts} from './relief.js'
 import {available,demand,dayAt} from './calendar.js'
-import {fromParis,weekday,localSeconds,localDay,MATCH} from './time.js'
+import {queueResponse} from '../../shared/npc/social.js'
+import {curbChoice} from '../../shared/npc/attention.js'
+import {waveSeconds,lunchSecond,visibleRide} from './arrivals.js'
+import {fromParis,weekday,localSeconds} from './time.js'
 import {random,keyOf,ease,clamp,TAU} from './math.js'
 import {blocked,conflict} from './contacts.js'
 import {umbrellaNeed} from '../../shared/npc/umbrella.js'
@@ -14,7 +18,8 @@ import {feelsLike} from '../../shared/npc/wardrobe.js'
 // Adjacent admission windows overlap in physical time. Even windows negotiate
 // first. An odd window reserves against both of its neighbours. A journey
 // shorter than a window then has finite dependencies, including after a seek.
-export const BLOCK=240
+export const BLOCK=waveSeconds
+export const referenceSecond=lunchSecond
 export function memo(cache,k,value,max=13){
   if(cache.size>=max)cache.delete(cache.keys().next().value)
   cache.set(k,value)
@@ -216,7 +221,7 @@ function visit(g,id,salt,time,w,key,hours,options={}){
 // One advancing queue, one service position. Each person arriving via the
 // east shopfront waits at a surveyed point until the preceding shopper leaves.
 export function bakeryQueue(g,id,salt,time,w,hours,n){
-  const group=[],departures=[]
+  const group=[],departures=[],advances=[]
   const p=g.path('-eastWalk -marketWalk -flowerWalk joinQueue queue insideBakery',.346)
   const q=g.path('-insideBakery -enterBakery -corner -sideByShops',.341)
   const slots=g.scene.furnishings.queue.map(s=>p.nearest(s))
@@ -238,13 +243,18 @@ export function bakeryQueue(g,id,salt,time,w,hours,n){
     const t0=time+i*interval
     t.anchor(t0)
     let from=0
+    advances.push([])
     // At most one person can approach the exact threshold at a time.
     for(let j=i-1;j>=0;j--){
       const to=slots[j]
-      onFoot(t,p,speed,{v0:from?0:speed,from,to})
-      t.note('queue',{slot:j})
-      const until=departures[i-j-1]+1.46
-      if(until-t.end>.04)t.hold(until-t.end,'queue',j?Math.PI*.923:Math.PI*.5,{slot:j})
+      const pace=from?.932+.137*random(t.seed,305,j):speed
+      onFoot(t,p,pace,{v0:from?0:pace,from,to,data:from?{shuffle:true}:null})
+      const cue=j?advances[i-1][j-1]:departures[i-1]
+      const {delay,late}=queueResponse(t.seed,keyOf('slot'+j,salt),!j)
+      const until=Math.max(t.end,cue+delay)
+      t.note('queue',{slot:j,cue:cue-t.start,late,advance:until-t.start})
+      if(until-t.end>.04)t.hold(until-t.end,'queue',j?Math.PI*.923:Math.PI*.5,{slot:j,late,delay})
+      advances[i][j]=t.end
       from=to
     }
     onFoot(t,p,speed,{from,v0:from?0:speed})
@@ -344,12 +354,61 @@ export function commute(g,r,outbound,w){
   }
   return t
 }
-// Lunch break at roughly the same hour. Vary it across the fortnight.
-const origin=localDay(MATCH)
-export function referenceSecond(day){
-  const n=day-origin
-  return at(day,'12:42')+Math.round(421*Math.sin(2.293*n)+161*Math.sin(.703*n))
+// Only free walks can yield a stride. The booked launch is upstream,
+// so this decision cannot depend on the result of the braking it causes.
+function curbTrial(g,t,seed,weather){
+  if(t.extra||t.partner||t.phases.length!==1)return
+  const cross=t.events.find(e=>e.kind==='cross'&&e.zone==='avenue')
+  if(!cross)return
+  const at=t.start+cross.at,ride=visibleRide(seed,weather,at)
+  if(!ride)return
+  const {path,data}=t.phases[0],edge=path.edges.find(e=>e.r.crossing==='avenue')
+  const s=edge.s,p=path.at(s),dx=(ride.west?53-p.x:53+p.x)-ride.speed*(at-ride.start)
+  if(s<3||dx>24||dx<0)return
+  const choice=curbChoice(t.seed,ride.seed,dx/ride.speed,t.speed,older(t.asset)?.92:0)
+  if(!choice)return
+  const q=new Trip(t.id,t.asset,t.seed,{role:t.role,speed:t.speed,colour:t.colour,
+    radius:t.radius,noRain:t.noRain,rainGear:t.rainGear})
+  if(dressingRoom.has(t))dressingRoom.set(q,dressingRoom.get(t))
+  const bend=[[s-.26,s+1.01,s+1.32,s+3.11,choice.aside*1.12]]
+  const route=g.path(path.parts,path.offset,bend),v=t.speed,slow=v*choice.fraction
+  const pivot=route.mark(edge.id).s+.91
+  const b=.75*(v*v-slow*slow)/1.21
+  onFoot(q,route,v,{to:pivot,v0:v,v1:slow,b,data})
+  const notice=q.duration-1.21*2/(v+slow)-.56
+  onFoot(q,route,v,{from:pivot,v0:slow,v1:v,a:.73*b,data})
+  q.beats=[{lo:pivot-.76,hi:pivot+1.084,add:choice.shorten*1.403}]
+  q.note('judge',{cause:ride.id,pivot,shorten:choice.shorten,until:q.reach(route,pivot+1.59)},notice)
+  return q.anchor(t.start)
 }
+
+// A second person approaching an occupied crossing can collect one
+// foot under the hips before committing to the pass. Try this as a
+// complete replacement, with its own occupancy and door clearances.
+function meetAcross(g,t,people){
+  const cross=t.events.find(e=>e.kind==='cross'&&e.zone==='avenue')
+  if(!cross||t.extra||t.partner)return
+  const {path,data}=t.phases[0],entry=t.start+cross.at
+  const edge=path.edges.find(e=>e.r.crossing===cross.zone)
+  const pivot=edge.s+1.91
+  if(edge.s<1||pivot+1.7>edge.end)return
+  const y=Math.sin(path.at(pivot).yaw)
+  const other=people.find(p=>p.type==='foot'&&p.start<entry&&p.end>entry&&
+    p.events.some(e=>e.kind==='cross'&&e.zone===cross.zone&&p.start+e.at<entry-.7&&
+      p.start+e.until>entry+2.7)&&y*Math.sin(p.sample(entry).yaw)<-.57)
+  if(!other)return
+  const q=new Trip(t.id,t.asset,t.seed,{role:t.role,speed:t.speed,colour:t.colour,
+    radius:t.radius,noRain:t.noRain,rainGear:t.rainGear})
+  if(dressingRoom.has(t))dressingRoom.set(q,dressingRoom.get(t))
+  const v=t.speed,slow=v*(.772+.11*random(t.seed,other.seed))
+  const b=.75*(v*v-slow*slow)/.939
+  onFoot(q,path,v,{to:pivot,v0:v,v1:slow,b,data})
+  onFoot(q,path,v,{from:pivot,v0:slow,v1:v,a:.68*b,data})
+  q.beats=[{lo:pivot-.71,hi:pivot+.47,add:.292}]
+  q.note('pass',{cause:other.id},cross.at)
+  return q.anchor(t.start)
+}
+
 function crossingStudy(g,day,salt,w){
   const time=referenceSecond(day)
   const t=dress('yvette/'+day,salt,w,{asset:'yvette',speed:1.029,role:'walker',noRain:true,colour:0})
@@ -359,7 +418,6 @@ function crossingStudy(g,day,salt,w){
   t.anchor(time-t.reach(p,frame))
   return t
 }
-
 
 export class Pavement{
   constructor(g,agenda,weather,seed=agenda.seed){
@@ -399,7 +457,9 @@ export class Pavement{
     }
     const now=referenceSecond(day)
     const featured=crossingStudy(g,day,salt,this.weather(now))
-    if(!reserve([featured],trips,this.agenda,null,[0,.86,-1.7,3.8,-6.8,14,-23,41]))throw Error('Unreachable crossing '+day)
+    const step=curbTrial(g,featured,this.seed,this.weather)
+    if(!(step&&reserve([step],trips,this.agenda,null,[0]))&&
+      !reserve([featured],trips,this.agenda,null,[0,.86,-1.7,3.8,-6.8,14,-23,41]))throw Error('Unreachable crossing '+day)
     // Colleagues picking up their midday bread. Space their arrival from
     // the actual service and threshold events. If it is wet or the counter
     // is already occupied this errand can also fall through.
@@ -517,7 +577,25 @@ export class Pavement{
       }
       singles.push(t)
     }
-    for(const t of singles)admit([t])
+    const include=(a,b,proposal)=>{
+      const others=fixed.filter(t=>t!==a&&t!==b)
+      if(!reserve(proposal,others,this.agenda,[base,end],[0]))return false
+      for(const p of proposal)if(p.id===a.id||p.id===b.id)fixed[fixed.indexOf(p.id===a.id?a:b)]=p
+      else fixed.push(p)
+      this.stats.admitted++
+      return true
+    }
+    for(const t of singles){
+      if(streetEncounter(g,t,fixed,first,include))continue
+      const step=curbTrial(g,t,this.seed,this.weather)
+      if(step&&admit([step],[0]))continue
+      if(!admit([t]))continue
+      const pass=meetAcross(g,t,fixed)
+      if(pass){
+        fixed.pop()
+        if(!reserve([pass],fixed,this.agenda,[base,end],[0]))fixed.push(t)
+      }
+    }
     return memo(this.windows,k,fixed.slice(first))
   }
   during(a,b){

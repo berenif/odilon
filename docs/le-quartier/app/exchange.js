@@ -7,7 +7,7 @@ export function sendPlan(plan){
   function index(p){
     if(!table.has(p)){
       table.set(p,paths.length)
-      paths.push([p.parts,p.offset])
+      paths.push([p.parts,p.offset,p.bends])
     }
     return table.get(p)
   }
@@ -28,7 +28,7 @@ export function sendPlan(plan){
 }
 export function receivePlan(sim,packet){
   const {k,a,b,domestic,trips}=packet
-  const paths=packet.paths.map(([parts,offset])=>sim.graph.path(parts,offset))
+  const paths=packet.paths.map(([parts,offset,bends])=>sim.graph.path(parts,offset,bends))
   const folder=new Map(),staff={}
   for(const trip of trips){
     Object.setPrototypeOf(trip,Trip.prototype)
