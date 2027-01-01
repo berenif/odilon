@@ -36,10 +36,10 @@
     <audio id="bruits" preload="none" src="odilon.mp3"></audio>
   </div>
   <main aria-label="Le balcon d’Odilon">
-    <canvas id="presence" tabindex="-1" aria-keyshortcuts="G P S F Space" role="img" aria-label="Odilon à la fenêtre face au Sacré-Cœur" aria-describedby="description">
+    <canvas id="presence" tabindex="-1" aria-keyshortcuts="G P S F R Space" role="img" aria-label="Odilon à la fenêtre face au Sacré-Cœur" aria-describedby="description">
       Une corneille noire sur un appui de fenêtre à Paris.
     </canvas>
-    <p id="description" class="sr">Depuis la fenêtre, on aperçoit le rebord en pierre et les toits de Paris. Piétons, vélos et voitures animent la rue Laffitte. Au crépuscule, les réverbères et les intérieurs s’allument. Odilon va et vient librement. G ouvre les réglages, P suspend l’observation et S commande le son.</p>
+    <p id="description" class="sr">Depuis la fenêtre, on aperçoit le rebord en pierre et les toits de Paris. Piétons, vélos et voitures animent la rue Laffitte. Au crépuscule, les réverbères et les intérieurs s’allument. Odilon va et vient librement. R rapproche la rue ou ramène au balcon. G ouvre les réglages, P suspend l’observation et S commande le son.</p>
     <p id="annonce" class="sr" role="status" aria-atomic="true"></p>
     <button id="fixture" aria-label="Réglages" aria-controls="reglages" aria-haspopup="dialog" aria-keyshortcuts="G" disabled>
       <canvas id="button-face" width="160" height="160" aria-hidden="true"></canvas>
@@ -47,6 +47,17 @@
         <path class="menu" d="M22 25h20M22 32h20M22 39h20"/>
         <path class="play" d="M26 21l17 11-17 11z"/>
       </svg>
+    </button>
+    <button id="regard" aria-label="Regarder la rue" aria-controls="presence" aria-keyshortcuts="R" disabled>
+      <canvas id="regard-face" width="160" height="160" aria-hidden="true"></canvas>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <g class="jumelles">
+          <circle cx="21" cy="39" r="9"/><circle cx="43" cy="39" r="9"/>
+          <path d="M12.5 36 19 20q1-3 5-3h1q4 0 4 5l1 17m21.5-3L45 20q-1-3-5-3h-1q-4 0-4 5l-1 17M29 26h6"/>
+        </g>
+        <path class="retour" d="M48 32H16m14-14L16 32l14 14"/>
+      </svg>
+      <span aria-hidden="true">Regarder la rue</span>
     </button>
     <div id="error" hidden role="alert">
       <p>Impossible d’ouvrir la fenêtre.</p>
@@ -117,10 +128,11 @@
         </select>
       </label>
       <label>Contraste renforcé <input id="contrast" type="checkbox"></label>
-      <label>Décrire Odilon et les passages dans le ciel au lecteur d’écran <input id="descriptions" type="checkbox"></label>
+      <label>Décrire Odilon, ses regards et les passages dans le ciel au lecteur d’écran <input id="descriptions" type="checkbox"></label>
     </details>
     <details id="voisins">
       <summary>Les voisins</summary>
+      <p><strong>Le regard d’Odilon</strong><br>Une silhouette familière peut interrompre sa toilette. Quand il se penche, utilisez les jumelles ou la touche <kbd>R</kbd> pour voir ce qu’il regarde. Le temps continue au balcon.</p>
       <p id="stockage"></p>
       <input id="recherche" type="search" placeholder="Rechercher une silhouette…" aria-label="Rechercher un voisin">
       <div id="observations"></div>
@@ -132,6 +144,7 @@
     <details id="clavier">
       <summary>Clavier</summary>
       <p><kbd>G</kbd> Réglages · <kbd>Échap</kbd> Fermer<br>
+        <kbd>R</kbd> Regarder la rue ou revenir au balcon<br>
         <kbd>P</kbd> ou <kbd>Espace</kbd> Pause et reprise<br>
         <kbd>S</kbd> Son · <kbd>F</kbd> Plein écran</p>
     </details>
