@@ -95,10 +95,10 @@ export function versVitrine(p,t,dt,ami){
   const arrive=reste<.02&&!depart;
   const voit=smooth(a.at+(curieux?0:1.91),a.at+(curieux?.56:2.57),t);
   const tourne=voit*smooth(1.43,.13,reste)*smooth(.08,.72,fin-t);
-  const retour=smooth(.74,.162,fin-t)*smooth(-.71,-.09,fin-t);
+  const retour=smooth(curieux?.74:.974,.162,fin-t)*smooth(-.71,-.09,fin-t);
   const sens=-p.side*p.dir;
   if(!p.gesture||['talk','listen','glance','look'].includes(p.gesture)){
-    p.look=sens*((curieux?.97:1.19)*voit*smooth(.107,.77,fin-t)-.76*retour);
+    p.look=sens*((curieux?.97:1.19)*voit*smooth(.107,curieux?.77:1.08,fin-t)-.76*retour);
     p.twist=.34*p.look;
     p.gaze=(curieux?.115:.03)*tourne;
     p.gesture='look';p.expression=voit*smooth(-.23,.14,fin-t);
@@ -108,21 +108,21 @@ export function versVitrine(p,t,dt,ami){
   }
   if(arrive){
     p.vitrineDepuis??=t;
-    const vise=(curieux?-1:1)*.86*smooth(.33,.86,t-p.vitrineDepuis)*smooth(.067,.732,fin-t);
+    const vise=(curieux?-1:1)*.875*smooth(curieux?.33:-.254,.701,t-p.vitrineDepuis)*smooth(.067,.732,fin-t);
     p.balance+=clamp(vise+.116*weightShift(p.person,a.qui,t-p.vitrineDepuis,fin-t)-p.balance,-dt*3.1,dt*3.1);
   }
   // D'abord le visiteur, puis son ami se placent devant la baie.
   // Le léger décalage entre les deux reste suffisant pour repartir.
   const avant=smooth(curieux?3.79:4.83,curieux?1.54:2.17,reste);
-  const retrait=curieux?.291*smooth(2.323,.083,reste):0;
+  const retrait=curieux?.354*smooth(2.32,.527,reste)-.145*smooth(.609,.113,reste):0;
   const couloir=curieux?1.758:1.172;
   const ligne=mix(curieux?1.99:1.35,couloir,avant)-retrait;
   // L'ami finit son pas à côté. Attendre d'avoir un appui de
   // retard avant de s'engager derrière lui sur la même bande.
-  const manque=curieux&&ami&&!depart?smooth(1.135,.723,distance(p,ami.x)):0;
+  const manque=curieux&&ami&&!depart?smooth(1.043,.717,distance(p,ami.x)):0;
   const place=manque?Math.max(ligne,Math.min(1.99,ami.offset+.621)):ligne;
   const cible=mix(ligne,place,manque)+(1.35-ligne)*smooth(.17,.821,t-fin);
-  const departLent=.185+.815*smooth(0,.841,t-fin);
+  const departLent=.217+.783*smooth(0,.775,t-fin);
   const frein=Math.sqrt(Math.max(0,2*(curieux?.465:.827)*reste));
   const observer=curieux?mix(p.speed,Math.min(p.speed,.953),smooth(.244,1.271,t-a.at)):p.speed;
   const vitesse=depart?p.speed*departLent:Math.min(observer,frein);
@@ -140,7 +140,7 @@ export function croiser(p,proches,t,dt){
         (p.duoPartner!=null||q.duoPartner!=null)&&q.state==='walk'&&!q.across){
       const d=distance(p,q.x),b=p.offset-q.offset;
       const groupe=p.duoPartner!=null?p:q;
-      const charge=groupe.side*groupe.dir<0&&groupe.duoMode==='file';
+      const charge=groupe.side*groupe.dir<0&&(groupe.duoMode==='file'||groupe.vitrine);
       const plage=charge?1.473:1.366,arriere=charge?-1.67:-1.32;
       if(d<arriere||d>3.64||Math.abs(b)>plage||Math.abs(b)<.17)continue;
       const appui=smooth(3.63,.88,d)*smooth(arriere,charge?-.39:-.34,d)*smooth(plage,charge?.827:.635,Math.abs(b));

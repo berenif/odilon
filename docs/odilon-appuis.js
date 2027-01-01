@@ -69,7 +69,8 @@ export function avancerAppuis(p,dt){
   let souhait=face;
   if(distance>.003&&!backwards&&p.state!=='chat'&&!p.episode){
     const marche=Math.atan2(du,dv);
-    souhait+=clamp(angle(marche-face),-.65,.65)*.64;
+    const halte=p.vitrine?smooth(1.19,.15,Math.abs(p.vitrine.x-v)):0;
+    souhait+=clamp(angle(marche-face),-.65,.65)*(.64-.46*halte);
     if(p.corner)souhait+=.89*p.corner*Math.abs(p.corner);
   }
   const depart=first?souhait:p.heading;
@@ -230,7 +231,9 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
   const avance=live?Math.max(move,Math.min(.6,air*5,(1-air)*5)):move;
   const mouvement=shoeMotion(style,s,timing,avance,load,run,a.rise,course);
   const halte=a.vitrine?smooth(1.37,.16,Math.abs(a.v-a.vitrine.x)):0;
-  const rise=mouvement.lift*(1-.348*halte-.388*rabat),pitch=mouvement.pitch*(1-.171*halte-.39*rabat);
+  const dernier=halte*smooth(.49,.08,a.speed);
+  const rise=mouvement.lift*(1-.348*halte-.249*dernier-.388*rabat);
+  const pitch=mouvement.pitch*(1-.171*halte-.183*dernier-.39*rabat);
   const c=Math.cos(pitch),si=Math.sin(pitch),cx=Math.sin(yaw),cy=Math.cos(yaw);
   // Les deux arêtes du dessous sont les vrais pivots de la chaussure.
   const heel=-.071+.236*(pitch<0?1-c:0);

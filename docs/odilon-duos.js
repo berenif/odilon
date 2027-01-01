@@ -18,7 +18,14 @@ function parole(p,q,t,u,d,voix,entente){
   if(p.gesture)return;
   const phrase=walkingSpeech(p.person,u,d,voix,Math.sign(p.dir*(p.y-q.y)),entente);
   if(!phrase)return;
-  if(voix)phrase.expression*=smooth(.18,.51,u);
+  if(voix){
+    // Quand la phrase a été suspendue, retrouver du regard la
+    // personne qui écoute avant de reprendre le geste de la main.
+    const reponse=smooth(.41,.78,u)*smooth(1,.36,entente);
+    phrase.look=mix(phrase.look,Math.sign(p.dir*(p.y-q.y))*.913,reponse*smooth(0,.35,entente));
+    phrase.twist+=.156*phrase.look*reponse;
+    phrase.expression*=smooth(.18,.51,u)*smooth(.412,.96,entente);
+  }
   Object.assign(p,phrase);
   if(!p.duoSpoken&&p.resident&&q.resident){
     p.duoSpoken=true;
@@ -169,11 +176,12 @@ function marcher(a,b,gens,t,dt,rain,large){
     // deux sacs. Le contrôle des obstacles garde la priorité à l'étal.
     const mur=a.duoWall?a:b;
     if(!famille&&!curb&&mode==='file'&&fin>3&&
-        (duo(centre)||mur.offset>bas+.027||duo(mur.x+dir*.74))){
+        (duo(centre)||mur.offset>bas+.027||duo(mur.x+dir*1.436))){
       // Lire la largeur un pas en avant. Céder la place avant l'étal,
       // puis rouvrir l'intervalle pendant que l'ami finit de passer.
       const pret=!fileAuMur&&duo(mur.x+dir*.74);
-      const retrait=pret?(duo(mur.x-dir*.74)?1.664:1.524):bas;
+      const sortie=!fileAuMur&&!duo(mur.x-dir*.74)&&duo(mur.x+dir*1.436);
+      const retrait=sortie?1.641:pret?1.664:bas;
       gauche=a.duoWall?retrait:bas;
       droite=a.duoWall?bas:retrait;
     }else gauche=droite=undefined;
@@ -205,7 +213,7 @@ function ajuster(p,offset,v,dt,rattraper){
   let pas=offset==null?0:clamp((offset-p.offset)*4.3,-.74,.74);
   if(petit(p)||p.side*p.dir<0&&!rattraper&&p.figure!=='family'&&offset!=null){
     // Prendre d'abord appui sur la jambe opposée au pas de côté.
-    if(!petit(p)&&p.duoElapsed>0&&(p.duoMode==='side'||p.duoMode==='file'))pas=clamp(pas,-.422,.422);
+    if(!petit(p)&&p.duoElapsed>0&&(p.duoMode==='side'||p.duoMode==='file'))pas=clamp(pas,-.422,p.duoMode==='side'?.361:.422);
     pas=clamp(pas,(p.ecartLateral||0)-2.36*dt,(p.ecartLateral||0)+2.36*dt);
     p.ecartLateral=pas;
   }
