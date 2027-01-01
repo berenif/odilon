@@ -2,7 +2,7 @@ import {Archives,decoder,restaurer} from './odilon-archives.js';
 import {jourLocal,lieux} from './odilon-adresses.js';
 import {journal} from './odilon-souvenirs.js';
 import {age,dateJour,situation} from './odilon-population.js';
-import {cadrage} from './odilon-optique.js';
+import {dansLeCadre,passage,reconnaitre} from './odilon-familiers.js';
 
 const $=id=>document.getElementById(id);
 const details={satchel:'Sacoche',cap:'Casquette',hat:'Chapeau',scarf:'Écharpe',pack:'Sac à dos',bun:'Chignon'};
@@ -117,18 +117,29 @@ export function carnetVoisins(memory){
     }
   };
   let last=-Infinity;
+  // Les lignes déjà chargées ne rejouent pas leur passage à la réouverture.
+  // L'archive conserve la mémoire, cette liste ne vit que le temps de la vue.
+  const pending=new WeakSet();
   return {
     get importing(){return importing},
-    sample(street,f){
-      if(!street?.visible||importing||street.time>=last&&street.time-last<.45)return;
+    sample(street,f,view,watch){
+      if(!street?.visible||importing||street.time>=last&&street.time-last<.45)return null;
       last=street.time;
-      const b=current(),{x,height}=cadrage(f);
-      const visible=street.visible.filter(p=>{
-        const screen=x+(p.x-1728)*height/1440;
-        return screen>=f.left&&screen<=f.right;
-      }).map(({x,...row})=>row);
-      b.remember(street.events??[]);
-      b.observe(last,visible,street.events??[]);
+      const b=current(),events=street.events??[];
+      const visible=dansLeCadre(street.visible,f,view);
+      const fresh=visible.filter(p=>!passage(b,p));
+      b.remember(events);
+      b.observe(last,visible.map(({x,y,...row})=>row),events);
+      for(const p of fresh){
+        const row=passage(b,p);
+        if(row)pending.add(row);
+      }
+      if(!watch)return null;
+      const cue=reconnaitre(b,visible,events,last,pending);
+      // Tant que l'oiseau est occupé, laisser sa chance à ce même passage.
+      if(!cue||!watch(cue))return null;
+      pending.delete(passage(b,cue));
+      return cue;
     },
     flush(){if(!importing)current().flush()},
     erase(){current().erase().catch(()=>{});book=null;$('observations').replaceChildren();$('recherche').value=''}
