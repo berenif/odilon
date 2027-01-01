@@ -137,6 +137,12 @@ function streetLife(q,rows,opts,aim){
       const load=ease(e.stop-.631,e.stop+.059,s)*ease(e.start-.042,e.start-.616,s)
       const off=ease(e.start-.318,e.start+.475,s)*ease(e.start+1.184,e.start+.775,s)
       opts.balance=side*((notice?.78:.934)*load-.563*off)
+      if(!notice){
+        // Finish the look back with the weight over the nearer shoe.
+        // Leave the hands loose while waiting for the friend to move.
+        opts.resting=ease(e.stop+.315,e.stop+.782,s)*ease(e.start-.074,e.start-.609,s)
+        opts.balance+=side*.388*opts.resting
+      }
       opts.forward=.052*off
       opts.lean+=.052*off
     }

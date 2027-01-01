@@ -133,7 +133,7 @@ const longGuard=r=>r.cut==='trench'||r.cut==='mac'||r.cut==='robe'
 function relaxed(r,pose,s,walk,seat,carrying){
   const b=r.pivots,tag=suffix(s)
   const shoulder=point(pose.Chest,b['Upper'+tag])
-  const {person,style,t,move,load,tuck}=walk
+  const {person,style,t,move,load,tuck,resting}=walk
   const fold=tuck?.side===s?tuck.amount:tuck?.both?tuck.amount*.89:0
   const quiet=style.corner?1:0
   const {up,low,out,inward}=armMotion(person,style,-s,t-.091*quiet,move*(1-.45*fold),load,
@@ -146,7 +146,7 @@ function relaxed(r,pose,s,walk,seat,carrying){
   const trail=quiet&&!carrying?ease(-.176,-.431,up):0
   const shoulderSwing=up-.41*trail*(up+.137)
   const elbow=plus(shoulder,vector(affine(undefined,0,-shoulderSwing,guard*s*(1-.18*trail)),[0,0,-upper]))
-  const flex=-low
+  const flex=-low+(carrying?0:.092*resting)
   const wrist=plus(elbow,vector(affine(undefined,0,flex,s*(carrying?guard*.571:inward)),[0,0,-lower]))
   const rest=on(r,'Hand'+tag,wrist,-s*.077,flex+.067,s*guard*.464)
   if(seat<.001)return rest
@@ -224,7 +224,8 @@ export function pedestrian(r,q,opts={}){
   const load=carriedLoad(opts.cargo===undefined?q.phase?.data?.prop:opts.cargo)
   const balance=(opts.balance??0)*(1-seat)
   const body=bodyMotion(style,cycle+.5,move,load,-balance)
-  const walk={person,style,t:body.t,move,load,tuck:opts.tuck}
+  const resting=opts.resting||0
+  const walk={person,style,t:body.t,move,load,tuck:opts.tuck,resting}
   const sway=Math.sin(body.t-.16)*move
   const h0=b.Hips[2]
   const feet={}
@@ -239,7 +240,7 @@ export function pedestrian(r,q,opts={}){
   const strike=mod(cycle,.5)
   const absorb=q.phase?.action==='walk'&&!load?
     .011*ease(0,.098,strike)*ease(.282,.098,strike)*move:0
-  const settle=place?.012*Math.abs(balance)+.006*(1-move):0
+  const settle=place?.012*Math.abs(balance)+.006*(1-move)-.018*resting:0
   const height=mix(h0-.009-.009*move+move*(body.bounce-.032*load)+.002*breathe-absorb-settle,h,seat)
   const lean=opts.lean||0
   const transfer=4*seat*(1-seat)
@@ -324,6 +325,7 @@ export function pedestrian(r,q,opts={}){
     }
     hands[s]=arm(r,pose,s,hand,pole,true,opts.serve,Math.max(goal?.grasp||0,goal?.open||0))
     if(goal?.grasp||goal?.open)grasp(r,pose,s,goal.grasp,goal.open)
+    else if(resting&&!goal&&!carry)grasp(r,pose,s,resting*.298)
     if(s===-1&&r.bag==='handbag'){
       pose['Bag.R']=on(r,'Bag.R',hands[s].centre,-.064+.073*Math.cos(dt*1.87),
         .076*move*Math.cos(ph-.715),-.116+.021*Math.sin(ph*2))
