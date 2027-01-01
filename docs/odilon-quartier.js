@@ -241,6 +241,20 @@ function interpolate(a,b,k){
   // Un changement de pied peut tomber entre deux bornes de la simulation.
   // Conserver l'empreinte précédente jusqu'à l'instant précis du contact.
   if(a.type==='walk'){
+    // Un nouveau regard peut commencer à pleine intensité sans
+    // rouvrir le coude qu'on vient de baisser. Les deux gestes ont
+    // chacun leur propre horloge, même entre deux pas de simulation.
+    if(a.gesture!==b.gesture){
+      if(a.idlePhase>0){
+        out.expression=a.expression*(1-k);
+        out.idlePhase=mix(a.idlePhase,1,k);
+        out.releaseHand=(a.releaseHand??1)*(1-k);
+      }else if(b.idlePhase>0&&(a.gesture==='look'||!a.gesture)){
+        out.gesture=b.gesture;out.idleHand=b.idleHand;
+        out.expression=b.expression*k;out.idlePhase=b.idlePhase*k;
+        out.wallReach=b.wallReach;
+      }
+    }
     if(a.dogLeft&&b.dogLeft){
       out.previousDogPhase=a.dogPhase;
       for(const field of ['dogLeft','dogRight']){

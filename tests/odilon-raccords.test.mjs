@@ -103,6 +103,19 @@ test('Laffitte · la file du boulanger avance devant une place libérée sans ch
       if(Math.abs(p.v-debut.v)>.14)arrive??=i/8;
     }
     const fin=voir(14);
+    if(id===1053601280){
+      // La main quitte la poche à la fin du geste. L'expression du
+      // regard suivant ne doit pas relever le coude entre deux poses.
+      let avant=voir(16.5);
+      assert.equal(avant.gesture,'pocket');
+      for(let j=1;j<=6;j++){
+        const p=voir(16.5+j/50);
+        assert.equal(p.gesture,'pocket');
+        assert.ok(p.expression<=avant.expression&&p.idlePhase>=avant.idlePhase);
+        avant=p;
+      }
+      assert.equal(voir(16.625).gesture,'look');
+    }
     assert.ok(Math.abs((fin.v-debut.v)*debut.dir-1.11)<.01);
     assert.equal(fin.speed,0);
     assert.deepEqual(fin.commerce,debut.commerce);
