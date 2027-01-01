@@ -15,11 +15,12 @@ const tours=Array.from({length:2*(demi.length-1)},(_,i)=>{
 const zones=f=>tours.map((_,i)=>f(Math.min(i,tours.length-1-i)));
 const portraits=new Map();
 
-function portrait(person,signature){
+function portrait(person,signature,look){
+  const p=look?.p;
   const g=new Volume(true),r=n=>tirage(person,3600+n);
   const largeur=.91+.16*r(0),joue=.92+.15*r(1),menton=.79+.35*r(2);
   const nez=.016+.01*r(3),arcade=.017+.007*r(4),raie=r(5)-.5;
-  const ombre=signature!=='bun'&&r(8)<.29?beard:face,oreille=.019+.011*r(9);
+  const ombre=(p?['full','stubble'].includes(p.beard):signature!=='bun'&&r(8)<.29)?beard:face,oreille=.019+.011*r(9);
   const tempe=.95+.1*r(11),joues=.009*(r(12)-.5),bas=.018*(r(15)-.5);
   let prev;
   function rang(mat,point){
@@ -70,10 +71,10 @@ function portrait(person,signature){
   }
 
   const casque=signature==='helmet'||signature==='visor';
-  const long=tirage(person,123)<.236&&signature!=='bun'&&!casque;
-  const volume=signature==='hat'||signature==='cap'||casque?0:r(6);
+  const long=(p?['bob','waves'].includes(p.cut):tirage(person,123)<.236)&&signature!=='bun'&&!casque;
+  const volume=signature==='hat'||signature==='cap'||casque?0:p?({coils:1.55,fade:.17,crop:.04,waves:1.11}[p.cut]??.57):r(6);
   const rayon=.085+.012*volume;
-  const frange=r(7),degage=volume<.34,meche=.45+1.7*raie;
+  const frange=p?.cut==='fade'?1.7:r(7),degage=volume<.34,meche=.45+1.7*raie;
   const limite=(a,b)=>-.044+(.098+.018*frange+(degage?.009:0))*smooth(-.32,.79,b)
     -.012*Math.abs(a)+.022*raie*a-(degage?.003:.012)*smooth(.71,1,b)*Math.cos(5*a+4*meche);
   const reflets=tours.map(([a,b])=>Math.cos(11*a+3*b+meche)>.23?lock:hair);
@@ -86,8 +87,49 @@ function portrait(person,signature){
   rang(hair,(a,b)=>[.044*a+.018*raie,-.012+.063*b,.121+.012*volume+.008*raie*a]);
   rang(hair,(a,b)=>[.019*a+.023*raie,-.012+.026*b,.128+.012*volume]);
   fermer();
-  if(casque){
+  if(p){
+    if(p.beard==='full')g.oval(hair,0,.053,-.062,.071,.061,.048,8);
+    if(p.beard==='moustache')for(const s of [-1,1])
+      g.oval(hair,s*.019,.106,-.032,.024,.01,.009,5);
+    if(p.glasses&&signature!=='visor'){
+      for(const s of [-1,1]){
+        const x=s*.039;
+        g.rod(hair,[s*.075,.104,.012],[s*.085,.003,.009],.004,.003,4);
+        for(let i=0;i<8;i++){
+          const pt=t=>[x+.033*Math.cos(t),.113-.006*s*Math.cos(t),.006+.024*Math.sin(t)];
+          g.rod(hair,pt(i*Math.PI/4),pt((i+1)*Math.PI/4),.0035,.0035,3);
+        }
+      }
+      g.rod(hair,[-.013,.115,.011],[.013,.115,.011],.004);
+    }
+    if(!casque&&signature==='none'){
+      if(p.cut==='tail')g.oval(hair,0,-.131,-.029,.041,.045,.116,7);
+      if(p.cut==='bob')for(const s of [-1,1])g.oval(hair,s*.078,-.032,-.018,.032,.091,.099,6);
+      if(p.cut==='coils'||p.cut==='waves')for(let i=0;i<9;i++){
+        const a=i*2*Math.PI/9,r=.036+.013*p.texture;
+        g.oval(i%3?hair:lock,.078*Math.sin(a),.089*Math.cos(a),
+          (p.cut==='coils'?.106:.046)+.049*Math.cos(a),r,r,p.cut==='coils'?r:.079,5);
+      }
+    }
+    if(look.phones){
+      for(const s of [-1,1]){
+        g.oval(cloth,s*.105,0,0,.027,.049,.048,6);
+        g.rod(materials.bag,[s*.108,0,.014],[s*.079,0,.133],.012);
+        g.rod(materials.bag,[s*.079,0,.133],[0,0,.15],.012);
+      }
+    }
+  }
+  if(signature==='beanie'){
+    g.oval(cloth,0,-.005,.091,.111,.134,.093,9);
+    g.oval(lining,0,0,.063,.117,.141,.032,9);
+  }else if(casque){
     const ferme=signature==='visor',teinte=ferme?paint:cloth;
+    if(p){
+      for(const s of [-1,1]){
+        g.rod(materials.bag,[s*.101,.023,.043],[s*.066,.048,-.073],.006,.005,4);
+        if(!ferme&&p.texture>.5)g.rod(lining,[s*.046,-.093,.122],[s*.046,.073,.133],.012,.011,4);
+      }
+    }
     if(ferme){
       for(const z of [-.023,.061])rang(glass,(a,b)=>[a*.107,b*.134,z-.009*b]);
       prev=null;
@@ -119,13 +161,13 @@ function portrait(person,signature){
   return g;
 }
 
-export function visage(g,person,signature,head,rock,lean,shoulder){
+export function visage(g,person,signature,head,rock,lean,shoulder,look){
   g.rod(neck,[rock,lean+.008,shoulder+.038],head.point(0,-.013,.003),.071,.054,10);
-  const key=person+'/'+signature;
+  const key=[person,signature,look?.p.cut,look?.p.beard,look?.p.glasses,look?.phones].join('/');
   let modele=portraits.get(key);
   if(!modele){
-    if(portraits.size>=128)portraits.clear();
-    portraits.set(key,modele=portrait(person,signature));
+    if(portraits.size>=128)portraits.delete(portraits.keys().next().value);
+    portraits.set(key,modele=portrait(person,signature,look));
   }
   const {vertices:v,faces:f,bandes}=modele;
   const depart=g.vertices.length/3,base=g.faces.length;

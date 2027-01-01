@@ -112,6 +112,15 @@ export function pigments(a){
     colours[paint]=type==='van'&&tirage(id,161)<.66?cars[0]:pick(lacquer,id+19);
   }
   if(type==='walk'||type==='bike'||type==='kick'||type==='scooter'){
+    const look=a.lookbook;
+    if(look){
+      colours[face]=linear(look.p.skin);
+      colours[hair]=linear(look.p.hair);
+      colours[coat]=linear(look.coat);
+      colours[cloth]=linear(look.p.accent);
+      colours[lining]=linear(look.inner);
+      colours[boots]=linear(look.bottom==='dress'?look.inner:look.p.dark);
+    }
     colours[collar]=colours[coat].map(v=>.52*v);
     colours[neck]=colours[face].map(v=>.52*v);
     colours[brow]=colours[face].map((v,i)=>.36*v+.15*colours[hair][i]);

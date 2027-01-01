@@ -75,16 +75,21 @@ export function bras(g,root,elbow,hand,winter,summer){
   fermer(summer?face:fold);
 }
 
-export function pantalon(g,{root,knee,foot},w){
+export function pantalon(g,{root,knee,foot},w,cut){
   const {section,courbe,fermer}=membre(g,root,knee,foot.ankle);
+  const skin=cut==='shorts'||cut==='dress'||cut==='skirt';
+  const calf=skin?face:boots;
+  const flare=({wide:1.49,loose:1.31,tailored:.94,cargo:1.18,joggers:.88,leggings:.78})[cut]??1;
+  if(cut==='cargo')g.box(fold,...root.map((v,i)=>.42*v+.58*knee[i]),w*.87,w*.9,.114);
+  if(cut==='leggings')w*=.87;
   section(-.04,w*.428,boots,0,1.12);
   section(.38,w*.404,boots,.009,1.13);
-  section(.83,w*.328,boots,-.013*courbe,1.08);
-  section(1,w*.322,boots,.011*courbe);
-  section(1.17,w*.298,boots,-.012*courbe);
-  section(1.39,w*.309,boots,0,1.13);
-  section(1.84,w*.226,boots,.007);
-  section(1.93,w*.249,boots,-.012);
-  section(2,w*.24,boots);
-  fermer(boots);
+  section(.83,w*.328,calf,-.013*courbe,1.08);
+  section(1,w*.322,calf,.011*courbe);
+  section(1.17,w*.298,calf,-.012*courbe);
+  section(1.39,w*.309*flare,calf,0,1.13);
+  section(1.84,w*.226*flare,calf,.007);
+  section(1.93,w*.249*flare,calf,-.012);
+  section(2,w*.24*flare,calf);
+  fermer(calf);
 }

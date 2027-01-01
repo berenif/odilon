@@ -1,3 +1,4 @@
+import {identite} from './odilon-vestiaire.js';
 // Une entrée peut desservir plusieurs immeubles par la cour intérieure.
 // À chaque logement sa fenêtre, à chaque occupant son heure de coucher.
 import {cle,tirage} from './odilon-hasard.js';
@@ -140,7 +141,7 @@ function chambre(h,t,absents,weather,nom,visites,visiteur,bruit){
     curtain=Math.max(curtain,.415);
   }
   return {lit,lampe,second,curtain,person:action?p.resident:null,action,phase,
-    aile,battant,linge,gouttes,flaque,invite,coat:p.coat,home:nom};
+    aile,battant,linge,gouttes,flaque,invite,traits:action?identite(p):null,coat:p.coat,home:nom};
 }
 
 export function immeubles(book,t,actors,weather,events,cours){

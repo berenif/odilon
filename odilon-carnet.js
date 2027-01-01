@@ -9,7 +9,7 @@ const details={satchel:'Sacoche',cap:'Casquette',hat:'Chapeau',scarf:'Écharpe',
 const instant=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Paris'});
 const color=n=>'#'+n.toString(16).padStart(6,'0');
 import {portrait,arbre} from './odilon-arbre.js';
-import {coupes} from './odilon-vestiaire.js';
+import {coupesCarnet as coupes} from './odilon-vestiaire.js';
 function render(book){
   const all=new Map(),root=$('observations');
   root.replaceChildren();
