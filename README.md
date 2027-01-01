@@ -71,6 +71,12 @@ Les [trois études sur des corneilles filmées](references/corneille.md) détail
 
 L’œil, la tête, le cou et les appuis réagissent à des moments différents. Odilon examine un objet en inclinant la tête et suit plus longtemps un oiseau en mouvement. Une série de coups d’œil peut se terminer par une longue période immobile. `docs/odilon-attitude.js` règle ces mouvements indépendamment du calendrier des visites. Un nouveau dessin de la même pose ne fait pas avancer l’horloge.
 
+Au repos, regarder le bas de la poitrine. Le bréchet avance et descend à l’inspiration. Les flancs suivent, puis les couvertures de l’aile. Le retour est plus lent et la pause varie d’un souffle à l’autre. Par moments, Odilon fléchit les jarrets et porte son poids sur une patte. Le cou stabilise le regard, la queue compense le déplacement du bassin. Les huit griffes gardent leur place.
+
+Le vent passe entre les rangs de plumes. Les pointes se soulèvent et s’inclinent dans le sens de la rafale, davantage sur le côté exposé. Les longues rémiges et la queue réagissent plus lentement que les plumes du cou. Une plume mouillée se soulève moins. Ces gestes sont des choix d’animation. En mouvement réduit, la respiration reste discrète, le plumage et les appuis restent au calme.
+
+Pour revoir ces gestes en gros plan, lancer `node scripts/film-odilon.mjs` avec Chromium de Playwright et FFmpeg. Le film **dist/repos/Odilon.mp4** dure 14 secondes à vitesse réelle. Le décor de la rue reste fixe et la mise au point se fait sur Odilon. L’option `--poses` produit huit vues sans encoder le film. Ajouter `--canvas` pour voir le rendu de secours.
+
 Sur la pierre, le corps avance pendant que la tête reste presque fixe, puis le cou se projette vers l’avant. Les doigts prennent appui avant le pas suivant. Pendant la toilette, la pointe du bec suit la courbe d’une plume de l’aile. Si la rue détourne son attention, Odilon reprend la passe là où il l’avait interrompue.
 
 En vol, le bras, le poignet et les extrémités des rémiges fléchissent successivement. L’effort au décollage et le vent modulent la cadence. Le retour tient compte de la place laissée par les objets. Sur les appareils compatibles, le moteur échantillonne trois poses voisines pour rendre le flou des battements rapides. Le mode de rendu léger et le réglage de mouvement réduit conservent une seule pose.
