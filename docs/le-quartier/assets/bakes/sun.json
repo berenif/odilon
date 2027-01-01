@@ -1,0 +1,27 @@
+{
+  "width": 1600,
+  "height": 900,
+  "declinations": [
+    -23.44,
+    -19.53333333,
+    -15.62666667,
+    -11.72,
+    -7.81333333,
+    -3.90666667,
+    0.0,
+    3.90666667,
+    7.81333333,
+    11.72,
+    15.62666667,
+    19.53333333,
+    23.44
+  ],
+  "hourAngles": [
+    -120.65,
+    120.65,
+    128
+  ],
+  "layers": 4,
+  "seasonBreak": -10,
+  "encoding": "RGBA8UI / 128 angular samples, LSB first, horizontal XOR per row, gzip"
+}

@@ -1,5 +1,7 @@
 # Le Quartier
 
+[Open the window in Paris](https://berenif.github.io/odilon/le-quartier/)
+
 A window above a fictional street in Paris IXᵉ. A baker opens the shutters below a garden terrace. On the other side of the crossing, a few tables overlook the avenue.
 
 ![A June morning in the rain, rendered from the Blender scene](review/06-browser/rain/crossing.png)
@@ -20,7 +22,14 @@ The 120 m street model, furniture, vehicles and rigged characters are built in B
 
 This is the authoring source and review archive. Close-up tiles and integrated verification are still in production. Links to the large generated scene, EXR and browser editions in the review notes resolve in a complete build.
 
-Follow the [production steps](docs/build.md) to create the processed assets. With those assets in place, Node.js 22.12 or later can generate both web editions without invoking Blender.
+The Odilon repository contains a working edition at `docs/le-quartier/` in its Pages tree. From this directory in that repository, use the following commands while the close-up tiles are in production.
+
+```bash
+STUDY=1 PROCESSED=../docs/le-quartier/assets node scripts/build.mjs
+node tests/pages.mjs .. dist/files.json
+```
+
+For a complete build follow the [production steps](docs/build.md). With all forty pages in place, Node.js 22.12 or later can generate both web editions without invoking Blender.
 
 ```bash
 node scripts/build.mjs

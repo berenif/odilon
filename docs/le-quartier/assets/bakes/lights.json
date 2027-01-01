@@ -1,0 +1,195 @@
+{
+  "referenceUTC": "2026-06-17T10:42:00Z",
+  "solar": {
+    "direction": [
+      0.1519257887436459,
+      -0.45908294617125917,
+      0.875306462474337
+    ],
+    "altitude": 61.081266130496196,
+    "azimuth": 145.68890588996874,
+    "declination": 23.366983598132215,
+    "hourAngle": -17.273570223098886
+  },
+  "origin": "upper-left",
+  "coverage": [
+    -0.125,
+    -0.125,
+    1.125,
+    1.125
+  ],
+  "compression": "v = sqrt(linearRGB / (linearRGB + curve))",
+  "exposure": 0.86,
+  "groups": {
+    "sky": {
+      "files": [
+        "sky.webp",
+        "sky-s.webp"
+      ],
+      "sizes": [
+        [
+          4800,
+          2700
+        ],
+        [
+          1920,
+          1080
+        ]
+      ],
+      "curve": 0.66
+    },
+    "sun": {
+      "files": [
+        "sun.webp",
+        "sun-s.webp"
+      ],
+      "sizes": [
+        [
+          4800,
+          2700
+        ],
+        [
+          1920,
+          1080
+        ]
+      ],
+      "curve": 0.78
+    },
+    "shop": {
+      "files": [
+        "shop.webp",
+        "shop-s.webp"
+      ],
+      "sizes": [
+        [
+          3840,
+          2160
+        ],
+        [
+          1600,
+          900
+        ]
+      ],
+      "curve": 0.43
+    },
+    "room": {
+      "files": [
+        "room.webp",
+        "room-s.webp"
+      ],
+      "sizes": [
+        [
+          3840,
+          2160
+        ],
+        [
+          1600,
+          900
+        ]
+      ],
+      "curve": 0.35
+    },
+    "roomB": {
+      "files": [
+        "roomB.webp",
+        "roomB-s.webp"
+      ],
+      "sizes": [
+        [
+          3840,
+          2160
+        ],
+        [
+          1600,
+          900
+        ]
+      ],
+      "curve": 0.35
+    },
+    "street": {
+      "files": [
+        "street.webp",
+        "street-s.webp"
+      ],
+      "sizes": [
+        [
+          2880,
+          1620
+        ],
+        [
+          1280,
+          720
+        ]
+      ],
+      "curve": 0.16
+    },
+    "albedo": {
+      "files": [
+        "albedo.webp",
+        "albedo-s.webp"
+      ],
+      "sizes": [
+        [
+          3840,
+          2160
+        ],
+        [
+          1600,
+          900
+        ]
+      ],
+      "curve": 0.7
+    },
+    "reflection": {
+      "files": [
+        "reflection.webp",
+        "reflection-s.webp"
+      ],
+      "sizes": [
+        [
+          3200,
+          1800
+        ],
+        [
+          1280,
+          720
+        ]
+      ],
+      "curve": 0.18
+    },
+    "winter": {
+      "files": [
+        "winter.webp",
+        "winter-s.webp"
+      ],
+      "sizes": [
+        [
+          3200,
+          1800
+        ],
+        [
+          1600,
+          900
+        ]
+      ],
+      "curve": 0.66
+    },
+    "winterNight": {
+      "files": [
+        "winterNight.webp",
+        "winterNight-s.webp"
+      ],
+      "sizes": [
+        [
+          2400,
+          1350
+        ],
+        [
+          1280,
+          720
+        ]
+      ],
+      "curve": 0.27
+    }
+  }
+}

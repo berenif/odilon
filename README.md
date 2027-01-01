@@ -1,14 +1,20 @@
 # Le balcon d’Odilon
 
-[Observer Odilon](https://berenif.github.io/odilon/)
+[Observer Odilon](https://berenif.github.io/odilon/) · [Le Quartier, Paris](https://berenif.github.io/odilon/le-quartier/) · [Central Park, New York](https://berenif.github.io/odilon/new-york/)
 
 [![Odilon endormi face au Sacré-Cœur](docs/balcon.jpg)](https://berenif.github.io/odilon/)
 
 À la fenêtre du boulevard des Italiens, la rue Laffitte mène le regard jusqu’à Montmartre. La corneille peut descendre sur la pierre, emporter une brindille, quitter le cadre ou s’endormir. La vue reste fixe pendant ses absences.
 
+## Le Quartier, Paris
+
+[Ouvrir la fenêtre sur la boulangerie](https://berenif.github.io/odilon/le-quartier/). Au fil de la journée, la lumière passe d’un appartement à l’autre et les habitués s’arrêtent à la terrasse d’en face. Faites glisser la vue et zoomez avec la molette ou deux doigts. La touche **0** ramène à la boulangerie et **G** ouvre les réglages.
+
+[Voir la construction du quartier, les études Blender et les essais de circulation](le-quartier/).
+
 ## Central Park, New York
 
-Ouvrir [la page de New York](https://berenif.github.io/odilon/new-york/) ou [celle de Paris](https://berenif.github.io/odilon/). La touche **G** donne accès au lien vers l’autre ville. Chaque page conserve ses réglages. Le carnet des voisins de la rue Laffitte reste à Paris.
+Ouvrir [la page de New York](https://berenif.github.io/odilon/new-york/) ou [celle de la rue Laffitte](https://berenif.github.io/odilon/). La touche **G** donne accès aux autres vues, dont Le Quartier. Chaque page conserve ses réglages. Le carnet des voisins de la rue Laffitte reste à Paris.
 
 À Manhattan, le soleil et la fréquentation suivent l’heure de New York. Les taxis, les autobus et les vélos longent le parc. Les deux sens de la traversée s’ouvrent pendant le feu rouge. Les bulletins Open-Meteo correspondent à la lisière sud du parc. Sans connexion, la simulation locale prend le relais.
 
