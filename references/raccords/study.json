@@ -101,6 +101,21 @@
       "OpenCV · vtest, town square",
       "https://github.com/opencv/opencv/blob/4.x/samples/data/vtest.avi",
       "../posture/reference/vtest.avi"
+    ],
+    "chat": [
+      "Friends talking over coffee · Mixkit",
+      "https://mixkit.co/free-stock-video/couple-of-girlfriends-drinking-coffee-and-chatting-in-a-coffee-41216/",
+      "sources/41216.mp4"
+    ],
+    "sip": [
+      "Two friends talking in the cafeteria · Mixkit",
+      "https://mixkit.co/free-stock-video/two-friends-talking-in-the-cafeteria-43256/",
+      "sources/43256.mp4"
+    ],
+    "chair": [
+      "Chair stand demonstration · CDC",
+      "https://commons.wikimedia.org/wiki/File:30-Second_Chair_Stand_Test.webm",
+      "sources/chair.webm"
     ]
   },
   "observations": {
@@ -355,6 +370,27 @@
       39.9,
       "White, maroon and blue leave in order. The first rider inclines over the pedals and the next two wait for space. The intervals and first downstrokes differ.",
       "Use each rider’s view of the bicycle ahead, the available gap and the crank position to decide how to load the first stroke."
+    ],
+    "chat": [
+      "chat",
+      1.33,
+      7.83,
+      "With a hand still supporting her cheek, the listener looks down around 3.8. Her hand comes away at 5.1, the elbow sinks by 5.58 and her gaze returns to the speaker briefly at 5.83.",
+      "Let a reply begin in the eyes. Release the hand independently and pause before changing the load again."
+    ],
+    "sip": [
+      "sip",
+      0.16,
+      7.31,
+      "The speaker holds the drink at shoulder height for an extra beat. She lifts it again at 2.25, meets the rim around 2.50 and tilts. The drink separates around 4.38. She looks at her companion before lowering it from 5.94 through 6.72.",
+      "Keep the cup tangent to the hand, let the rim meet the mouth before tipping it and lower the cup while looking back to the companion. Leave time to set it down before getting up."
+    ],
+    "chair": [
+      "chair",
+      52.04,
+      55.92,
+      "Hips move back and down by 53.46. On rising, the trunk tips forward at 54.45 and the hips lift about 54.94. Feet stay put until the knees straighten at 55.65. This exercise isolates the weight transfer. The folded arms are specific to the exercise.",
+      "Bring the body over the feet before raising the hips. Only then take the first sideways step out of a café chair."
     ]
   }
 }

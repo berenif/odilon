@@ -17,6 +17,7 @@ const data=gunzipSync(await readFile('docs/le-quartier/assets/actors.gz'))
 const xyz=new Int16Array(data.buffer,data.byteOffset,actors.vertexCount*10)
 const ix=new Uint32Array(data.buffer,data.byteOffset+actors.vertexCount*20,actors.indexCount)
 const groups={
+  cafe:[['walk/7423718/cafe0/']],terrasse:[['walk/7423718/cafe0/']],
   crossing:[['midday/cycle/'],['midday/follower/']],
   coast:[['avenue/7423692/19']],west:[['avenue/7423740/36']],
   family:[['walk/7425152/pass2']],queue:[['dejeuner/']],
@@ -90,7 +91,7 @@ await film(dir+'/'+out,{key:out,seed:meta.seed,start,width,height,frames,fps,fie
     const owns=id=>ids.some(k=>k.endsWith('/')?id.startsWith(k):id===k)
     const p=all.find(p=>friends?p.trip.id===ids[0]:owns(p.trip.id))
     if(!p)continue
-    const pivot=friends?{x:p.x-.389,y:-3.29,z:0,yaw:.91}:key==='queue'?{x:0,y:-.74,z:0,yaw:2.537}:
+    const pivot=['cafe','terrasse'].includes(key)?{x:-15.25,y:1.666,z:.012,yaw:.54}:friends?{x:p.x-.389,y:-3.29,z:0,yaw:.91}:key==='queue'?{x:0,y:-.74,z:0,yaw:2.537}:
       key==='family'?{...p,yaw:p.yaw-1.30}:
         {...p,x:p.x+.54*Math.cos(p.yaw),y:p.y+.54*Math.sin(p.yaw)}
     for(const a of records)if(owns(a.owner))draw(a,pivot,col)

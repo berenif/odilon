@@ -234,20 +234,33 @@
     ]
   ],
   "cafe": [
-    "cafe",
+    "terrasse cafe",
     "rue-pair",
     [
       [
         "D13",
         "4",
         "Conversational weight changes, gaze and speaking hand",
-        "talk wait"
+        "talk chat wait"
       ],
       [
         "D14",
         "4",
         "Listen, look away and return to rest",
-        "talk refocus"
+        "chat talk refocus"
+      ],
+      [
+        "D15",
+        "4",
+        "Uneven goodbyes, then part and take up walking again",
+        "wave return resume"
+      ],
+      [
+        "D16",
+        "4",
+        "Hold a drink, sip, put it down and rise from the chair",
+        "sip chair service",
+        "Le Quartier"
       ]
     ]
   ],

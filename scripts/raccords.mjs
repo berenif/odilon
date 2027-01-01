@@ -36,6 +36,7 @@ try {
   for(const name of names){
     const [key,offset=0,length]=name.split('/');
     const shots={
+      terrasse:['17T10:34:38',17,'cafe'],
       pass:['17T13:53:47',16,[.771,.363,2.06]],
       window:['18T19:02:56',18,[.733,.397,2.18]],
       wide:['18T19:02:56',18,[.697,.546,1.13]],
