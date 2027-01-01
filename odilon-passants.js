@@ -12,6 +12,8 @@ import {repos,viser} from './odilon-attente.js';
 import {visage} from './odilon-visage.js';
 import {main} from './odilon-mains.js';
 import {bras,pantalon,humerus,avantBras} from './odilon-manches.js';
+import {armReach,solveJoint} from './shared/npc/limbs.js';
+import {carryingHands,foldRibs} from './shared/npc/umbrella.js';
 import {port,veste} from './odilon-silhouette.js';
 import {cibleGant} from './odilon-gant.js';
 
@@ -20,33 +22,35 @@ const turn=Math.PI*2;
 
 // La poignée et le poignet ont un seul repère. La main relève le bord
 // de la toile avant qu'il ne passe au-dessus de la coiffure.
-function parapluie(tete,side,lean,shoulder,hunch,ouvert=1){
+const baleine=[[0,.97],[.12,.961],[.28,.92],[.39,.86],[.53,.76],[.589,.688]];
+function parapluie(tete,side,lean,shoulder,hunch,ouvert=1,levee=1){
   const bord=side>0?tete.right:tete.left;
   const marge=.057+.119*(1-ouvert);
-  const plie=.089,largeur=.589;
-  const rayon=mix(plie,1,ouvert),ourlet=largeur*rayon;
-  const base=.347+.341*ouvert,dx=.065*ouvert,dy=-.119*hunch*ouvert;
+  const {after}=foldRibs(baleine,.696,ouvert);
+  const [ourlet,base]=after.at(-1),dx=.065*ouvert,dy=-.119*hunch*ouvert;
   const bas=base-Math.hypot(dx,dy);
-  const repos=shoulder-.19;
-  const lever=smooth(largeur*plie,marge,ourlet);
+  const repos=shoulder-.19-.16*(1-levee);
+  const lever=smooth(.03,marge,ourlet);
   const z=mix(repos,Math.max(repos,tete.top+.035-bas),lever);
   const prise=[bord+side*marge,lean+.237+.067*(1-ouvert),z];
-  return {prise,rayon,ourlet,ouvert,base,dx,dy};
+  return {prise,after,ourlet,ouvert,dx,dy};
 }
 
-function umbrella(g,{prise:[x,y,z],rayon,ourlet,ouvert,base,dx,dy}){
+function umbrella(g,{prise:[x,y,z],after,ourlet,ouvert,dx,dy}){
   g.rod(steel,[x,y,z-.016],[x,y,z+.962],.014);
-  const tip=g.point(x,y,z+.97);
-  const crown=[],hem=[];
-  for(let i=0;i<16;i++){
-    const a=turn*i/16,c=Math.cos(a),s=Math.sin(a);
-    crown.push(g.point(x+rayon*.343*c,y+rayon*.343*s,z+.615+.267*ouvert+.5*(dx*c+dy*s)));
-    hem.push(g.point(x+ourlet*c,y+ourlet*s,z+base+dx*c+dy*s+.05*ouvert*(i%2)));
-  }
-  for(let i=0;i<16;i++){
-    const j=(i+1)%16,colour=i%4<2?cloth:lining;
-    g.face(colour,tip,crown[i],crown[j]);
-    g.face(colour,crown[i],hem[i],hem[j],crown[j]);
+  const tip=g.point(x,y,z+after[0][1]);
+  let prev;
+  for(const [r,h] of after.slice(1)){
+    const row=Array.from({length:16},(_,i)=>{
+      const a=turn*i/16,c=Math.cos(a),s=Math.sin(a);
+      return g.point(x+r*c,y+r*s,z+h+r/ourlet*(dx*c+dy*s+.05*ouvert*(i%2)));
+    });
+    for(let i=0;i<16;i++){
+      const j=(i+1)%16,colour=i%4<2?cloth:lining;
+      if(prev)g.face(colour,prev[i],row[i],row[j],prev[j]);
+      else g.face(colour,tip,row[i],row[j]);
+    }
+    prev=row;
   }
 }
 
@@ -72,7 +76,7 @@ function conducteur(type,phase,pack,arret,equipe,look){
     const cible=kick?[s*.256,.341,1.139]:[s*.284,.411,1.049];
     const pole=bike?[rock+s*.274,base+lean+.083,shoulder-.314]:null;
     // La poignée reste fixe même lorsque les deux segments du bras sont tendus.
-    const [elbow,hand]=atteindre(root,cible,s,pole,bike?.17:1,true);
+    const [elbow,hand]=atteindre(root,cible,s,pole,bike?.17:1,'main');
     bras(g,root,elbow,hand,look?.layer==='puffer',look&&!look.layer);
     main(g,{},s,elbow,hand,{guidon:true});
   }
@@ -246,16 +250,17 @@ function joint([x,y,z],length,pitch,spread){
 
 // Même articulation pour le cadenas et le fruit. Le coude se replie
 // vers l'extérieur quand la main se rapproche du buste.
-function atteindre(root,tip,s,pole,poids=1,fixe=false){
-  const delta=tip.map((v,i)=>v-root[i]),d=Math.hypot(...delta)||.001;
-  const u=delta.map(v=>v/d),r=clamp(d,.051,humerus+avantBras-.0001);
-  if(fixe&&d>r)return [root.map((v,i)=>v+humerus/(humerus+avantBras)*delta[i]),tip];
-  const x=(r*r+humerus**2-avantBras**2)/(2*r),h=Math.sqrt(humerus**2-x*x);
+function atteindre(root,tip,s,pole,poids=1,ancrage=null){
+  // Contre le mur, l'épaule est déjà le point d'appui du corps. Avancer
+  // l'omoplate pour atteindre la cible ferait ressortir le coude.
+  const {shoulder,wrist,excess}=armReach(root,tip,humerus+avantBras,
+    ancrage==='epaule'?0:1,ancrage!=='main',.051);
+  // La manche part de la même épaule que le bras, y compris au guidon.
+  if(shoulder!==root)for(let i=0;i<3;i++)root[i]=shoulder[i];
+  if(excess)return [root.map((v,i)=>mix(v,tip[i],humerus/(humerus+avantBras))),tip];
   const axis=[.55*s,-.18,-.71];
   if(pole)for(let i=0;i<3;i++)axis[i]=mix((pole[i]-root[i])/humerus,axis[i],poids);
-  const dot=axis.reduce((sum,v,i)=>sum+u[i]*v,0);
-  const normal=axis.map((v,i)=>v-u[i]*dot),length=Math.hypot(...normal)||1;
-  return [root.map((v,i)=>v+x*u[i]+h*normal[i]/length),root.map((v,i)=>v+r*u[i])];
+  return [solveJoint(root,wrist,humerus,avantBras,axis),wrist];
 }
 
 function pomme(a,scale){
@@ -380,13 +385,13 @@ function passant(a){
   const {person,kind,state}=a,scale=a.height/1.76,g=new Volume(true);
   const run=kind==='run',dog=kind==='dog',phone=state==='phone';
   const cargo=a.cargo??(kind==='groceries'&&!a.courier?'shopping':null);
-  const heavy=cargo==='frame'||cargo==='parcels'||cargo==='crate';
   const lock=state==='lock'||state==='unlock';
   const balai=a.commerce?.tache==='balai';
   const apple=a.episode?.kind==='apple'&&a.fruitX!=null?pomme(a,scale):null;
   const gant=a.mission==='glove'&&a.objet&&state==='shop';
-  const cover=a.umbrella>.35&&!phone&&!run&&!dog&&!heavy&&!lock&&!apple&&!balai&&!gant&&state!=='shelter';
-  const handle=cargo?-1:1;
+  const {heavy,parcel,handle}=carryingHands(cargo,
+    a.umbrella>.35&&!phone&&!run&&!dog&&!lock&&!apple&&!balai&&!gant&&state!=='shelter');
+  const cover=handle!==0;
   const look=a.lookbook,shape=coupes[look?.cut];
   const winter=look?['puffer','wool'].includes(look.layer):a.outfit==='winter';
   const summer=look?!look.layer&&['running','stripe','tee'].includes(look.cut):a.outfit==='summer';
@@ -444,7 +449,7 @@ function passant(a){
     .078*squat+.05*shield+.05*act('avert')+.069*frotte+r.bend;
   const head=port(a,pas,{rock,lean,shoulder,yaw,bend,listen});
   const tete=visage(g,person,look?.head??signature,head,rock,lean,shoulder,look);
-  const abri=cover&&parapluie(tete,handle,lean,shoulder,hunch,a.ouverture);
+  const abri=cover&&parapluie(tete,handle,lean,shoulder,hunch,a.ouverture,a.levee);
   const roll=pas.roll*.72+.008*(tirage(person,3515)-.5);
   const debutVeste=g.vertices.length,bagage=bagages[cargo];
   const tissu=veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,legs,
@@ -489,7 +494,7 @@ function passant(a){
     const debutJambe=g.vertices.length;
     bottine(g,leg.foot,look?.shoes);
     pantalon(g,leg,w,look?.bottom,hem);
-    const raised=cover&&s===handle,load=cargo&&!heavy&&s===1;
+    const raised=cover&&s===handle,load=s===parcel;
     const leash=dog&&s===1,mobile=phone&&s===1;
     const portBras=tirage(person,3520+s);
     const drive=-a.arm*s*move*Math.cos(t-.16-.19*portBras)*(load||leash?.19:1)*(1-.32*charge)*
@@ -571,7 +576,8 @@ function passant(a){
         loadY+(cargo==='frame'?0:.011),loadZ-.069]:
       raised?abri.prise:
       !load&&!leash&&!mobile&&!lock?viser(a,s,{rock,lean,w,shoulder,hip,head},hand):null;
-    if(but)[elbow,hand]=atteindre(root,but,s,heavy||raised||balai&&s>0?null:elbow,smooth(0,.67,strength));
+    if(but)[elbow,hand]=atteindre(root,but,s,heavy||raised||balai&&s>0?null:elbow,
+      smooth(0,.67,strength),gesture==='wall'?'epaule':null);
     if(lock&&!load||apple&&s===free){
       const u=clock-a.episode?.at;
       const amount=lock?(a.grasp??1):smooth(gesture==='collect'?.48:1.84,

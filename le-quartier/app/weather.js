@@ -1,5 +1,6 @@
 import {clamp, ease, mix, random, TAU, mod} from './math.js'
 import {DAY,HOUR, LOCATION, localSeconds} from './time.js'
+import {hourlyRain} from '../../shared/weather.js'
 export const PRESETS={
   clear:{cloud:.024,rain:0,fog:.023,wind:2.26,temperature:21},
   cloud:{cloud:.94,rain:0,fog:.111,wind:3.58,temperature:14},
@@ -43,7 +44,7 @@ export function validateReport(data,now=Date.now()){
     c.precipitation<0||c.precipitation>120||c.weather_code<0||c.weather_code>99)return null
   // Open-Meteo's "current" precipitation is the sum over its stated interval.
   const interval=Number.isFinite(c.interval)&&c.interval>0?c.interval:900
-  const rain=Math.min(45,c.precipitation*3600/interval)
+  const rain=Math.min(45,hourlyRain(c.precipitation,interval))
   const cloud=c.cloud_cover*.01
   const fog=[45,48].includes(c.weather_code)?.84:clamp(.015+cloud*.064+.14*ease(0,4,rain))
   return {observed:t,cloud,rain,fog,temperature:c.temperature_2m,wind:c.wind_speed_10m}

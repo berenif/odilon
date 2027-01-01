@@ -2,6 +2,7 @@
 // Blender mesh to the active joint. All angles are radians.
 import {affine,mult,pivot,vector,point,identity,joint,ik,basis} from './pose.js'
 import {plus,minus,scale,len3,unit,cross,dot,lerp3,clamp,ease} from './math.js'
+import {armReach} from '../../shared/npc/limbs.js'
 
 export const sides=[1,-1]
 export const suffix=s=>s>0?'.L':'.R'
@@ -99,22 +100,10 @@ function outside(r,chest,s,start,wrist,a,b,pole,elbow,amount){
 }
 export function arm(r,pose,s,hand,pole=[-1,s*.31,-.27],free=false,clear=false,protract=0){
   const t=suffix(s),A='Upper'+t,B='Lower'+t,C='Hand'+t,b=r.pivots
-  let shoulder=point(pose.Chest,b[A])
-  let wrist=point(hand,b[C])
+  const target=point(hand,b[C])
   const a=len3(minus(b[B],b[A])),l=len3(minus(b[C],b[B]))
-  let reach=minus(wrist,shoulder),distance=len3(reach)
-  if(protract&&distance>a+l-.026){
-    // Slide the shoulder blade over the ribs during a high or far reach.
-    // Ease in before the elbow reaches extension. Keep bone lengths fixed.
-    const extra=Math.min(.048,Math.max(0,distance-(a+l-.010)))
-    const shift=protract*extra*ease(a+l-.012,a+l-.001,distance)
-    shoulder=plus(shoulder,scale(reach,shift/distance))
-    reach=minus(wrist,shoulder);distance-=shift
-  }
-  if(distance>a+l-.0002&&free){
-    wrist=plus(shoulder,scale(reach,(a+l-.0002)/distance))
-    hand=pivot(wrist,b[C],hand)
-  }
+  const {shoulder,wrist,excess}=armReach(point(pose.Chest,b[A]),target,a+l,protract,free)
+  if(wrist!==target)hand=pivot(wrist,b[C],hand)
   let elbow=ik(shoulder,wrist,a,l,pole)
   if(clear)elbow=outside(r,pose.Chest,s,shoulder,wrist,a,l,pole,elbow,clear)
   // Twist the forearm gradually when the thumb rotates along a grip.
@@ -133,7 +122,7 @@ export function arm(r,pose,s,hand,pole=[-1,s*.31,-.27],free=false,clear=false,pr
     pose['Radius'+t]=swing(1)
     pose['Carpal'+t]=swing(.5)
   }
-  return {shoulder,elbow,wrist,centre:point(hand,grip(r,s)),excess:Math.max(0,distance-a-l)}
+  return {shoulder,elbow,wrist,centre:point(hand,grip(r,s)),excess}
 }
 export function scaledFrame(p,yaw=0,k=1){
   return affine(p,yaw,0,0,[k,k,k])

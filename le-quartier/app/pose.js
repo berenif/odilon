@@ -1,6 +1,7 @@
 // Row-major affine transforms in metres. The three stored rows are also the
 // three RGBA texels read by each Blender joint in the WebGL vertex shader.
-import {dot,cross,minus,plus,scale,unit,clamp} from './math.js'
+import {cross,minus,unit} from './math.js'
+import {solveJoint} from '../../shared/npc/limbs.js'
 export const identity=[1,0,0,0,0,1,0,0,0,0,1,0]
 export function affine(p=[0,0,0],yaw=0,pitch=0,roll=0,s=[1,1,1]){
   const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch),
@@ -47,13 +48,4 @@ export function joint(from,to,bind,hint=[0,1,0]){
   const y=cross(z,x)
   return pivot(from,bind,basis([0,0,0],x,y,z))
 }
-export function ik(origin,wrist,first,last,pole){
-  const delta=minus(wrist,origin)
-  const dist=Math.max(.0001,Math.hypot(...delta))
-  const dir=scale(delta,1/dist)
-  const v=unit(minus(pole,scale(dir,dot(pole,dir))))
-  const b=clamp(dist,Math.abs(first-last)+.00003,first+last-.00003)
-  const q=(first*first-last*last+b*b)/(2*b)
-  const curl=Math.sqrt(Math.max(0,first*first-q*q))
-  return plus(origin,plus(scale(dir,q),scale(v,curl)))
-}
+export const ik=solveJoint

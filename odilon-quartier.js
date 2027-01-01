@@ -1,4 +1,6 @@
-import {tenue} from './odilon-vestiaire.js';
+import {rainIntensity} from './shared/weather.js';
+import {feelsLike} from './shared/npc/wardrobe.js';
+import {umbrellaNeed,carryingHands,opening} from './shared/npc/umbrella.js';
 // Une simulation pour les deux trottoirs, la file, les carrefours et les
 // passages. En amont du cadre, les retardataires restent dans la file.
 import {mix,smooth} from './odilon-stage.js';
@@ -20,7 +22,7 @@ import {sol} from './odilon-appuis.js';
 import {servir,admettre} from './odilon-commerces.js';
 import {croiser,presenter} from './odilon-cercle.js';
 import {priorites,decider,ressortir} from './odilon-imprevus.js';
-import {choisirTenue} from './odilon-vestiaire.js';
+import {tenue,choisirTenue} from './odilon-vestiaire.js';
 import {stationner} from './odilon-stationnement.js';
 
 const dt=1/8;
@@ -29,7 +31,7 @@ function meteo(sec,report){
   const age=report?(at-report.at)/60000:-1;
   const w=age>=0?1-smooth(20,80,age):0;
   const snow=mix(local.snow,report?.snow??0,w);
-  const rain=(1-Math.exp(-.57*mix(local.rate,report?.rate??0,w)))*(1-smooth(.015,.23,snow));
+  const rain=rainIntensity(mix(local.rate,report?.rate??0,w),snow);
   const temperature=mix(local.temperature,report?.temperature??local.temperature,w);
   return {...activity({...day,rain,snow}),rain,temperature,snow,gust:mix(local.gust,report?.gust??local.gust,w)};
 }
@@ -74,7 +76,7 @@ function enter(a,t,walkers,cars,flow){
         p.state='threshold';p.end=t+2.7+tirage(p.id,518)*5.3;
       }
     }
-    const ressenti=flow.temperature-3*flow.rain+4*(tirage(p.person,512)-.5);
+    const ressenti=feelsLike(flow.temperature,flow.rain,flow.gust)+4*(tirage(p.person,512)-.5);
     p.outfit=ressenti<9?'winter':ressenti>20?'summer':a.outfit??'mid';
     if(a.closet){
       p.garment=choisirTenue(a.closet,a.day,flow,a.usage);
@@ -302,18 +304,21 @@ export function quartier(seed,agenda=departs,since,history,profile){
     const actors=begin.map(a=>{
       const b=interpolate(a,end.get(a.id),(time-at)*8);
       if(b.type==='walk'){
-        const libre=!['frame','crate','parcels'].includes(b.cargo)&&b.kind!=='run'&&
-          !b.abandoned&&!['threshold','lock','unlock'].includes(b.state);
+        const libre=carryingHands(b.cargo,true).handle&&b.kind!=='run'&&b.kind!=='dog'&&
+          !b.abandoned&&!['threshold','lock','unlock','phone'].includes(b.state);
         const range=b.state==='threshold'||b.state==='shelter'||b.reprise||b.sansParapluie||b.commerce?.tache==='balai';
-        const pluie=b.recovered==='parapluie'?weather.rain:weather.rain-.54*tirage(b.person,507);
+        const seuil=b.recovered==='parapluie'?0:tirage(b.person,507);
+        const besoin=umbrellaNeed(weather.rain,seuil,weather.speed);
         const secouer=b.apresPluie==null?0:1-smooth(.5,2.4,time-b.apresPluie);
-        b.umbrella=libre&&!range?Math.max(smooth(.03,.38,pluie),secouer):0;
+        b.umbrella=libre&&!range?Math.max(besoin,secouer):0;
         if(b.umbrella>.35){
           const ouvrir=smooth(.04,1.08,time-(b.averse??b.start));
           const abri=b.kind==='shelter'&&!b.visited&&b.slot!=null?
             smooth(.06,1.84,Math.abs(b.goalX-b.v)):1;
-          b.ouverture=Math.min(ouvrir,abri,b.entering?1-smooth(1.34,2,b.offset):1,
-            b.apresPluie==null||pluie>.19?1:secouer);
+          const geste=opening(Math.min(ouvrir,abri,b.entering?1-smooth(1.34,2,b.offset):1,
+            b.apresPluie==null||besoin>.35?1:secouer));
+          b.ouverture=geste.open;
+          b.levee=geste.lift;
         }
       }
       return b;
