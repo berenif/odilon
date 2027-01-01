@@ -229,7 +229,7 @@ class Atelier(Batch):
                 weight.setdefault((fn,64),[]).extend(range(start,end))
                 continue
             for i in range(start,end):
-                chosen=fn(points[i])
+                chosen=fn(points[i]) if callable(fn) else fn[i-start]
                 if isinstance(chosen,str):
                     weight.setdefault((chosen,64),[]).append(i);continue
                 a,b,t=chosen

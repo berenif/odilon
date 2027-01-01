@@ -1,0 +1,369 @@
+{
+  "observations": 396,
+  "intersectingFrames": 0,
+  "cast": {
+    "adrien": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.648,
+        1.648,
+        1.648
+      ],
+      "events": []
+    },
+    "alban": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.738,
+        1.738,
+        1.738
+      ],
+      "events": []
+    },
+    "alice": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.275,
+        1.275,
+        1.275
+      ],
+      "events": []
+    },
+    "server": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.254,
+        1.255,
+        1.255
+      ],
+      "events": []
+    },
+    "baker": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.635,
+        1.635,
+        1.635
+      ],
+      "events": []
+    },
+    "blanche": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.205,
+        1.205,
+        1.204
+      ],
+      "events": []
+    },
+    "claire": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.315,
+        1.315,
+        1.316
+      ],
+      "events": []
+    },
+    "david": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.758,
+        1.758,
+        1.758
+      ],
+      "events": []
+    },
+    "gabriel": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.695,
+        1.695,
+        1.695
+      ],
+      "events": []
+    },
+    "ines": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.28,
+        1.28,
+        1.28
+      ],
+      "events": []
+    },
+    "judith": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.24,
+        1.24,
+        1.24
+      ],
+      "events": []
+    },
+    "jules": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.721,
+        1.721,
+        1.721
+      ],
+      "events": []
+    },
+    "jun": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.579,
+        1.579,
+        1.579
+      ],
+      "events": []
+    },
+    "karim": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.62,
+        1.62,
+        1.62
+      ],
+      "events": []
+    },
+    "lise": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.248,
+        1.248,
+        1.248
+      ],
+      "events": []
+    },
+    "lou": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.299,
+        1.299,
+        1.299
+      ],
+      "events": []
+    },
+    "louise": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.28,
+        1.28,
+        1.28
+      ],
+      "events": []
+    },
+    "luc": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.667,
+        1.666,
+        1.667
+      ],
+      "events": []
+    },
+    "lucie": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.325,
+        1.325,
+        1.325
+      ],
+      "events": []
+    },
+    "lea": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.263,
+        1.262,
+        1.263
+      ],
+      "events": []
+    },
+    "leon": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.496,
+        1.496,
+        1.496
+      ],
+      "events": []
+    },
+    "malik": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.612,
+        1.612,
+        1.612
+      ],
+      "events": []
+    },
+    "grocer": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.592,
+        1.592,
+        1.592
+      ],
+      "events": []
+    },
+    "mariam": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.306,
+        1.306,
+        1.306
+      ],
+      "events": []
+    },
+    "nora": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.29,
+        1.29,
+        1.29
+      ],
+      "events": []
+    },
+    "oscar": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.665,
+        1.665,
+        1.665
+      ],
+      "events": []
+    },
+    "paul": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.687,
+        1.686,
+        1.687
+      ],
+      "events": []
+    },
+    "rachel": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.337,
+        1.337,
+        1.337
+      ],
+      "events": []
+    },
+    "rose": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.259,
+        1.259,
+        1.259
+      ],
+      "events": []
+    },
+    "florist": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.257,
+        1.257,
+        1.257
+      ],
+      "events": []
+    },
+    "solange": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.311,
+        1.311,
+        1.311
+      ],
+      "events": []
+    },
+    "driver": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.726,
+        1.726,
+        1.726
+      ],
+      "events": []
+    },
+    "emile": {
+      "samples": 12,
+      "handCuts": 0,
+      "upperBodyCuts": 0,
+      "fullyRaised_mm": [
+        1.554,
+        1.554,
+        1.554
+      ],
+      "events": []
+    }
+  }
+}

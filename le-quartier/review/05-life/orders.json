@@ -12,18 +12,18 @@
       "hand": "R",
       "collect": "2026-06-17T10:45:30.455Z",
       "peak": {
-        "handoffJump": 0.0000056111593742524946,
-        "handOffset": 0.004115836932097233,
+        "handoffJump": 0.000006029053317702093,
+        "handOffset": 0.09048280228092029,
         "speed": 2.275799226278423,
-        "handSpeed": 2.2757992262784232,
-        "exitGrip": 2.482534153247273e-16
+        "handSpeed": 2.275799226278423,
+        "exitGrip": 2.7194799110210365e-16
       },
       "where": {
         "handoffJump": -3.471,
         "handOffset": -5.0625,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.5
+        "exitGrip": 0.22917
       }
     },
     {
@@ -35,18 +35,18 @@
       "hand": "R",
       "collect": "2026-06-17T10:47:04.876Z",
       "peak": {
-        "handoffJump": 0.0000056111593709218255,
-        "handOffset": 0.03518151986753587,
+        "handoffJump": 0.0000066209019797813795,
+        "handOffset": 0.08752939653079125,
         "speed": 1.991483784805078,
-        "handSpeed": 1.991483784805087,
-        "exitGrip": 3.1401849173675503e-16
+        "handSpeed": 1.9914837848050797,
+        "exitGrip": 2.7194799110210365e-16
       },
       "where": {
         "handoffJump": -3.471,
-        "handOffset": -2.22917,
+        "handOffset": -5.0625,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.375
+        "exitGrip": -0.04167
       }
     },
     {
@@ -58,18 +58,18 @@
       "hand": "R",
       "collect": "2026-06-17T10:48:17.007Z",
       "peak": {
-        "handoffJump": 0.000005611159259455434,
-        "handOffset": 0.00411584730357636,
+        "handoffJump": 0.000006282490453202172,
+        "handOffset": 0.08922004126446068,
         "speed": 2.0846204180528916,
-        "handSpeed": 2.0846204180528907,
-        "exitGrip": 2.7194799110210365e-16
+        "handSpeed": 2.084620418052896,
+        "exitGrip": 3.1401849173675503e-16
       },
       "where": {
         "handoffJump": -3.471,
         "handOffset": -5.0625,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.5625
+        "exitGrip": 0.35417
       }
     },
     {
@@ -81,18 +81,18 @@
       "hand": "R",
       "collect": "2026-06-17T10:49:25.347Z",
       "peak": {
-        "handoffJump": 0.000005611159245466624,
-        "handOffset": 0.015623510897356764,
+        "handoffJump": 0.0000065645319680118774,
+        "handOffset": 0.08796122968190181,
         "speed": 2.225019950383908,
-        "handSpeed": 2.225019950383913,
+        "handSpeed": 2.2250199503839108,
         "exitGrip": 2.7194799110210365e-16
       },
       "where": {
         "handoffJump": -3.471,
-        "handOffset": -2.22917,
+        "handOffset": -5.0625,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": 0.52083
+        "exitGrip": -0.47917
       }
     },
     {
@@ -104,10 +104,10 @@
       "hand": "R",
       "collect": "2026-06-17T10:49:43.478Z",
       "peak": {
-        "handoffJump": 0.000005611159239693464,
-        "handOffset": 0.004115849116593126,
-        "speed": 2.1487108681863356,
-        "handSpeed": 2.1487108681863396,
+        "handoffJump": 0.00000616129672037502,
+        "handOffset": 0.08973260286970206,
+        "speed": 2.1487108681863387,
+        "handSpeed": 2.1487108681863427,
         "exitGrip": 2.7194799110210365e-16
       },
       "where": {
@@ -115,7 +115,7 @@
         "handOffset": -5.0625,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.66667
+        "exitGrip": -0.08333
       }
     },
     {
@@ -128,17 +128,17 @@
       "collect": "2026-06-17T10:44:40.577Z",
       "peak": {
         "handoffJump": 1.4359651245854366e-9,
-        "handOffset": 0.061123338175063525,
-        "speed": 1.6492086882620693,
-        "handSpeed": 1.6492086882621486,
-        "exitGrip": 1.8038988979531736e-15
+        "handOffset": 0.07414073282427812,
+        "speed": 2.1241784861000372,
+        "handSpeed": 1.9564457633609684,
+        "exitGrip": 1.7486012637846216e-15
       },
       "where": {
         "handoffJump": 0,
         "handOffset": -6.91667,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": 1.75
+        "exitGrip": -0.54167
       }
     },
     {
@@ -151,17 +151,17 @@
       "collect": "2026-06-17T10:45:53.245Z",
       "peak": {
         "handoffJump": 1.4040359430644855e-9,
-        "handOffset": 0.06112105783813527,
-        "speed": 1.614670287783614,
-        "handSpeed": 1.6146702877836159,
-        "exitGrip": 1.8038988979531736e-15
+        "handOffset": 0.0725898144254879,
+        "speed": 2.0796930745431594,
+        "handSpeed": 1.9154730788425098,
+        "exitGrip": 1.85268467234323e-15
       },
       "where": {
         "handoffJump": 0,
         "handOffset": -6.91667,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": 1.58333
+        "exitGrip": -0.29167
       }
     },
     {
@@ -174,17 +174,17 @@
       "collect": "2026-06-17T10:46:30.792Z",
       "peak": {
         "handoffJump": 1.5783668261271089e-9,
-        "handOffset": 0.06112133618575807,
-        "speed": 1.811539176167268,
-        "handSpeed": 1.8115391761672686,
-        "exitGrip": 1.784146017590271e-15
+        "handOffset": 0.08141331854228294,
+        "speed": 2.3332599277032795,
+        "handSpeed": 2.1490173873083567,
+        "exitGrip": 1.8457457784393227e-15
       },
       "where": {
         "handoffJump": 0,
         "handOffset": -6.91667,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.27083
+        "exitGrip": -0.3125
       }
     },
     {
@@ -197,17 +197,17 @@
       "collect": "2026-06-17T10:47:54.866Z",
       "peak": {
         "handoffJump": 1.3537743703828653e-9,
-        "handOffset": 0.06112000678650955,
-        "speed": 1.5853126645290603,
-        "handSpeed": 1.5853126645289808,
-        "exitGrip": 1.7832822334594722e-15
+        "handOffset": 0.07127225099398148,
+        "speed": 2.0418804968116318,
+        "handSpeed": 1.8806463173491255,
+        "exitGrip": 1.6445178552260131e-15
       },
       "where": {
         "handoffJump": 0,
         "handOffset": -6.91667,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.66667
+        "exitGrip": -0.3125
       }
     },
     {
@@ -220,17 +220,17 @@
       "collect": "2026-06-17T10:50:20.714Z",
       "peak": {
         "handoffJump": 1.4433355621790156e-9,
-        "handOffset": 0.061121198355589865,
-        "speed": 1.6699317372593834,
-        "handSpeed": 1.6699317372593825,
-        "exitGrip": 1.790180836524724e-15
+        "handOffset": 0.07506748698390234,
+        "speed": 2.15086974425306,
+        "handSpeed": 1.9810293844050981,
+        "exitGrip": 1.700029006457271e-15
       },
       "where": {
         "handoffJump": 0,
         "handOffset": -6.91667,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": 1.45833
+        "exitGrip": -0.35417
       }
     },
     {
@@ -243,17 +243,17 @@
       "collect": "2026-06-17T10:43:38.677Z",
       "peak": {
         "handoffJump": 1.580831359149215e-7,
-        "handOffset": 0.06205264417132578,
+        "handOffset": 0.05699966603378597,
         "speed": 1.867148014594517,
-        "handSpeed": 1.8671480145945065,
-        "exitGrip": 3.560078619640797e-15
+        "handSpeed": 2.002450141698589,
+        "exitGrip": 3.554881421804571e-15
       },
       "where": {
         "handoffJump": 0,
-        "handOffset": -3.89583,
+        "handOffset": -6.91667,
         "speed": 1.75,
-        "handSpeed": 1.75,
-        "exitGrip": 0.04167
+        "handSpeed": -5.02083,
+        "exitGrip": 0.29167
       }
     },
     {
@@ -266,17 +266,17 @@
       "collect": "2026-06-17T10:44:50.094Z",
       "peak": {
         "handoffJump": 2.1703384722737695e-7,
-        "handOffset": 0.053128034683109567,
+        "handOffset": 0.06305282737870793,
         "speed": 1.8726853290327754,
-        "handSpeed": 1.8726853290327754,
-        "exitGrip": 3.561376734039321e-15
+        "handSpeed": 1.9326715620421093,
+        "exitGrip": 3.5596728618100484e-15
       },
       "where": {
         "handoffJump": 0,
-        "handOffset": -3.875,
+        "handOffset": -6.91667,
         "speed": 1.70833,
-        "handSpeed": 1.70833,
-        "exitGrip": 1.29167
+        "handSpeed": -5.02083,
+        "exitGrip": 0.625
       }
     },
     {
@@ -289,17 +289,17 @@
       "collect": "2026-06-17T10:47:00.896Z",
       "peak": {
         "handoffJump": 2.0429854435954908e-7,
-        "handOffset": 0.05913863709469966,
+        "handOffset": 0.05855664480027229,
         "speed": 1.74316271741315,
-        "handSpeed": 1.7431627174131448,
-        "exitGrip": 3.5596458096434965e-15
+        "handSpeed": 1.961122552617101,
+        "exitGrip": 3.561376734039321e-15
       },
       "where": {
         "handoffJump": 0,
-        "handOffset": -3.875,
+        "handOffset": -6.91667,
         "speed": 0.89583,
-        "handSpeed": 0.89583,
-        "exitGrip": 1
+        "handSpeed": -5.02083,
+        "exitGrip": 1.72917
       }
     },
     {
@@ -312,17 +312,17 @@
       "collect": "2026-06-17T10:57:36.054Z",
       "peak": {
         "handoffJump": 2.4512680951715993e-7,
-        "handOffset": 0.053742199521334424,
+        "handOffset": 0.058795699516840126,
         "speed": 1.7158305215823382,
-        "handSpeed": 1.7158305215823275,
-        "exitGrip": 3.561376734039321e-15
+        "handSpeed": 1.9928534862353406,
+        "exitGrip": 3.560078619640797e-15
       },
       "where": {
         "handoffJump": 0,
-        "handOffset": -3.875,
+        "handOffset": -6.91667,
         "speed": 1.625,
-        "handSpeed": 1.625,
-        "exitGrip": 0.95833
+        "handSpeed": -5.02083,
+        "exitGrip": 0.97917
       }
     },
     {
@@ -335,17 +335,17 @@
       "collect": "2026-06-17T10:58:56.059Z",
       "peak": {
         "handoffJump": 1.7600074286860945e-7,
-        "handOffset": 0.059124767267797244,
+        "handOffset": 0.05855233896843722,
         "speed": 1.634001721179275,
-        "handSpeed": 1.6340017211792652,
+        "handSpeed": 1.9544298963846276,
         "exitGrip": 3.5596458096434965e-15
       },
       "where": {
         "handoffJump": 0,
-        "handOffset": -3.875,
+        "handOffset": -6.91667,
         "speed": 1.75,
-        "handSpeed": 1.75,
-        "exitGrip": -0.41667
+        "handSpeed": -5.02083,
+        "exitGrip": 0.77083
       }
     },
     {
@@ -358,14 +358,14 @@
       "collect": "2026-06-17T10:43:05.011Z",
       "peak": {
         "handoffJump": 0.000013092910486456333,
-        "handOffset": 0.06625070552728188,
-        "speed": 1.1152083078274846,
+        "handOffset": 0.08848050235960689,
+        "speed": 1.129284357561354,
         "handSpeed": 1.9502230429199576
       },
       "where": {
         "handoffJump": -6.82169,
-        "handOffset": -1.4375,
-        "speed": -0.375,
+        "handOffset": -1.39583,
+        "speed": -0.39583,
         "handSpeed": -0.29167
       }
     },
@@ -379,13 +379,13 @@
       "collect": "2026-06-17T10:44:34.235Z",
       "peak": {
         "handoffJump": 0.00001242161412484677,
-        "handOffset": 0.0660648479361647,
-        "speed": 1.1456798927420315,
+        "handOffset": 0.08502121818199682,
+        "speed": 1.1513883965128944,
         "handSpeed": 2.1259968862122074
       },
       "where": {
         "handoffJump": -7.19035,
-        "handOffset": -7.25,
+        "handOffset": -7.29167,
         "speed": -0.375,
         "handSpeed": -0.3125
       }
@@ -400,13 +400,13 @@
       "collect": "2026-06-17T10:46:25.654Z",
       "peak": {
         "handoffJump": 0.000010172640264372035,
-        "handOffset": 0.06567540609911829,
-        "speed": 1.1314628787586278,
+        "handOffset": 0.08883541748777582,
+        "speed": 1.1193386101279035,
         "handSpeed": 2.066779963849033
       },
       "where": {
         "handoffJump": -8.78,
-        "handOffset": -1.85417,
+        "handOffset": -1.8125,
         "speed": -0.375,
         "handSpeed": -0.3125
       }
@@ -421,13 +421,13 @@
       "collect": "2026-06-17T10:48:09.719Z",
       "peak": {
         "handoffJump": 0.000010172640264372035,
-        "handOffset": 0.06057210115672662,
-        "speed": 1.1269467102271462,
+        "handOffset": 0.08640813001083296,
+        "speed": 1.1114469076655964,
         "handSpeed": 2.161484248211869
       },
       "where": {
         "handoffJump": -8.78,
-        "handOffset": -1.83333,
+        "handOffset": -1.79167,
         "speed": -0.375,
         "handSpeed": -0.3125
       }
@@ -442,14 +442,14 @@
       "collect": "2026-06-17T10:48:31.938Z",
       "peak": {
         "handoffJump": 0.00001168916940041953,
-        "handOffset": 0.0631273642618314,
-        "speed": 1.1285707195085943,
+        "handOffset": 0.08812158354923064,
+        "speed": 1.1276889516331645,
         "handSpeed": 1.986186651006689
       },
       "where": {
         "handoffJump": -7.6409,
-        "handOffset": -7.70833,
-        "speed": -0.375,
+        "handOffset": -1.5625,
+        "speed": -0.39583,
         "handSpeed": -0.3125
       }
     },
@@ -462,18 +462,18 @@
       "hand": "L",
       "collect": "2026-06-17T10:46:49.704Z",
       "peak": {
-        "handoffJump": 0.000005611159258567255,
-        "handOffset": 0.004115847381607923,
+        "handoffJump": 0.000006104139408824594,
+        "handOffset": 0.08819812199549625,
         "speed": 2.156882778180737,
-        "handSpeed": 2.156882778180722,
-        "exitGrip": 3.1401849173675503e-16
+        "handSpeed": 2.156882778180738,
+        "exitGrip": 3.3306690738754696e-16
       },
       "where": {
         "handoffJump": -3.471,
         "handOffset": -5.0625,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.35417
+        "exitGrip": 0.20833
       }
     },
     {
@@ -485,18 +485,18 @@
       "hand": "L",
       "collect": "2026-06-17T10:57:43.674Z",
       "peak": {
-        "handoffJump": 0.0000056111592883212325,
-        "handOffset": 0.0041158446827748345,
+        "handoffJump": 0.00000601240996589425,
+        "handOffset": 0.08882739118655078,
         "speed": 2.1456643648983187,
-        "handSpeed": 2.145664364898326,
-        "exitGrip": 3.1401849173675503e-16
+        "handSpeed": 2.1456643648983267,
+        "exitGrip": 2.498001805406602e-16
       },
       "where": {
         "handoffJump": -3.471,
         "handOffset": -5.0625,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.625
+        "exitGrip": 1.35417
       }
     },
     {
@@ -508,11 +508,11 @@
       "hand": "L",
       "collect": "2026-06-17T11:05:08.632Z",
       "peak": {
-        "handoffJump": 0.0000056111592523500065,
-        "handOffset": 0.004115847958345676,
+        "handoffJump": 0.0000059957287572576234,
+        "handOffset": 0.08910304527622526,
         "speed": 2.28698572016567,
-        "handSpeed": 2.2869857201656627,
-        "exitGrip": 3.3306690738754696e-16
+        "handSpeed": 2.28698572016567,
+        "exitGrip": 2.7194799110210365e-16
       },
       "where": {
         "handoffJump": -3.471,
@@ -531,15 +531,15 @@
       "hand": "L",
       "collect": "2026-06-17T11:06:27.318Z",
       "peak": {
-        "handoffJump": 0.00000561115924768707,
-        "handOffset": 0.01634811781840697,
+        "handoffJump": 0.000006564531970454368,
+        "handOffset": 0.08616022838833162,
         "speed": 2.188098368347524,
-        "handSpeed": 2.188098368347531,
+        "handSpeed": 2.188098368347524,
         "exitGrip": 3.3306690738754696e-16
       },
       "where": {
         "handoffJump": -3.471,
-        "handOffset": -2.22917,
+        "handOffset": -5.0625,
         "speed": -0.3125,
         "handSpeed": -0.3125,
         "exitGrip": -0.1875
@@ -554,18 +554,18 @@
       "hand": "L",
       "collect": "2026-06-17T11:13:10.678Z",
       "peak": {
-        "handoffJump": 0.000005611159364038443,
-        "handOffset": 0.02662522318667996,
+        "handoffJump": 0.00000599398700074083,
+        "handOffset": 0.08765160360051805,
         "speed": 2.433018439875705,
-        "handSpeed": 2.4330184398756813,
-        "exitGrip": 3.3306690738754696e-16
+        "handSpeed": 2.433018439875704,
+        "exitGrip": 3.1401849173675503e-16
       },
       "where": {
         "handoffJump": -3.471,
         "handOffset": -5.0625,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.33333
+        "exitGrip": -0.58333
       }
     },
     {
@@ -578,17 +578,17 @@
       "collect": "2026-06-17T10:44:37.211Z",
       "peak": {
         "handoffJump": 1.5424936328223282e-9,
-        "handOffset": 0.061122310825975336,
-        "speed": 1.7355546698757407,
-        "handSpeed": 1.7355546698757354,
-        "exitGrip": 1.790180836524724e-15
+        "handOffset": 0.08041189040228573,
+        "speed": 2.205326279694816,
+        "handSpeed": 2.0588774514267416,
+        "exitGrip": 2.518818487118324e-15
       },
       "where": {
         "handoffJump": 0,
         "handOffset": -6.91667,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.0625
+        "exitGrip": -0.4375
       }
     },
     {
@@ -601,17 +601,17 @@
       "collect": "2026-06-17T10:45:49.916Z",
       "peak": {
         "handoffJump": 1.3954663535820089e-9,
-        "handOffset": 0.06112081206202131,
-        "speed": 1.6457548759190308,
-        "handSpeed": 1.6457548759190144,
-        "exitGrip": 1.7798229048217483e-15
+        "handOffset": 0.07626052942467966,
+        "speed": 2.0912199084226635,
+        "handSpeed": 1.952348527775189,
+        "exitGrip": 1.790234627208065e-15
       },
       "where": {
         "handoffJump": 0,
         "handOffset": -6.91667,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.58333
+        "exitGrip": -0.39583
       }
     },
     {
@@ -624,17 +624,17 @@
       "collect": "2026-06-17T10:52:19.538Z",
       "peak": {
         "handoffJump": 1.4278480064966459e-9,
-        "handOffset": 0.061120329000598946,
-        "speed": 1.61985103386089,
-        "handSpeed": 1.6198510338609007,
-        "exitGrip": 1.7798229048217483e-15
+        "handOffset": 0.07506002050650877,
+        "speed": 2.0583045386982946,
+        "handSpeed": 1.9216189649187023,
+        "exitGrip": 2.4494295480792516e-15
       },
       "where": {
         "handoffJump": 0,
         "handOffset": -6.91667,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": -0.29167
+        "exitGrip": -0.39583
       }
     },
     {
@@ -647,17 +647,17 @@
       "collect": "2026-06-17T10:58:29.755Z",
       "peak": {
         "handoffJump": 1.4047953356133291e-9,
-        "handOffset": 0.061121150315404445,
-        "speed": 1.6146702872231304,
-        "handSpeed": 1.614670287223141,
-        "exitGrip": 1.8038988979531736e-15
+        "handOffset": 0.0748210768143882,
+        "speed": 2.051721492420926,
+        "handSpeed": 1.9154730781776268,
+        "exitGrip": 2.643718577388654e-15
       },
       "where": {
         "handoffJump": 0,
         "handOffset": -6.91667,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": 1.39583
+        "exitGrip": -0.35417
       }
     },
     {
@@ -670,17 +670,17 @@
       "collect": "2026-06-17T10:50:24.635Z",
       "peak": {
         "handoffJump": 1.5665920782836906e-9,
-        "handOffset": 0.0611238034641345,
-        "speed": 1.7666392337050714,
-        "handSpeed": 1.7666392337049919,
-        "exitGrip": 1.831026719408895e-15
+        "handOffset": 0.07940335547782551,
+        "speed": 2.2754288645489886,
+        "handSpeed": 2.0957528715252174,
+        "exitGrip": 1.457167719820518e-15
       },
       "where": {
         "handoffJump": 0,
         "handOffset": -6.91667,
         "speed": -0.3125,
         "handSpeed": -0.3125,
-        "exitGrip": 1.70833
+        "exitGrip": -0.5
       }
     },
     {
@@ -693,17 +693,17 @@
       "collect": "2026-06-17T10:57:32.715Z",
       "peak": {
         "handoffJump": 2.0673683931438092e-7,
-        "handOffset": 0.0679123200731098,
+        "handOffset": 0.05521076818179896,
         "speed": 1.844560658069585,
-        "handSpeed": 1.8445606580695806,
-        "exitGrip": 3.5665644669189445e-15
+        "handSpeed": 2.0210687622026215,
+        "exitGrip": 3.561376734039321e-15
       },
       "where": {
         "handoffJump": 0,
-        "handOffset": -3.91667,
+        "handOffset": -6.91667,
         "speed": 1.20833,
-        "handSpeed": 1.20833,
-        "exitGrip": 1.75
+        "handSpeed": -5.02083,
+        "exitGrip": 1.54167
       }
     },
     {
@@ -716,17 +716,17 @@
       "collect": "2026-06-17T10:58:54.886Z",
       "peak": {
         "handoffJump": 2.736984932028008e-7,
-        "handOffset": 0.06611750435039179,
+        "handOffset": 0.05983174552469923,
         "speed": 1.8325318006841589,
-        "handSpeed": 1.8325318006841451,
-        "exitGrip": 3.559754017076216e-15
+        "handSpeed": 1.9706323602434908,
+        "exitGrip": 3.5596458096434965e-15
       },
       "where": {
         "handoffJump": 0,
-        "handOffset": -3.91667,
+        "handOffset": -6.91667,
         "speed": 1.5625,
-        "handSpeed": 1.5625,
-        "exitGrip": -0.375
+        "handSpeed": -2.95833,
+        "exitGrip": 1.52083
       }
     },
     {
@@ -739,17 +739,17 @@
       "collect": "2026-06-17T11:03:20.951Z",
       "peak": {
         "handoffJump": 6.491013054832351e-8,
-        "handOffset": 0.07211540882846762,
+        "handOffset": 0.06120519185387622,
         "speed": 1.699718136697495,
-        "handSpeed": 1.9048928994061622,
-        "exitGrip": 3.5596458096434965e-15
+        "handSpeed": 1.9557068294397526,
+        "exitGrip": 3.561376734039321e-15
       },
       "where": {
         "handoffJump": 0,
-        "handOffset": -3.91667,
+        "handOffset": -6.91667,
         "speed": -0.3125,
-        "handSpeed": 1.75,
-        "exitGrip": -0.14583
+        "handSpeed": -2.95833,
+        "exitGrip": 1.52083
       }
     },
     {
@@ -762,17 +762,17 @@
       "collect": "2026-06-17T11:07:10.816Z",
       "peak": {
         "handoffJump": 1.3778441854128687e-7,
-        "handOffset": 0.07379522139406038,
+        "handOffset": 0.05521429934938222,
         "speed": 1.724497780934905,
-        "handSpeed": 1.724497780934905,
-        "exitGrip": 3.561376734039321e-15
+        "handSpeed": 2.029911296571968,
+        "exitGrip": 3.5596458096434965e-15
       },
       "where": {
         "handoffJump": 0,
-        "handOffset": -3.91667,
+        "handOffset": -6.91667,
         "speed": 1.22917,
-        "handSpeed": 1.22917,
-        "exitGrip": 1.75
+        "handSpeed": -5.02083,
+        "exitGrip": 0.77083
       }
     },
     {
@@ -785,17 +785,17 @@
       "collect": "2026-06-17T11:08:40.389Z",
       "peak": {
         "handoffJump": 1.9604883405577311e-7,
-        "handOffset": 0.06652719062528775,
+        "handOffset": 0.058154002632684006,
         "speed": 1.981167745850362,
-        "handSpeed": 1.9811677458503514,
-        "exitGrip": 3.561376734039321e-15
+        "handSpeed": 1.9811677458503643,
+        "exitGrip": 3.556181433338904e-15
       },
       "where": {
         "handoffJump": 0,
-        "handOffset": -3.91667,
+        "handOffset": -6.91667,
         "speed": 1.29167,
         "handSpeed": 1.29167,
-        "exitGrip": 1.625
+        "exitGrip": 1.27083
       }
     },
     {
@@ -808,13 +808,13 @@
       "collect": "2026-06-17T10:44:31.381Z",
       "peak": {
         "handoffJump": 0.00001242161412484677,
-        "handOffset": 0.04069875444459987,
-        "speed": 1.029742779672389,
+        "handOffset": 0.0925464760807652,
+        "speed": 1.0275230979439434,
         "handSpeed": 2.262784367926456
       },
       "where": {
         "handoffJump": -7.19035,
-        "handOffset": -7.22917,
+        "handOffset": -7.29167,
         "speed": -0.375,
         "handSpeed": -0.375
       }
@@ -829,13 +829,13 @@
       "collect": "2026-06-17T10:52:03.022Z",
       "peak": {
         "handoffJump": 0.00001040856373091259,
-        "handOffset": 0.04527004638832075,
-        "speed": 1.0422730662089759,
+        "handOffset": 0.09075683058476516,
+        "speed": 1.0452061377298902,
         "handSpeed": 1.8234643460835744
       },
       "where": {
         "handoffJump": -8.58099,
-        "handOffset": -1.875,
+        "handOffset": -1.79167,
         "speed": -0.375,
         "handSpeed": -0.3125
       }
@@ -850,13 +850,13 @@
       "collect": "2026-06-17T10:53:15.808Z",
       "peak": {
         "handoffJump": 0.000010746310479703425,
-        "handOffset": 0.04077028059376832,
-        "speed": 1.0087400782256362,
+        "handOffset": 0.09166177521085221,
+        "speed": 1.0111998202163148,
         "handSpeed": 2.225672307241052
       },
       "where": {
         "handoffJump": -8.3113,
-        "handOffset": -1.77083,
+        "handOffset": -1.6875,
         "speed": -0.375,
         "handSpeed": -0.3125
       }
@@ -871,13 +871,13 @@
       "collect": "2026-06-17T10:56:17.406Z",
       "peak": {
         "handoffJump": 0.000010586699247028264,
-        "handOffset": 0.04069687415772066,
-        "speed": 1.0334022924551423,
+        "handOffset": 0.09303406244606731,
+        "speed": 1.0355037867963914,
         "handSpeed": 2.1455538969853647
       },
       "where": {
         "handoffJump": -1.81657,
-        "handOffset": -1.77083,
+        "handOffset": -1.6875,
         "speed": -0.375,
         "handSpeed": -0.3125
       }
@@ -892,13 +892,13 @@
       "collect": "2026-06-17T11:00:24.462Z",
       "peak": {
         "handoffJump": 0.000010172640264372035,
-        "handOffset": 0.04081493034753583,
-        "speed": 1.015631023325212,
+        "handOffset": 0.0890330371681668,
+        "speed": 1.021455476410997,
         "handSpeed": 1.942579093401361
       },
       "where": {
         "handoffJump": -8.78,
-        "handOffset": -8.8125,
+        "handOffset": -1.79167,
         "speed": -0.375,
         "handSpeed": -0.3125
       }

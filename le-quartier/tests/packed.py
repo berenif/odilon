@@ -30,7 +30,14 @@ class Mesh:
         self.w=a[:,16].astype('f')[:,None]/255.
         self.p=np.column_stack((self.v,np.ones(len(self.v),'f')))
     def mask(self,*bones):
-        return np.isin(self.j[:,0],[self.bones.index(k) for k in bones])
+        match=[self.bones.index(k) for k in bones]
+        for k in bones:
+            if k.startswith('Hand.'):
+                match.extend(i for i,name in enumerate(self.bones)
+                    if name.startswith(('Fold','Thumb','Carpal')) and name.endswith(k[-2:]))
+            if k.startswith('Lower.') and 'Radius'+k[-2:] in self.bones:
+                match.append(self.bones.index('Radius'+k[-2:]))
+        return np.isin(self.j[:,0],match)
     def posed(self,matrix,mask=slice(None)):
         mat=np.asarray(matrix,dtype='f').reshape(-1,3,4)
         w=self.w[mask]

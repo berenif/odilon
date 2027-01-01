@@ -274,11 +274,26 @@ void main(){
   if(canopy){
     float keep=leafKept(uv);
     leaves=vec4(rgb*keep,keep);
-    if(uWinter>0.){
-      vec4 bare=texture(bareTex,uv);
+  }
+  if(uWinter>0.&&(canopy||uLeaves.x<.997)){
+    // Remove the green antialias fringe as the canopy thins. Alpha on
+    // an empty bare record is a colour guard only. Keep actual branch
+    // depths and street occlusion exactly as traced.
+    vec4 bare=texture(bareTex,uv);
+    float guard=canopy?1.:bare.a*(1.-uLeaves.x);
+    if(guard>.001){
+      float coveredZ=canopy?metres(bare.rg):z;
+      int behindMat=canopy?code(bare.b):mat;
       vec3 behind=linearLight(winterTex,uv,.66)*(uSky+uKey*visible*.593);
       vec3 lamps=linearLight(winterNightTex,uv,.27)*(uStreet*.46+.08);
-      rgb=mist(positive(behind+lamps),metres(bare.rg));
+      if(behindMat==2)behind*=vec3(.864,.903,.983);
+      if(behindMat==2||behindMat==3||behindMat==8){
+        float soak=behindMat==2?.39:(behindMat==8?.19:.25);
+        behind*=1.-uAir.x*soak;
+      }
+      vec3 cold=mist(positive(behind+lamps),coveredZ);
+      if(!canopy&&hasGlass)guard*=.57;
+      rgb=mix(rgb,cold,guard);
     }
   }
   float wetDistance=(mat==2||mat==3||mat==8)&&p.z<.055?aux.a:0.;
@@ -302,6 +317,13 @@ vec3 micro(vec3 c,vec2 tc){
   vec2 inside=fract(scaled)*uTile.xy+uTile.zw;
   float detail=texture(closeTex,vec3(inside,float(slot))).r;
   float gain=(detail-.502)*2.1;
+  if(uLeaves.x<.997){
+    // Native tiles contain the summer leaf veins, never emboss them
+    // onto uncovered stone, pavement or cars in winter.
+    vec4 bare=texture(bareTex,tc);
+    float masked=(bare.r+bare.g)>.0?1.:bare.a;
+    gain*=1.-masked*(1.-uLeaves.x);
+  }
   return c*exp2(gain*uDetail);
 }
 vec3 distant(vec2 u,float bias){

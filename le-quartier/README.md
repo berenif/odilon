@@ -25,7 +25,7 @@ This is the authoring source and review archive. Close-up tiles and integrated v
 The Odilon repository contains a working edition at `docs/le-quartier/` in its Pages tree. From this directory in that repository, use the following commands while the close-up tiles are in production.
 
 ```bash
-STUDY=1 PROCESSED=../docs/le-quartier/assets node scripts/build.mjs
+STUDY=1 node scripts/build.mjs
 node tests/pages.mjs .. dist/files.json
 ```
 
@@ -38,5 +38,5 @@ node scripts/serve.mjs dist/site
 
 Open `dist/Le-Quartier.html` directly for the self-contained edition. The clock follows Europe/Paris. Press **G** to select a time, weather, rendering quality or reduced motion. Drag to pan, scroll or pinch to zoom and press **0** to return to the opening view. On a touchscreen, tap once to reveal the controls.
 
-The hosted edition uses [weather data by Open-Meteo](https://open-meteo.com/) for 48.87323° N, 2.33745° E. The file edition uses local simulated conditions. The [visual research](docs/paris-reference.md) records the references and [comparison notes](review/01-model/README.md) explain the manual trace from the supplied image. Odilon remains separate.
+The hosted edition uses [weather data by Open-Meteo](https://open-meteo.com/) for 48.87323° N, 2.33745° E. The file edition uses local simulated conditions. The [visual research](docs/paris-reference.md) records the references and [comparison notes](review/01-model/README.md) explain the manual trace from the supplied image. The original Rue Laffitte and Central Park views link here from their settings.
 

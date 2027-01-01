@@ -1,0 +1,217 @@
+{
+  "seed": 173618,
+  "stamp": 1781692920000,
+  "fps": 48,
+  "orders": [
+    {
+      "shop": "cafe",
+      "actor": "lou",
+      "staff": "server",
+      "customer": "walk/7423720/cafe2",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:43:05.011Z",
+      "peak": {
+        "handoffJump": 1.1102230246251565e-16,
+        "handOffset": 0.08464643411863437,
+        "speed": 1.6539981524110032,
+        "handSpeed": 2.268079177808346
+      },
+      "where": {
+        "handoffJump": -6.82169,
+        "handOffset": -0.54167,
+        "speed": -0.39583,
+        "handSpeed": -0.16667
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "paul",
+      "staff": "server",
+      "customer": "walk/7423720/cafe3",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:44:34.235Z",
+      "peak": {
+        "handoffJump": 1.1102230246251565e-16,
+        "handOffset": 0.08957387726899158,
+        "speed": 1.6176206667675,
+        "handSpeed": 2.3581516097089175
+      },
+      "where": {
+        "handoffJump": -7.19035,
+        "handOffset": -0.04167,
+        "speed": -0.39583,
+        "handSpeed": -0.1875
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "emile",
+      "staff": "server",
+      "customer": "walk/7423721/cafe0",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:46:25.654Z",
+      "peak": {
+        "handoffJump": 5.551115123125783e-17,
+        "handOffset": 0.0825346727684801,
+        "speed": 1.470005564046975,
+        "handSpeed": 2.321583002186144
+      },
+      "where": {
+        "handoffJump": -8.78,
+        "handOffset": -10,
+        "speed": -0.39583,
+        "handSpeed": -0.20833
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "gabriel",
+      "staff": "server",
+      "customer": "walk/7423721/cafe2",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:48:09.719Z",
+      "peak": {
+        "handoffJump": 1.1102230246251565e-16,
+        "handOffset": 0.09001382755027207,
+        "speed": 1.454018430655787,
+        "handSpeed": 2.2746145555561297
+      },
+      "where": {
+        "handoffJump": -8.78,
+        "handOffset": -0.54167,
+        "speed": -0.375,
+        "handSpeed": -0.20833
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "rachel",
+      "staff": "server",
+      "customer": "walk/7423721/cafe3",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:48:31.938Z",
+      "peak": {
+        "handoffJump": 1.1102230246251565e-16,
+        "handOffset": 0.08711015569381225,
+        "speed": 1.5597118033834148,
+        "handSpeed": 2.227627358404313
+      },
+      "where": {
+        "handoffJump": -7.6409,
+        "handOffset": -1,
+        "speed": -0.39583,
+        "handSpeed": -0.16667
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "paul",
+      "staff": "server",
+      "customer": "walk/7423720/cafe3",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:44:31.381Z",
+      "peak": {
+        "handoffJump": 3.3306690738754696e-16,
+        "handOffset": 0.08957387726899046,
+        "speed": 1.582812778989486,
+        "handSpeed": 3.0078634214464457
+      },
+      "where": {
+        "handoffJump": -7.19035,
+        "handOffset": -0.08333,
+        "speed": -0.375,
+        "handSpeed": -0.29167
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "judith",
+      "staff": "server",
+      "customer": "walk/7423722/cafe3",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:52:03.022Z",
+      "peak": {
+        "handoffJump": 3.3306690738754696e-16,
+        "handOffset": 0.08077487164335345,
+        "speed": 1.4937255478147442,
+        "handSpeed": 2.5123726859282476
+      },
+      "where": {
+        "handoffJump": -8.58099,
+        "handOffset": -9.66667,
+        "speed": -0.375,
+        "handSpeed": -0.33333
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "david",
+      "staff": "server",
+      "customer": "walk/7423723/cafe0",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:53:15.808Z",
+      "peak": {
+        "handoffJump": 3.3306690738754696e-16,
+        "handOffset": 0.0933574496880151,
+        "speed": 1.4521122702724882,
+        "handSpeed": 2.9266171424076246
+      },
+      "where": {
+        "handoffJump": -8.3113,
+        "handOffset": -0.47917,
+        "speed": -0.375,
+        "handSpeed": -0.3125
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "oscar",
+      "staff": "server",
+      "customer": "walk/7423723/cafe3",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:56:17.406Z",
+      "peak": {
+        "handoffJump": 3.885780586188048e-16,
+        "handOffset": 0.08843000653765827,
+        "speed": 1.4840814448327921,
+        "handSpeed": 2.8364359877493053
+      },
+      "where": {
+        "handoffJump": -8.35052,
+        "handOffset": -0.45833,
+        "speed": -0.375,
+        "handSpeed": -0.3125
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "ines",
+      "staff": "server",
+      "customer": "walk/7423724/cafe3",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T11:00:24.462Z",
+      "peak": {
+        "handoffJump": 3.3306690738754696e-16,
+        "handOffset": 0.08341457333104439,
+        "speed": 1.4425219915299525,
+        "handSpeed": 2.5855042577547898
+      },
+      "where": {
+        "handoffJump": -8.78,
+        "handOffset": -9.45833,
+        "speed": -0.375,
+        "handSpeed": -0.33333
+      }
+    }
+  ]
+}

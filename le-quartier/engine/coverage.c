@@ -104,7 +104,22 @@ static inline Sample *pixel(u32 x,u32 y){
     }
     return out+((k-1)*BLOCK+(x&15)+(y&15)*SIDE)*aa;
 }
+// Same inverse-transpose normal transform as MESH_VERTEX. Reuse each
+// joint across all its rigid points. Blended areas get their own cofactor.
+static inline void normal_basis(float *n,const float *m){
+    for(int i=0;i<3;i++){
+        const float *a=m+((1+i)%3)*4,*b=m+((2+i)%3)*4;
+        n[4*i]=a[1]*b[2]-a[2]*b[1];
+        n[4*i+1]=a[2]*b[0]-a[0]*b[2];
+        n[4*i+2]=a[0]*b[1]-a[1]*b[0];
+    }
+    if(energy(m,n[0],n[1],n[2])<0.f){
+        for(int i=0;i<3;i++)for(int j=0;j<3;j++)n[4*i+j]*=-1.f;
+    }
+}
 static inline void project(const Vertex *raw,u32 count,u32 row){
+    float normals[56][12];
+    u8 ready[56]={0};
     const float *matrix=skin+row*STRIDE,*record=matrix+168*4;
     float gain=(1.f-record[1])*(1.f-record[3]);
     float sway=record[10]*wind;
@@ -137,8 +152,14 @@ static inline void project(const Vertex *raw,u32 count,u32 row){
             p->ambient=gain*(.368f-.061f*minimum(2.f,h));
         }else{
             float X=a->n[0],Y=a->n[1],Z=a->n[2];
-            float nx=energy(m,X,Y,Z),ny=energy(m+4,X,Y,Z),nz=energy(m+8,X,Y,Z);
-            float scale=127.f/__builtin_sqrtf(maximum(.0001f,nx*nx+ny*ny+nz*nz));
+            float blend[12],*n=normals[a->a];
+            if(a->w){
+                n=blend;normal_basis(n,m);
+            }else if(!ready[a->a]){
+                normal_basis(n,m);ready[a->a]=1;
+            }
+            float nx=energy(n,X,Y,Z),ny=energy(n+4,X,Y,Z),nz=energy(n+8,X,Y,Z);
+            float scale=127.f/__builtin_sqrtf(maximum(1e-16f,nx*nx+ny*ny+nz*nz));
             p->nx=128.f+scale*nx;p->ny=128.f+scale*ny;p->nz=128.f+scale*nz;
             const float *tint=matrix+4*(171+a->slot);
             float w=tint[3],f=1.f-w;
@@ -155,7 +176,26 @@ static inline void project(const Vertex *raw,u32 count,u32 row){
         p->z=plane(frame+8,x,y,z);
     }
 }
-static const float ox[4]={.375f,.875f,.125f,.625f},oy[4]={.125f,.375f,.625f,.875f};
+static inline void cover(Sample *s,const Projected *a,const Projected *b,const Projected *c,float u,float v,float w){
+
+    #define MIX(F) (a->F*u+b->F*v+c->F*w)
+    float z=MIX(z);
+    if(mode<0){
+        u32 opacity=(u32)(MIX(ambient)*65535.f+.5f);
+        if(opacity>s->n){s->t=z;s->n=opacity;}
+    }else if(z>1.f&&z<239.f&&(s->t==0.f||z<s->t)){
+        s->t=z;
+        s->n=0xff000000|pack(MIX(nx),MIX(ny),MIX(nz));
+        s->c=a->material|pack(MIX(r),MIX(g),MIX(b));
+        s->w=a->finish|(u32)(MIX(ambient)+.5f);
+    }
+    #undef MIX
+}
+
+// Four rotated subpixel positions in parallel. Use the same multiply and
+// subtract order as in the single-sample pass and visit the bits in order.
+typedef float f4 __attribute__((vector_size(16)));
+typedef int i4 __attribute__((vector_size(16)));
 static inline int draw(const u32 *idx,u32 count,u32 first,u32 taps){
     for(u32 k=0;k<count;k+=3){
         const Projected *a=vtx+(idx[k]-first),*b=vtx+(idx[k+1]-first),*c=vtx+(idx[k+2]-first);
@@ -208,29 +248,27 @@ static inline int draw(const u32 *idx,u32 count,u32 first,u32 taps){
             if(xR<last)last=xR;
           }
           for(int x=from;x<=last;x++){
-            Sample *p=0;
-            for(u32 t=0;t<taps;t++){
-                float sx=(float)x+(taps==1?.5f:ox[t])-a->x;
-                float sy=(float)y+(taps==1?.5f:oy[t])-a->y;
+            if(taps==4){
+                f4 sx=(float)x+(f4){.375f,.875f,.125f,.625f}-a->x;
+                f4 sy=(float)y+(f4){.125f,.375f,.625f,.875f}-a->y;
+                f4 v=sx*cy-sy*cx,w=bx*sy-by*sx,u=1.f-v-w;
+                i4 miss=(u<-.00001f)|(v<-.00001f)|(w<-.00001f);
+                u32 hits=15u^__builtin_wasm_bitmask_i32x4(miss);
+                if(!hits)continue;
+                Sample *p=pixel((u32)x,(u32)y);
+                if(!p)return 0;
+                if(hits&1)cover(p,a,b,c,u[0],v[0],w[0]);
+                if(hits&2)cover(p+1,a,b,c,u[1],v[1],w[1]);
+                if(hits&4)cover(p+2,a,b,c,u[2],v[2],w[2]);
+                if(hits&8)cover(p+3,a,b,c,u[3],v[3],w[3]);
+            }else{
+                float sx=(float)x+.5f-a->x;
+                float sy=(float)y+.5f-a->y;
                 float v=sx*cy-sy*cx,w=bx*sy-by*sx,u=1.f-v-w;
                 if(u<-.00001f||v<-.00001f||w<-.00001f)continue;
-                if(!p){
-                    p=pixel((u32)x,(u32)y);
-                    if(!p)return 0;
-                }
-                Sample *s=p+t;
-#define MIX(F) (a->F*u+b->F*v+c->F*w)
-                float z=MIX(z);
-                if(mode<0){
-                    u32 opacity=(u32)(MIX(ambient)*65535.f+.5f);
-                    if(opacity>s->n){s->t=z;s->n=opacity;}
-                }else if(z>1.f&&z<239.f&&(s->t==0.f||z<s->t)){
-                    s->t=z;
-                    s->n=0xff000000|pack(MIX(nx),MIX(ny),MIX(nz));
-                    s->c=a->material|pack(MIX(r),MIX(g),MIX(b));
-                    s->w=a->finish|(u32)(MIX(ambient)+.5f);
-                }
-#undef MIX
+                Sample *p=pixel((u32)x,(u32)y);
+                if(!p)return 0;
+                cover(p,a,b,c,u,v,w);
             }
           }
         }

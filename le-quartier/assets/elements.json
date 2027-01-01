@@ -4,8 +4,8 @@
   "vertexStride": 20,
   "indexBytes": 4,
   "unitsPerMetre": 4096,
-  "vertexCount": 166361,
-  "indexCount": 607080,
+  "vertexCount": 166124,
+  "indexCount": 607512,
   "meshes": [
     {
       "dynamic": "shutter",
@@ -3756,9 +3756,9 @@
       "swing": -1,
       "key": "bakery · vantail droit",
       "name": "bakery · vantail droit",
-      "count": 33318,
-      "vertices": 11752,
-      "opaque": 33312,
+      "count": 33534,
+      "vertices": 11635,
+      "opaque": 33528,
       "glassIndices": 6,
       "bounds": [
         [
@@ -3767,7 +3767,7 @@
           0.02500000037252903
         ],
         [
-          0.005998923908919096,
+          0.005998910404741764,
           0.005706313997507095,
           2.6010000705718994
         ]
@@ -3797,13 +3797,13 @@
       "swing": 1,
       "key": "bakery · vantail gauche",
       "name": "bakery · vantail gauche",
-      "count": 33318,
-      "vertices": 11761,
-      "opaque": 33312,
+      "count": 33534,
+      "vertices": 11641,
+      "opaque": 33528,
       "glassIndices": 6,
       "bounds": [
         [
-          -0.005998923908919096,
+          -0.005998910404741764,
           -0.21700003743171692,
           0.02500000037252903
         ],
@@ -3828,8 +3828,8 @@
         0.9999999403953552,
         1.0
       ],
-      "start": 374148,
-      "first": 109570
+      "start": 374364,
+      "first": 109453
     },
     {
       "dynamic": "door",
@@ -3869,8 +3869,8 @@
         1.0,
         1.0
       ],
-      "start": 407466,
-      "first": 121331
+      "start": 407898,
+      "first": 121094
     },
     {
       "dynamic": "door",
@@ -3910,8 +3910,8 @@
         1.0,
         1.0
       ],
-      "start": 417660,
-      "first": 123059
+      "start": 418092,
+      "first": 122822
     },
     {
       "dynamic": "door",
@@ -3951,8 +3951,8 @@
         1.0,
         1.0
       ],
-      "start": 427854,
-      "first": 124787
+      "start": 428286,
+      "first": 124550
     },
     {
       "dynamic": "door",
@@ -3992,8 +3992,8 @@
         1.0,
         1.0
       ],
-      "start": 444858,
-      "first": 127797
+      "start": 445290,
+      "first": 127560
     },
     {
       "dynamic": "door",
@@ -4033,8 +4033,8 @@
         1.0,
         1.0
       ],
-      "start": 461862,
-      "first": 130807
+      "start": 462294,
+      "first": 130570
     },
     {
       "dynamic": "movable",
@@ -4073,8 +4073,8 @@
         1.0,
         1.0
       ],
-      "start": 472056,
-      "first": 132535
+      "start": 472488,
+      "first": 132298
     },
     {
       "dynamic": "movable",
@@ -4113,12 +4113,12 @@
         1.0,
         1.0
       ],
-      "start": 535800,
-      "first": 148598
+      "start": 536232,
+      "first": 148361
     }
   ],
   "path": "elements.gz",
   "compression": "gzip",
-  "size": 5755540,
-  "sha256": "39a0861ee0d08ee0d8de69b57d592b0ca702a091361241ddf2d58ddb0ab12aed"
+  "size": 5752528,
+  "sha256": "e7b47d954c00d06e4960ce34e282e60a6cd580bb67acda5a7f0af2aa9b3f4b74"
 }

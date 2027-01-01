@@ -4,7 +4,7 @@ Commands assume a shell at the root of the unpacked project. The delivered HTML 
 
 ## From processed assets to both browser editions
 
-One Node.js command builds the site and the file. The inputs are `index.html`, `app/`, `scripts/build.mjs`, `scripts/modules.mjs` and the processed `assets/` directory, including `bakes/`, `arrival/`, `coverage.wasm` and the packed geometry. A source-only Git checkout omits these large generated files. Use the processed folder in the delivery or the site’s `assets/` directory.
+One Node.js command builds the site and the file. The inputs are `index.html`, `app/`, `scripts/build.mjs`, `scripts/modules.mjs` and the processed `assets/` directory, including `bakes/`, `arrival/`, `coverage.wasm` and the packed geometry. The Odilon repository keeps the large lighting and thumbnail folders in `docs/le-quartier/assets/`. The builder finds them automatically from the `le-quartier/` source directory when the corresponding folders are absent. It reads your local `assets/scene.json`, `assets/calendar.json` and packed geometry so that edits survive the rebuild. An independent source archive can use the processed folder in the delivery or a complete copy of the site’s `assets/` directory.
 
 ```bash
 node --version

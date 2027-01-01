@@ -5,7 +5,7 @@ source env.sh
 export ZIG_GLOBAL_CACHE_DIR="$PWD/work/cache/zig"
 export ZIG_LOCAL_CACHE_DIR="$PWD/work/cache/zig-local"
 zigbin="${ZIG:-$PWD/.tools/zig/ziglang/zig}"
-"$zigbin" cc -target wasm32-freestanding -O3 -flto -nostdlib -fno-stack-protector \
+"$zigbin" cc -target wasm32-freestanding -O3 -msimd128 -flto -nostdlib -fno-stack-protector \
   -mbulk-memory -mnontrapping-fptoint -Wl,--no-entry -Wl,--export-memory -Wl,--strip-all \
   engine/coverage.c -o assets/coverage.wasm
 node --input-type=module -e 'import fs from "node:fs"

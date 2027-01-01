@@ -5,8 +5,8 @@ from embreex import rtcore_scene
 from embreex.mesh_construction import TriangleMesh
 import gzip,json,hashlib,sys,os
 from plan import ROOT
-SRC=ROOT/'work/portable'
-ASSET=ROOT/'assets'
+SRC=Path(os.environ.get('PORTABLE',ROOT/'work/portable'))
+ASSET=Path(os.environ.get('PACKED',ROOT/'assets'))
 def hemisphere(vtx,tri,maxDist=.32,count=24):
     loc=np.float32(vtx[:,:6].copy().view('<i2'))/4096.
     face=tri.reshape(-1,3)
@@ -55,6 +55,7 @@ def pack(name):
     data=v.tobytes()+t.tobytes()
     meta.update(path=name+'.gz',compression='gzip',size=len(data),sha256=hashlib.sha256(data).hexdigest())
     folder=SRC if name=='probe' else ASSET
+    folder.mkdir(exist_ok=True,parents=True)
     (folder/meta['path']).write_bytes(gzip.compress(data,compresslevel=7,mtime=0))
     (folder/(name+'.json')).write_text(json.dumps(meta,indent=2,ensure_ascii=False))
     print(name,len(v),'vertices,',len(t)//3,'triangles,',(folder/meta['path']).stat().st_size,'bytes',flush=True)

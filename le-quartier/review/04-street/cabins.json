@@ -125,7 +125,7 @@
         "wrist_limit": 0,
         "hip_drop": 0.05399208122243426,
         "joint_step": 0.045057823313559536,
-        "joint_splice": 0.0000037628340821937825
+        "joint_splice": 0.000008644411865314864
       },
       "where": {
         "lowest_ankle": [
@@ -146,7 +146,7 @@
           1.3854166666666667
         ],
         "joint_splice": [
-          "Foot.L",
+          "Thumb.R",
           0
         ]
       }
@@ -199,7 +199,7 @@
         "wrist_limit": 0,
         "hip_drop": 0.047568938575360376,
         "joint_step": 0.05027507050248862,
-        "joint_splice": 0.0000038142052393883946
+        "joint_splice": 0.00000864441186843549
       },
       "where": {
         "lowest_ankle": [
@@ -220,7 +220,7 @@
           1.1875
         ],
         "joint_splice": [
-          "Foot.L",
+          "Thumb.R",
           0
         ]
       }

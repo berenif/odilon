@@ -338,7 +338,7 @@ def hair(d,style,rng,female,variant,head,faces):
                 tail=[point,(x-.03,.033*sin(a),z-.029),(x-.039,.031*sin(a+.43),z-.114),
                        (x-.019,.018*cos(a),z-.201),(x+.007,.016*sin(a+.21),z-.246)]
                 seam(tail,[.013,.018,.016,.012,.003],rng.choice([shine,mid,mid,root]),7)
-def hand(where,side,d,curl=.29,scale=.894,bar=0,palm=1.):
+def hand(where,side,d,curl=.29,scale=.894,bar=0,palm=1.,rolled=False):
     # The source has a thumb on +X and a palm facing +Y. Bend the fingers
     # towards the palm around a smooth, variable-radius arc to hold objects.
     p=anatomy['handV']
@@ -383,6 +383,30 @@ def hand(where,side,d,curl=.29,scale=.894,bar=0,palm=1.):
         vi[:,1:]+=direction*(delta/r)[:,None]
     vi*=np.array([scale,-side*scale,scale])
     vi+=np.asarray(where)
+    if rolled:
+        # Keep the original edge loops continuous from the palm to the
+        # shirt. Reshape the last five wrist rings instead of intersecting
+        # an independent cylinder with the back of the hand.
+        bands=[(.018,.035,.028,.031),(.035,.056,.0318,.0322),
+               (.052,.107,.0415,.041),(.068,.165,.049,.044),(.074,.224,.046,.039)]
+        cap=next(q for q in anatomy['handF'] if len(q)==22 and min(q)>=0)
+        ring=np.searchsorted([.018,.035,.052,.068],z,side='right')
+        ring[cap]=5
+        for j,(_,h,w,b) in enumerate(bands,1):
+            ids=np.flatnonzero(ring==j)
+            assert len(ids)==22
+            section=p[ids,:2]
+            extent=np.ptp(section,axis=0)*.5
+            shape=(section-section.min(0))/extent-1.
+            ratio=min(1.,h/.224)
+            # Radiocarpal joint with a broader distal radius. Carry the
+            # twist into the forearm and let the tendons taper up the ulna.
+            x=shape[:,0]*w*palm
+            y=shape[:,1]*b*palm
+            back=np.clip(y/b,-1,1)
+            vi[ids,0]=where[0]+x-.0034*ratio+.0021*back*ratio
+            vi[ids,1]=where[1]-side*(y+.005*ratio)
+            vi[ids,2]=where[2]+h+.369*(z[ids]-z[ids].mean())
     f=[tuple(int(i) for i in q if i>=0) for q in anatomy['handF']]
     if side==1:f=[tuple(reversed(q)) for q in f]
     mesh(vi.tolist(),f,d['teint'],True)

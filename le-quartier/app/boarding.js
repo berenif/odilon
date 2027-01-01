@@ -3,7 +3,7 @@
 // wheel, hinge, sill and seat coordinates are local to the authored vehicle.
 import {ease,clamp,mix,lerp3,lerpAngle,minus,plus,len3,scale} from './math.js'
 import {affine,mult,point,pivot,vector} from './pose.js'
-import {actor,arm,humanBody,leg,legLength,localPoint,on,palm,scaledFrame,sides,suffix} from './skeleton.js'
+import {actor,arm,grasp,humanBody,leg,legLength,localPoint,on,palm,scaledFrame,sides,suffix} from './skeleton.js'
 import {blendHand} from './gait.js'
 import {outfit} from './livery.js'
 
@@ -91,14 +91,19 @@ export function seatedDriver(car,r,vehicle,q,walk=null){
     // Constrain the outsole in world coordinates during the weight transfer.
     const m=mult(frame,target)
     const lateral=vector(base,[0,1,0])
-    let clearance=0
+    let clearance=-Infinity
     for(const [x0,z0] of r.sole){
       const p=point(m,[x0,b[name][1],z0])
       const y0=lateral[0]*(p[0]-q.x)+lateral[1]*(p[1]-q.y)
       const height=mix(q.z,0,ease(.981,1.073,y0))
       clearance=Math.max(clearance,height+.002-p[2])
     }
-    target[11]+=clearance/k*(1-ease(1.481,CAB_TIME,t))
+    // When climbing down from the high van, keep weight on the outer
+    // sole until the inner foot arrives. The pavement walk cycle can
+    // otherwise raise its heel during the double-support transfer.
+    const support=van&&outside?ease(.488,.632,t)*(1-ease(1.034,1.361,t)):0
+    const correction=clearance>0?clearance:clearance*support
+    target[11]+=correction/k*(1-ease(1.481,CAB_TIME,t))
     feet[s]=target
     const d=minus(point(trunk.Hips,b['Thigh'+suffix(s)]),point(target,b[name]))
     const limit=legLength(r)-mix(.022,.0018,ease(1.256,CAB_TIME,t))
@@ -141,6 +146,9 @@ export function seatedDriver(car,r,vehicle,q,walk=null){
     const length=limit-.5*(Math.sqrt((limit-distance)**2+(.044*(1-u))**2)+limit-distance)
     if(length<distance)grip=pivot(plus(shoulder,scale(v,length/distance)),b[h],grip)
     hands.push(arm(r,trunk,s,grip,pole,true))
+    // Preserve the fingertip joints while the customer still carries the bag.
+    // The hand opens only inside the car, before returning to the wheel.
+    if(returning&&walk?.pose['Fold1'+tag])grasp(r,trunk,s,ease(-.001,.206,t))
   }
   const person=actor(r,frame,trunk,{ground:q.z,casts:lift>.451,reflect:lift>.731,
     room:.316*(1-lift),shade:.86*(1-lift),contact:lift,palette:outfit(q.trip.operator.colour,r.variant)})

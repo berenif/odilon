@@ -10,7 +10,8 @@ import bpy
 from geom import collection
 from atelier import common_paints,sign
 from wardrobe import character,COSTUMES,child_shape
-from habits import umbrella,carried
+from habits import carried
+import canopy
 from mobility import bicycle,scooter,CHAIN,STEER,handhold,PEDAL
 from vehicles import Car
 from company import stroller,leash
@@ -59,6 +60,8 @@ def create(k):
         attributes['sole']=sole_profile(ob)
         for tag in ('cut','scale','bag','child','older','female','shoe','variant','shoulder','shorts','curl','both'):
             if tag in w:attributes[tag]=w[tag]
+        from grasp import flexible,flexion
+        if flexible(w):attributes['grasp']={}
         bone('Hips',(0,0,.988),(0,0,1.116))
         bone('Chest',(0,0,1.116),(0,0,1.546),'Hips')
         bone('Head',(0,0,1.546),(0,0,1.782),'Chest')
@@ -72,6 +75,15 @@ def create(k):
             bone('Upper'+t,u,e,'Chest')
             bone('Lower'+t,e,v,'Upper'+t)
             bone('Hand'+t,v,(0,v[1]-.03*s,.761),'Lower'+t)
+            if w.get('rolled'):
+                assert flexible(w)
+                bone('Radius'+t,e,v,'Lower'+t)
+                bone('Carpal'+t,v,(0,v[1],.858),'Radius'+t)
+            if flexible(w):
+                for part,base,goal,angles in flexion(w,s,v):
+                    x,y,z=base
+                    bone(part,base,(x,y-.012*s,z-.016),'Hand'+t)
+                    attributes['grasp'][part]=[goal,angles]
             if ob.vertex_groups.get('Tail'+t):
                 bone('Tail'+t,(0,h[1],.991),(0,h[1],.727),'Hips')
         if w.get('cut')=='trench':
@@ -137,7 +149,9 @@ def create(k):
         ob=leash(path)
         for i in range(9):bone('K'+str(i),(i/8,0,0),((i+1)/8,0,0))
     elif k=='canopy':
-        ob=umbrella(path)
+        ob=canopy.umbrella(path)
+        canopy.bind(bone)
+        attributes.update(spine=canopy.SEGMENTS,runner=canopy.OPEN)
     else:
         ob=carried(k,path)
         if k=='pour':

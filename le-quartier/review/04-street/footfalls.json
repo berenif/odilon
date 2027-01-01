@@ -306,5 +306,10 @@
       "pedal": 0
     }
   ],
-  "samples": 1249
+  "samples": 1249,
+  "brace": {
+    "samples": 540,
+    "maxShadowOffsetM": 0.030999999999999694,
+    "maxGroundDriftM": 0
+  }
 }

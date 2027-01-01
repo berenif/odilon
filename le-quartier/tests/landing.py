@@ -46,7 +46,13 @@ def run(frames,out):
             section['feet'][side]=dict(min_mm=round(1000*float(gap[m,n]),3),time=ts[m],
                 point=q[m,n].tolist(),surface=meta['objects'][tags[ix,2]]['name'])
             support=np.minimum(support,gap.min(axis=1))
-        section['largestStandingGapMM']=float(np.max(support[ts>.65]))*1000
+        i=int(np.where(ts>.65,support,-1).argmax())
+        section['largestStandingGapMM']=float(support[i])*1000
+        section['peak_s']=float(ts[i])
+        early=(ts>=.7)&(ts<=.83)
+        section['transfer_700to830ms']=dict(maxGap_mm=round(float(support[early].max())*1000,3),
+            times_s=[round(float(t),6) for t in ts[early]],
+            gaps_mm=[round(float(g)*1000,3) for g in support[early]])
         print(inward,[(k,v['min_mm'],round(v['time'],3),v['surface']) for k,v in section['feet'].items()],'gap',section['largestStandingGapMM'],flush=True)
     if out:Path(out).write_text(json.dumps(results,indent=2,ensure_ascii=False)+'\n')
     assert all(v['min_mm']>0 for s in results['sections'] for v in s['feet'].values())

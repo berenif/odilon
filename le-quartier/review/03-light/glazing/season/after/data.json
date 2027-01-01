@@ -1,0 +1,148 @@
+{
+  "edition": "after",
+  "browser": "151.0.7922.34",
+  "regions": {
+    "forecourt": {
+      "crop": [
+        799,
+        288,
+        1003,
+        477
+      ],
+      "green": 0,
+      "direct": 0,
+      "withinOneTexel": 0
+    },
+    "side": {
+      "crop": [
+        60,
+        54,
+        264,
+        243
+      ],
+      "green": 0,
+      "direct": 0,
+      "withinOneTexel": 0
+    }
+  },
+  "views": {
+    "winter": {
+      "ms": 1798803420000,
+      "local": {
+        "day": 20819,
+        "second": 45420,
+        "hour": 12,
+        "minute": 37,
+        "weekday": 4,
+        "date": "2027-01-01",
+        "time": "12:37",
+        "offset": 3600000,
+        "weekend": false
+      },
+      "weather": {
+        "cloud": 0.024,
+        "rain": 0,
+        "fog": 0.023,
+        "wind": 2.26,
+        "temperature": 21,
+        "wet": 0
+      },
+      "mode": "clear",
+      "source": "local",
+      "preset": "light",
+      "quality": "compact",
+      "gpu": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "resolution": [
+        1008,
+        650
+      ],
+      "zoom": 1,
+      "rect": [
+        0.14596923076923077,
+        0.1,
+        0.6978461538461539,
+        0.8
+      ],
+      "low": true,
+      "scale": 1,
+      "coverage": true,
+      "samples": 0,
+      "worker": true,
+      "reduced": true,
+      "frames": 2,
+      "triangles": 448231,
+      "tileErrors": 0,
+      "tiles": 0,
+      "stats": {
+        "walkers": 11,
+        "drivers": 0,
+        "bikes": 0,
+        "residents": 2,
+        "dogs": 0,
+        "pushchairs": 0
+      },
+      "live": false,
+      "hosted": true,
+      "memoryBytes": 311533700
+    },
+    "bakery": {
+      "ms": 1781692920000,
+      "local": {
+        "day": 20621,
+        "second": 45720,
+        "hour": 12,
+        "minute": 42,
+        "weekday": 2,
+        "date": "2026-06-17",
+        "time": "12:42",
+        "offset": 7200000,
+        "weekend": false
+      },
+      "weather": {
+        "cloud": 0.024,
+        "rain": 0,
+        "fog": 0.023,
+        "wind": 2.26,
+        "temperature": 21,
+        "wet": 0
+      },
+      "mode": "clear",
+      "source": "local",
+      "preset": "light",
+      "quality": "compact",
+      "gpu": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+      "resolution": [
+        1008,
+        650
+      ],
+      "zoom": 3,
+      "rect": [
+        0.3436923076923077,
+        0.41146666666666676,
+        0.2326153846153846,
+        0.26666666666666666
+      ],
+      "low": false,
+      "scale": 1,
+      "coverage": true,
+      "samples": 0,
+      "worker": true,
+      "reduced": true,
+      "frames": 3,
+      "triangles": 886586,
+      "tileErrors": 0,
+      "tiles": 6,
+      "stats": {
+        "walkers": 5,
+        "drivers": 1,
+        "bikes": 0,
+        "residents": 1,
+        "dogs": 0,
+        "pushchairs": 0
+      },
+      "live": false,
+      "hosted": true,
+      "memoryBytes": 322081654
+    }
+  }
+}

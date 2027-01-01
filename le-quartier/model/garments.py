@@ -332,9 +332,6 @@ def sleeve(o,d,s,ward):
         f=.014*ramp(.153,.018,abs(z-1.159))+.0092*ramp(.092,.014,abs(z-.94))
         return (x+wr*cos(a),v+wr*sin(a),h+f*sin(2*a+z*13+1.84*s))
     with o.group(weight):
-        if rolled:
-            rings([(.834,.002,y,.031,.026),(.887,.001,y,.033,.031),(.938,-.001,y,.038,.033),
-                   (1.019,-.004,y,.049,.043),(1.096,-.003,y,.047,.041),(1.13,-.004,y,.045,.04)],d['teint'],16,.964)
         sections=textile(o,d,ward,[(z,x,y+(.008*ramp(1.377,1.09,z)-.042*ramp(1.413,1.541,z))*s,rx*size,ry*size) for z,x,rx,ry in profile],20,.933,crease)
         seam([ring[6 if s==1 else 14] for ring in sections[1:-4]],.00121,d['hem'])
         seam(sections[0],.0023,d['hem'],5,True)
@@ -355,14 +352,17 @@ def sleeve(o,d,s,ward):
     # vertices to the forearm inside the cuff when leaning on the bars.
     def wrist(p,t=suffix):
         return ('Hand'+t,'Lower'+t,ramp(.871,.916,p[2]))
-    with o.group(wrist):
+    from grasp import flexible,paint
+    from portrait import anatomy
+    weights=paint(ward,s,anatomy['handV']) if flexible(ward) else wrist
+    with o.group(weights):
         rubber=0
         if ward.get('both'):
             from mobility import BARS
             vehicle='scooter' if ward['shoe']=='boots' else 'cycle'
             rubber=BARS[vehicle][2]/ward['scale']
         hand((0,y+.005*s,.89),s,d,curl=ward['curl'] if s<0 or ward.get('both') else .093,
-             scale=.831 if female else .897,bar=rubber,palm=.931 if female else 1.)
+             scale=.831 if female else .897,bar=rubber,palm=.931 if female else 1.,rolled=rolled)
 
 def panelled(sections,m,facings=None):
     """Sewn double thickness fronts including a dark return at the free edge."""
@@ -537,6 +537,18 @@ def torso(o,d,ward):
             else:
                 q=.043 if trench else .0
                 pts=[point(z,-q,.008) for z in [row[0] for row in profile if row[0]<1.288]]
+                if trench:
+                    # Follow the actual scalloped edge at the foot of the
+                    # placket. The cut varies by up to 11 mm around a ring.
+                    for k,ring in enumerate(sections[:5]):
+                        hits=[]
+                        for a,b in zip(ring,ring[1:]+ring[:1]):
+                            if (a[1]<=-q<b[1]) or (b[1]<=-q<a[1]):
+                                u=(-q-a[1])/(b[1]-a[1])
+                                hits.append([x+(y-x)*u for x,y in zip(a,b)])
+                        if hits:
+                            x,y,z=max(hits,key=lambda p:p[0])
+                            pts[k]=(x+.00171,y,z+(.00314 if k==0 else .0))
                 seam(pts,.00266,hem,5)
                 for side in ([-1,1] if trench else [1]):
                     for z in ([.777,.889,1.002,1.226,1.337] if trench else [1.046,1.147,1.239,1.321] if not elegant else [.99,1.096,1.204]):

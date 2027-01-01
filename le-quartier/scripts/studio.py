@@ -29,7 +29,11 @@ def pastry_case(tx):
     assert len(write.objects)==1
     obj=write.objects[0]
     collection('Studio').objects.link(obj)
-    obj.matrix_world=pose_matrix(tx)@obj.matrix_world
+    # Appending a library object does not evaluate its world transform.
+    # Preserve the 45 degree shop rotation in the cutaway.
+    bpy.context.view_layer.update()
+    assert abs(obj.matrix_world[0][1]-.70710678)<.0001, obj.matrix_world
+    obj.matrix_world=pose_matrix(tx)@obj.matrix_world.copy()
     clip=bmesh.new()
     clip.from_mesh(obj.data)
     # Leave the pastry shelves, side panels, counter lip, and brass surface

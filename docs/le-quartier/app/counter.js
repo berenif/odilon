@@ -3,6 +3,7 @@
 // A clerk slides the paper bag on the glass. Flowers and baskets change hands.
 import {ease,mix,lerp3,minus} from './math.js'
 import {affine,point,vector,mult} from './pose.js'
+import {luggage} from './handles.js'
 import {localPoint} from './skeleton.js'
 
 export const purchases={bakery:'paper',florist:'flowers',market:'marketBag'}
@@ -27,7 +28,7 @@ export function sipPose(r,s,t){
   const correction=r.female?(s>0?.002:0):(s<0?.0032:0)
   return {
     drink:t,pitch:mix(-1.63,-3.07,t),roll:s*mix(.711,.08,t),twist:-s*1.32*t,
-    offset:[0,s*(.028+correction)*t,0],pole:lerp3([-.42,s*.6,-.77],[-.20,s*1.32,-1],t)
+    offset:[0,s*((.028+correction)*t+.0124*ease(.62,.85,t)*(1-ease(.93,1.,t))),0],pole:lerp3([-.42,s*.6,-.77],[-.20,s*1.32,-1],t)
   }
 }
 export function transaction(registry,scene,q,frame,k,world){
@@ -52,9 +53,8 @@ export function transaction(registry,scene,q,frame,k,world){
   if(weight<=.00001)return null
   const live=ease(opening-.714,opening+.015,since)
   const ratio=unit/k
-  const turn=stems?.34:.092
   const y=side*(kitchen?.146:.174)
-  const z=caseTop?1.451+.367*unit:stems?1.203:kitchen?1.14:1.234
+  const z=kitchen?1.14:1.203
   const base=affine([counter[0],counter[1],0],entry)
   const worldAt=(x,h=z,a=y)=>point(base,[x,a,h])
   // A small espresso is taken at the bar and returned before leaving.
@@ -72,81 +72,53 @@ export function transaction(registry,scene,q,frame,k,world){
     const exchange=4*to*(1-to)
     if(seller){
       // Cradle the foot of the cup. Leave the handle on the customer's side.
-      aim[0]=Math.min(.733,aim[0]-.02*exchange)
-      aim[2]-=.082*exchange
+      const pull=s<0?.021*ease(.957,1.004,unit):0
+      aim[0]=Math.min(.733,aim[0]-(.02+pull)*exchange)
+      aim[2]-=(s>0?.094:.096)*exchange
+      aim[1]+=s*.145*ease(.923,.978,u)
     }else aim[0]=Math.min(.761,aim[0])
     const wrist=sipPose(registry[t.asset],s,seller?0:drink)
-    if(seller&&s>0)wrist.offset[1]=.0076
+    if(seller&&s>0)wrist.offset[1]=.0192
+    if(seller&&s<0)wrist.offset[1]=-.014*exchange
+    if(!seller&&s>0)wrist.offset[2]=.032*exchange
     aim[1]+=wrist.offset[1]
+    aim[2]+=wrist.offset[2]
     return {s,item,p:aim,owner:client.id,weight,position:target,amount:G*live,contact:1-transfer,
       visible:since>=opening-.00001&&(seller?u<.122||u>=.809:u>=.122&&u<.809),
       ...wrist,pole:seller?[-.47,s*.78,-.67]:wrist.pole,
       lean:.092*a+.046+.283*exchange,gaze:.131-.17*drink,
       rot:affine(undefined,(entry-q.yaw)*(seller?1:1-drink)+(side>0?Math.PI:0),side*.726*drink,0,[ratio,ratio,ratio])}
   }
+  if(!stems)return luggage(q,frame,{s,seller,side,entry,distance,client,visitor,weight,live,ratio,unit,k,
+     item,since,worldAt,caseTop,smallPalm:registry[t.asset].female})
+
+  // Florist. The paper cone comes up from the counter, changes hands
+  // upright, then tilts as the customer takes it under one arm.
   const offer=ease(-6.145,-3.853,since)
-  const slide=ease(-4.563,-2.588,since)
   const take=ease(-2.828,-1.522,since)
   const lower=ease(-1.945,-.98,since)
-  const release=caseTop?-3.471:-3.729
-  const offerHeight=caseTop?ease(-6.87,-5.536,since):ease(-6.97,-4.923,since)
-  const raised=z+(caseTop?.03:0)
+  const release=-3.729
+  const lift=ease(-6.97,-4.923,since)
   const grip=seller?1-ease(release,release+.893,since):ease(release-1.153,release+.017,since)
-  let x,h,c
-  if(caseTop){
-    x=mix(distance-.214,1.128,ease(-5.814,-4.687,since))
-    x=mix(x,.615,slide)
-    x=mix(x,.271,ease(-2.449,-1.916,since))
-    h=mix(1.217,raised,offerHeight)
-    h-=.03*ease(-5.07,-4.633,since)
-    h+=.028*ease(-2.66,-2.42,since)
-    h=mix(h,1.086,lower)
-    c=worldAt(x,h)
-  }else{
-    const bridge=stems?.603:.641
-    x=mix(distance-.332,bridge,offer)
-    x=mix(x,.278,take)
-    h=mix(1.044,z,offerHeight)
-    h=mix(h,1.074,lower)
-    c=worldAt(x,h)
-  }
-  const bagAngle=mix(caseTop?Math.PI*.5:turn,turn,ease(-1.89,-1.105,since))
-  const tilt=stems?-.383*ease(-2.66,-1.213,since):0
-  // On the glass the giver pushes by the rear gusset. The receiver reaches
-  // forward and picks up both paper handles before turning away.
-  let d=c
-  if(caseTop&&seller){
-    const away=ease(-5.221,-4.881,since)
-    const push=ease(-4.986,-4.40,since)
-    d=worldAt(Math.max(distance-.701,x+(.073*unit+(s>0?.0689:.0655)*k)*away),h-.176*push)
-  }else if(!seller&&caseTop)d=worldAt(Math.min(.636,x),h)
-  else if(!stems){
-    const lift=seller?(s<0?.036:.022+.053*(unit-.93)):(s<0?.003:-.015)
-    d=worldAt(x+(seller?.055:-.055)*grip,h+lift*(1-ease(-2.682,-1.766,since)))
-  }
-  const p=localPoint(frame,d)
+  const x=mix(mix(distance-.332,.603,offer),.278,take)
+  const h=mix(mix(1.044,z,lift),1.074,lower)
+  const position=worldAt(x,h)
+  const p=localPoint(frame,position)
   const down=ease(-1.388,-.736,since)
-  const yaw=mix(entry-visitor.yaw+bagAngle,turn,down)
-  const handle=stems?bouquet(s,seller,seller?entry-q.yaw+bagAngle:yaw,tilt,ratio):null
-  if(handle)for(let i=0;i<3;i++)p[i]+=handle.offset[i]
-  if(!caseTop&&!stems){
-    // Reach over the fruit before closing around the handle.
-    p[2]+=.585*(1-grip)
-    p[0]-=.317*(1-grip)
-  }
+  const yaw=seller?entry-q.yaw+.34:mix(entry-visitor.yaw+.34,.34,down)
+  const tilt=-.383*ease(-2.66,-1.213,since)
+  const handle=bouquet(s,seller,yaw,tilt,ratio)
+  for(let i=0;i<3;i++)p[i]+=handle.offset[i]
   if(!seller){
-    const local=stems?[.27,s*.214,1.038]:[.245,s*.272,1.089]
+    const forward=ease(-2.427,-1.741,since)
+    p[0]+=.067*forward;p[1]+=s*.069*forward
+    const local=[.312,s*.264,1.038]
     for(let i=0;i<3;i++)p[i]=mix(p[i],local[i],down)
   }
-  const contact=seller?0:ease(-2.344,-1.732,since)
-  const hold=seller||stems?1.:1.-down
-  const pitch=mix(-1.632,stems?-1.27:-1.185,lower)-(caseTop?.389*offerHeight*(1-lower):0)
-  const sway=stems?0:.08*Math.cos(visitor.distance*4.18)*down
-  return {s,item,p,owner:client.id,weight,amount:live*grip*hold,position:c,contact,
+  const contact=seller?0:ease(-3.282,-2.613,since)
+  return {s,item,p,owner:client.id,weight,amount:live*grip,position,contact,
     visible:(seller?since<release:since>=release)&&since>=opening-.00001,
-    pitch,roll:mix(-s*.36,stems?-s*.345:s*.212,lower),lean:grip*(caseTop?.164:stems&&seller?.302:.223)*(1-lower),
-    ...handle,pole:stems?[-.47,s*.93,-.713]:null,twist:!caseTop&&!stems?s*1.126*(1-lower):0,
-    gaze:.143+(caseTop?-.277:.048)*grip+.176*lower,
-    rot:affine(undefined,seller?entry-q.yaw+bagAngle:yaw,tilt+sway,stems?0:s*.111*down,[ratio,ratio,ratio])}
+    lean:grip*(seller?.302:.223)*(1-lower),...handle,pole:[-.47,s*.93,-.713],
+    gaze:.143+.048*grip+.176*lower,rot:affine(undefined,yaw,tilt,0,[ratio,ratio,ratio])}
 }
 

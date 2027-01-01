@@ -98,10 +98,10 @@ for(let i=-3;i<n;i++){
     if(i===0||i===n-1){
       const signature=sortedDigest(result)
       hash.update(signature)
-      if(env.VERIFY&&k===0){
+      if(env.VERIFY&&k>=0){
         m.quality.noCache=true
         const direct=c.pixels(k,width,height)
-        check.equal(signature,sortedDigest(direct),'Cached geometry diverged at '+i)
+        check.equal(signature,sortedDigest(direct),'Cached geometry diverged at '+i+' in pass '+k)
         m.quality.noCache=false
       }
     }
@@ -115,5 +115,5 @@ for(const [k,v] of Object.entries(records)){
   console.log(k,'·',v.triangles,'triangles,',v.count,'blocks,',elapsed.toFixed(2),'ms CPU')
 }
 if(env.VERIFY)check(c.hits>0)
-console.log('Reused',c.hits||0,'frames',c.still?.count||0,'blocks')
+console.log('Reused',c.hits||0,'passes',c.still?.count||0,'opaque blocks')
 console.log('Pose raster cost',ms.toFixed(1),'CPU ms,',width,height,hash.digest('hex'))
