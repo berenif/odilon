@@ -45,6 +45,8 @@ Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouv
 
 Pour rejouer **Après l’averse**, lancer **npm run lumiere** et ouvrir **dist/lumiere/Lumiere.html**. La réglette traverse une averse, une interruption des bulletins et le retour des éclaircies avant la nuit. **Brume**, **Juin** et **Décembre** permettent de comparer les distances et les ombres sans modifier le carnet. Ces reconstitutions sont indépendantes de la météo en direct.
 
+Dans **Éclaircies**, suivre pendant 70 secondes l’ombre des nuages sur la rue Laffitte. Au départ, le fronton de Notre-Dame-de-Lorette prend le soleil. Au dernier repère, il est à l’ombre et le dôme du Sacré-Cœur s’éclaire. Les quatre chiffres indiquent la part du soleil direct qui traverse les nuages à chaque endroit.
+
 Pour observer [la circulation et les éclairages du soir](blender/rue/README.md), choisir **Rue** dans **Lumiere.html**. La séquence suit les feux, les cyclistes et les piétons pendant 72 secondes sous la pluie. Dans **Odilon.html**, le trafic et les horaires des fenêtres sont simulés à l’heure de Paris. Les phares se reflètent sur la chaussée à mesure qu’elle se mouille.
 
 Pour retrouver [les habitués de la rue Laffitte](references/rue-laffitte.md), regarder le trottoir de droite. Le matin, deux voisins se donnent rendez-vous devant une vitrine. Le soir, un chien s’attarde près d’un potelet. La touche **P** fige la rue. À la reprise, la vue rejoint l’heure présente.
@@ -68,6 +70,12 @@ La lumière et la météo de la scène règlent ces apparitions. Le regard d’O
 Les [trois études sur des corneilles filmées](references/corneille.md) détaillent le mouvement de la tête pendant un appel, le transfert du poids à la marche et la position des rémiges au décollage et à la réception.
 
 L’œil, la tête, le cou et les appuis réagissent à des moments différents. Odilon examine un objet en inclinant la tête et suit plus longtemps un oiseau en mouvement. Une série de coups d’œil peut se terminer par une longue période immobile. `docs/odilon-attitude.js` règle ces mouvements indépendamment du calendrier des visites. Un nouveau dessin de la même pose ne fait pas avancer l’horloge.
+
+Au repos, regarder le bas de la poitrine. Le bréchet avance et descend à l’inspiration. Les flancs suivent, puis les couvertures de l’aile. Le retour est plus lent et la pause varie d’un souffle à l’autre. Par moments, Odilon fléchit les jarrets et porte son poids sur une patte. Le cou stabilise le regard, la queue compense le déplacement du bassin. Les huit griffes gardent leur place.
+
+Le vent passe entre les rangs de plumes. Les pointes se soulèvent et s’inclinent dans le sens de la rafale, davantage sur le côté exposé. Les longues rémiges et la queue réagissent plus lentement que les plumes du cou. Une plume mouillée se soulève moins. Ces gestes sont des choix d’animation. En mouvement réduit, la respiration reste discrète, le plumage et les appuis restent au calme.
+
+Pour revoir ces gestes en gros plan, lancer `node scripts/film-odilon.mjs` avec Chromium de Playwright et FFmpeg. Le film **dist/repos/Odilon.mp4** dure 14 secondes à vitesse réelle. Le décor de la rue reste fixe et la mise au point se fait sur Odilon. L’option `--poses` produit huit vues sans encoder le film. Ajouter `--canvas` pour voir le rendu de secours.
 
 Sur la pierre, le corps avance pendant que la tête reste presque fixe, puis le cou se projette vers l’avant. Les doigts prennent appui avant le pas suivant. Pendant la toilette, la pointe du bec suit la courbe d’une plume de l’aile. Si la rue détourne son attention, Odilon reprend la passe là où il l’avait interrompue.
 
@@ -149,7 +157,7 @@ Les [contrôles de lumière](blender/lumiere/README.md) comparent les ombres, la
 
 ## La lumière sur la ville
 
-Le [modèle de la rue Laffitte](blender/architecture/README.md) s’étend depuis les toits proches jusqu’à Montmartre. La caméra calée sur la photographie de Tangopaso ne se déplace pas. Blender prépare le relief, les normales, la lumière réfléchie et les sources du soir. Le navigateur calcule la position du soleil et retrouve les intervalles pendant lesquels chaque surface est exposée. Un nuage adoucit les ombres sur les toits, l’appui et les plumes. La pierre sous un balcon reçoit moins d’eau qu’une toiture exposée.
+Le [modèle de la rue Laffitte](blender/architecture/README.md) s’étend depuis les toits proches jusqu’à Montmartre. La caméra calée sur la photographie de Tangopaso ne se déplace pas. Blender prépare le relief, les normales, la lumière réfléchie et les sources du soir. Le navigateur calcule la position du soleil et retrouve les intervalles pendant lesquels chaque surface est exposée. Par temps variable, le vent pousse les ombres des nuages sur les toits. La hauteur et la distance des façades déterminent quand le soleil les atteint. L’appui et le plumage d’Odilon partagent la lumière à la fenêtre. La pierre sous un balcon reçoit moins d’eau qu’une toiture exposée.
 
 Dans **Lumiere.blend**, les images 1 à 2 200 suivent l’après-midi et le soir. Les cinq suivantes comparent les solstices et trois portées de visibilité. Le [mode d’emploi](blender/lumiere/README.md) décrit le rapport entre le rendu de travail sous Cycles et la fenêtre du jeu.
 

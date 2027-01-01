@@ -3,6 +3,7 @@
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {rooftop} from './odilon-soleil.js';
 import {axes} from './odilon-optique.js';
+import {shadowMap} from './odilon-eclaircies.js';
 import {colours} from './odilon-voute.js';
 import {circuits} from './odilon-horaires.js';
 
@@ -26,24 +27,34 @@ function boundary(light,i){
   return edge;
 }
 
+export function sunVector({azimuth,altitude}){
+  const a=rad*(azimuth-rooftop.street),b=rad*altitude;
+  return [Math.sin(a)*Math.cos(b),Math.cos(a)*Math.cos(b),Math.sin(b)];
+}
+
 export function exposure(light){
-  const {altitude:h,azimuth,clouds,shade,visibility,rain,snow,wet,zinc,road,dhi,
+  const {altitude:h,clouds,shade,visibility,rain,snow,wet,zinc,road,dhi,
     sunlit,night,blue,soleil}=light;
-  const a=rad*(azimuth-rooftop.street),b=rad*h;
-  const sun=[Math.sin(a)*Math.cos(b),Math.cos(a)*Math.cos(b),Math.sin(b)];
+  const sun=sunVector(light);
   const {lo,hi,part}=courses(light.declination);
   const penumbra=.55+.86*clouds+3.33*shade+2.6*rain;
-  const veil=clamp(.17+clouds*.59+.64*rain+.33*shade);
+  const common=light.cloudsAbove?.base??shade;
+  const veil=clamp(.17+clouds*.59+.64*rain+.33*common);
   const sunset=(1-smooth(1,28,h))*(1-.74*clouds);
   const direct=1.53*sunlit**.79*smooth(-.3,1.17,h);
-  const ambient=mix(.76,1.22,smooth(-1,23,h))*(1-.07*clouds-.28*rain-.16*shade+.22*clamp(dhi/200));
+  const ambient=mix(.76,1.22,smooth(-1,23,h))*(1-.07*clouds-.28*rain-.16*common+.22*clamp(dhi/200));
   const strength=mix(.128+.027*clouds,ambient,smooth(-8.1,7.6,h)**1.18);
   const sky=[strength*(1.025-.35*blue-.35*night+.045*soleil),
     strength*(1.009-.076*blue-.084*night),strength*(1.02+.72*blue+.56*night-.023*soleil)];
   const beam=[direct*(1.07+.15*sunset),direct*(.92-.32*sunset),direct*(.802-.56*sunset)];
-  return {camera,sky,beam,sun,horizon:colours(light).horizon,low:boundary(light,lo),high:boundary(light,hi),part,penumbra,
+  // Le rayon de l'appui peut être à l'ombre alors que la butte est au soleil.
+  // Retrouver le faisceau incident avant d'appliquer chaque occultation locale.
+  const incident=1-.91*shade;
+  const cloud=light.cloudsAbove?{...shadowMap(light.cloudsAbove,sun),common,
+    beam:beam.map(v=>v/incident**.79),sunlit:sunlit/incident}:null;
+  return {camera,sky,beam,sun,cloud,horizon:colours(light).horizon,low:boundary(light,lo),high:boundary(light,hi),part,penumbra,
     lo,hi,visibility,veil,night,...circuits(light),sunset,wet,zinc,road,snow,shade,rain,
-    stream:Math.sin(light.angle*.43+4.3*shade),time:light.h};
+    stream:Math.sin(light.angle*.43+4.3*common),time:light.h};
 }
 
 // Petit noyau pur, exécuté dans un Worker ou par bandes en cas de repli.
@@ -55,9 +66,12 @@ export function cityKernel(){
   const sq=x=>x*x;
   const curve=new Uint8ClampedArray(32768),linear=new Float32Array(256),emit=new Float32Array(256);
   const contrast=new Float32Array(256),spark=new Float32Array(256);
+  const path=new Float64Array(256),sunlight=new Float32Array(256);
   for(let i=0;i<256;i++){
     linear[i]=sq(i/255);
     emit[i]=(exp(i*6/255)-1)*.01;
+    path[i]=sq(i/5.45);
+    sunlight[i]=(1-.91*i/255)**.79;
   }
   for(let i=0;i<curve.length;i++){
     const x=i/4096;
@@ -65,16 +79,16 @@ export function cityKernel(){
   }
   const tone=x=>curve[min(32767,max(0,x*4096+.5))|0];
   const distance=(a,b,j,lut)=>{
+    if(!a[j+1])return -40;
     const one=min(lut[a[j]],-lut[a[j+1]]);
     const two=b[j]?min(lut[a[j+2]],-lut[b[j]]):-40;
     const three=b[j+2]?min(lut[b[j+1]],-lut[b[j+2]]):-40;
-    return a[j+1]?max(one,two,three):-40;
+    return max(one,two,three);
   };
-  function lightThrough(a,b,c,d,j,p){
+  function lightThrough(a,b,c,d,j,p,delta=p.penumbra){
     const t=distance(a,b,j,p.low),u=distance(c,d,j,p.high);
     // Interpolation des bords proches. Limiter la portée de l'interpolation
     // quand un petit intervalle s'ouvre ou disparaît entre deux saisons.
-    const delta=p.penumbra;
     const m=delta*1.25+3.04;
     const v=max(-m,min(m,t))*(1-p.part)+max(-m,min(m,u))*p.part;
     const x=limit(.5+.5*v/delta);
@@ -109,17 +123,26 @@ export function cityKernel(){
   }
   function prepare(p){
     for(let i=0;i<256;i++){
-      const path=(i/5.45)**2;
-      contrast[i]=exp(-2.995732274*path/p.visibility);
-      spark[i]=exp(-2.09*path/p.visibility);
+      contrast[i]=exp(-2.995732274*path[i]/p.visibility);
+      spark[i]=exp(-2.09*path[i]/p.visibility);
     }
+  }
+  // Portée le long du rayon Cycles, et non profondeur sur l'axe optique.
+  // Coordonner les deux recadrages par l'abscisse du capteur entier.
+  function shadow(cloud,a,b){
+    const {cols,data}=cloud;
+    const i=a|0,j=b|0,n=i+j*cols;
+    const lo=data[n]+(a-i)*(data[n+1]-data[n]);
+    const hi=data[n+cols]+(a-i)*(data[n+cols+1]-data[n+cols]);
+    return lo+(b-j)*(hi-lo);
   }
   function render(maps,p,crop,out,start,end,street){
     const {w,x0,height,width}=crop;
     const {ciel:base,mur:pig=base,versants:tilt,relief:geo,veille:lamp,logement:room,eau,circuits:groups}=maps;
     const near=maps['soleil-'+p.lo+'-0'],other=maps['soleil-'+p.lo+'-1'];
     const high=maps['soleil-'+p.hi+'-0'],second=maps['soleil-'+p.hi+'-1'];
-    const {night,rooms,lamps,sky,beam,sun}=p;
+    const {night,rooms,lamps,sky,sun}=p;
+    const cloud=crop.fullRoad?null:p.cloud,beam=cloud?cloud.beam:p.beam;
     const [sx,sy,sz]=sun;
     const daytime=beam[0]>.0001&&near&&high&&other&&second;
     const soft=daytime&&annual(crop,p,near,other,high,second);
@@ -128,10 +151,15 @@ export function cityKernel(){
       wetY=crop.fullRoad?0:height-(height*.37|0);
     const {forward,right,down,focus}=p.camera;
     const scale=p.camera.orthographic?0:1/(height*focus);
+    // Projeter les axes une seule fois. La grille déborde d'une maille
+    // les portées et les angles extrêmes du capteur.
+    const rx=cloud?right[0]-right[2]*cloud.dx:0,ry=cloud?right[1]-right[2]*cloud.dy:0;
+    const edge=cloud?p.penumbra-3.33*p.shade:p.penumbra;
     for(let y=start;y<end;y++){
       const block=street&&y>=crop.street.y&&y<crop.street.y+crop.street.h?crop.street:null;
       const v=(y+.5-.5*height)*scale;
       const vx=forward[0]+down[0]*v,vy=forward[1]+down[1]*v,vz=forward[2]+down[2]*v;
+      const ax=cloud?vx-vz*cloud.dx:0,ay=cloud?vy-vz*cloud.dy:0;
       for(let x=0,j=4*w*y;x<w;x++,j+=4){
         const z=geo[j],cover=geo[j+2];
         if(!cover||z===0)continue;
@@ -140,7 +168,15 @@ export function cityKernel(){
         const metal=(id>=12&&id<=14)||id===15||id===17||id===18;
         const paving=id===31||id===32;
         const lit=glass||id===30;
-        const sunOn=soft?soft(x,y):daytime?lightThrough(near,other,high,second,j,p):0;
+        const u=(x+x0+.5-.5*width)*scale;
+        let transmissionSun=1,coverSky=0,penumbra=edge;
+        if(cloud){
+          const k=path[z]/(cloud.step*sqrt(1+u*u+v*v));
+          const shade=shadow(cloud,cloud.mid+(ax+u*rx)*k,(ay+u*ry)*k);
+          transmissionSun=sunlight[(255*shade+.5)|0];
+          coverSky=shade-cloud.common;
+          penumbra+=3.33*shade;
+        }
         // Normale comprimée sur un octaèdre (U,Z,-V).
         let nx=(tilt[j]-128)/96,nz=(tilt[j+1]-128)/96;
         const ny=abs(nx)+abs(nz)-1;
@@ -153,21 +189,24 @@ export function cityKernel(){
         const facing=max(0,(nx*sx+ny*sy+nz*sz)*inv);
         const horizontal=max(0,nz*inv);
         const catchment=tilt[j+2]/255;
+        const water=catchment*(metal?p.zinc:paving?p.road:p.wet);
+        const glisten=glass||metal||id===19||water>.015;
+        // Une surface mate à contre-jour n'utilise aucun intervalle de soleil.
+        // Conserver ceux du sol pour les ombres des passants et des véhicules.
+        const sunOn=!daytime||(!facing&&!glisten&&!block)?0:
+          soft?soft(x,y):lightThrough(near,other,high,second,j,p,penumbra);
         // Petite fenêtre de profondeur pour les objets mobiles. Séparer la
         // pierre des trottoirs de celle des murs par la normale de Cycles.
         if(block&&x+x0>=block.x&&x+x0<block.x+block.w){
           const i=4*((y-block.y)*block.w+x+x0-block.x);
           street[i]=z;
           street[i+1]=id===1&&horizontal>.84?101:id;
-          street[i+2]=255*sunOn;
+          street[i+2]=255*sunOn*transmissionSun;
           street[i+3]=eau?eau[4*((y-wetY)*wetW+x+x0-wetX)+2]:128;
         }
-        const water=catchment*(metal?p.zinc:paving?p.road:p.wet);
         const soaked=1-water*(metal?.31:glass?.076:paving?.48:.244);
-        const glisten=glass||metal||id===19||water>.015;
         let spec=0;
         if(glisten&&sunOn>0){
-          const u=(x+x0+.5-.5*width)*scale;
           const norm=1/sqrt(1+u*u+v*v);
           const ax=sx-(vx+u*right[0])*norm,ay=sy-(vy+u*right[1])*norm,az=sz-(vz+u*right[2])*norm;
           const half=max(0,(ax*nx+ay*ny+az*nz)*inv/sqrt(ax*ax+ay*ay+az*az+.000001));
@@ -180,18 +219,20 @@ export function cityKernel(){
             id===15?.09+water*.36:id===19?.088:.057*water;
           spec=half>.723?intensity*exp((half-1)*spread)*sunOn:0;
         }
-        // Un même front traverse tous les plans. La part réfléchie du verre
-        // répond au ciel même lorsque le soleil est occulté par le linteau.
-        const bounce=1+(glass?.06:.14)*beam[0]*(.4+.6*horizontal);
+        // À l'ombre, la lumière diffuse plus bleue du ciel prend le dessus.
+        // Les reflets directs et la lumière renvoyée par la pierre baissent
+        // au même endroit. Les lampes et la brume sont composées ensuite.
+        const redSun=beam[0]*transmissionSun;
+        const bounce=1+(glass?.06:.14)*redSun*(.4+.6*horizontal);
         const env=soaked*bounce*(glass?1+.24*p.veil+.047*p.stream:1);
         const dir=soaked*sunOn*facing*(glass?.36:metal?1.27:1);
         const frost=p.snow*catchment*horizontal*.16;
         const reflection=spec+frost;
         const sheen=water*(metal?.092:glass?.059:paving?.054:.012)*(.49+.51*horizontal)+
           (glass?.028*night+.013*p.veil+.021*p.sunset:0);
-        let r=sky[0]*(linear[base[j]]*env+sheen*.72+frost)+beam[0]*(linear[pig[j]]*dir+reflection);
-        let g=sky[1]*(linear[base[j+1]]*env+sheen*.89+frost)+beam[1]*(linear[pig[j+1]]*dir+reflection);
-        let b=sky[2]*(linear[base[j+2]]*env+sheen+frost)+beam[2]*(linear[pig[j+2]]*dir+reflection);
+        let r=sky[0]*(1-.25*coverSky)*(linear[base[j]]*env+sheen*.72+frost)+redSun*(linear[pig[j]]*dir+reflection);
+        let g=sky[1]*(1-.17*coverSky)*(linear[base[j+1]]*env+sheen*.89+frost)+beam[1]*transmissionSun*(linear[pig[j+1]]*dir+reflection);
+        let b=sky[2]*(1-.06*coverSky)*(linear[base[j+2]]*env+sheen+frost)+beam[2]*transmissionSun*(linear[pig[j+2]]*dir+reflection);
         // Toits proches, jusqu'au pan coupé (portée codée en racine
         // carrée, 74 ≈ 184 m). Le relief exclut meneaux et garde-corps.
         // Relire le décor de Cycles en lumière diffuse, sans allumer les
@@ -212,7 +253,7 @@ export function cityKernel(){
           }
           const clair=(1-night)*(1-.57*p.veil)*(1-.37*water);
           const detail=limit((room[j]+room[j+1]+room[j+2]-54)/315);
-          const diffus=transmission*clair*detail*(.093+.051*sunOn*facing);
+          const diffus=transmission*clair*detail*(.093+.051*sunOn*transmissionSun*facing);
           r+=sky[0]*diffus;
           g+=sky[1]*diffus*.89;
           b+=sky[2]*diffus*.76;

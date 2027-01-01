@@ -1,4 +1,5 @@
 import {ledgeLight,lightSill} from './odilon-fenetre.js';
+import {drift} from './odilon-eclaircies.js';
 import {atmosphere} from './odilon-ciel.js';
 import {quartier} from './odilon-veille.js';
 import {embrasure} from './odilon-air.js';
@@ -277,7 +278,9 @@ export class Balcony {
     const cull=this.quality.mode==='performance';
     crow.select(this.quality.compact,this.quality.software,cull);
     const pose=this.pose=life.sample(crow.bird,reduced);
-    const weather=this.weather=illumination(life.weather,reduced?0:life.t);
+    const time=reduced?0:life.t;
+    if(!managed)this.drift=drift(life.weather,time,this.drift);
+    const weather=this.weather=illumination(life.weather,time,managed?undefined:this.drift);
     weather.basinWater=life.water;
     const {t}=life;
     if(managed){

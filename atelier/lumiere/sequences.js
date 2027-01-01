@@ -2,6 +2,9 @@
 import {sun} from '../../docs/odilon-soleil.js';
 import {clamp,mix} from '../../docs/odilon-stage.js';
 import {Weather,conditions} from '../../docs/odilon-meteo.js';
+import {drift,shadeAt} from '../../docs/odilon-eclaircies.js';
+import {sunVector} from '../../docs/odilon-eclairement.js';
+import {origin} from '../../docs/odilon-voie.js';
 
 import {report,dry,rushHour} from '../../docs/controle/pointe.js';
 export {rushHour};
@@ -91,6 +94,32 @@ function solstice(k,date){
   return {at,link:'Ciel dégagé',light:conditions(at,w)};
 }
 
+// Les repères de prise.json sont en mètres dans les axes de la rue.
+// Fraction du soleil direct qui traverse le nuage, avant l'ombre du bâti.
+const sightlines=[
+  [12.88,133.4,60.09], // angle de la terrasse est
+  [13.7,348.6,37.4],   // feu à mi-rue
+  [10.64,582.7,54.64], // fronton de Notre-Dame-de-Lorette
+  [36.26,1794.95,208.25] // croix du dôme
+];
+export function openings(light){
+  const [x,y,z]=sunVector(light);
+  return sightlines.map(([u,v,h])=>{
+    const height=(h-origin[2])/z;
+    return 1-.91*shadeAt(light.cloudsAbove,u-origin[0]-height*x,v-origin[1]-height*y);
+  });
+}
+function clearings(k){
+  const t=k*sequences.eclaircies.duration;
+  const at=Date.UTC(2026,5,21,12)+Math.round(t*1000),w=dry(at);
+  w.report={...report(at,.57,25500,.82,140,0,4),along:8,speed:Math.hypot(4,8),gust:12};
+  const light=conditions(at,w);
+  // Le curseur fixe le vent cumulé, même lors d'un saut en arrière.
+  light.displacement=drift(light,t);
+  light.travel=t*(light.cross+.31*light.wind)/3052;
+  return {at,link:'Vent de 32 km/h',light};
+}
+
 export const sequences={
   pluie:{name:'Après l’averse',date:'14 septembre',duration:88,initial:0,
     stops:[[0,'Soleil'],[.19,'Nuages'],[.404,'Averse'],[.54,'Coupure'],[.69,'Éclaircie'],
@@ -98,6 +127,8 @@ export const sequences={
   rue:{name:'La rue au crépuscule',date:'19 octobre',duration:72,initial:0,
     stops:[[0,'Départ'],[.16,'Vélos'],[25/72,'Lorette'],[.5,'Orange'],
       [42/72,'Traversée'],[51/72,'Reflets'],[61/72,'File'],[1,'Vert']],read:k=>rushHour(k*72)},
+  eclaircies:{name:'Éclaircies',date:'21 juin',duration:70,initial:0,
+    stops:[[0,'Lorette'],[20/70,'Terrasse'],[38/70,'Rue'],[1,'Sacré-Cœur']],read:clearings},
   brume:{name:'Dans la brume',date:'14 septembre',duration:26,initial:4/7,
     stops:vis.map((v,i)=>[i/7,v<1000?v+' m':(v/1000).toLocaleString('fr-FR')+' km']),read:fog},
   juin:{name:'Solstice de juin',date:'21 juin',duration:108,initial:.5,
@@ -113,6 +144,6 @@ export function sceneAt(name,k){
   k=clamp(k);
   const state=track.read(k);
   // Même champ quand on revient au même point de lecture, dans les deux sens.
-  state.light.travel=name==='brume'?0:k*.084;
+  state.light.travel??=name==='brume'?0:k*.084;
   return {...state,t:name==='brume'?1.25:k*track.duration};
 }

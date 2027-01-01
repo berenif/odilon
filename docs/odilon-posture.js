@@ -4,7 +4,7 @@ import {V,raiseBarbs,randomSource,chest,DOWN,FRINGE} from './odilon-feathers.js'
 import {clamp,smooth} from './odilon-stage.js';
 
 const skins=new WeakMap();
-function prepare(mesh,lift,wave,wet){
+function prepare(mesh,lift,wave,wet,breeze){
   const {geometry}=mesh,{position,normal}=geometry.attributes;
   let skin=skins.get(geometry);
   if(!skin){
@@ -14,7 +14,7 @@ function prepare(mesh,lift,wave,wet){
   position.array.set(skin.points);
   normal.array.set(skin.normals);
   // Les barbes mouillées sont d'abord couchées sur la forme au repos.
-  raiseBarbs(mesh,lift,wave,wet,true);
+  raiseBarbs(mesh,lift,wave,wet,true,breeze);
   position.needsUpdate=normal.needsUpdate=true;
   return {p:position.array,n:normal.array};
 }
@@ -58,17 +58,18 @@ export function bib(g,shape,origin){
 
 // Le bas du bréchet avance et descend légèrement à l'inspiration.
 // Les scapulaires, le bassin et les points d'appui restent en place.
-export function chestPose(mesh,lift,wave,wet,breath){
-  const {p,n}=prepare(mesh,lift,wave,wet);
-  if(!breath)return;
+export function chestPose(mesh,lift,wave,wet,breath,flank=breath,breeze){
+  const {p,n}=prepare(mesh,lift,wave,wet,breeze);
+  if(!breath&&!flank)return;
   for(let i=0;i<p.length;i+=3){
-    if(p[i]<-49||p[i+1]>83)continue;
-    const front=smooth(-49,81,p[i]),low=1-smooth(18,83,p[i+1]);
-    const amount=breath*front*low;
-    p[i]+=amount*(.63+1.42*front);
-    p[i+1]-=amount*(2.92-1.16*front);
-    p[i+2]*=1+.016*amount;
-    n[i+1]+=.019*amount*n[i];
+    if(p[i]<-86||p[i+1]>87)continue;
+    const front=smooth(-40,84,p[i]),low=1-smooth(6,87,p[i+1]);
+    const keel=breath*front*low;
+    const belly=flank*smooth(-86,4,p[i])*(1-front)*low;
+    p[i]+=3.14*keel+.77*belly;
+    p[i+1]-=2.26*keel+3.1*belly;
+    p[i+2]*=1+.024*keel+.041*belly;
+    n[i+1]+=.031*keel*n[i]+.024*belly*n[i+2]*Math.sign(p[i+2]);
   }
 }
 
@@ -103,8 +104,8 @@ export function combCoverts(mesh,side,pressure,patch,draw){
 
 // Au retournement, les mèches de la nuque glissent sur la gorge au
 // lieu de former une pointe rigide dans le prolongement du crâne.
-export function nape(mesh,lift,wave,wet,fold){
-  const {p,n}=prepare(mesh,lift,wave,wet);
+export function nape(mesh,lift,wave,wet,fold,breeze){
+  const {p,n}=prepare(mesh,lift,wave,wet,breeze);
   if(!fold)return;
   for(let i=0;i<p.length;i+=3){
     const x=p[i],y=p[i+1];
@@ -118,7 +119,7 @@ export function nape(mesh,lift,wave,wet,fold){
 
 export function neckPose(mesh,anchor,baseAxis,torso,head,a,air,wave,wet){
   const joint=mesh.parent;
-  const {p,n}=prepare(mesh,air,wave,wet);
+  const {p,n}=prepare(mesh,air,wave,wet,a.breeze?.neck);
   const grooming=a.preen??0;
   const delta=head.position.clone().sub(anchor);
   const length=delta.length();
