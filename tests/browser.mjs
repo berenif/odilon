@@ -157,14 +157,18 @@ async function controls(browser,disk){
       };
       await page.selectOption('#motion','non');
       await idleControls(false);
+      await page.selectOption('#motion','auto');
+      await idleControls(true);
       await page.emulateMedia({reducedMotion:'no-preference'});
+      // Dans les deux sens, attendre la notification du système en mode
+      // automatique avant de vérifier l'état de la scène et des boutons.
+      await page.waitForFunction(()=>!document.body.classList.contains('reduced'));
+      await idleControls(false);
       await page.selectOption('#motion','oui');
       await idleControls(true);
       await page.selectOption('#motion','auto');
       await idleControls(false);
       await page.emulateMedia({reducedMotion:'reduce'});
-      // matches change avant la distribution de l'événement au document.
-      // Lire l'opacité une fois le nouveau réglage appliqué aux commandes.
       await page.waitForFunction(()=>document.body.classList.contains('reduced'));
       await idleControls(true);
       await page.keyboard.press('Escape');
