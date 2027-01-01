@@ -87,11 +87,15 @@ async function vendredi(disk){
   assert(Math.abs(paused.view.w/paused.view.h-390/844)<.001);
   await photo(page,disk?'seul-mobile':'pluie-mobile');
   await page.keyboard.press('Escape');
-  assert.equal((await state(page)).view,null);
+  const wide=await state(page);
+  assert.equal(wide.view,null);
+  assert.equal(wide.street.sample,2);
+  assert.equal(wide.street.time,paused.street.time);
   const {x,y,width,height}=await page.locator('#regard').boundingBox();
   await page.touchscreen.tap(x+width/2,y+height/2);
   const again=await state(page);
   assert.deepEqual(again.view,paused.view);
+  assert.equal(again.street.sample,4);
   assert.equal(again.street.time,paused.street.time);
   await page.keyboard.press('g');
   await page.keyboard.press('Escape');
@@ -110,6 +114,7 @@ async function vendredi(disk){
   await page.clock.fastForward(600);
   const calm=await state(page);
   assert(calm.view&&calm.view.x<1812&&calm.view.x+calm.view.w>1812);
+  assert.equal(calm.street.sample,4);
   assert.equal(calm.street.time,still.street.time);
   assert.deepEqual(errors,[]);
   console.log(disk?'29 mai · attente hors ligne':'22 mai · silhouette familière sur le site','· clavier, toucher, pause et mouvement réduit OK');

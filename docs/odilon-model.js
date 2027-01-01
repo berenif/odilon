@@ -11,6 +11,8 @@ import {Plumage,point,unit,V,chest,curve,contour,cover,vane,randomSource,raiseBa
   DOWN,FLIGHT,HORN,SKIN,GLASS,MATTE,FLASH,FRINGE,SHAFT,PAD,SCUTE,TALON} from './odilon-feathers.js';
 
 export const crowExtent=Object.freeze({top:352,w:632,h:428});
+// Une aile s'étire latéralement. Garder la hauteur et le détail du repos.
+const stretchExtent=Object.freeze({...crowExtent,w:864});
 export const spreadExtent=Object.freeze({top:752,w:1176,h:1216});
 const tau=Math.PI*2;
 const up=V(0,1,0),pelvis=point(904,687),skull=point(1195,143),gape=point(1291,155);
@@ -1022,7 +1024,7 @@ export function createCrow(material,{compact=false}={}){
   };
   const bite=billPoint.clone();
   const tip=()=>position(headJoint,bite);
-  let spread=false;
+  let extent=crowExtent;
   function pose(a){
     const {turn,lean,crouch,hop,stride,step,wing,flap,reach}=a;
     const breath=a.breath??0, bob=a.bob??0;
@@ -1030,7 +1032,7 @@ export function createCrow(material,{compact=false}={}){
     const tuck=a.tuck??0,puff=a.puff??0,fold=a.fold??0,scratch=a.scratch??0;
     const flying=a.legs??0,stretch=a.stretch??0,fan=a.fan??0;
     const near=a.near??(Math.cos(turn)<0?-1:1);
-    spread=(a.flight??0)>.011||stretch>.013;
+    extent=(a.flight??0)>.011?spreadExtent:stretch>.013?stretchExtent:crowExtent;
     const perched=(a.perch??0)*(1-flying);
     const weight=a.weight??0,quiver=a.quiver??0;
     const gust=a.breeze===undefined?a.gust??0:0,draft=Math.abs(gust),settle=a.settle??0;
@@ -1126,7 +1128,11 @@ export function createCrow(material,{compact=false}={}){
       const yaw=motion?.yaw??0;
       const splay=clamp(Math.cos(turn-yaw)/.52,-1,1)*clamp(-Math.sin(turn-yaw)*1.3);
       foot.rotation.y=yaw-side*(.095+raise*.001)-.27*perched*splay;
-      foot.rotation.z=-.011*raise-.0024*hop+.93*grooming-2.27*back-2.89*flying-.89*folded;
+      const pitchBack=2.27;
+      foot.rotation.z=-.011*raise-.0024*hop+.93*grooming-pitchBack*back-2.89*flying-.89*folded;
+      // Pendant l'étirement, compenser l'arc du doigt médian pour lever
+      // l'ongle au-dessus de la pierre sans changer les deux poses extrêmes.
+      if(back)ankle.y+=toeTip(side).x*(Math.sin(pitchBack*back)-back*Math.sin(pitchBack));
       foot.rotation.x=-side*.78*grooming;
       let curl=0,extend=0,toeFan=motion?.fan??0;
       const size=motion?.size??1;
@@ -1297,7 +1303,8 @@ export function createCrow(material,{compact=false}={}){
     }
     root.updateMatrixWorld(true);
   }
-  return {root,pose,tip,get spread(){return spread},body:()=>position(torso,V(17,56,0)),head:()=>position(headJoint),
+  return {root,pose,tip,get spread(){return extent!==crowExtent},get extent(){return extent},
+    body:()=>position(torso,V(17,56,0)),head:()=>position(headJoint),
     eye:()=>eyes.map(o=>position(o.eye)).reduce((a,b)=>a.z>b.z?a:b),feet:()=>legs.map(l=>position(l.foot)),
     claws:()=>legs.map(l=>nailPoint(l,2)),
     toeEnds:()=>legs.map(l=>[0,1,2,3].map(i=>nailPoint(l,i))),

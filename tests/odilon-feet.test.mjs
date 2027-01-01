@@ -12,9 +12,9 @@ const full=createCrow(),lite=createCrow(undefined,{compact:true});
 const frame=frameOf(1600,900);
 const feet=rig=>['doigts gauches','doigts droits'].map(name=>rig.root.getObjectByName(name));
 const position=mesh=>V().setFromMatrixPosition(mesh.matrixWorld);
-const lifeAt=site=>{
+const lifeAt=(site,face=1)=>{
   const world=createWorld(now());
-  world.bird={site,face:1,x:0,z:0};
+  world.bird={site,face,x:0,z:0};
   return new Odilon(world,frame,{now,observe:false,random:()=>.42});
 };
 
@@ -57,6 +57,25 @@ test('Les doigts se resserrent au passage et se relèvent avant le contact suiva
     const raised=step(.759);
     assert(raised[2].y>raised[0].y+3);
     assert.deepEqual(step(1),start);
+  }
+});
+
+test('À l’étirement, le doigt médian quitte la pierre sans la traverser et l’autre pied reste fixe',()=>{
+  for(const rig of [full,lite])for(const site of ['pierre','fer'])for(const face of [-1,1]){
+    const rest=lifeAt(site,face).sample(rig).a;
+    const i=face===1?1:0,base=rig.feet()[i].y,anchors=rig.toeEnds();
+    const {h,top}=rig.extent;
+    for(let j=1;j<=20;j++){
+      const stretch=j/20;
+      rig.pose({...rest,stretch,lean:.31*stretch});
+      const tips=rig.toeEnds();
+      assert.deepEqual(tips[1-i],anchors[1-i]);
+      assert(tips[i].every(p=>p.y>base));
+      assert.equal(rig.extent.h,h);
+      assert.equal(rig.extent.top,top);
+    }
+    rig.pose(rest);
+    assert.deepEqual(rig.toeEnds(),anchors);
   }
 });
 

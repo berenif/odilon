@@ -81,6 +81,30 @@ for(const [view,viewport] of Object.entries(views)){
       for(const front of [false,true])paintTraces(trace,f,life,art.bits,pose,front,false,scene.foreground);
       return stamps[0];
     };
+    // At a quarter and half turn the wet sill must still mirror the
+    // sprite vertically, even as the leaf rises away from its shadow.
+    const wet=buffer(1,1).getContext('2d');
+    for(const id of ['noisette','feuille']){
+      const world=createWorld(Date.UTC(2026,4,22,10));
+      const item=world.items[id];
+      item.active=true;
+      const loose={id,at:0,from:{...item,x:item.x-.134},duration:.64};
+      const light={wet:1,night:0,blue:0,soleil:0,shade:0,sunlit:0};
+      for(const fraction of [.25,.5,.75]){
+        let reflection,object,shadow;
+        wet.drawImage=img=>{
+          const m=wet.getTransform();
+          if(img===art.bits[id]&&m.a*m.d-m.b*m.c<0)reflection=m;
+          else if(img===art.bits[id])object??=m;
+          else if(img===art.bits.feuilleSoft)shadow??=m;
+        };
+        paintTraces(wet,f,{w:world,loose,t:loose.duration*fraction},art.bits,null,false,true,light);
+        const floor=f.floor(item).y;
+        if(Math.abs(reflection.e-object.e)>.01||reflection.f<=floor||object.f>=floor)
+          throw Error(id+' reflection escaped the sill');
+        if(id==='feuille'&&shadow.f<f.prop(id,item).cy-.01)throw Error('Airborne leaf shadow');
+      }
+    }
     const fps=24,names=['landing','pickup','turn','empty'];
     // Paired takes use exactly one simulation. Only the amount of water
     // on Odilon changes between the two exposures of the same instant.

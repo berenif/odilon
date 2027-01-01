@@ -26,7 +26,7 @@ main {
   -webkit-user-select: none;
 }
 canvas { display: block; width: 100%; height: 100%; -webkit-tap-highlight-color: transparent; outline: none }
-#presence { touch-action: pinch-zoom }
+#presence { touch-action: pinch-zoom; object-fit: contain }
 .contrast #presence { filter: contrast(1.16) brightness(1.12) }
 [hidden] { display: none !important }
 .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); top: 0; left: 0; margin: 0; overflow: hidden; white-space: nowrap }
@@ -102,16 +102,19 @@ header { position: relative; padding-right: 34px; margin-bottom: 20px }
 header p { color: var(--accent); margin: 4px 0 0; font-size: .84rem }
 h1 { margin: 0; font: 500 1.82rem/1.12 Georgia, 'Times New Roman', serif; letter-spacing: -.025em }
 #close { width: 44px; height: 44px; position: absolute; top: -10px; right: -9px; color: var(--accent) }
-.actions { display: flex; gap: 6px; margin: 0 0 17px }
-.actions button { flex: 1 1 0; padding: 12px 3px; border: 1px solid var(--border); border-radius: 4px; display: grid; justify-items: center; gap: 8px; background: #f1faf20b; font-size: .81rem }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 17px }
+.actions button { flex: 1 1 5em; padding: 12px 3px; border: 1px solid var(--border); border-radius: 4px; display: grid; justify-items: center; gap: 8px; background: #f1faf20b; font-size: .81rem }
 .actions svg { color: var(--accent) }
 .actions button:hover { background: #d5f8ee20 }
 details { border-top: 1px solid var(--border) }
-summary { line-height: 48px; list-style: none }
+summary {
+  position: relative; display: flex; align-items: center; flex-wrap: wrap; column-gap: .6em;
+  min-height: 48px; padding: 7px 1.5em 7px 0; list-style: none;
+}
 summary::-webkit-details-marker { display: none }
-summary::after { float: right; content: '+'; color: var(--accent); padding-right: 5px; font-size: 1.25rem }
+summary::after { position: absolute; right: 5px; content: '+'; color: var(--accent); font-size: 1.25rem }
 [open] > summary::after { content: '−' }
-#heure, #niveau { color: var(--accent); margin-left: .4em; font-size: .88rem; font-variant-numeric: tabular-nums }
+#heure, #niveau { color: var(--accent); font-size: .88rem; font-variant-numeric: tabular-nums }
 #secours:empty { display: none }
 #secours { color: var(--accent); font-size: .83rem }
 #qualite p { font-size: .83rem }
@@ -125,9 +128,10 @@ summary::after { float: right; content: '+'; color: var(--accent); padding-right
 #actualisation:empty { display: none }
 details a { text-decoration: underline; text-underline-offset: .21em }
 label { min-height: 48px; gap: 8px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: .86rem }
+label:has(select) { flex-wrap: wrap; row-gap: 4px; padding-block: 2px }
 label:last-child { padding-bottom: 12px }
 input { flex: 0 0 21px; width: 21px; height: 21px; accent-color: var(--accent); cursor: pointer }
-select { background: #1e272c; border-radius: 5px; border: 1px solid var(--border); padding-inline: 5px; font-size: .875rem; max-width: 61% }
+select { background: #1e272c; border-radius: 5px; border: 1px solid var(--border); padding-inline: 5px; font-size: .875rem; max-width: 100% }
 p { font-size: .88rem; line-height: 1.58; margin: 0 0 13px }
 kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
 #souvenirs button, #reload { border: 1px solid var(--border); border-radius: 5px; margin: 0 0 14px; padding: 5px 13px; font-size: .86rem }
@@ -139,7 +143,7 @@ kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
   h1 { font-size: 1.8rem }
   .actions { margin-bottom: 8px }
   .actions button { padding: 6px 2px; gap: 5px }
-  summary { line-height: 43px }
+  summary { min-height: 44px }
 }
 @media (forced-colors: active) {
   :is(#fixture,#regard) canvas { visibility: hidden }
@@ -148,7 +152,7 @@ kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
 #voisins button,#recherche { border:1px solid var(--border);border-radius:5px;padding:8px 12px;font-size:.86rem;margin:5px 0 }
 #recherche { width:100%;background:#0002;color:inherit;min-height:44px }
 #observations { max-height:40vh;overflow:auto;margin:10px 0 }
-#observations summary { display:flex;align-items:center;gap:12px;padding:6px 0 }
+#observations summary { gap:12px;padding-block:6px }
 #observations canvas { position:static;width:36px;height:auto;background:#ede4cf;border-radius:4px }
 #observations span { display:inline-block;width:12px;height:12px;margin-right:8px;border:1px solid #fff5;border-radius:50% }
 .genealogie {--filet:color-mix(in srgb,currentColor 38%,transparent);text-align:center;padding:12px 0}

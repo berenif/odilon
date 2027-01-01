@@ -190,7 +190,11 @@ export function streetView(animate=false){
       local?.remember(history);
       helper?.send({history});
     }
-    if(frozen!=null&&shown){
+    // La pause fige l'instant, pas le grossissement. Refaire le tirage
+    // au même instant quand on passe du balcon à la rue ou inversement.
+    const study=!animate&&!managed&&seed!=null&&c.getTransform().a*f.seam>2*sensor.height;
+    const sample=study||close&&!cull&&detail>0?4:2;
+    if(frozen!=null&&shown?.status.sample===sample){
       compose(c,f,shown,close);
       return {...shown.status,mode:shown.local?'canvas':'worker'};
     }
@@ -200,10 +204,6 @@ export function streetView(animate=false){
       if(history)helper?.send({history});
     }
     const live=helper?.running&&!managed&&!reduced;
-    // Même instant et même simulation en plan rapproché. Seul le tampon
-    // des silhouettes gagne en résolution, sur les deux fils de dessin.
-    const study=!animate&&!managed&&seed!=null&&c.getTransform().a*f.seam>2*sensor.height;
-    const sample=study||close&&!cull&&detail>0?4:2;
     const lapse=time-previous;
     let advanced=false;
     // Une image lente du navigateur n'est pas en soi une panne du worker.

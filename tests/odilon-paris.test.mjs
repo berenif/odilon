@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {intention} from '../docs/odilon-intentions.js';
 import {Odilon} from '../docs/odilon-life.js';
-import {createCrow,crowExtent,spreadExtent} from '../docs/odilon-model.js';
+import {createCrow} from '../docs/odilon-model.js';
 import {randomSource} from '../docs/odilon-feathers.js';
 import {timeOutside,passage} from '../docs/odilon-paris.js';
 import {frameOf} from '../docs/odilon-stage.js';
@@ -148,7 +148,7 @@ test('Les rémiges, la queue et le bec restent dans le tampon des deux moteurs',
       life.update(life.trip||life.current?.jump?.029:.094);
       const pose=life.sample(lite);
       if(!pose)break;
-      const {top,w:width,h}=lite.spread?spreadExtent:crowExtent;
+      const {top,w:width,h}=lite.extent;
       if(lite.spread)extended++;else compact++;
       lite.root.traverseVisible(mesh=>{
         if(!mesh.geometry)return;

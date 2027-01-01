@@ -69,7 +69,7 @@ function placement(life,id,frame,bird){
   const moving=loose?.id===id?clamp((t-loose.at)/loose.duration):1;
   const loc=moving===1?item:blend(loose.from,item,ease(moving));
   const box=frame.prop(id,loc);
-  let angle=0;
+  let angle=0,lift=0;
   if(carried){
     box.cx=bird.tip.x;
     box.cy=bird.tip.y;
@@ -79,10 +79,11 @@ function placement(life,id,frame,bird){
     angle=lifted*(id==='brindille'?.3*Math.cos(bird.a.turn)+.07*bird.a.roll+.004*clamp(bird.a.surge,-15,15):.07*bird.a.nod);
   }else if(moving<1){
     const roll=Math.sin(Math.PI*moving);
-    box.cy-=roll*box.h*(id==='feuille'?.71:.09);
+    lift=roll*box.h*(id==='feuille'?.71:.09);
+    box.cy-=lift;
     angle=id==='feuille'?.56*roll:Math.sign(life.w.bird.face)*Math.PI*2*moving;
   }
-  return {...box,id,angle,carried:!!carried};
+  return {...box,id,angle,lift,carried:!!carried};
 }
 
 // Une extrémité de la feuille est retenue par la pierre. La pointe
@@ -139,7 +140,7 @@ export function paintTraces(ctx,frame,life,art,bird,fore,reduced,light){
   for(const id of objects){
     const p=placement(life,id,frame,bird);
     if(!p||fore!==(p.carried||!!bird&&p.y>bird.feet.y+6*p.s))continue;
-    const {w,h,cx,cy,angle,carried}=p;
+    const {w,h,cx,cy,angle,lift,carried}=p;
     const x=cx/frame.w;
     const sunlit=carried?light.sunlit:sillSun(light,frame,cx,p.y);
     const cast=(light.projection?.[0]??-1)*sunlit;
@@ -147,11 +148,13 @@ export function paintTraces(ctx,frame,life,art,bird,fore,reduced,light){
     if(!carried){
       const flat=id!=='noisette'&&id!=='cerneau';
       if(flat){
-        const floor=cy+(id==='brindille'?1.31:1.75)*p.s;
+        // La feuille se soulève, son ombre reste sur l'appui et se raccourcit.
+        const floor=cy+lift+(id==='brindille'?1.31:1.75)*p.s;
         ctx.save();
-        ctx.translate(cx+p.s*(-.9+cast*1.6),floor);
-        ctx.rotate(angle);
-        ctx.globalAlpha=shadow;
+        ctx.beginPath();ctx.rect(frame.left,frame.seam,frame.right-frame.left,frame.apron-frame.seam);ctx.clip();
+        ctx.translate(cx+p.s*(-.9+cast*1.6)+cast*lift,floor);
+        ctx.scale(Math.cos(angle),1);
+        ctx.globalAlpha=shadow*(1-.5*lift/h);
         ctx.drawImage(art[id+'Soft'],-w*.5,-h*.5,w,h);
         ctx.restore();
       }else{
@@ -159,16 +162,19 @@ export function paintTraces(ctx,frame,life,art,bird,fore,reduced,light){
         haze(ctx,cx+w*(projected-.08),p.y-h*.04,w*(.84+.3*soleil+Math.abs(projected)),h*.39,'#1c150f',shadow*.7);
         haze(ctx,cx,p.y-h*.06,w*.56,h*.17,'#0f0b0c',.91);
       }
+      if(wet>.06){
+        // Réfléchir la pose entière autour de la pierre. Si l'axe tourne
+        // avec la noisette, le reflet passe au-dessus d'elle à mi-tour.
+        ctx.save();
+        ctx.translate(cx,p.y);ctx.scale(1,-.91);
+        ctx.translate(0,cy-p.y);ctx.rotate(angle);
+        ctx.globalAlpha=wet*.14*(1-night);
+        ctx.drawImage(art[id],-w*.5,-h*.5,w,h);
+        ctx.restore();
+      }
     }
     ctx.save();
     ctx.translate(cx,cy);ctx.rotate(angle);
-    if(!carried&&wet>.06){
-      ctx.save();
-      ctx.translate(0,h);ctx.scale(1,-.91);
-      ctx.globalAlpha=wet*.14*(1-night);
-      ctx.drawImage(art[id],-w*.5,-h*.5,w,h);
-      ctx.restore();
-    }
     const shade=.09+night*(.74+.05*x)+blue*.3+wet*.13+.11*cloud;
     ctx.drawImage(art[id],-w*.5,-h*.5,w,h);
     // Le même masque donne une teinte chaude à l'objet sur les

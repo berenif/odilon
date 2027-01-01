@@ -114,10 +114,34 @@ async function controls(browser,disk){
       const back=await open(page,base+'presence.html');
       assert.equal(back.settings.sound,false);
       assert.equal(back.bond.visits,1);
+      // Relever la toute première image de la rotation, avant le retour
+      // du calcul de lumière. Aucune façade ne doit céder la place au ciel.
+      await page.keyboard.press('p');
+      await page.evaluate(()=>{
+        const c=document.querySelector('#presence');
+        const portrait=c.toDataURL();
+        window.addEventListener('resize',()=>{window.portraitIntact=c.toDataURL()===portrait},{once:true});
+      });
       await page.setViewportSize({width:844,height:390});
-      await page.waitForFunction(()=>document.querySelector('#presence').clientWidth===844);
+      await page.waitForFunction(()=>window.portraitIntact!=null);
+      assert(await page.evaluate(()=>window.portraitIntact));
+      await page.waitForFunction(()=>document.querySelector('#presence').width===844*devicePixelRatio);
+      const landscape=await state(page);
+      assert(landscape.paused&&landscape.light.crop.w>back.light.crop.w);
+      await page.keyboard.press('p');
       await page.keyboard.press('g');
       assert((await state(page)).reading);
+      // Sur un petit écran avec le texte agrandi, les listes doivent rester
+      // dans leurs lignes, sans défilement horizontal du panneau.
+      await page.setViewportSize({width:320,height:568});
+      await page.evaluate(()=>document.documentElement.style.fontSize='24px');
+      await page.tap('#qualite summary');
+      await page.selectOption('#quality','performance');
+      await page.tap('#access summary');
+      assert.equal(await page.locator('#reglages').evaluate(e=>e.scrollWidth-e.clientWidth),0);
+      for(const field of ['#quality','#motion']){
+        assert(await page.locator(field).evaluate(e=>e.getBoundingClientRect().right<=e.parentElement.getBoundingClientRect().right+1),field);
+      }
       await page.keyboard.press('Escape');
     }else assert(!await page.evaluate(()=>navigator.onLine));
     assert.deepEqual(errors,[]);

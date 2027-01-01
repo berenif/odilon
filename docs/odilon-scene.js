@@ -200,9 +200,8 @@ export class Balcony {
     const ultra=this.quality.mode==='ultra';
     const pixels=canvasOnly?1.77e6:ultra?8.3e6:3.55e6;
     this.r=clamp(Math.min(this.density,Math.sqrt(pixels/(w*h))),.61,canvasOnly?2:ultra?3:2.56);
-    this.canvas.width=Math.round(w*this.r);this.canvas.height=Math.round(h*this.r);
     this.background??=buffer(1,1);
-    this.background.width=this.canvas.width;this.background.height=this.canvas.height;
+    this.background.width=Math.round(w*this.r);this.background.height=Math.round(h*this.r);
     this.phase=null;
   }
   stop(){
@@ -293,7 +292,15 @@ export class Balcony {
     }
     const live=!panorama&&this.paris;
     const fore=this.foreground=live?ledgeLight(weather,f,pose):weather;
-    if(live&&!managed)live.update(f,weather,t,reduced);
+    if(live&&!managed){
+      live.update(f,weather,t,reduced);
+      // En passant du portrait au paysage, le tirage étroit laisserait
+      // deux pans de ciel à la place des façades. Garder la dernière image
+      // entière jusqu'à ce que le tirage couvre la nouvelle ouverture.
+      if(!view&&!live.covers(f))return;
+    }
+    if(this.canvas.width!==this.background.width)this.canvas.width=this.background.width;
+    if(this.canvas.height!==this.background.height)this.canvas.height=this.background.height;
     const street=()=>{
       const station=life.station;
       this.street=live.street(c,f,weather,managed?t:life.now()/1000,reduced||paused,managed,

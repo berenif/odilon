@@ -216,6 +216,11 @@ export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false
     }
     redraw();
   }
+  function covers(f){
+    if(!shown)return false;
+    const {x0,w}=regionFor(f);
+    return shown.crop.x0<=x0&&shown.crop.x0+shown.crop.w>=x0+w;
+  }
   function update(f,light,t,reduced=false){
     if(band&&!waiting)void store.prepare(band.lo,band.hi);
     const crop=regionFor(f);
@@ -320,7 +325,7 @@ export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false
       ctx.drawImage(shown.canvas,shown.crop.x0,0);
     }
   }
-  return {request,update,draw,detail,street:street.draw,stop(){render.stop();street.stop()},
+  return {request,update,covers,draw,detail,street:street.draw,stop(){render.stop();street.stop()},
     get serial(){return serial},get blending(){return blending},
     get status(){
       if(!shown)return {ready:false};
