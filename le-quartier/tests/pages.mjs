@@ -25,6 +25,7 @@ for(const path of ['index.html','new-york/index.html']){
 }
 assert(read('scripts/offline.mjs').includes('(?:ville|quartier)'))
 const page=read(site+'index.html')
+assert.ok(page.includes('href="../"')&&page.includes('href="../new-york/"'))
 assert(page.includes('<script type="module" src="app/main.js">'))
 for(const ref of page.matchAll(/(?:src|href)="([^"]+)"/g)){
   if(/^(#|https:|data:)/.test(ref[1]))continue
@@ -35,7 +36,7 @@ function verifyModule(path){
   if(seen.has(path))return
   seen.add(path)
   const source=file(path,'utf8')
-  for(const match of source.matchAll(/(?:from |import\s*\()['"](\.\/[^'"]+\.js)['"]/g))
+  for(const match of source.matchAll(/(?:from\s*|import\s*\()['"](\.{1,2}\/[^'"]+\.js)['"]/g))
     verifyModule(resolve(dirname(path),match[1]))
 }
 for(const name of ['main.js','planner.js'])verifyModule(join(root,site,'app',name))

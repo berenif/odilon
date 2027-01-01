@@ -1,9 +1,8 @@
 import {test} from 'node:test'
 import strict from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
-import {Network,reversePath} from '../app/network.js'
-import {Trip,onFoot,Speed} from '../app/kinematics.js'
-const scene=JSON.parse(readFileSync('assets/scene.json'))
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import {Network,reversePath} from '../../docs/le-quartier/app/network.js'
+import {Trip,onFoot,Speed} from '../../docs/le-quartier/app/kinematics.js'
 const graph=new Network(scene)
 function near(x,y,eps=1e-5){strict.ok(Math.abs(x-y)<eps,x+' differs from '+y)}
 test('All route endpoints, nonnegative lengths, camera coordinates and reversals',()=>{

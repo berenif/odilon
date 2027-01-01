@@ -85,20 +85,39 @@ def generate(slot,args):
     record(slot,img,time.monotonic()-start+prior.get('seconds',0.),prior.get('samples',args.spp))
     if not args.keep:temp.unlink()
 def index():
+    # A fresh checkout contains the published manifest, but no work/ sidecars.
+    # Keep untouched pages and reject stale metadata from another bake.
+    manifest=ASSETS/'tiles.json'
+    previous={p['index']:p for p in json.loads(manifest.read_text())['pages']} if manifest.is_file() else {}
     pages=[]
-    for i in range(40):
+    for i in range(NX*NY):
         item=WORK/f'{i:02}.json'
-        if not item.is_file():continue
-        row=json.loads(item.read_text())
-        pages.append(row)
+        candidates=[previous.get(i)]
+        if item.is_file():candidates.insert(0,json.loads(item.read_text()))
+        for row in candidates:
+            if not row or row['index']!=i or not row.get('preview'):continue
+            if all((ASSETS/e['file']).is_file() and
+                   hashlib.sha256((ASSETS/e['file']).read_bytes()).hexdigest()==e['sha256']
+                   for e in (row,row['preview'])):
+                pages.append(row)
+                break
+        else:
+            if i in previous:raise ValueError(f'No matching native and compact files for tile {i}')
     data={'columns':NX,'rows':NY,'size':[W,H],'padding':PAD,'full':[FW,FH],'compact':[FW//2,FH//2],
        'pixelsPerReset':[SIZE,SIZE*9//16],'field':[NX*W,NY*H],
        'channels':'log2 luminance ratio, 128 neutral, 2.1 stops','pages':pages,
-       'complete':len(pages)==40}
-    (ASSETS/'tiles.json').write_text(json.dumps(data,indent=2))
+       'complete':len(pages)==NX*NY}
+    pending=manifest.with_suffix('.tmp')
+    pending.write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+    pending.replace(manifest)
     print(len(pages),'of 40 tiles',sum(p['bytes'] for p in pages),'bytes',flush=True)
-    (ROOT/'review/03-light/detail-export.json').write_text(json.dumps({**data,
-        'totalSeconds':sum(p['seconds'] for p in pages),'sampledPixels':sum(p['nativePixels'] for p in pages)},indent=2))
+    # Keep one authoritative per-tile manifest. The review only needs totals.
+    report={'tiles':len(pages),'complete':data['complete'],
+        'sampledPixels':sum(p['nativePixels'] for p in pages),
+        'totalSeconds':round(sum(p['seconds'] for p in pages),2),
+        'nativeBytes':sum(p['bytes'] for p in pages),
+        'compactBytes':sum(p['preview']['bytes'] for p in pages)}
+    (ROOT/'review/03-light/detail-export.json').write_text(json.dumps(report,indent=2)+'\n')
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('slots',nargs='*',type=int)

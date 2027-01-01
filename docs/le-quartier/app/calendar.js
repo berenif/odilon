@@ -2,6 +2,7 @@
 // All motion and event durations within the latter use elapsed UTC seconds.
 import {fromParis,hms,localDay,weekday,localSeconds,isoDay} from './time.js'
 import {random,clamp,mix,ease,keyOf} from './math.js'
+import {dailyLook} from '../../shared/npc/wardrobe.js'
 const at=(day,wall)=>fromParis(day,wall)/1000
 export const dayAt=sec=>localDay(Math.round(sec*1000))
 export function span(day,pair){
@@ -86,7 +87,8 @@ export class Schedule{
     const back=period?period[1]+shift(7):Infinity
     const dinner=at(day,19.68*3600+shift(9)*1.84)
     const water=at(day,(weekend?11.2:18.46)*3600+shift(11)*1.96)
-    return {key,day,salt,home,wake,sleep,weekend,out,back,away,dinner,water}
+    const look=dailyLook(salt,day,home.look)
+    return {key,day,salt,home,look,wake,sleep,weekend,out,back,away,dinner,water}
   }
 }
 

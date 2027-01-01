@@ -1,4 +1,5 @@
 import {cities,cityId} from './odilon-ville.js';
+import {cityOffset} from './shared/clock.js';
 
 const {zone:timezone,...locationData}=cities[cityId];
 export const zone=timezone;
@@ -8,22 +9,8 @@ const hour=3600000,day=24*hour,rad=Math.PI/180;
 const {floor,sin,cos,tan,asin,acos,atan2}=Math;
 const latitude=rooftop.lat*rad;
 const wrap=(v,m)=>v-m*floor(v/m);
-const clock=new Intl.DateTimeFormat('fr-FR',{
-  timeZone:zone,calendar:'gregory',numberingSystem:'latn',hourCycle:'h23',hour:'2-digit'
-});
-
-// Les changements d'heure contemporains ont lieu à une heure UTC entière.
-// Décalage de l'instant considéré, jamais celui de l'ordinateur ni celui de midi.
-let bucket,offset;
-function localOffset(at){
-  const k=floor(at/hour);
-  if(k!==bucket){
-    const value=clock.formatToParts(new Date(k*hour)).find(item=>item.type==='hour').value;
-    offset=wrap(Number(value)-k+12,24)-12;
-    bucket=k;
-  }
-  return offset;
-}
+const offsetAt=cityOffset(zone);
+const localOffset=at=>offsetAt(at)/hour;
 
 // Équations solaires de Meeus (conventions NOAA). Les angles se réfèrent au
 // nord géographique. Longitude positive à l'est, angle horaire positif le soir.

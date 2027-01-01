@@ -2,8 +2,19 @@
 import assert from 'node:assert/strict';
 import {readdirSync,readFileSync} from 'node:fs';
 import {posix} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {buildSync} from 'esbuild';
 
 export const data=(mime,bytes)=>'data:'+mime+';base64,'+Buffer.from(bytes).toString('base64');
+
+// Un worker ne reçoit pas la table des imports du document. Sur file://,
+// Chromium refuse aussi les workers modules d'origine opaque.
+// Embarquer chaque worker avec son graphe complet, y compris shared/.
+function worker(url){
+  const result=buildSync({entryPoints:[fileURLToPath(url)],bundle:true,format:'iife',
+    platform:'browser',target:'es2022',write:false,minify:true,define:{'import.meta.url':'undefined'}});
+  return data('text/javascript',result.outputFiles[0].contents);
+}
 
 export function modules(root,main,readText=url=>readFileSync(url,'utf8').replace(/\r\n/g,'\n')){
   const imports={};
@@ -19,9 +30,11 @@ export function modules(root,main,readText=url=>readFileSync(url,'utf8').replace
       return key;
     }
     imports[key]='';
-    const source=readText(new URL(file,root)).replace(
+    const url=new URL(file,root);
+    const source=readText(url).replace(
       /(\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.{1,2}\/[^'"]+\.js(?:on)?)\2(?:\s+with\s*\{\s*type:\s*['"]json['"]\s*\})?/g,
-      (_,before,q,path)=>before+q+bundle(posix.join(posix.dirname(file),path))+q);
+      (_,before,q,path)=>before+q+bundle(posix.join(posix.dirname(file),path))+q)
+      .replace(/\bparallel\(\s*import\.meta\.url\s*,/g,()=>'parallel('+JSON.stringify(worker(url))+',');
     imports[key]=data('text/javascript',source);
     return key;
   }

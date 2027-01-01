@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {transfer} from '../docs/odilon-fil.js';
+import {modules} from '../scripts/modules.mjs';
+
+test('Les workers du balcon et des ateliers chargent leurs dépendances sans table d’imports',async()=>{
+  for(const [base,main] of [['../docs/','presence.js'],['../','atelier/lumiere/atelier.js']]){
+    const {imports}=modules(new URL(base,import.meta.url),main);
+    for(const name of ['odilon-rue.js','odilon-air.js']){
+      const key=Object.keys(imports).find(path=>path.endsWith('/'+name));
+      const source=Buffer.from(imports[key].split(',')[1],'base64').toString();
+      const worker=source.match(/parallel\("(data:text\/javascript;base64,[^"]+)"/)?.[1];
+      assert.ok(worker,key);
+      await import(worker);
+    }
+  }
+});
 
 test('Les calques d’un passage arrivent ensemble ou repassent au rendu local',async t=>{
   const sent=[],closed=[];

@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-import {Network} from '../app/network.js'
-import {Schedule} from '../app/calendar.js'
-import {assignShifts} from '../app/relief.js'
-import {staffing,storefront,job} from '../app/trades.js'
-import {conflict} from '../app/contacts.js'
-import {sendPlan,receivePlan} from '../app/exchange.js'
-import {MATCH,localDay} from '../app/time.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+import {Network} from '../../docs/le-quartier/app/network.js'
+import {Schedule} from '../../docs/le-quartier/app/calendar.js'
+import {assignShifts} from '../../docs/le-quartier/app/relief.js'
+import {staffing,storefront,job} from '../../docs/le-quartier/app/trades.js'
+import {conflict} from '../../docs/le-quartier/app/contacts.js'
+import {sendPlan,receivePlan} from '../../docs/le-quartier/app/exchange.js'
+import {MATCH,localDay} from '../../docs/le-quartier/app/time.js'
 
 test('Shift changes maintain open doors, service cover and display positions',()=>{
   const g=new Network(scene),hours=new Schedule(calendar,calendar.seed)

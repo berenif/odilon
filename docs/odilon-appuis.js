@@ -5,21 +5,14 @@
 import {tirage} from './odilon-hasard.js';
 import {section} from './odilon-voie.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
+import {gaitProfile,footOffset,footTiming,soleSupport} from './shared/npc/gait.js';
+import {solveJoint,pelvisDrop} from './shared/npc/limbs.js';
 
 const tour=2*Math.PI;
 const fraction=x=>x-Math.floor(x);
 const angle=x=>x-tour*Math.round(x/tour);
 
-export function allure(person){
-  const r=n=>tirage(person,3400+n);
-  const dominant=r(0)<.5?-1:1;
-  return {dominant,ecart:.063+.048*r(1),ouverture:.025+.174*r(2),
-    asym:dominant*(.007+.019*r(3)),bassin:.13+.15*r(4),epaules:.12+.23*r(5),
-    roulis:.009+.016*r(6),balancement:.032+.023*r(7),rebond:.017+.014*r(8),
-    degagement:.057+.042*r(9),attaque:.17+.13*r(10),poussee:.57+.34*r(11),
-    rythme:.38+.28*r(12),decalage:tour*r(13),accent:.018+.041*r(14),
-    demarrage:2.55+.45*r(15),repos:.057+.064*r(16)};
-}
+export const allure=gaitProfile;
 
 // Distance parcourue entre les appuis de deux diagonales opposées.
 export const pasDuChien=.284;
@@ -43,7 +36,6 @@ function joint(v,side){
   return 1-smooth(.14,1.08,9.474*Math.abs(x-Math.round(x)));
 }
 
-const retard=(style,s)=>s===1?0:.5+style.asym;
 const ecart=(style,s,load)=>style.ecart+.013*load+.008*s*style.dominant;
 const portee=(course,stride)=>stride*(course?.161:.235);
 function poser(p,s,u,v,yaw,phase,lead){
@@ -95,7 +87,7 @@ export function avancerAppuis(p,dt){
   const phase=first?(p.fromDoor?.04:tirage(p.person,129)):p.gait;
   if(first){
     for(const s of [-1,1]){
-      const age=fraction(phase-retard(style,s));
+      const age=fraction(phase-footOffset(style,s));
       const lead=actif?portee(run,p.lengthStep)-age*p.lengthStep:
         s*style.dominant*style.repos*p.height/1.76;
       p[s===1?'rightFoot':'leftFoot']=poser(p,s,p.lastU,p.lastV,depart,phase-age,lead);
@@ -120,13 +112,13 @@ export function avancerAppuis(p,dt){
     // Le double appui suivant met fin au cycle, sans glissement des semelles.
     if(p.stopPhase==null){
       const debut=Math.floor(phase);
-      const premier=debut+.5+style.asym;
+      const premier=debut+footOffset(style,-1);
       p.stopPhase=(phase<=premier?premier:debut+1)+.016;
     }
     next=Math.min(p.stopPhase,phase+dt*.91);
   }else p.stopPhase=undefined;
   for(const s of [-1,1]){
-    const retardement=retard(style,s);
+    const retardement=footOffset(style,s);
     const at=Math.floor(next-retardement)+retardement;
     if(at<=phase)continue;
     const k=clamp((at-phase)/(next-phase));
@@ -140,15 +132,14 @@ export function avancerAppuis(p,dt){
 
 // La phase d'appui commence au talon. La semelle bascule ensuite autour
 // de la pointe. Pendant le vol, elle rejoint la prochaine empreinte.
+const semelle=[[0,0],[.236,0]];
 function chaussure(a,style,s,phase,stride,run,move,scale){
   const signe=s*style.dominant,load=a.load??poids(a.cargo);
-  const u=fraction(phase-retard(style,s));
   // En ralentissant, la course retrouve un double appui. La dernière
   // chaussure ne doit pas rester suspendue une fois l'élan épuisé.
   const course=run?smooth(.09,.78,move):0;
-  const contact=mix(.588+.042*load,.37,course)+.01*signe;
-  const swing=smooth(contact,1,u);
-  const air=course?mix(swing,Math.max(0,u-contact)/(1-contact),course):swing;
+  const {phase:u,stance:contact,swing:vol,progress:swing}=footTiming(style,s,phase,load,course);
+  const air=mix(swing,vol,course);
   const live=a.gait!=null;
   const foot=s===1?a.rightFoot:a.leftFoot;
   const next=s===1?a.nextRight:a.nextLeft;
@@ -185,7 +176,16 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
   const c=Math.cos(pitch),si=Math.sin(pitch),cx=Math.sin(yaw),cy=Math.cos(yaw);
   // Les deux arêtes du dessous sont les vrais pivots de la chaussure.
   const heel=-.071+.236*(pitch<0?1-c:0);
-  const hx=x+cx*heel,hy=y+cy*heel,hz=z+rise-.236*Math.min(0,si);
+  const hx=x+cx*heel,hy=y+cy*heel;
+  let hz=z+rise+soleSupport(semelle,-pitch,0);
+  if(air>0&&live&&foot&&a.z!=null){
+    // Au passage d'une bordure, vérifier le talon et la pointe dans la
+    // rue. Laisser les empreintes déjà posées à leurs coordonnées exactes.
+    const co=Math.cos(a.angle),sn=Math.sin(a.angle);
+    const niveau=(u,v)=>(sol(a.u+scale*(co*u+sn*v),a.v+scale*(co*v-sn*u))-a.z)/scale;
+    const relief=Math.max(niveau(hx,hy),niveau(hx+.236*cx*c,hy+.236*cy*c)-.236*si);
+    hz+=Math.max(0,relief+Math.min(.012,rise)-hz)*smooth(0,.15,air)*(1-smooth(.85,1,air));
+  }
   const ax=.071*c-.096*si;
   return {heel:[hx,hy,hz],toe:[hx+.236*c*cx,hy+.236*c*cy,hz+.236*si],
     ankle:[hx+ax*cx,hy+ax*cy,hz+.071*si+.096*c],yaw,pitch,air:rise,contact:u<=contact};
@@ -220,29 +220,21 @@ export function foulee(a){
 const cuisse=.447,tibia=.438;
 export function jambes(pas,largeur,hauteur,deport,recul){
   const demi=clamp(largeur*.445,.083,.11),c=Math.cos(pas.pelvis),s=Math.sin(pas.pelvis);
-  let hip=hauteur;
+  let maximum=Infinity;
   const legs=[pas.gauche,pas.droite].map((foot,i)=>{
     const signe=i?1:-1;
     const x=deport+signe*demi*c,y=recul+signe*demi*s,z=signe*pas.roll;
     const [u,v,h]=foot.ankle;
     const max=h-z+Math.sqrt(Math.max(0,(cuisse+tibia-.002)**2-(x-u)**2-(y-v)**2));
-    hip=Math.min(hip,max);
+    maximum=Math.min(maximum,max);
     return {signe,foot,root:[x,y,z]};
   });
-  hip=Math.max(.77*hauteur,hip);
+  const hip=Math.max(.77*hauteur,hauteur-pelvisDrop(hauteur-maximum,cuisse+tibia));
   for(const leg of legs){
     const {root,foot,signe}=leg;
     root[2]+=hip;
-    const dx=foot.ankle[0]-root[0],dy=foot.ankle[1]-root[1],dz=foot.ankle[2]-root[2];
-    const r=Math.hypot(dx,dy,dz)||.001;
-    const a=dx/r,b=dy/r,c=dz/r;
-    const along=(r*r+cuisse*cuisse-tibia*tibia)/(2*r);
-    const bend=Math.sqrt(Math.max(0,cuisse*cuisse-along*along));
     const yaw=clamp(angle(foot.yaw),-.44,.44)*.61+signe*.082;
-    const q=Math.sin(yaw),w=Math.cos(yaw),dot=a*q+b*w;
-    const k=bend/Math.sqrt(Math.max(.0001,1-dot*dot));
-    leg.knee=[root[0]+a*along+k*(q-a*dot),root[1]+b*along+k*(w-b*dot),
-      root[2]+c*along-k*c*dot];
+    leg.knee=solveJoint(root,foot.ankle,cuisse,tibia,[Math.sin(yaw),Math.cos(yaw),0]);
   }
   return {legs,hip};
 }

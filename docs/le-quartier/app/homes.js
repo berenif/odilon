@@ -38,7 +38,7 @@ function routineSpan(sim,home,r,index,begin,finish,from,to,weather){
   if(finish-begin<62)throw RangeError('Impossible home schedule '+home.id)
   const salt=keyOf('resident/'+home.id,r.salt)
   const trip=new Trip('home/'+r.day+'/'+home.id+'/'+index,r.home.resident,salt,{
-    role:'resident',inside:true,home:home.id,colour:r.home.look,radius:.21,work:[],
+    role:'resident',inside:true,home:home.id,colour:r.look,radius:.21,work:[],
     entrances:[],tv:home.fitout.some(q=>q[0]==='tv')
   }).anchor(begin)
   const u=(n,c)=>random(r.salt+n*119,r.day,index*257+c)

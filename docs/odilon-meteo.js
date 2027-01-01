@@ -1,4 +1,5 @@
 import {localKey,ny} from './odilon-ville.js';
+import {hourlyRain,rainIntensity} from './shared/weather.js';
 // Estimations de modèle Open-Meteo (CC BY 4.0), à l'adresse fixe du toit.
 // Aucun identifiant du carnet ni emplacement du visiteur n'entre dans l'URL.
 import {clamp,mix,smooth} from './odilon-stage.js';
@@ -40,7 +41,7 @@ export function readWeather(data,now){
   const angle=(direction-rooftop.bearing)*rad;
   // Le vent météo est donné par sa provenance. Projeter le déplacement sur
   // les axes de la fenêtre avant d'interpoler, notamment au passage du nord.
-  const rate=precipitation*3600/interval;
+  const rate=hourlyRain(precipitation,interval);
   const snow=clamp(snowfall*3600/interval/1.6);
   return {at,temperature,humidity,clouds:cover/100,low:low/100,visibility:Math.max(20,visibility),
     speed,gust:Math.max(speed,gust),cross:-speed*Math.sin(angle),along:-speed*Math.cos(angle),
@@ -168,7 +169,7 @@ export function conditions(now,station){
   const night=1-smooth(-8.5,-2.5,altitude);
   const soleil=smooth(-3.3,2.5,altitude)*(1-day)*(1-night);
   const blue=clamp(1-night-soleil-day);
-  const rain=clamp(1-Math.exp(-rate*.57))*(1-smooth(.015,.23,snow));
+  const rain=rainIntensity(rate,snow);
   const wind=clamp(cross/7,-1,1);
   const sunlit=clamp(dni/805);
   const diffuse=clamp(dhi/175);

@@ -12,6 +12,7 @@ import {weatherURL} from '../docs/odilon-meteo.js';
 import {sun} from '../docs/odilon-soleil.js';
 
 const root=fileURLToPath(new URL('../docs/',import.meta.url));
+const shared=new Set();
 const dest=new URL('../dist/lumiere/',import.meta.url);
 const prefix='/odilon/';
 const mime={'.html':'text/html;charset=utf-8','.css':'text/css','.js':'text/javascript',
@@ -25,6 +26,7 @@ const site=createServer((req,res)=>{
     res.writeHead(404);res.end();return;
   }
   served++;
+  if(path.startsWith(prefix+'shared/'))shared.add(path.slice(prefix.length));
   // Empêcher une réponse du cache HTTP ordinaire de masquer une omission.
   res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});
   createReadStream(file).pipe(res);
@@ -35,6 +37,9 @@ try{
   const base='http://127.0.0.1:'+site.address().port+prefix;
   const c=await browser.newContext({timezoneId:'Pacific/Honolulu',viewport:{width:1024,height:660}});
   const page=await c.newPage(),errors=[];
+  // Forcer la découverte par les imports, même pour les modules partagés
+  // que le navigateur n'a pas conservés dans le journal de performance.
+  await page.addInitScript(()=>performance.setResourceTimingBufferSize(0));
   page.on('pageerror',err=>errors.push(err.message));
   await c.route(/^https?:/,route=>{
     const url=route.request().url();
@@ -66,10 +71,11 @@ try{
   }
 
   const first=await enter(Date.UTC(2026,8,14,16,15));
-  const paths=await page.evaluate(async()=>{
+  assert.ok(shared.size,'Modules communs de Paris absents du premier affichage');
+  const paths=await page.evaluate(async shared=>{
     // La première image arrive avant l'installation du service worker.
     const expected=['index.html','presence.js','odilon-lumiere.js','odilon-rue.js',
-      'odilon-familiers.js','odilon-regard.js',
+      'odilon-familiers.js','odilon-regard.js',...shared,
       'odilon-trafic.js','odilon-relief.js','lumiere/circuits.webp','lumiere/annee.webp'];
     const timeout=performance.now()+20000;
     while(performance.now()<timeout){
@@ -81,7 +87,7 @@ try{
       await new Promise(resolve=>setTimeout(resolve,80));
     }
     throw Error('Réserve du balcon incomplète');
-  });
+  },[...shared]);
   assert(paths.every(path=>path.startsWith(base)&&!path.includes('?')));
   assert.equal(bulletins,1);
   stopped=true;

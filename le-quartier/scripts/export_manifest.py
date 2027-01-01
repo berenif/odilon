@@ -6,7 +6,7 @@ from plan import *
 from lanes import routes,zones,FLEET,QUEUE,foot_height,WALK_Z
 from solar import MATCH,direction
 import reflections
-DEST=ROOT/'assets'
+DEST=WEB_ASSETS
 def connect(paths):
     nodes={}
     def add(name,p,key,f):

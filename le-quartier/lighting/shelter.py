@@ -4,13 +4,13 @@ Storage order follows X increasing across a row and Y increasing upwards.
 Channel zero is the highest surface except foliage. Channel one is the
 highest leaf. A value of zero means no intersection.
 """
-from atlas import Model,source,gzip_save
+from atlas import ASSETS,Model,source,gzip_save
 import numpy as np
 from pathlib import Path
 import hashlib,json
 ROOT=Path(__file__).absolute().parents[1]
 def main():
-    data=ROOT/'assets/bakes'
+    data=ASSETS
     data.mkdir(parents=True,exist_ok=True)
     t,k,meta=source()
     width=1536

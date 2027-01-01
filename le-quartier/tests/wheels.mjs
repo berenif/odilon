@@ -1,15 +1,15 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-import catalog from '../assets/actors.json' with {type:'json'}
-import {Simulation} from '../app/simulation.js'
-import {localDay,MATCH} from '../app/time.js'
-import {crossings,sideRoad,pullIn} from '../app/traffic.js'
-import {wheelTravel} from '../app/rolling.js'
-import {autoPose} from '../app/rides.js'
-import {affine,point,vector} from '../app/pose.js'
-import {lerpAngle,minus,len3,dot} from '../app/math.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+import catalog from '../../docs/le-quartier/assets/actors.json' with {type:'json'}
+import {Simulation} from '../../docs/le-quartier/app/simulation.js'
+import {localDay,MATCH} from '../../docs/le-quartier/app/time.js'
+import {crossings,sideRoad,pullIn} from '../../docs/le-quartier/app/traffic.js'
+import {wheelTravel} from '../../docs/le-quartier/app/rolling.js'
+import {autoPose} from '../../docs/le-quartier/app/rides.js'
+import {affine,point,vector} from '../../docs/le-quartier/app/pose.js'
+import {lerpAngle,minus,len3,dot} from '../../docs/le-quartier/app/math.js'
 const sim=new Simulation(scene,calendar)
 const zones=crossings(scene),free={rue:[],avenue:[],allPriority:[],westPriority:[]}
 const rig=Object.fromEntries(catalog.meshes.map(m=>[m.key,m.rig]))

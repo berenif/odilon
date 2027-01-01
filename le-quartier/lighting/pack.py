@@ -4,9 +4,9 @@ import numpy as np
 from embreex import rtcore_scene
 from embreex.mesh_construction import TriangleMesh
 import gzip,json,hashlib,sys,os
-from plan import ROOT
+from plan import ROOT,WEB_ASSETS
 SRC=Path(os.environ.get('PORTABLE',ROOT/'work/portable'))
-ASSET=Path(os.environ.get('PACKED',ROOT/'assets'))
+ASSET=Path(os.environ.get('PACKED',WEB_ASSETS))
 def hemisphere(vtx,tri,maxDist=.32,count=24):
     loc=np.float32(vtx[:,:6].copy().view('<i2'))/4096.
     face=tri.reshape(-1,3)

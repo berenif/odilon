@@ -2,6 +2,7 @@
 // règle la fréquentation, indépendamment des visites et du hasard d'Odilon.
 import {mix,smooth} from './odilon-stage.js';
 import {hash} from './odilon-vent.js';
+import {umbrellaNeed} from './shared/npc/umbrella.js';
 import {section,signals} from './odilon-voie.js';
 import {allure,virage,transversale,traverser} from './odilon-conduite.js';
 
@@ -141,7 +142,7 @@ function pavement(v){
 function walker(list,id,u,v,angle,distance,moving,alpha,weather){
   if(alpha<=0)return;
   const {rain,wind}=weather;
-  const umbrella=smooth(.03,.38,rain-.54*hash(id+25))*(1-.15*Math.abs(wind));
+  const umbrella=umbrellaNeed(rain,hash(id+25),weather.speed)*(1-.15*Math.abs(wind));
   const crossing=(a,b)=>smooth(a-.4,a+.26,v)*(1-smooth(b-.26,b+.4,v));
   const curb=.14*(1-crossing(361,385)-crossing(455,470)-crossing(551,566));
   list.push({type:'walk',id,u,v,z:section(v).z+curb*smooth(-.13,.37,u-section(v).east),

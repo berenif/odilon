@@ -6,7 +6,8 @@ from PIL import Image,ImageFilter
 import OpenEXR,pyoidn
 def read(filename):
     file=OpenEXR.File(str(filename))
-    return {k.replace('Paris.','',1):v.pixels for k,v in file.channels().items()}
+    # Blender may store each pass in a separate EXR part.
+    return {k.removeprefix('Paris.'):v.pixels for part in file.parts for k,v in part.channels.items()}
 def guides(p):
     def get(label):
         if label in p:return np.ascontiguousarray(p[label][:,:,:3],np.float32)

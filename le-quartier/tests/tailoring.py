@@ -94,7 +94,7 @@ def summary(check):
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()
-    args.add_argument('--assets',type=Path,default=ROOT/'assets')
+    args.add_argument('--assets',type=Path,default=WEB_ASSETS)
     args.add_argument('--frames',default='work/cabin-frames.json')
     args.add_argument('--out')
     args.add_argument('--step',default=1,type=int)

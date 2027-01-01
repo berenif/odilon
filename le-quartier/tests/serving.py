@@ -65,7 +65,7 @@ def test(a,q):
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()
-    args.add_argument('--assets',type=Path,default=ROOT/'assets')
+    args.add_argument('--assets',type=Path,default=WEB_ASSETS)
     args.add_argument('--frames',type=Path,default=Path('work/contact.json'))
     args.add_argument('--out',type=Path)
     args.add_argument('--diagnostic',action='store_true')

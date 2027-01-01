@@ -2,7 +2,7 @@
 # Run after prelight.sh. Set REDEVELOP=1 to process already rendered EXRs.
 set -euo pipefail
 source ./env.sh
-mkdir -p work/linear assets/bakes review/03-light
+mkdir -p work/linear "$QUARTIER_ASSETS/bakes" review/03-light
 scene="${SCENE:-build/Static.blend}"
 mode="${1:-all}"
 if [[ $mode == all || $mode == summer ]]; then

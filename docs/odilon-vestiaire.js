@@ -1,4 +1,5 @@
 import {cle,tirage} from './odilon-hasard.js';
+import {feelsLike,outfitSeed,streetColours} from './shared/npc/wardrobe.js';
 
 // Longueur sous le bassin, aisance aux épaules, cintrage, hauteur du col.
 export const coupes={
@@ -11,7 +12,6 @@ export const coupes={
 };
 const tones=[0x56352c,0x794736,0x976047,0xbc8061,0xce9473,0xe3aa88,0xeac09f,0xf1c9ad];
 const hair=[0x241d21,0x312523,0x45312a,0x714939,0x9c5036,0xc79962,0x736c67,0xd4cdc1];
-const neutrals=[0x273440,0x474440,0x595c50,0x7d695b,0x344953,0x665159,0x927966,0x353441];
 const accents=[0xbd6947,0x698b90,0xa43e49,0x5971a2,0xc7ad78,0x65774a,0x985e75,0xe3d5bc];
 const picks=(a,n)=>a[n%a.length];
 // Chaque ligne propose deux hauts, deux bas, une veste et deux paires.
@@ -33,13 +33,14 @@ export function identite(a){
   const n=i=>cle(person,18700+i),r=i=>tirage(person,18700+i);
   const age=a.age??(child?6+n(8)%7:18+n(8)%61);
   const style=d?.style??picks([0,0,0,0,1,1,2,2,3,4,5,6],n(1));
+  const palette=streetColours(style,n(12));
   const result={person,age,style,cut:d?.cut??picks(['bob','crop','waves','short','bun','coils','fade','tail'],n(2)),
     texture:r(3),skin:tones[d?.skin??n(4)%8],hair:hair[d?.hair??(age>62?6+n(5)%2:n(5)%6)],
     beard:child?'none':d?.beard??picks(['none','none','none','none','stubble','moustache','full'],n(6)),
     glasses:d?.glasses??r(7)<(age>56?.52:.19),torso:(r(9)-.5)*.064,
     build:a.profile?.width??.358+.145*r(10),tilt:(r(11)-.5)*.098,
-    colour:a.coat??picks(neutrals,n(12)),accent:a.accent??picks(accents,n(13)),
-    dark:picks([0x343238,0x41495a,0x39464d,0x56493f],n(14)),
+    colour:a.coat??palette.coat,accent:a.accent??picks(accents,n(13)),
+    dark:palette.bottom,
     winter:r(15)<.5?'wool':'puffer',hat:picks(['cap','none','none','none','beanie'],n(16)),
     bag:picks(['pack','tote','none','none','satchel'],n(17))};
   if(lockers.size>=512)lockers.delete(lockers.keys().next().value);
@@ -56,7 +57,7 @@ export function tenue(a,plan,weather){
   const evening=a.activity==='evening'||a.resident==='chiara'&&[3,4].includes(a.leg)||a.leg>=11||a.resident==='lila'&&a.leg>=3;
   const work=a.activity==='work'||delivery||a.figure==='trade'||a.figure==='commuter'||jobs.has(a.resident);
   const activity=run?1:school?2:evening?3:work?4:0;
-  const id=cle(cle(person,plan.day),18820+activity),r=i=>tirage(id,i);
+  const id=outfitSeed(person,plan.day,activity),r=i=>tirage(id,i);
   const warm=plan.saison==='summer',cold=plan.saison==='winter';
   const office=!evening&&work&&(a.figure==='commuter'||['yan','pauline','alma','louise'].includes(a.resident));
   const [first,second,base,other,jacket,pair,extra]=styles[style];
@@ -68,7 +69,7 @@ export function tenue(a,plan,weather){
   if((rider||a.ride||work&&!office)&&['dress','skirt','wide'].includes(bottom))bottom='jeans';
   const shoes=run?'running':delivery?'workboots':office||evening?'loafers':
     casual&&warm&&r(3)<.24?'sandals':r(3)<.72||extra==='sandals'&&!warm?pair:extra;
-  const wet=weather.rain>.27,temp=weather.temperature??(cold?6:warm?24:16);
+  const wet=weather.rain>.27,temp=feelsLike(weather.temperature??(cold?6:warm?24:16),weather.rain,weather.gust);
   let layer=wet?'shell':temp<10&&!run?p.winter:temp>(run?11:19)?null:
     run?'shell':office||evening?'blazer':delivery?'work':jacket;
   if((rider||a.ride)&&['wool','trench'].includes(layer))layer='puffer';
@@ -109,7 +110,7 @@ export function vestiaire(p){
 }
 export function choisirTenue(p,day,flow,usage){
   const n=day+p.person,weekend=[0,6].includes((day+4)%7);
-  const feel=flow.temperature-3*flow.rain-Math.max(0,(flow.gust??0)-5)*.4;
+  const feel=feelsLike(flow.temperature,flow.rain,flow.gust);
   const wet=flow.rain>.18||flow.snow>.1;
   const cut=wet?(feel<9?11:10):feel<9?7+n%3:feel>21?4+n%3:
     usage==='fete'?3:usage==='travail'?1:weekend?2:0;

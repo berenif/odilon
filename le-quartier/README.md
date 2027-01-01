@@ -20,19 +20,18 @@ The 120 m street model, furniture, vehicles and rigged characters are built in B
 
 ## Run locally
 
-This is the authoring source and review archive. Close-up tiles and integrated verification are still in production. Links to the large generated scene, EXR and browser editions in the review notes resolve in a complete build.
+This directory contains authoring tools, tests and review material. The [browser source and assets](../docs/le-quartier/) live directly in the Pages tree. Both Paris views use the same [NPC movement, clothing and prop logic](../docs/shared/npc/). See the [architecture guide](../references/paris-partage.md) for coordinate conventions and cross-view tests.
 
-The Odilon repository contains a working edition at `docs/le-quartier/` in its Pages tree. From this directory in that repository, use the following commands while the close-up tiles are in production.
+From the repository root, `npm run dev` serves both windows. Open `/le-quartier/` or `/`. Run `npm test` and `npm run build` there to check both views. From this directory, the following commands build just Le Quartier and verify all 40 native detail tiles and their compact versions.
 
 ```bash
-STUDY=1 node scripts/build.mjs
+npm run build
 node tests/pages.mjs .. dist/files.json
 ```
 
-For a complete build follow the [production steps](docs/build.md). With all forty pages in place, Node.js 22.12 or later can generate both web editions without invoking Blender.
+Node.js 22.12 or later can generate both web editions without invoking Blender. Follow the [production steps](docs/build.md) to regenerate a tile or build a partial study.
 
 ```bash
-node scripts/build.mjs
 node scripts/serve.mjs dist/site
 ```
 

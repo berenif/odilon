@@ -1,9 +1,10 @@
+import {asset} from '../scripts/assets.mjs'
 import fs from 'node:fs'
-import {pedestrian,strideOf} from '../app/gait.js'
-import {ease} from '../app/math.js'
-import {Ensemble} from '../app/ensemble.js'
-import scene from '../assets/scene.json' with {type:'json'}
-const cast=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||'assets/actors.json'))
+import {pedestrian,strideOf} from '../../docs/le-quartier/app/gait.js'
+import {ease} from '../../docs/le-quartier/app/math.js'
+import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+const cast=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||asset('actors.json')))
 const ens=new Ensemble(scene,cast.meshes)
 const frames={}
 for(const [key,r] of Object.entries(ens.rigs)){

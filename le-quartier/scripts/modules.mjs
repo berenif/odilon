@@ -1,24 +1,37 @@
 // Standalone distribution of this project's named, relative ES imports.
 // No network resolver. Each source module has its own scope and one
 // instance. Reject cycles and fail the build on a missing named export.
-import {readFile,mkdir,writeFile,copyFile} from 'node:fs/promises'
-import {dirname,relative,resolve,sep} from 'node:path'
+import {readFile,mkdir,writeFile} from 'node:fs/promises'
+import {dirname,relative,resolve,sep,posix} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
-const root=resolve(fileURLToPath(new URL('../app',import.meta.url)))
-const pattern=/^import\s*\{([^}]+)\}\s*from\s*['"](\.\/[a-zA-Z0-9._-]+)['"];?\s*$/gm
+const docs=fileURLToPath(new URL('../../docs/',import.meta.url))
+const root=resolve(docs,'le-quartier/app')
+const shared=resolve(docs,'shared')
+const pattern=/^import\s*\{([^}]+)\}\s*from\s*['"](\.{1,2}\/[\w./-]+\.js)['"];?\s*$/gm
+// The standalone site has app/ and shared/ side by side. Keep all output
+// paths within the distribution even when a source imports ../../shared/.
+function sitePath(path){
+  if(path.endsWith('.js')){
+    for(const dir of [root,shared])if(path.startsWith(dir+sep))
+      return relative(dirname(dir),path).split(sep).join('/')
+  }
+  throw Error('Source outside app/ or shared/ '+path)
+}
 export async function collect(entry){
   const files=new Map(),seen=new Set()
   async function load(path){
     if(seen.has(path))throw Error('Cyclic import of '+path)
     if(files.has(path))return files.get(path)
-    if(!path.startsWith(root+sep)||!path.endsWith('.js'))throw Error('Source outside app/ '+path)
+    const rel=sitePath(path)
     seen.add(path)
     const source=await readFile(path,'utf8')
-    const body=[]
+    const body=[],site=[]
     let cursor=0
     for(const found of source.matchAll(new RegExp(pattern))){
       const next=await load(resolve(dirname(path),found[2]))
+      const ref=posix.relative(posix.dirname(rel),next.rel)
+      site.push(source.slice(cursor,found.index),found[0].replace(found[2],ref.startsWith('.')?ref:'./'+ref))
       const names=found[1].split(',').map(p=>p.trim()).filter(Boolean)
       for(const field of names){
         if(!/^\w+$/.test(field))throw Error('Only named imports are supported in '+path)
@@ -30,7 +43,8 @@ export async function collect(entry){
       cursor=found.index+found[0].length
     }
     body.push(source.slice(cursor))
-    const record={path,rel:relative(root,path),tag:'Q'+files.size,source,
+    site.push(source.slice(cursor))
+    const record={path,rel,tag:'Q'+files.size,source,site:site.join(''),
       body:body.join('').replace(/^export /gm,''),required:new Set()}
     if(/^(?:import|export)\s/m.test(record.body))throw Error('Unknown import syntax in '+path)
     files.set(path,record)
@@ -51,9 +65,9 @@ export async function siteModules(groups,out){
   for(const g of groups)for(const m of g){
     if(done.has(m.rel))continue
     done.add(m.rel)
-    const path=resolve(out,'app',m.rel)
+    const path=resolve(out,m.rel)
     await mkdir(dirname(path),{recursive:true})
-    await copyFile(m.path,path)
+    await writeFile(path,m.site)
   }
 }
 

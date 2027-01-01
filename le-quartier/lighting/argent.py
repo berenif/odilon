@@ -5,14 +5,14 @@ The sky, daylight key and artificial sources are stored separately.
 """
 from pathlib import Path
 from PIL import Image,ImageDraw
-from plan import ROOT
+from plan import ROOT,WEB_ASSETS
 from reflections import configuration
 from develop import read,guides,clean,develop
 import numpy as np
 import json,sys,hashlib
 book=configuration()
 folder=ROOT/'work/argent'
-dest=ROOT/'assets/bakes'
+dest=WEB_ASSETS/'bakes'
 proof=ROOT/'review/03-light'
 def encode(rgb,curve):
     v=np.maximum(rgb,0.)

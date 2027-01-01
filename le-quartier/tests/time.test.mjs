@@ -1,8 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
-import {solar, MATCH, Clock, DAY, HOUR, datesOfLight, fromParis, paris} from '../app/time.js'
-const manifest=JSON.parse(readFileSync(new URL('../assets/scene.json',import.meta.url)))
+import manifest from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import {solar, MATCH, Clock, DAY, HOUR, datesOfLight, fromParis, paris} from '../../docs/le-quartier/app/time.js'
 const iso=ms=>new Date(ms).toISOString()
 test('UTC conversion matches Europe/Paris on both sides of spring DST',()=>{
   const a=Date.parse('2026-03-29T00:59:59.900Z')

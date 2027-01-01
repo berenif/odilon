@@ -4,33 +4,20 @@ import {resolve,dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
 import {readFile,mkdir,open,writeFile,rename,stat} from 'node:fs/promises'
-import {existsSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {strict as check} from 'node:assert'
 import {collect,embed,siteModules} from './modules.mjs'
 
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)))
 const base=resolve(root,process.env.OUTPUT||'dist')
-const assets=resolve(root,process.env.PROCESSED||'assets')
-// In the Odilon checkout the precomputed lighting and launch thumbnails
-// already ship with Pages. Reuse those two complete folders when missing
-// locally, while keeping the editable schedules and manifest in the source.
-const pages=resolve(root,'../docs/le-quartier/assets')
-const reuse=new Set()
-if(!process.env.PROCESSED){
-  for(const name of ['arrival','bakes']){
-    if(!existsSync(join(assets,name))&&existsSync(join(pages,name)))reuse.add(name)
-  }
-}
-function source(key){
-  return join(reuse.has(key.split('/')[0])?pages:assets,key)
-}
-if(reuse.size)console.log('Reusing',Array.from(reuse).join(', '),'from',pages)
-const lab=process.env.STUDY==='1'
+const page=resolve(root,'../docs/le-quartier')
+const assets=resolve(root,process.env.PROCESSED||join(page,'assets'))
+const source=key=>join(assets,key)
 const site=join(base,'site')
 const document=join(base,'Le-Quartier.html')
-const template=await readFile(join(root,'index.html'),'utf8')
-const style=await readFile(join(root,'app/quiet.css'),'utf8')
+// The standalone site and file do not have sibling Paris/New York pages.
+const template=(await readFile(join(page,'index.html'),'utf8')).replace(/<nav id="views"[\s\S]*?<\/nav>/,'')
+const style=await readFile(join(page,'app/quiet.css'),'utf8')
 const main=await collect('main.js'),worker=await collect('planner.js')
 const registry=new Set()
 function add(key){
@@ -69,10 +56,21 @@ for(const suffix of ['','-s']){
 add('bakes/shelter.gz')
 check.equal(gunzipSync(await readFile(source('bakes/shelter.gz'))).byteLength,1536*1536*4)
 const tiles=await json('bakes/tiles.json')
-if(!lab)check(tiles.complete&&tiles.pages.length===40,'Render all native tiles with lighting/tiles.py first')
+const lab=process.env.STUDY==='1'||process.argv.includes('--study')
+if(lab)console.log('Study build with',tiles.pages.length,'of 40 close-up pages')
+check.deepEqual([tiles.columns,tiles.rows],[8,5],'Incorrect close-up grid')
+if(!lab){
+  check(tiles.complete,'Render all native tiles with lighting/tiles.py first')
+  check.deepEqual(tiles.pages.map(p=>p.index).sort((a,b)=>a-b),Array.from({length:40},(_,i)=>i),
+    'Missing or repeated close-up index')
+}
 const verified=new Map()
 for(const tile of tiles.pages){
-  if(!lab)check(tile.preview?.sha256,'Rebuild compact detail '+tile.index)
+  if(!lab){
+    const stem='detail/tile'+String(tile.index).padStart(2,'0')
+    check.equal(tile.file,stem+'.webp')
+    check.equal(tile.preview?.file,stem+'-s.webp')
+  }
   for(const entry of [tile,tile.preview]){
     if(!entry)continue
     const name='bakes/'+entry.file

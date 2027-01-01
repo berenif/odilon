@@ -63,6 +63,8 @@ header{display:flex;align-items:start;justify-content:space-between}
 .toggle input:checked{background:var(--wine)}
 .toggle input:checked:before{margin-left:20px}
 footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#views{display:flex;gap:18px;font-size:14px;color:var(--wine);margin:2px 0 8px}
+#views a{padding:5px 0}
 footer small,#meteo{font-size:11px;color:#6b625a}
 #meteo{display:flex;gap:3px;line-height:1.46;margin-top:3px}
 a{color:inherit;text-underline-offset:.18em}

@@ -111,7 +111,7 @@ def layout():
     slide('07-release/01-framing/corner.png','06-browser/integrated.png','WebGL 2','Blender Cycles')
     prose('Both views use the same projection, weather, local time, routes and movement. Notice the differences at glass edges and in the softness of the shadows. The offline window keeps the published lighting and motion in a single document.')
     pair(photo('06-browser/rain/crossing.png','A second Blender take, with wind, rain, shelter and wet paving.'),photo('07-release/03-access/shower.png','The same wet junction, from the browser.'))
-    end([('Editable Blender scene','../build/Le-Quartier.blend'),('Linear lighting master','../build/Le-Quartier-lighting.exr'),('Manifest','../assets/scene.json'),('Browser and Blender notes','06-browser/README.md'),('Build instructions','../docs/build.md')])
+    end([('Editable Blender scene','../build/Le-Quartier.blend'),('Linear lighting master','../build/Le-Quartier-lighting.exr'),('Manifest','../../docs/le-quartier/assets/scene.json'),('Browser and Blender notes','06-browser/README.md'),('Build instructions','../docs/build.md')])
 
     heading('07','review','Review','Back to the window','The final inspection follows the bakery across the day, then across the seasons. The summer leaves filter sunlight. In winter the apartments beyond the trees come into view.')
     plots('Weather and seasons','07-release/05-conditions',[

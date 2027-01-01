@@ -3,8 +3,9 @@ import gzip, json
 from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).absolute().parents[1]
+WEB_ASSETS=ROOT.parent/'docs/le-quartier/assets'
 class Packed:
-    def __init__(self,name='actors',base=ROOT/'assets'):
+    def __init__(self,name='actors',base=WEB_ASSETS):
         self.index=json.loads((base/(name+'.json')).read_text())
         self.packet=gzip.decompress((base/(name+'.gz')).read_bytes()) if 'compression' in self.index else (
             (base/(name+'.vertices')).read_bytes()+(base/(name+'.indices')).read_bytes())

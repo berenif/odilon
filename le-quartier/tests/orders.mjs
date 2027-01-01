@@ -1,20 +1,21 @@
 // Follow the object across staff and customer skeletons at 48 Hz.
 // Sample the real admission and the exit path, including the final turn.
+import {asset} from '../scripts/assets.mjs'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-import {Simulation} from '../app/simulation.js'
-import {Ensemble} from '../app/ensemble.js'
-import {PRESETS} from '../app/weather.js'
-import {grip,suffix} from '../app/skeleton.js'
-import {affine,mult,point} from '../app/pose.js'
-import {len3,minus} from '../app/math.js'
-import {purchases} from '../app/counter.js'
-import {MATCH} from '../app/time.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+import {Simulation} from '../../docs/le-quartier/app/simulation.js'
+import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
+import {PRESETS} from '../../docs/le-quartier/app/weather.js'
+import {grip,suffix} from '../../docs/le-quartier/app/skeleton.js'
+import {affine,mult,point} from '../../docs/le-quartier/app/pose.js'
+import {len3,minus} from '../../docs/le-quartier/app/math.js'
+import {purchases} from '../../docs/le-quartier/app/counter.js'
+import {MATCH} from '../../docs/le-quartier/app/time.js'
 const arg=k=>process.argv.find(p=>p.startsWith('--'+k+'='))?.split('=')[1]
 const fps=+(arg('fps')||48)
-const catalog=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||'assets/actors.json'))
+const catalog=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||asset('actors.json')))
 const ens=new Ensemble(scene,catalog.meshes),keys=[...Object.keys(purchases),'cafe']
 const output=[],packets=[],contacts=[]
 const stamp=+arg('start')||MATCH

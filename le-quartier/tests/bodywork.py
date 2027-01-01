@@ -92,7 +92,7 @@ if __name__=='__main__':
     args.add_argument('input')
     args.add_argument('--out',default='work/shell-report.json')
     args.add_argument('--asset')
-    args.add_argument('--assets',default='assets')
+    args.add_argument('--assets',type=Path,default=WEB_ASSETS)
     args.add_argument('--step',type=int,default=1)
     args.add_argument('--minimum',type=float,default=.004)
     run(args.parse_args())

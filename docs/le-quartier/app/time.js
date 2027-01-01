@@ -1,23 +1,7 @@
 import {DEG, TAU, mod, string2, mix, clamp, ease} from './math.js'
+import {cityOffset} from '../../shared/clock.js'
 export const HOUR = 3600000, DAY = 24 * HOUR, PARIS = 'Europe/Paris'
-const partsFormatter = new Intl.DateTimeFormat('fr-FR-u-ca-gregory-nu-latn', {
-  timeZone:PARIS, hourCycle:'h23', year:'numeric', month:'2-digit',
-  day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit'
-})
-const offsets=new Map()
-export function offsetAt(ms) {
-  // Modern Paris summer-time changes occur on UTC hour boundaries.
-  const key=Math.floor(ms/HOUR)
-  let off=offsets.get(key)
-  if(off===undefined){
-    const sample=key*HOUR
-    const a=Object.fromEntries(partsFormatter.formatToParts(sample).map(p=>[p.type,+p.value]))
-    off=Date.UTC(a.year,a.month-1,a.day,a.hour,a.minute,a.second)-sample
-    if(offsets.size>2048)offsets.clear()
-    offsets.set(key,off)
-  }
-  return off
-}
+export const offsetAt = cityOffset(PARIS)
 export const localDay = ms => Math.floor((ms+offsetAt(ms))/DAY)
 export const localSeconds = ms => mod(ms+offsetAt(ms), DAY)/1000
 export const weekday = day => mod(day+3,7) // Monday = 0

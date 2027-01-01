@@ -24,27 +24,12 @@ export async function transfer(status,parts){
   self.postMessage({failed:true});
 }
 
-// Les workers n'héritent pas de la table d'imports du document. Dans la
-// page autonome, résoudre uniquement les dépendances embarquées du dessin.
-function moduleURL(url,urls){
-  const prefix='data:text/javascript;base64,';
-  if(!url.startsWith(prefix))return url;
-  if(urls.has(url))return urls.get(url);
-  const bytes=Uint8Array.from(atob(url.slice(prefix.length)),c=>c.charCodeAt(0));
-  const source=new TextDecoder().decode(bytes).replace(/\bfrom\s*['"](odilon\/(?:docs\/)?odilon-[a-z]+\.js)['"]/g,
-    (_,name)=>'from "'+moduleURL(import.meta.resolve(name),urls)+'"');
-  const resolved=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-  urls.set(url,resolved);
-  return resolved;
-}
-
 export function parallel(url,name){
   if(!globalThis.OffscreenCanvas?.prototype.transferToImageBitmap)return;
-  const urls=new Map();
-  let worker,busy=false,ready=false,latest;
+  let worker,embedded,busy=false,ready=false,latest;
   function release(){
-    for(const url of urls.values())URL.revokeObjectURL(url);
-    urls.clear();
+    if(embedded)URL.revokeObjectURL(embedded);
+    embedded=null;
   }
   function discard(){
     closeImages(latest);
@@ -57,7 +42,14 @@ export function parallel(url,name){
     discard();
   }
   try{
-    worker=new Worker(moduleURL(url,urls),{type:'module',name});
+    // En file://, le constructeur reçoit un script classique sans imports
+    // externes, préparé par scripts/modules.mjs pour cette vue.
+    const prefix='data:text/javascript;base64,';
+    if(url.startsWith(prefix)){
+      const bytes=Uint8Array.from(atob(url.slice(prefix.length)),c=>c.charCodeAt(0));
+      embedded=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+    }
+    worker=new Worker(embedded??url,{type:embedded?'classic':'module',name});
     worker.onmessage=({data})=>{
       if(data?.failed){stop();return}
       if(!data){

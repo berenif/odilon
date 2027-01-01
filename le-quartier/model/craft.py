@@ -6,7 +6,8 @@ from random import Random
 TEXT=[]
 def inscription(path,body,pos,width,height,m='lettres',face='Serif-Bold',tilt=pi/2,yaw=0,extrude=.003,spacing=1.04):
     # Vector lettering with packed fonts. Centre-aligned across the shopfront.
-    fontpath='/usr/share/fonts/truetype/liberation/Liberation'+face+'.ttf'
+    fontpath=os.path.join(os.environ.get('LIBERATION_FONTS','/usr/share/fonts/truetype/liberation'),
+                          'Liberation'+face+'.ttf')
     c=bpy.data.curves.new('Typographie · '+body,'FONT')
     c.body=body;c.align_x='CENTER';c.align_y='CENTER'
     c.font=bpy.data.fonts.load(fontpath,check_existing=True)

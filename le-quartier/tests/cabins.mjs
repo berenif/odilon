@@ -1,22 +1,23 @@
 // Sample the continuous reserved driver's rig either side of both transfers.
 // This includes the approach while the actor has no independent walking trip.
+import {asset} from '../scripts/assets.mjs'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-const actors=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||'assets/actors.json'))
-import {Simulation} from '../app/simulation.js'
-import {localDay,MATCH} from '../app/time.js'
-import {crossings,pullIn} from '../app/traffic.js'
-import {PRESETS} from '../app/weather.js'
-import {atmosphere} from '../app/radiance.js'
-import {Ensemble} from '../app/ensemble.js'
-import {affine,mult,point} from '../app/pose.js'
-import {minus,len3,plus} from '../app/math.js'
-import {legLength} from '../app/skeleton.js'
-import {activity} from '../app/acting.js'
-import {autoPose} from '../app/rides.js'
-import {seatedDriver,CAB_TIME} from '../app/boarding.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+const actors=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||asset('actors.json')))
+import {Simulation} from '../../docs/le-quartier/app/simulation.js'
+import {localDay,MATCH} from '../../docs/le-quartier/app/time.js'
+import {crossings,pullIn} from '../../docs/le-quartier/app/traffic.js'
+import {PRESETS} from '../../docs/le-quartier/app/weather.js'
+import {atmosphere} from '../../docs/le-quartier/app/radiance.js'
+import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
+import {affine,mult,point} from '../../docs/le-quartier/app/pose.js'
+import {minus,len3,plus} from '../../docs/le-quartier/app/math.js'
+import {legLength} from '../../docs/le-quartier/app/skeleton.js'
+import {activity} from '../../docs/le-quartier/app/acting.js'
+import {autoPose} from '../../docs/le-quartier/app/rides.js'
+import {seatedDriver,CAB_TIME} from '../../docs/le-quartier/app/boarding.js'
 const sim=new Simulation(scene,calendar)
 const ens=new Ensemble(scene,actors.meshes)
 const state=atmosphere(MATCH,{...PRESETS.clear,wet:0},scene)

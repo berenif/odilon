@@ -13,7 +13,7 @@ from plan import *
 from solar import solar,direction,MATCH
 GEOM=ROOT/os.environ.get('GEOMETRY','work/geometry')
 CACHE=ROOT/os.environ.get('MAPS','work/maps')
-ASSETS=ROOT/os.environ.get('BAKES','assets/bakes')
+ASSETS=ROOT/os.environ.get('BAKES',WEB_ASSETS/'bakes')
 for p in (CACHE,ASSETS):p.mkdir(exist_ok=True,parents=True)
 EXPAND=1.25
 def gzip_save(file,data,level=6):

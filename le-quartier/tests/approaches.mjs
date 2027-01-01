@@ -1,9 +1,9 @@
 // Follow offset paths with the same orientation and formation as the cast.
 // The companion Python check traces the samples over evaluated Blender solids.
-import scene from '../assets/scene.json' with {type:'json'}
-import {Network} from '../app/network.js'
-import {job} from '../app/trades.js'
-import {formation,localOffset} from '../app/formation.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import {Network} from '../../docs/le-quartier/app/network.js'
+import {job} from '../../docs/le-quartier/app/trades.js'
+import {formation,localOffset} from '../../docs/le-quartier/app/formation.js'
 import fs from 'node:fs'
 const graph=new Network(scene),samples=[],records=[]
 const gates=['northF','westF','eastS','westS','eastF','northC']

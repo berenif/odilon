@@ -6,7 +6,7 @@ from PIL import Image
 def main():
     cli=argparse.ArgumentParser()
     cli.add_argument('--study',type=Path,default=Path('review/03-light'))
-    cli.add_argument('--output',type=Path,default=Path('assets/arrival'))
+    cli.add_argument('--output',type=Path,default=Path(__file__).resolve().parents[2]/'docs/le-quartier/assets/arrival')
     args=cli.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     for name,key in [('midday','noon'),('blue-hour','evening'),('midnight','night')]:

@@ -7,6 +7,9 @@ import {available,demand,dayAt} from './calendar.js'
 import {fromParis,weekday,localSeconds,localDay,MATCH} from './time.js'
 import {random,keyOf,ease,clamp,TAU} from './math.js'
 import {blocked,conflict} from './contacts.js'
+import {umbrellaNeed} from '../../shared/npc/umbrella.js'
+import {rainIntensity} from '../../shared/weather.js'
+import {feelsLike} from '../../shared/npc/wardrobe.js'
 
 // Adjacent admission windows overlap in physical time. Even windows negotiate
 // first. An odd window reserves against both of its neighbours. A journey
@@ -66,9 +69,11 @@ const choose=(arr,f)=>arr[Math.min(arr.length-1,Math.floor(f*arr.length))]
 const pace=(actor,f,rain=false)=>older(actor)?.974+.224*f:1.168+.323*f+(rain?.077:0)
 function dress(id,salt,w,options={}){
   const u=c=>random(salt,70,c)
-  const list=w.temperature>16?summer:w.temperature<9?cool:walkers
+  const rain=rainIntensity(w.rain)
+  const feel=feelsLike(w.temperature,rain,w.wind)
+  const list=feel>16?summer:feel<9?cool:walkers
   const body=options.asset||choose(list,u(0))
-  const rainGear=w.rain>.192&&w.wind<12.51&&u(1)<.795&&!options.extra&&!options.noRain
+  const rainGear=!options.extra&&!options.noRain&&u(1)<.795&&umbrellaNeed(rain,u(1),w.wind)>.35
   const colours=Math.floor(11*u(2))
   const t=new Trip(id,body,salt,{role:'walker',radius:.242,colour:colours,rainGear,...options})
   t.speed=options.speed||pace(body,u(3),w.rain>.65)
@@ -303,7 +308,7 @@ export function commute(g,r,outbound,w){
   const seed=keyOf('resident/'+home,r.salt)
   const id='resident/'+r.day+'/'+home+(outbound?'/leave':'/return')
   const gate=choose(['eastF','eastS','northF','westF','westS'],random(r.salt,r.day,42))
-  const t=dress(id,seed,w,{asset,role:'resident',home,colour:r.home.look,radius:.234})
+  const t=dress(id,seed,w,{asset,role:'resident',home,colour:r.look,radius:.234})
   const going=g.walk('homeCounter',gate,.306),coming=g.walk(gate,'homeCounter',.319)
   const stair=g.walk(outbound?door:'homeCounter',outbound?'homeCounter':door,0,['stairs','lobby'])
   const speed=t.speed,inside=.817

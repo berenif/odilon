@@ -5,24 +5,40 @@ import {shoeCorrection,bayContact} from './support.js'
 import {TAU,mod,ease,mix,clamp,scale,plus,minus,lerp3,unit,cross,lerpAngle,random} from './math.js'
 import {point,pivot,mult,affine,basis,vector,identity} from './pose.js'
 import {sides,suffix,humanBody,actor,arm,leg,legLength,grip,grasp,palm,on,scaledFrame,localPoint} from './skeleton.js'
+import {gaitProfile,footTiming,soleSupport} from '../../shared/npc/gait.js'
+import {pelvisDrop} from '../../shared/npc/limbs.js'
+
+// A planned trip is reused across frames. Let its profile expire together
+// with the plan, without storing rendering state on simulation records.
+const profiles=new WeakMap()
+function styleOf(trip){
+  let style=profiles.get(trip)
+  if(!style){
+    style=gaitProfile(trip.seed)
+    profiles.set(trip,style)
+  }
+  return style
+}
 
 export function strideOf(r){
   const step=r.child?.646:r.older?.586:r.cut==='robe'?.612:r.female?.662:.704
   return step*2*(r.scale||1)*(1+.027*Math.sin((r.variant||0)*13.01))
 }
-const stance=.589
 const heel=.263
-function stepCycle(r,q,cycle,s,walking,yaw){
+function stepCycle(r,q,cycle,s,walking,yaw,style){
   const t=suffix(s),rest=r.pivots['Foot'+t]
   const k=r.scale||1,stride=strideOf(r)/k
-  const p=mod(cycle+(s<0?.5:0),1),swing=clamp((p-stance)/(1-stance))
-  const thrust=ease(.366,stance+.065,p)
+  // The Blender rig starts on its left foot, and names that side +1.
+  const {phase:p,stance,swing,progress}=footTiming(style,-s,cycle+.5)
+  // Keep the central part of support flat even on the shorter half-step.
+  const thrust=ease(.384,stance+.065,p)
   const low=ease(.74,.984,p)
-  const pitch=walking*((-.145+.145*ease(.009,.1,p))+.611*thrust-.756*low)
-  const dx=(heel-p+ease(stance,1,p))*stride*walking
+  const strike=.145+.35*(style.attaque-.235),push=.611+.35*(style.poussee-.74)
+  const pitch=walking*(strike*(ease(.009,.076,p)-1)+push*thrust-(push+strike)*low)
+  const dx=(heel-p+progress)*stride*walking
   const forward=r.female?.16:.17
   const contact=mix(-.056,forward,ease(.175,.385,p)*ease(.964,.794,p))
-  const clearance=(.086+.012*(r.child?1:0))*Math.sin(Math.PI*swing)**1.37*walking
+  const clearance=(style.degagement+.008+(r.child?.012:0))*Math.sin(Math.PI*swing)**1.37*walking
   let heading=0,rise=0,advance=dx,side=0
   if(q.phase?.travel&&q.along!==undefined){
     const sample=q.phase.path.at(q.along+dx*k,{},false)
@@ -47,13 +63,7 @@ function stepCycle(r,q,cycle,s,walking,yaw){
   const y=mix(rest[1]*(1-.236*walking)+side,rest[1]*1.18,seat)
   const toeOut=heading+s*(.061+seat*.051)
   const planted=plus([0,y,0],vector(affine(undefined,toeOut),[contact,0,0]))
-  let support=.0038
-  if(r.sole){
-    const sn=Math.sin(pitch),cs=Math.cos(pitch)
-    let underside=Infinity
-    for(const [x,z] of r.sole)underside=Math.min(underside,z*cs-(x-contact)*sn)
-    support=.00055-underside
-  }
+  const support=r.sole?.length ? .00055+soleSupport(r.sole,pitch,contact) : .0038
   const target=[x+planted[0],planted[1],rise+clearance+support]
   return pivot(target,[contact,rest[1],0],affine(undefined,toeOut,pitch))
 }
@@ -122,6 +132,7 @@ function trench(r,pose,legs){
 export function pedestrian(r,q,opts={}){
   const k=r.scale||1,b=r.pivots,seat=q.seated||0
   const move=ease(.021,.363,q.speed),seed=q.trip.seed
+  const style=styleOf(q.trip)
   const p=opts.p||[q.x,q.y,q.z],yaw=opts.yaw??q.yaw
   const frame=scaledFrame(p,yaw,k)
   const dt=opts.t??q.local
@@ -132,7 +143,7 @@ export function pedestrian(r,q,opts={}){
   const sway=-Math.sin(ph-.076)*move
   const h0=b.Hips[2]
   const feet={}
-  for(const s of sides)feet[s]=stepCycle(r,q,cycle,s,move,yaw)
+  for(const s of sides)feet[s]=stepCycle(r,q,cycle,s,move,yaw,style)
   frame[11]+=shoeCorrection(opts.street,q,frame,feet,r)
   const descent=bayContact(opts.street,q,frame,feet,r)
   const h=seat?((q.phase.data.seat[2]-p[2])/k+.121):h0
@@ -153,14 +164,15 @@ export function pedestrian(r,q,opts={}){
   // Both feet remain bound to the floor. Lower, never stretch, the hips if a
   // long stride, ramp or a sharp turn would over-extend either shin.
   let pose=humanBody(r,posture)
-  let drop=0
+  const length=legLength(r),extent=length-.0018
+  let excess=-Infinity
   for(const s of sides){
     const tag=suffix(s),h=point(pose.Hips,b['Thigh'+tag])
     const f=point(feet[s],b['Foot'+tag])
     const [x,y,z]=minus(h,f)
-    const extent=legLength(r)-.0018
-    drop=Math.max(drop,z-Math.sqrt(Math.max(.004,extent*extent-x*x-y*y)))
+    excess=Math.max(excess,z-Math.sqrt(Math.max(.004,extent*extent-x*x-y*y)))
   }
+  const drop=pelvisDrop(excess,length)
   if(drop>.00001){
     posture.hip[2]-=drop
     pose=humanBody(r,posture)

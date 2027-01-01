@@ -1,12 +1,12 @@
 // Recompute sample tracks and all scheduled events for the published
 // bookmarks, including the actual turn, hold and release times.
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-import {Simulation,STEP} from '../app/simulation.js'
-import {takes,bookmark} from '../app/takes.js'
-import {PRESETS} from '../app/weather.js'
-import {View} from '../app/view.js'
-import {paris} from '../app/time.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+import {Simulation,STEP} from '../../docs/le-quartier/app/simulation.js'
+import {takes,bookmark} from '../../docs/le-quartier/app/takes.js'
+import {PRESETS} from '../../docs/le-quartier/app/weather.js'
+import {View} from '../../docs/le-quartier/app/view.js'
+import {paris} from '../../docs/le-quartier/app/time.js'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {strict as check} from 'node:assert'

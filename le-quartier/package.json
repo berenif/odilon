@@ -7,9 +7,11 @@
   "engines": { "node": ">=22.12" },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:study": "node scripts/build.mjs --study",
+    "build:release": "node scripts/build.mjs",
     "start": "node scripts/serve.mjs dist/site",
-    "dev": "node scripts/serve.mjs .",
-    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "dev": "node scripts/serve.mjs ../docs --quartier",
+    "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
     "week": "node tests/week.mjs"
   }
 }

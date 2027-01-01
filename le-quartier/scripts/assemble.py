@@ -14,7 +14,7 @@ from mathutils import Matrix
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'model'))
 import geom,posing,routes_blender,breeze,daytime,rain,practicals
-from plan import camera
+from plan import camera,WEB_ASSETS
 env=os.environ
 sc=geom.SC=bpy.context.scene
 start=time.monotonic()
@@ -25,15 +25,15 @@ packet=Path(env.get('PACKETS','work/take.jsonl'))
 with open(packet) as f:
     book=json.loads(next(f))
     assert book['schema']=='fr.le-quartier.take'
-    for k in ('scene','calendar'):assert book[k]==digest(ROOT/'assets'/(k+'.json')),k
-    assert book['cast']==json.loads(Path(env.get('CAST_INDEX','assets/actors.json')).read_text())['sha256']
-    assert book['extras']==json.loads(Path(env.get('ELEMENT_INDEX','assets/elements.json')).read_text())['sha256']
+    for k in ('scene','calendar'):assert book[k]==digest(WEB_ASSETS/(k+'.json')),k
+    assert book['cast']==json.loads(Path(env.get('CAST_INDEX',WEB_ASSETS/'actors.json')).read_text())['sha256']
+    assert book['extras']==json.loads(Path(env.get('ELEMENT_INDEX',WEB_ASSETS/'elements.json')).read_text())['sha256']
     frames=[json.loads(line) for line in f]
 assert len(frames)==book['count'] and frames[0]['frame']==1
 fps=book['fps'];last=frames[-1]['frame'];stride=book['stride']
 times=[q['frame'] for q in frames]
 log('UTC',book['utc'],'frames',last,'FPS',fps,'samples',len(frames))
-n_guides=routes_blender.reconcile(json.loads((ROOT/'assets/scene.json').read_text())['routes'])
+n_guides=routes_blender.reconcile(json.loads((WEB_ASSETS/'scene.json').read_text())['routes'])
 log('Embedded routes',n_guides)
 
 def curve(action,group,field,idx,keys,constant=False):
@@ -163,7 +163,7 @@ sc['sceneManifestSHA256']=book['scene']
 for f,label in [(1,'Au coin de la rue'),(1+round(2.84*fps),'Le vélo cède le passage'),(1+round(9.95*fps),'Le trottoir'),(1+round(14.36*fps),'Reprise')]:
     if f<=last and book['utc'].startswith('2026-06-17T10:42:00'):sc.timeline_markers.new(label,frame=f)
 for name in ['scene.json','calendar.json']:
-    t=bpy.data.texts.new(name);t.write((ROOT/'assets'/name).read_text())
+    t=bpy.data.texts.new(name);t.write((WEB_ASSETS/name).read_text())
 notice=bpy.data.texts.new('Le Quartier · Read me')
 notice.write(f"""LE QUARTIER   /   PARIS IXᵉ
 

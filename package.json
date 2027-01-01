@@ -1,12 +1,15 @@
 {
   "name": "le-balcon-d-odilon",
   "private": true,
-  "description": "Observation d’une corneille noire sur un balcon parisien.",
+  "description": "Le balcon d’Odilon, la rue Laffitte, Le Quartier et Central Park.",
   "type": "module",
   "engines": {
-    "node": ">=22.8"
+    "node": ">=22.12"
   },
   "scripts": {
+    "dev": "node le-quartier/scripts/serve.mjs docs",
+    "build": "npm run offline && npm run build:quartier",
+    "build:quartier": "npm --prefix le-quartier run build && node le-quartier/tests/pages.mjs . le-quartier/dist/files.json",
     "paris": "node scripts/vie.mjs serve",
     "paris:offline": "node scripts/vie.mjs build",
     "paris:review": "node scripts/vie.mjs review",
@@ -40,7 +43,11 @@
     "cadrage": "node scripts/cadrage.mjs",
     "maquette": "node scripts/maquette.mjs",
     "test:cadrage": "node scripts/cadrage.mjs && node tests/cadrage.mjs",
-    "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
+    "test": "npm run test:odilon && npm run test:quartier",
+    "test:odilon": "node --test --experimental-test-isolation=none tests/*.test.mjs",
+    "test:quartier": "npm --prefix le-quartier test && npm run test:cast && node le-quartier/tests/pages.mjs",
+    "test:cast": "node le-quartier/tests/footfalls.mjs && node le-quartier/tests/canopies.mjs --check && node le-quartier/tests/cabins.mjs --approach=true && node le-quartier/tests/delivery.mjs && node le-quartier/tests/orders.mjs --mode=both --count=5 --span=2450",
+    "test:paris-pages": "npm run build && node tests/paris-pages.mjs",
     "test:browser": "node scripts/offline.mjs && node tests/browser.mjs",
     "test:regard": "node scripts/offline.mjs && node tests/regard.mjs",
     "offline": "node scripts/offline.mjs"

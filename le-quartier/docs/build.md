@@ -1,10 +1,12 @@
 # Building Le Quartier
 
-Commands assume a shell at the root of the unpacked project. The delivered HTML can be used without installing the tools below. The artwork and lighting were made with Blender and Cycles. None of the input photographs are required by the scene generator.
+Run these commands from `le-quartier/` in the Odilon checkout or unpacked source archive. Keep the sibling `docs/` tree in place. The delivered HTML can be used without installing the tools below. The artwork and lighting were made with Blender and Cycles. None of the input photographs are required by the scene generator.
 
 ## From processed assets to both browser editions
 
-One Node.js command builds the site and the file. The inputs are `index.html`, `app/`, `scripts/build.mjs`, `scripts/modules.mjs` and the processed `assets/` directory, including `bakes/`, `arrival/`, `coverage.wasm` and the packed geometry. The Odilon repository keeps the large lighting and thumbnail folders in `docs/le-quartier/assets/`. The builder finds them automatically from the `le-quartier/` source directory when the corresponding folders are absent. It reads your local `assets/scene.json`, `assets/calendar.json` and packed geometry so that edits survive the rebuild. An independent source archive can use the processed folder in the delivery or a complete copy of the site’s `assets/` directory.
+The [browser source](../../docs/le-quartier/) contains `index.html`, `app/` and all of `assets/`, including the schedules, packed geometry, lighting, thumbnails and coverage module. The [shared modules](../../docs/shared/) also power Rue Laffitte. Both builds, tests, Blender exports and the lighting lab use those files directly. New bakes and cast exports update the files served by Pages, so check the diff before committing them.
+
+Both editions include 40 close-up tiles in two resolutions. The default build checks the entire grid and file hashes. For a partial study during a rebake, use `npm run build:study` explicitly. For a full release use the commands below.
 
 ```bash
 node --version
@@ -27,7 +29,7 @@ Retain a complete copy of the output when deploying the site. Keep the two JSON 
 The production machine used Linux, Blender 4.3.2, Python 3.12, Node.js 24.22.3 and the packages pinned in [requirements.txt](../requirements.txt). The shell scripts use Bash. Install Liberation Serif and Sans in `/usr/share/fonts/truetype/liberation` or change the corresponding paths in the lettering and plate scripts. The Blender file packs the fonts that it uses. The Python interpreter bundled with Blender supplies its own NumPy. Keep it separate from the Python 3.12 site packages below. The CPU render passes are denoised externally with Open Image Denoise 2.5.1 using the albedo and normal guides. This also works with a Blender build compiled without the OIDN option.
 
 ```bash
-mkdir -p .tools/py .tools/zig work build assets/bakes
+mkdir -p .tools/py .tools/zig work build ../docs/le-quartier/assets/bakes
 python3.12 -m pip install --target .tools/py -r requirements.txt
 python3.12 -m pip install --target .tools/zig ziglang==0.14.1
 source env.sh
@@ -73,6 +75,21 @@ python -u lighting/tiles.py --spp 9 --threads 4 --force
 ```
 
 These CPU jobs can take hours. Run them sequentially on a memory-limited computer. The intermediate EXRs, optical atlases, unpacked triangles and linear arrays require several gigabytes more space than the finished files. Set aside at least 20 GB of working space for a comfortable full rebuild, more if retaining every intermediate take.
+
+### Regenerate selected tiles
+
+For a tile-only rebuild, create the static model and render just the selected slots. This skips the unrelated street surveys, lighting atlas and cast export. The indexer retains the other published records after verifying both files against their SHA-256 hashes. Keep the existing manifest and detail folder together. If the Liberation fonts are in a different directory, set `LIBERATION_FONTS` before generating the model. The commands below reproduce the five corner tiles rendered with Blender 5.3.1 on an NVIDIA GPU. Omit `QUARTIER_GPU=OPTIX` for CPU rendering.
+
+```bash
+source env.sh
+mkdir -p build
+PARTS=street,shops,residence,parcels,gardens,patina OUT="$PWD/build/Static.blend" \
+  blender -b --factory-startup --python-exit-code 1 -P model/generate.py
+QUARTIER_GPU=OPTIX python -u lighting/tiles.py 24 31 32 33 39 --spp 9 --threads 10 --force
+npm run build
+```
+
+### Lighting and detail formats
 
 * The main 4800 × 2700 render includes panning margins around the 3840 × 2160 comparison area. The scene-linear EXR uses the central area. `Warm` is the daylight sum of `Sky`, `Sun` and `Shop`. `Reflection` is the glossy component already included in the groups. Do not add it a second time. Depth values measure distance along camera rays, in metres. The extra bare-tree pass is 3200 × 1800.
 * A coating or local circuit revision can be rerendered as an off-axis Cycles crop with the same scale. The optional [retail utility](../lighting/retail.py) checks all static vertices, semantic tags and camera data against the earlier bake before combining filtered linear values. A clean render of the final model includes the refinished counter and the changed lamps in a single pass. Small differences in samples, denoising and compression are expected.

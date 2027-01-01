@@ -8,7 +8,7 @@ never scene colour. A dry take retains the editable shower off stage.
 from pathlib import Path
 import math,gzip,bpy
 import numpy as np
-from plan import ROOT,R
+from plan import R,WEB_ASSETS
 from breeze import Graph
 import geom
 
@@ -22,7 +22,7 @@ def hash21(k,shift):
 
 def survey():
     size=1536
-    height=(ROOT/'assets/bakes/shelter.gz')
+    height=WEB_ASSETS/'bakes/shelter.gz'
     data=np.frombuffer(gzip.decompress(height.read_bytes()),'<u2').reshape(-1,2)
     colours=np.ones((len(data),4),'f')
     colours[:,:2]=data/1000.-1.

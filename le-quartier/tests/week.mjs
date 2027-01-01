@@ -1,8 +1,8 @@
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-import {Simulation,STEP,QUANTUM} from '../app/simulation.js'
-import {PRESETS,localWeather} from '../app/weather.js'
-import {fromParis,paris,localDay,DAY,isoDay} from '../app/time.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+import {Simulation,STEP,QUANTUM} from '../../docs/le-quartier/app/simulation.js'
+import {PRESETS,localWeather} from '../../docs/le-quartier/app/weather.js'
+import {fromParis,paris,localDay,DAY,isoDay} from '../../docs/le-quartier/app/time.js'
 import {Audit} from './physics.mjs'
 import {writeFileSync,mkdirSync} from 'node:fs'
 

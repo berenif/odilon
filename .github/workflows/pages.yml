@@ -17,7 +17,7 @@ jobs:
     name: Vérifier le jeu
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,7 +31,7 @@ jobs:
           test -f docs/.nojekyll
           npm ci --no-audit --no-fund
           npm test
-          npm run offline
+          npm run build
           npm run lumiere
 
   publish:

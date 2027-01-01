@@ -7,6 +7,16 @@ import mathutils
 sc=bpy.context.scene
 env=os.environ
 sc.render.engine="CYCLES"
+if env.get('QUARTIER_GPU'):
+    backend=env['QUARTIER_GPU']
+    prefs=bpy.context.preferences.addons['cycles'].preferences
+    prefs.compute_device_type=backend
+    prefs.refresh_devices()
+    for device in prefs.devices:device.use=device.type==backend
+    devices=[d.name for d in prefs.devices if d.use]
+    if not devices:raise RuntimeError('No Cycles device for '+backend)
+    sc.cycles.device='GPU'
+    print('Cycles',backend,devices,flush=True)
 sc.render.resolution_percentage=100
 layer=sc.view_layers[0]
 preview=env.get("MODE","preview")=="preview"
@@ -24,6 +34,8 @@ sc.render.resolution_x=round(size*w)
 sc.render.resolution_y=round(size*9/16*h)
 sc.render.threads_mode='FIXED'
 sc.render.threads=int(env.get('THREADS',4))
+if hasattr(sc.render.image_settings,'media_type'):
+    sc.render.image_settings.media_type='MULTI_LAYER_IMAGE'
 sc.render.image_settings.file_format='OPEN_EXR_MULTILAYER'
 sc.render.image_settings.color_depth='32' if env.get("FULL32") else '16'
 sc.render.image_settings.exr_codec='ZIP'

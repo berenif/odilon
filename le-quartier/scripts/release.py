@@ -12,9 +12,11 @@ from pathlib import Path,PurePosixPath
 from tempfile import TemporaryDirectory
 
 ROOT=Path(__file__).resolve().parents[1]
+SITE=ROOT.parent/'docs/le-quartier'
+SHARED=SITE.parent/'shared'
 OUT=ROOT/'release'
-INPUTS=('README.md','package.json','index.html','requirements.txt','env.sh','.gitignore')
-TREES=('app','docs','engine','lighting','model','scripts','tests','studies')
+INPUTS=('README.md','package.json','requirements.txt','env.sh','.gitignore')
+TREES=('docs','engine','lighting','model','scripts','tests','studies')
 FIXED=('assets/scene.json','assets/calendar.json','assets/actors.json','assets/elements.json',
     'assets/actors.gz','assets/elements.gz','assets/coverage.wasm')
 EDITABLE=('build/Le-Quartier.blend','build/Le-Quartier-lighting.exr',
@@ -30,8 +32,10 @@ class Contents:
         self.digests={}
     def add(self,path,name=None):
         p=ROOT/path
-        assert p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(ROOT),(name,path)
-        logical=(PurePosixPath(name) if name else PurePosixPath(p.relative_to(ROOT))).as_posix()
+        assert p.is_file() and not p.is_symlink() and any(
+            p.resolve().is_relative_to(base) for base in (ROOT,SITE,SHARED)),(name,path)
+        # Preserve the sibling authoring and browser trees in source archives.
+        logical=(PurePosixPath(name) if name else PurePosixPath(p.relative_to(ROOT.parent))).as_posix()
         assert logical and not logical.startswith('/') and '..' not in logical.split('/') and '\\' not in logical
         assert self.items.setdefault(logical,p)==p,logical
     def tree(self,top,prefix=None):
@@ -87,7 +91,10 @@ def verify_zip(p,base):
 def source_files():
     group=Contents();group.include(*INPUTS)
     for k in TREES:group.tree(k)
-    group.include(*FIXED)
+    group.add(SITE/'index.html')
+    group.tree(SITE/'app')
+    group.tree(SHARED)
+    group.include(*(SITE/k for k in FIXED))
     return group
 def groups(inventory=False):
     source=source_files()
@@ -103,11 +110,11 @@ def groups(inventory=False):
     assert info['release'] and len(info['assets'])>=150
     assert (ROOT/'dist/Le-Quartier.html').stat().st_size==info['standaloneBytes']
     for k,m in info['assets'].items():
-        local=ROOT/'assets'/k
+        local=SITE/'assets'/k
         deployed=ROOT/'dist/site/assets'/k
         if not local.exists():local=deployed
         assert m['bytes']==deployed.stat().st_size and digest(deployed)==m['sha256']==digest(local),k
-        source.add(local,'assets/'+k)
+        source.add(local,'docs/le-quartier/assets/'+k)
     assert sum(m['bytes'] for m in info['assets'].values())==info['bytes']
     site=Contents();site.tree('dist/site','')
     assert set(p[7:] for p in site.items if p.startswith('assets/'))==set(info['assets'])
@@ -136,8 +143,8 @@ def main():
                 group.write(tmp/name,prefix,cache)
                 os.replace(tmp/name,dest)
         targets=[*(OUT/p for p in outputs),*(ROOT/p for p in EDITABLE),ROOT/'dist/Le-Quartier.html',
-                 ROOT/'dist/files.json',ROOT/'assets/scene.json',ROOT/'assets/calendar.json']
-        report=''.join((cache.get(p) or digest(p))+'  '+p.relative_to(ROOT).as_posix()+'\n' for p in targets)
+                 ROOT/'dist/files.json',SITE/'assets/scene.json',SITE/'assets/calendar.json']
+        report=''.join((cache.get(p) or digest(p))+'  '+p.relative_to(ROOT.parent).as_posix()+'\n' for p in targets)
         checksum=OUT/'SHA256SUMS.txt'
         if args.verify:assert checksum.read_text()==report
         else:

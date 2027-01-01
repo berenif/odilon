@@ -1,15 +1,15 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-import {Simulation,STEP,QUANTUM} from '../app/simulation.js'
-import {Booking} from '../app/booking.js'
-import {Weather,PRESETS} from '../app/weather.js'
-import {atmosphere} from '../app/radiance.js'
-import {paris,localDay,fromParis,MATCH} from '../app/time.js'
-import {sendPlan,receivePlan} from '../app/exchange.js'
-import {displayAt} from '../app/trades.js'
-import {View} from '../app/view.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+import {Simulation,STEP,QUANTUM} from '../../docs/le-quartier/app/simulation.js'
+import {Booking} from '../../docs/le-quartier/app/booking.js'
+import {Weather,PRESETS} from '../../docs/le-quartier/app/weather.js'
+import {atmosphere} from '../../docs/le-quartier/app/radiance.js'
+import {paris,localDay,fromParis,MATCH} from '../../docs/le-quartier/app/time.js'
+import {sendPlan,receivePlan} from '../../docs/le-quartier/app/exchange.js'
+import {displayAt} from '../../docs/le-quartier/app/trades.js'
+import {View} from '../../docs/le-quartier/app/view.js'
 const meteo=new Weather({mode:'clear'})
 const booking=new Booking(scene,calendar,meteo,calendar.seed,false)
 const sim=booking.sim

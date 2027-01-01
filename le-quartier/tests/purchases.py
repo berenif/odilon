@@ -23,7 +23,7 @@ def run(frames,out,library=None):
     table=tags[use]
     static=rtcore_scene.EmbreeScene()
     geometry=TriangleMesh(static,t[use].copy())
-    scene=json.loads(Path('assets/scene.json').read_text())
+    scene=json.loads((WEB_ASSETS/'scene.json').read_text())
     report=[]
     for group,rows in groupby(all_frames,lambda f:(f['mode'],f['shop'],f['buyer'])):
         data=list(rows)

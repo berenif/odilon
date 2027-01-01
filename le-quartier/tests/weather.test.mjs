@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {MATCH,HOUR} from '../app/time.js'
-import {Weather,validateReport,localWeather,urlFor} from '../app/weather.js'
+import {MATCH,HOUR} from '../../docs/le-quartier/app/time.js'
+import {Weather,validateReport,localWeather,urlFor} from '../../docs/le-quartier/app/weather.js'
 function rain(t,mm=1.2) {
   return {current:{time:Math.floor(t/1000),temperature_2m:12.4,wind_speed_10m:5.1,precipitation:mm,interval:900,weather_code:63,cloud_cover:97}}
 }

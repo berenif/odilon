@@ -12,6 +12,22 @@
 
 [Voir la construction du quartier, les études Blender et les essais de circulation](le-quartier/).
 
+## Un moteur de personnages pour les deux rues
+
+Lancer `npm ci`, puis `npm run dev` à la racine. Le même serveur ouvre [la rue Laffitte](http://127.0.0.1:3000/) et [Le Quartier](http://127.0.0.1:3000/le-quartier/). La touche **G** permet de passer d’une fenêtre à l’autre.
+
+| Pour modifier | Source |
+| --- | --- |
+| La démarche, les articulations, les tenues, les mains et les parapluies | [docs/shared/npc/](docs/shared/npc/) |
+| L’heure locale, la pluie, les tirages déterministes et les interpolations | [docs/shared/](docs/shared/) |
+| Les trajets et le dessin en perspective de la rue Laffitte | [odilon-quartier.js](docs/odilon-quartier.js), [odilon-passants.js](docs/odilon-passants.js) |
+| Les trajets et les personnages articulés du Quartier | [walking.js](docs/le-quartier/app/walking.js), [acting.js](docs/le-quartier/app/acting.js) |
+| Les modèles, les calculs de lumière, les outils et les études du Quartier | [le-quartier/](le-quartier/) |
+
+GitHub Pages sert directement `docs/`. Le code, le calendrier, les personnages et les décors du Quartier résident dans [docs/le-quartier/](docs/le-quartier/). Les tests, les ateliers et les deux distributions lisent ces mêmes fichiers. Il n’y a plus de copie à synchroniser.
+
+Pour une nouvelle action, écrire les règles communes dans `docs/shared/npc/`, puis convertir les résultats dans les repères des deux rues. Les [conventions et contrôles](references/paris-partage.md) expliquent comment vérifier les deux rendus.
+
 ## Central Park, New York
 
 Ouvrir [la page de New York](https://berenif.github.io/odilon/new-york/) ou [celle de la rue Laffitte](https://berenif.github.io/odilon/). La touche **G** donne accès aux autres vues, dont Le Quartier. Chaque page conserve ses réglages. Le carnet des voisins de la rue Laffitte reste à Paris.
@@ -250,15 +266,15 @@ Pour vérifier la recherche, la visibilité, le refus d’une sauvegarde incorre
 
 ## Tests et fichier hors ligne
 
-Avec Node.js 22.8 ou plus récent, lancer les commandes suivantes à la racine du dépôt.
+Avec Node.js 22.12 ou plus récent, lancer les commandes suivantes à la racine du dépôt.
 
 ```sh
 npm ci
 npm test
-npm run offline
+npm run build
 ```
 
-Les tests couvrent les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La dernière commande rassemble le jeu dans `dist/Odilon.html`. Ce fichier s’ouvre directement dans un navigateur récent. Tous les mois de l’année sont inclus. Le fichier autonome utilise uniquement la simulation météo locale. Le direct reste disponible sur le site. Sur un site HTTPS, un navigateur compatible peut aussi rouvrir le balcon hors ligne après une première visite complète.
+Les tests couvrent les deux rues, les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La commande de construction produit `dist/Odilon.html`, `dist/Odilon-New-York.html` et `le-quartier/dist/Le-Quartier.html`. Ces fichiers s’ouvrent directement dans un navigateur récent et utilisent la météo locale. Le direct reste disponible sur le site. Sur un site HTTPS, un navigateur compatible peut aussi rouvrir le balcon hors ligne après une première visite complète.
 
 ### Vérification dans les navigateurs
 
@@ -266,6 +282,7 @@ Pour vérifier le site et le fichier autonome avec Chromium, Firefox et WebKit, 
 
 ```sh
 npx playwright install chromium firefox webkit
+npm run test:paris-pages
 npm run test:browser
 npm run test:regard
 npm run test:lumiere -- --vues

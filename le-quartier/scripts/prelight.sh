@@ -2,7 +2,7 @@
 # Final static model. Export true camera paths, hinge objects and receiving geometry.
 set -euo pipefail
 source ./env.sh
-mkdir -p build assets/bakes
+mkdir -p build "$QUARTIER_ASSETS/bakes"
 export GEOMETRY="${GEOMETRY:-work/geometry}"
 export MAPS="${MAPS:-work/maps}"
 export OUT="$PWD/build/Static.blend"

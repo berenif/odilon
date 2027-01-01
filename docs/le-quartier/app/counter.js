@@ -5,6 +5,7 @@ import {ease,mix,lerp3,minus} from './math.js'
 import {affine,point,vector,mult} from './pose.js'
 import {luggage} from './handles.js'
 import {localPoint} from './skeleton.js'
+import {carryingHands} from '../../shared/npc/umbrella.js'
 
 export const purchases={bakery:'paper',florist:'flowers',market:'marketBag'}
 // The paper cone is wider than a closed fist. Separate the hand's pivot
@@ -44,9 +45,9 @@ export function transaction(registry,scene,q,frame,k,world){
   const kitchen=shop==='cafe'
   const opening=kitchen?Math.max(-10.,-visitor.phase.dt+.38):-6.92
   if(since<opening-1.018)return null
-  const side=client.rainGear?1:-1
-  const s=seller?-side:side
   const item=kitchen?'cup':purchases[shop]
+  const side=-carryingHands(item,client.rainGear,true).parcel
+  const s=seller?-side:side
   const unit=body.scale||1
   const weight=ease(Math.max(opening-1.018,-visitor.phase.dt),opening-.011,since)*
     (seller?1-ease(-.781,-.012,since):1)

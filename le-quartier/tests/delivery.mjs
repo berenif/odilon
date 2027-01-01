@@ -1,28 +1,29 @@
 // Follow one indexed parcel at 48 Hz. Check both rigged characters and
 // their grips through the handover, including the slide over the pastry case.
+import {asset} from '../scripts/assets.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-const catalog=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||'assets/actors.json'))
-import {Simulation} from '../app/simulation.js'
-import {Ensemble} from '../app/ensemble.js'
-import {localDay,MATCH,paris} from '../app/time.js'
-import {crossings,pullIn} from '../app/traffic.js'
-import {atmosphere} from '../app/radiance.js'
-import {PRESETS} from '../app/weather.js'
-import {grip,localPoint} from '../app/skeleton.js'
-import {MeshPass} from '../app/dynamic.js'
-import {matrixFrom} from '../app/pose.js'
-import {affine,mult,point} from '../app/pose.js'
-import {minus,len3} from '../app/math.js'
-import {tailgate,RETRIEVE} from '../app/cargo.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+const catalog=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||asset('actors.json')))
+import {Simulation} from '../../docs/le-quartier/app/simulation.js'
+import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
+import {localDay,MATCH,paris} from '../../docs/le-quartier/app/time.js'
+import {crossings,pullIn} from '../../docs/le-quartier/app/traffic.js'
+import {atmosphere} from '../../docs/le-quartier/app/radiance.js'
+import {PRESETS} from '../../docs/le-quartier/app/weather.js'
+import {grip,localPoint} from '../../docs/le-quartier/app/skeleton.js'
+import {MeshPass} from '../../docs/le-quartier/app/dynamic.js'
+import {matrixFrom} from '../../docs/le-quartier/app/pose.js'
+import {affine,mult,point} from '../../docs/le-quartier/app/pose.js'
+import {minus,len3} from '../../docs/le-quartier/app/math.js'
+import {tailgate,RETRIEVE} from '../../docs/le-quartier/app/cargo.js'
 const arg=k=>process.argv.find(v=>v.startsWith('--'+k+'='))?.split('=')[1]
 const fps=+(arg('fps')||48)
 const sim=new Simulation(scene,calendar)
 const ens=new Ensemble(scene,catalog.meshes),day=sim.pavement.special(localDay(MATCH))
 const state=atmosphere(MATCH,{...PRESETS.clear,wet:0},scene)
-const doors=arg('packets')?JSON.parse(fs.readFileSync('assets/elements.json')).meshes
+const doors=arg('packets')?JSON.parse(fs.readFileSync(asset('elements.json'))).meshes
     .filter(m=>m.dynamic==='door'&&!m.lowOf).map(m=>({...m,base:matrixFrom(m)})):[]
 const tests=[],motions=[],study={aim:[0,0,.998],eye:[0,-1,.542],width:6.514,parts:[],checks:[]}
 const cargo=arg('study')?.includes('cargo')

@@ -1,7 +1,7 @@
 // This narrow phase does not import the admission solver. It rebuilds
 // physical proxies directly on the evaluated poses at each clock tick.
-import {formation} from '../app/formation.js'
-import {displayAt} from '../app/trades.js'
+import {formation} from '../../docs/le-quartier/app/formation.js'
+import {displayAt} from '../../docs/le-quartier/app/trades.js'
 const abs=Math.abs,min=Math.min,max=Math.max,cos=Math.cos,sin=Math.sin
 function intersects(a,b,dx,dy){
   if(!a.box&&!b.box)return dx*dx+dy*dy<(a.r+b.r)**2

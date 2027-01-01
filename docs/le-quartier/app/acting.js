@@ -8,6 +8,7 @@ import {outfit} from './livery.js'
 import {receipt,takeFromShelf,wallGrip} from './cargo.js'
 import {carrying} from './handles.js'
 import {cover,canopyPose} from './canopy.js'
+import {carryingHands} from '../../shared/npc/umbrella.js'
 import {transaction,bouquet,sipPose,cupTarget} from './counter.js'
 import {displayAt} from './trades.js'
 
@@ -274,12 +275,12 @@ export function activity(registry,scene,q,world,state,options={}){
     attach(prop,-1,.159,1.018*pouring)
     watering=pouring
   }else if(prop==='flowers'){
-    const s=t.rainGear?1:-1
+    const s=-carryingHands(prop,t.rainGear,true).parcel
     const handle=bouquet(s)
     hands[s]={matrix:palm(r,s,[.312,s*.264,1.038],handle.hand),pole:[-.47,s*.93,-.713],carry:true}
     objects.push({key:prop,s,offset:handle.offset,rot:affine(undefined,.34,-.383)})
   }else if(['paper','marketBag','journal'].includes(prop)){
-    const s=t.rainGear?1:-1
+    const s=-carryingHands(prop,t.rainGear,true).parcel
     hands[s]={carry:true}
     if(prop!=='journal'&&r.grasp){
       const bag=carrying(s,q.distance)

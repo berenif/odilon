@@ -1,12 +1,12 @@
 // Index the actual worker and resident trip tapes, without rendering, for
 // repeatable observation of the weekday, weekend and exceptional absences.
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-import {Simulation} from '../app/simulation.js'
-import {PRESETS} from '../app/weather.js'
-import {fromParis,paris,localDay,weekday} from '../app/time.js'
-import {View} from '../app/view.js'
-import {stage} from '../app/calendar.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+import {Simulation} from '../../docs/le-quartier/app/simulation.js'
+import {PRESETS} from '../../docs/le-quartier/app/weather.js'
+import {fromParis,paris,localDay,weekday} from '../../docs/le-quartier/app/time.js'
+import {View} from '../../docs/le-quartier/app/view.js'
+import {stage} from '../../docs/le-quartier/app/calendar.js'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {strict as check} from 'node:assert'
 

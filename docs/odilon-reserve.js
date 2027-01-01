@@ -1,6 +1,7 @@
 // Le HTML autonome contient déjà les douze mois. Sur le site, ne conserver
 // en mémoire que les octets compressés de la saison visible et du soir.
 const cacheName=scope=>'odilon-balcon-v1 · '+scope;
+const modulePath=/^(?:odilon-[a-z]+|lumiere\/horizon|shared\/(?:[\w-]+\/)*[\w-]+)\.js$/;
 const layers=(lo,hi)=>['ciel','versants','mur','nuages','relief','veille','eau','logement','circuits','annee',
   ...[lo,hi].flatMap(k=>['soleil-'+k+'-0','soleil-'+k+'-1'])];
 
@@ -25,7 +26,7 @@ export async function cachePage(root){
   for(const entry of performance.getEntriesByType?.('resource')??[]){
     if(!entry.name.startsWith(root))continue;
     const name=entry.name.slice(root.length);
-    if(/^(?:odilon-[a-z]+|lumiere\/horizon)\.js$/.test(name))names.add(name);
+    if(modulePath.test(name))names.add(name);
   }
   const queue=Array.from(names);
   async function run(){
@@ -37,9 +38,14 @@ export async function cachePage(root){
       // ont été désactivées ou tronquées par le navigateur.
       if(url.endsWith('.js')&&!url.startsWith(root+'vendor/')){
         const text=await response.clone().text();
-        const from=/\bfrom\s*['"]\.\/((?:odilon-[a-z]+|lumiere\/horizon)\.js)['"]/g;
-        for(const [,name] of text.matchAll(from)){
-          if(names.has(name))continue;
+        // Une dépendance de shared/ peut importer sa voisine ou remonter
+        // d'un dossier. Résoudre chaque chemin depuis le module qui le cite.
+        const from=/\b(?:from\s*|import\s*(?:\(\s*)?)['"](\.{1,2}\/[\w./-]+\.js)['"]/g;
+        for(const [,path] of text.matchAll(from)){
+          const target=new URL(path,url).href;
+          if(!target.startsWith(root))continue;
+          const name=target.slice(root.length);
+          if(!modulePath.test(name)||names.has(name))continue;
           queue.push(name);
           names.add(name);
         }

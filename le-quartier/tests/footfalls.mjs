@@ -1,17 +1,17 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-import catalog from '../assets/actors.json' with {type:'json'}
-import {Simulation} from '../app/simulation.js'
-import {Ensemble} from '../app/ensemble.js'
-import {MATCH} from '../app/time.js'
-import {Weather} from '../app/weather.js'
-import {strideOf,pedestrian} from '../app/gait.js'
-import {legLength} from '../app/skeleton.js'
-import {riding} from '../app/rides.js'
-import {len3,minus,random,mod} from '../app/math.js'
-import {point} from '../app/pose.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+import catalog from '../../docs/le-quartier/assets/actors.json' with {type:'json'}
+import {Simulation} from '../../docs/le-quartier/app/simulation.js'
+import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
+import {MATCH} from '../../docs/le-quartier/app/time.js'
+import {Weather} from '../../docs/le-quartier/app/weather.js'
+import {strideOf,pedestrian} from '../../docs/le-quartier/app/gait.js'
+import {legLength} from '../../docs/le-quartier/app/skeleton.js'
+import {riding} from '../../docs/le-quartier/app/rides.js'
+import {len3,minus,random,mod} from '../../docs/le-quartier/app/math.js'
+import {point} from '../../docs/le-quartier/app/pose.js'
 const arg=k=>process.argv.find(v=>v.startsWith('--'+k+'='))?.split('=')[1]
 const fps=+(arg('fps')||48)
 const weather=new Weather({mode:'clear'})

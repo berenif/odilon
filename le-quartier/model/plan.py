@@ -7,6 +7,8 @@ from math import cos,sin,pi,sqrt,radians
 from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
+SITE=ROOT.parent/'docs/le-quartier'
+WEB_ASSETS=SITE/'assets'
 G=0.
 ROAD=-.125
 FAR=-6.1

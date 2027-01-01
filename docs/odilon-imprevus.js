@@ -1,6 +1,7 @@
 // Le programme fixe un but. Sur place, il reste à décider si le temps,
 // l'affluence et ce qui vient de se passer justifient un détour.
 import {cle,tirage} from './odilon-hasard.js';
+import {umbrellaNeed} from './shared/npc/umbrella.js';
 import {lieux,ouvert} from './odilon-adresses.js';
 import {clamp,smooth} from './odilon-stage.js';
 import {incidents} from './odilon-traces.js';
@@ -134,7 +135,7 @@ function onde(p,gens,t,rain){
     return;
   }
   if(!libre(p)||rain<.18||p.courier)return;
-  if(!p.sansParapluie&&(rain-.54*tirage(p.person,507)>.19||p.recovered==='parapluie'))p.ouvert=true;
+  if(!p.sansParapluie&&umbrellaNeed(rain,p.recovered==='parapluie'?0:tirage(p.person,507))>.35)p.ouvert=true;
   if(p.averse!=null)return;
   const premier=rain>.24+.29*(p.projet?.abri??.5);
   const temoin=!premier&&gens.find(q=>q!==p&&q.side===p.side&&q.averse!=null&&

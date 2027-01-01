@@ -1,13 +1,14 @@
 // Emit a pose packet in the same format as a production frame, for review
 // at illustration scale in Blender. Angles sample two separate foot cycles.
+import {asset} from './assets.mjs'
 import fs from 'node:fs'
-import {riding,autoPose} from '../app/rides.js'
-import {pedestrian,strideOf} from '../app/gait.js'
-import {TAU,minus,len3,plus} from '../app/math.js'
-import {point} from '../app/pose.js'
+import {riding,autoPose} from '../../docs/le-quartier/app/rides.js'
+import {pedestrian,strideOf} from '../../docs/le-quartier/app/gait.js'
+import {TAU,minus,len3,plus} from '../../docs/le-quartier/app/math.js'
+import {point} from '../../docs/le-quartier/app/pose.js'
 const name=process.argv[2]||'ride'
 const file=process.argv[3]||'work/'+name+'-poses.json'
-const page=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||(fs.existsSync('assets/actors.json')?'assets/actors.json':'work/portable/actors.json')))
+const page=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||(fs.existsSync(asset('actors.json'))?asset('actors.json'):'work/portable/actors.json')))
 const rig=Object.fromEntries(page.meshes.filter(m=>m.rig).map(m=>[m.key,m.rig]))
 const study={aim:[0,0,.951],eye:[0,-1,.49],width:4.2,parts:[],checks:[]}
 function sample(x,y,yaw,distance=0,speed=1.255){

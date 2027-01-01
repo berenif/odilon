@@ -1,13 +1,14 @@
+import {asset} from '../scripts/assets.mjs'
 import {test} from 'node:test'
 import strict from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {readFileSync} from 'node:fs'
-import {cameraRows} from '../app/coverage.js'
-import {cameraUniforms} from '../app/light-field.js'
-import {View} from '../app/view.js'
-import {point,affine} from '../app/pose.js'
-import scene from '../assets/scene.json' with {type:'json'}
-const module=new WebAssembly.Module(readFileSync('assets/coverage.wasm'))
+import {cameraRows} from '../../docs/le-quartier/app/coverage.js'
+import {cameraUniforms} from '../../docs/le-quartier/app/light-field.js'
+import {View} from '../../docs/le-quartier/app/view.js'
+import {point,affine} from '../../docs/le-quartier/app/pose.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+const module=new WebAssembly.Module(readFileSync(asset('coverage.wasm')))
 const machine=new WebAssembly.Instance(module).exports
 const near=(x,y)=>strict.ok(Math.abs(x-y)<1e-5, [x,y].join(' / '))
 test('Sparse software passes use the locked Blender film at every crop',()=>{
@@ -83,8 +84,8 @@ test('Every transparent triangle belongs exclusively to a pane or a vehicle wind
   for(const name of ['actors','elements']){
     let book,buffer
     try{
-      book=JSON.parse(readFileSync('assets/'+name+'.json'))
-      buffer=gunzipSync(readFileSync('assets/'+name+'.gz'))
+      book=JSON.parse(readFileSync(asset(name+'.json')))
+      buffer=gunzipSync(readFileSync(asset(name+'.gz')))
     }catch(error){
       if(error.code==='ENOENT')return t.skip('Needs packed '+name)
       throw error

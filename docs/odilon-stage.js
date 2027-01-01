@@ -1,9 +1,7 @@
 // Repère de la fenêtre. x et z désignent un même point physique du rebord
 // quelle que soit la taille de l'écran. y descend dans l'image seulement.
-export const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
-export const mix=(a,b,t)=>a+(b-a)*t;
-export const ease=t=>t*t*(3-2*t);
-export const smooth=(a,b,t)=>ease(clamp((t-a)/(b-a)));
+import {limit,lerp,cubic,smoothstep} from './shared/math.js';
+export const clamp=limit,mix=lerp,ease=cubic,smooth=smoothstep;
 export const place=(x,z)=>({x:clamp(x,-1,1),z:clamp(z,-1,1)});
 // Une feuille sèche abrite le creux d'une fissure dans la pierre.
 export const hideout=Object.freeze(place(.395,-.06));

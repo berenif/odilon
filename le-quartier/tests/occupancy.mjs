@@ -1,20 +1,21 @@
 // Sample visible street life against the actual opaque receiver map.
 // These are snapshots for composition. The separate week test checks every tick.
+import {asset} from '../scripts/assets.mjs'
 import {readFileSync as file,writeFileSync as write} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {strict as assert} from 'node:assert'
-import scene from '../assets/scene.json' with {type:'json'}
-import calendar from '../assets/calendar.json' with {type:'json'}
-import catalog from '../assets/actors.json' with {type:'json'}
-import {Simulation} from '../app/simulation.js'
-import {Weather} from '../app/weather.js'
-import {MATCH,localDay,fromParis,paris} from '../app/time.js'
-import {View} from '../app/view.js'
-import {indoors} from '../app/acting.js'
-import {Ensemble} from '../app/ensemble.js'
-import {formation,localOffset} from '../app/formation.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+import calendar from '../../docs/le-quartier/assets/calendar.json' with {type:'json'}
+import catalog from '../../docs/le-quartier/assets/actors.json' with {type:'json'}
+import {Simulation} from '../../docs/le-quartier/app/simulation.js'
+import {Weather} from '../../docs/le-quartier/app/weather.js'
+import {MATCH,localDay,fromParis,paris} from '../../docs/le-quartier/app/time.js'
+import {View} from '../../docs/le-quartier/app/view.js'
+import {indoors} from '../../docs/le-quartier/app/acting.js'
+import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
+import {formation,localOffset} from '../../docs/le-quartier/app/formation.js'
 const view=new View(scene.camera)
-const plate=gunzipSync(file('assets/bakes/surface.gz'))
+const plate=gunzipSync(file(asset('bakes/surface.gz')))
 const [W,H]=scene.lighting.surface.size
 assert.equal(plate.length,4*W*H)
 const actor=new Ensemble(scene,catalog.meshes)

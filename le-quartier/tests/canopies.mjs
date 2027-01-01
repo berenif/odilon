@@ -1,12 +1,13 @@
 // Use the runtime walk and wrist posture, sampled on both sides of the
 // point where a walker starts to lower the umbrella at the door.
+import {asset} from '../scripts/assets.mjs'
 import fs from 'node:fs'
-import {point,affine,mult} from '../app/pose.js'
-import {activity} from '../app/acting.js'
-import {strideOf} from '../app/gait.js'
-import {Ensemble} from '../app/ensemble.js'
-import scene from '../assets/scene.json' with {type:'json'}
-const packed=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||'assets/actors.json'))
+import {point,affine,mult} from '../../docs/le-quartier/app/pose.js'
+import {activity} from '../../docs/le-quartier/app/acting.js'
+import {strideOf} from '../../docs/le-quartier/app/gait.js'
+import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
+import scene from '../../docs/le-quartier/assets/scene.json' with {type:'json'}
+const packed=JSON.parse(fs.readFileSync(process.env.CAST_INDEX||asset('actors.json')))
 const {rigs}=new Ensemble(scene,packed.meshes)
 if(process.env.CANOPY){
   rigs.canopy=JSON.parse(fs.readFileSync(process.env.CANOPY+'/actors.json')).meshes.find(m=>m.key==='canopy').rig
@@ -50,6 +51,8 @@ for(const [key,r] of Object.entries(rigs)){
     }
   }
 }
-fs.writeFileSync('work/canopies.json',JSON.stringify(rows))
-if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(study))
+if(!process.argv.includes('--check')){
+  fs.writeFileSync('work/canopies.json',JSON.stringify(rows))
+  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(study))
+}
 console.log(rows.length,'poses')

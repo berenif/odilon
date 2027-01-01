@@ -1,4 +1,5 @@
-# Source from the repository root.
+# Source from le-quartier/, alongside scripts/ and model/.
+export QUARTIER_ASSETS="$PWD/../docs/le-quartier/assets"
 export PYTHONPATH="$PWD/.tools/py:$PWD/model:$PWD/lighting${PYTHONPATH:+:$PYTHONPATH}"
 export XDG_CACHE_HOME="$PWD/work/cache"
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$PWD/.tools/browsers}"

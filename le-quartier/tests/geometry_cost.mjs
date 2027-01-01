@@ -1,26 +1,27 @@
 // Isolate the time spent by the optional software stage in the actual frame.
 // CPU use here excludes the WebGL driver, this is not a frame-rate benchmark.
+import {asset} from '../scripts/assets.mjs'
 import {readFileSync as file} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {strict as check} from 'node:assert'
 import {createHash} from 'node:crypto'
-import {Weather} from '../app/weather.js'
-import {MATCH} from '../app/time.js'
-import {Booking} from '../app/booking.js'
-import {atmosphere} from '../app/radiance.js'
-import {Ensemble} from '../app/ensemble.js'
-import {MeshPass} from '../app/dynamic.js'
-import {matrixFrom} from '../app/pose.js'
-import {cameraUniforms,motionUniforms} from '../app/light-field.js'
-import {Coverage} from '../app/coverage.js'
-import {View} from '../app/view.js'
-const {env}=process,read=name=>JSON.parse(file('assets/'+name+'.json'))
+import {Weather} from '../../docs/le-quartier/app/weather.js'
+import {MATCH} from '../../docs/le-quartier/app/time.js'
+import {Booking} from '../../docs/le-quartier/app/booking.js'
+import {atmosphere} from '../../docs/le-quartier/app/radiance.js'
+import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
+import {MeshPass} from '../../docs/le-quartier/app/dynamic.js'
+import {matrixFrom} from '../../docs/le-quartier/app/pose.js'
+import {cameraUniforms,motionUniforms} from '../../docs/le-quartier/app/light-field.js'
+import {Coverage} from '../../docs/le-quartier/app/coverage.js'
+import {View} from '../../docs/le-quartier/app/view.js'
+const {env}=process,read=name=>JSON.parse(file(asset(name+'.json')))
 const scene=read('scene'),calendar=read('calendar')
 const width=+env.W||768,height=+env.H||432
 const view=new View(scene.camera,width,height)
 const weather=new Weather({mode:env.WEATHER||'clear',seed:calendar.seed,hosted:false})
 const book=new Booking(scene,calendar,weather,calendar.seed,false)
-const {exports:api}=new WebAssembly.Instance(new WebAssembly.Module(file(env.MODULE||'assets/coverage.wasm')))
+const {exports:api}=new WebAssembly.Instance(new WebAssembly.Module(file(env.MODULE||asset('coverage.wasm'))))
 const m=Object.assign(Object.create(MeshPass.prototype),{
   gl:{bindTexture(){},texSubImage2D(){}},poses:{},scene,quality:{taps:+env.TAPS||4,noCache:!!env.NO_CACHE},
   field:{uniforms:cameraUniforms(scene)},models:new Map(),batches:[],
@@ -50,7 +51,7 @@ const c=Object.assign(Object.create(Coverage.prototype),{
 })
 for(const key of ['elements','actors']){
   const info=read(key)
-  const data=gunzipSync(file('assets/'+info.path))
+  const data=gunzipSync(file(asset(info.path)))
   const n=info.vertexCount*info.vertexStride
   const set={info,meshes:info.meshes.map(o=>({...o,base:matrixFrom(o),queue:[],offset:0}))}
   c.store(set,data.subarray(0,n),new Uint32Array(data.buffer,data.byteOffset+n,info.indexCount))

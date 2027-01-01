@@ -42,6 +42,9 @@ try{
   await page.goto(new URL('../dist/Odilon.html',import.meta.url).href);
   const ready=()=>page.waitForFunction(()=>window.__odilon?.state.ready);
   await ready();
+  // Sous file://, un worker de rue mal emballé bascule silencieusement
+  // sur le dessin synchrone et laisserait quand même voir les passants.
+  await page.waitForFunction(()=>window.__odilon.state.street?.mode==='worker');
   await page.waitForFunction(()=>window.__odilon.state.street?.visible?.length>0);
   await page.waitForTimeout(5000);
   await page.keyboard.press('g');

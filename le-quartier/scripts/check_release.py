@@ -10,6 +10,7 @@ import numpy as np
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 ROOT=Path(__file__).resolve().parents[1]
+WEB_ASSETS=ROOT.parent/'docs/le-quartier/assets'
 env=os.environ
 sc=bpy.context.scene
 def sha(f):return hashlib.sha256(Path(f).read_bytes()).hexdigest()
@@ -25,12 +26,12 @@ for v in [*data.images,*data.fonts]:
 assert not external,external
 for name in ('scene','calendar'):
     fn=name+'.json'
-    assert json.loads(data.texts[fn].as_string())==json.loads((ROOT/'assets'/fn).read_text()),fn
-    assert sha(ROOT/'assets'/fn)==take['book'][name],fn
+    assert json.loads(data.texts[fn].as_string())==json.loads((WEB_ASSETS/fn).read_text()),fn
+    assert sha(WEB_ASSETS/fn)==take['book'][name],fn
 scene=json.loads(data.texts['scene.json'].as_string())
 assert sc['sceneManifestSHA256']==take['book']['scene']
 c=scene['camera']
-actor_index=json.loads(Path(env.get('CAST_INDEX','assets/actors.json')).read_text())
+actor_index=json.loads(Path(env.get('CAST_INDEX',WEB_ASSETS/'actors.json')).read_text())
 rig_defs={m['key']:m['rig'] for m in actor_index['meshes'] if 'rig' in m}
 assert take['book']['cast']==actor_index['sha256']
 assert sc.unit_settings.scale_length==1

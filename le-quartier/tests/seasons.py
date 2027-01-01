@@ -19,8 +19,7 @@ def measure(path,info):
     assert [w,h]==[WIDTH,HEIGHT]
     x,y,a,b=info['rect']
     def fetch():
-        path=ROOT/'assets/bakes/surface-s.gz'
-        if not path.exists():path=ROOT.parent/'docs/le-quartier/assets/bakes'/path.name
+        path=ROOT.parent/'docs/le-quartier/assets/bakes/surface-s.gz'
         return np.frombuffer(gzip.decompress(path.read_bytes()),np.uint8).reshape((900,1600,4))
     m=fetch()[...,3]>=150
     outside=ndi.maximum_filter(m,size=3)

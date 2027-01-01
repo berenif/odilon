@@ -1,22 +1,23 @@
 // Sample the browser simulation for the editable Blender timeline. One
 // packet per key pose keeps long takes streamable. No screen data is used.
+import {asset} from './assets.mjs'
 import {readFileSync,openSync,writeSync,closeSync,statSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {strict as check} from 'node:assert'
-import {Weather} from '../app/weather.js'
-import {motionUniforms} from '../app/light-field.js'
-import {MATCH,paris} from '../app/time.js'
-import {Booking} from '../app/booking.js'
-import {atmosphere} from '../app/radiance.js'
-import {Ensemble} from '../app/ensemble.js'
-import {MeshPass} from '../app/dynamic.js'
-import {matrixFrom} from '../app/pose.js'
+import {Weather} from '../../docs/le-quartier/app/weather.js'
+import {motionUniforms} from '../../docs/le-quartier/app/light-field.js'
+import {MATCH,paris} from '../../docs/le-quartier/app/time.js'
+import {Booking} from '../../docs/le-quartier/app/booking.js'
+import {atmosphere} from '../../docs/le-quartier/app/radiance.js'
+import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
+import {MeshPass} from '../../docs/le-quartier/app/dynamic.js'
+import {matrixFrom} from '../../docs/le-quartier/app/pose.js'
 
 const {env}=process
 const read=path=>JSON.parse(readFileSync(path))
-const scene=read('assets/scene.json'),calendar=read('assets/calendar.json')
-const cast=read(env.CAST_INDEX||'assets/actors.json')
-const shop=read(env.ELEMENT_INDEX||'assets/elements.json')
+const scene=read(asset('scene.json')),calendar=read(asset('calendar.json'))
+const cast=read(env.CAST_INDEX||asset('actors.json'))
+const shop=read(env.ELEMENT_INDEX||asset('elements.json'))
 const start=env.INSTANT?Date.parse(env.INSTANT):MATCH
 const seed=Number(env.SEED||calendar.seed)
 const weather=new Weather({mode:env.WEATHER||'clear',seed,hosted:false})
@@ -29,7 +30,7 @@ const count=Math.round(fps/stride*duration)+1
 check(Number.isFinite(start)&&Number.isSafeInteger(fps)&&fps>0&&Number.isSafeInteger(stride)&&stride>0&&count>0)
 const dest=openSync(path,'w')
 function write(obj){writeSync(dest,JSON.stringify(obj)+'\n')}
-const digest=p=>createHash('sha256').update(readFileSync('assets/'+p+'.json')).digest('hex')
+const digest=p=>createHash('sha256').update(readFileSync(asset(p+'.json'))).digest('hex')
 const arch=shop.meshes.filter(m=>!m.lowOf).map(m=>({...m,base:matrixFrom(m)}))
 write({schema:'fr.le-quartier.take',version:scene.version,start,utc:new Date(start).toISOString(),
   paris:paris(start),seed,weather:weather.mode,fps,stride,duration,count,scene:digest('scene'),
