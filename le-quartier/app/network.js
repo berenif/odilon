@@ -183,8 +183,33 @@ function footsteps(vertices,index,offset,links,street){
   return [out,stops]
 }
 
+// Shape a detour in metres on the original centreline *before* measuring
+// the route. Reinsert every edge boundary, so the turn, contact solver,
+// ramp heights, reservation windows and worker all use the same path.
+function sidestep(vertices,index,bends,street){
+  const u=axis(vertices),out=[],stops=[],keys=new Set(index)
+  for(let i=0;i<vertices.length;i++){
+    const a=vertices[i],b=vertices[i+1]
+    if(keys.has(i))stops.push(out.length)
+    const span=b?u[i+1]-u[i]:0
+    const n=bends.some(([lo,,,hi])=>lo<u[i]+span&&hi>u[i])?Math.max(1,Math.ceil(span/.117)):1
+    for(let j=0;j<n;j++){
+      const s=u[i]+span*j/n
+      let d=0
+      for(const [lo,inAt,outAt,hi,amount] of bends)
+        d+=amount*ease(lo,inAt,s)*ease(hi,outAt,s)
+      const p=j?interpolate(a,b,j/n):a
+      if(!d){out.push(p);continue}
+      const yaw=heading(vertices[Math.max(0,i-1)],b||a)
+      const x=p[0]+Math.sin(yaw)*d,y=p[1]-Math.cos(yaw)*d
+      out.push([x,y,rampLevel(street,x,y)])
+    }
+  }
+  return [out,stops]
+}
+
 export class Path{
-  constructor(scene,parts,offset=0){
+  constructor(scene,parts,offset=0,bends=null){
     this.parts=parts;this.offset=offset
     this.edges=parts.map(k=>edge(scene,k))
     let vertices=[],index=[0]
@@ -203,6 +228,10 @@ export class Path{
       index.push(vertices.length-1)
     }
     if(!this.motor)[vertices,index]=footsteps(vertices,index,offset,this.edges,scene.street)
+    if(bends){
+      this.bends=bends
+      ;[vertices,index]=sidestep(vertices,index,bends,scene.street)
+    }
     this.points=vertices
     this.s=axis(vertices)
     this.length=this.s.at(-1)
@@ -283,8 +312,10 @@ export class Network{
       }
     }
   }
-  path(parts,offset=0){
+  path(parts,offset=0,bends=null){
     if(typeof parts==='string')parts=parts.split(' ')
+    // Encounter-specific paths belong to their trip, never to the global cache.
+    if(bends)return new Path(this.scene,parts,offset,bends)
     const key=parts.map(k=>typeof k==='string'?k:k.id+'('+k.from+','+k.to+')').join(' ')+':'+offset
     let p=this.cache.get(key)
     if(!p){

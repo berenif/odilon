@@ -123,8 +123,12 @@ export class Simulation {
     for(const x of states){
       if(x.trip.type!=='foot')continue
       for(const q of x.trip.intervals){
-        if(!q.door||x.local<q.begin-.262||x.local>q.end+.24)continue
-        const share=ease(q.begin-.262,q.begin+.734,x.local)*ease(q.end+.24,q.end-.549,x.local)
+        if(!q.door||x.local<q.begin-.262)continue
+        // The bakery's powered double doors hold briefly after a person
+        // has passed. A waiting customer's arrival keeps them open.
+        const hold=q.door==='bakery'&&x.trip.role==='customer'?1.61:0
+        if(x.local>q.end+.24+hold)continue
+        const share=ease(q.begin-.262,q.begin+.734,x.local)*ease(q.end+.24+hold,q.end-.549+hold,x.local)
         doors[q.door]=Math.max(doors[q.door]||0,share)
       }
     }

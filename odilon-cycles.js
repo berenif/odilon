@@ -25,31 +25,39 @@ function pedale(s,phase){
 
 // Quitter la pédale ou le plancher par le côté avant de descendre.
 // Au démarrage, parcourir le même arc en sens inverse.
-export function jambesConducteur(type,phase,arret){
+export function jambesConducteur(type,phase,arret,motion){
   const bike=type==='bike',kick=type==='kick';
-  const base=bike?-.146:kick?-.068:-.201;
+  const transfert=motion?smooth(.05,.91,arret):0;
+  const base=bike?-.146+.104*transfert+.009*(motion?.brace??0):kick?-.068:-.201;
+  const remonte=motion?.toeAt!=null&&arret>0;
+  // Le pied revient depuis l'extérieur. Terminer l'arc avant que la
+  // pédale ne remonte sous la semelle, sans effleurer son arête.
+  const vol=remonte?smooth(.187,.827,arret):arret;
   const descente=smooth(.41,1,arret);
-  const hip=bike?.894:kick?1.062-.102*descente:.833;
+  const hip=bike?.894-.064*transfert-.017*(motion?.brace??0)+.014*(motion?.push??0):kick?1.062-.102*descente:.833;
   const legs=cotes.map(s=>{
     const appui=bike?pedale(s,phase):kick?plateau:marchepied;
     let x=s*(kick?.044:appui.x),y=bike?appui.y-.06:kick?appui.y-.043+s*.175:appui.y-.036;
     let z=appui.z;
     if(s>0&&arret){
       // Dégager l'arête avec toute la largeur de la chaussure.
-      x=mix(x,appui.x+appui.w*.5+.08,smooth(0,.41,arret));
-      y=mix(y,-.037,smooth(0,1,arret));
-      z=mix(z,0,descente)+.034*4*arret*(1-arret);
+      x=mix(x,appui.x+appui.w*.5+.08,smooth(0,.41,vol));
+      y=mix(y,-.037,smooth(0,1,vol));
+      z=mix(z,0,descente)+(remonte?.016:.034)*4*vol*(1-vol);
     }
-    const root=[s*.1,base,hip],ankle=[x,y,z+.09];
+    const pointe=s>0&&motion?.heel?.274*motion.heel:0;
+    if(s>0&&motion)y+=motion.toeOffset??0;
+    const c=Math.cos(pointe),hTalon=.18*Math.sin(pointe);
+    const root=[s*.1+.034*transfert,base,hip],ankle=[x,y+.18*(1-c),z+.09+hTalon];
     // Garder le genou hors du carénage sans le déporter autant que la
     // bottine. Résoudre la flexion sur les longueurs projetées des deux os.
     const lat=type==='scooter'?mix(s*appui.x,x,.54):x;
-    const d=y-base,h=hip-ankle[2],r2=d*d+h*h;
+    const d=ankle[1]-base,h=hip-ankle[2],r2=d*d+h*h;
     const cuisse2=.448**2-(lat-root[0])**2,tibia2=.448**2-(lat-x)**2;
     const t=(r2+cuisse2-tibia2)/(2*r2);
     const bend=Math.sqrt(Math.max(0,cuisse2/r2-t*t));
     const knee=[lat,base+t*d+bend*h,hip-t*h+bend*d];
-    return {root,knee,foot:{ankle,heel:[x,y-.082,z],toe:[x,y+.18,z],yaw:0,pitch:0}};
+    return {root,knee,foot:{ankle,heel:[x,y+.18-.262*c,z+.262*Math.sin(pointe)],toe:[x,y+.18,z],yaw:0,pitch:-pointe}};
   });
   return {hip,base,legs};
 }

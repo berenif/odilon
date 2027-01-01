@@ -15,6 +15,16 @@ export function weightShift(person,trip,age,left=Infinity){
   return lerp(i?leg(i-1):0,leg(i),ease(0,transfer,u-i))*ease(0,.82,left)
 }
 
+// The first person waits for the door sweep. Farther down the line the
+// cue is the previous customer's departure, not the cashier's clock.
+export function queueResponse(person,encounter,door=false,absorbed=false){
+  const alert=tirage(person,646)
+  const late=absorbed||alert<.38
+  const settle=.21+.19*tirage(encounter,1868)+.22*(1-alert)
+  const delay=(door?1.014:0)+settle+(late?.61+.45*tirage(person,1869):0)
+  return {delay,late}
+}
+
 export function waitingGesture(person,trip,age,left=Infinity,queue=false){
   const patience=tirage(person,646),period=6.4+2.3*patience
   const i=Math.floor(age/period),u=age-i*period
@@ -76,10 +86,16 @@ export const phoneCheck=time=>periodic(time,19.5,6.7,1.22)
 
 // One contact height for both arms. The parent looks down first and the
 // child looks up a moment later, with just enough overlap for eye contact.
-export function familyWalk(time,adultHeight,childHeight){
-  const swing=Math.sin(3.12*time)
+export function familyWalk(time,adultHeight,childHeight,group=0,steps=0){
+  // The two elbows share a small arc. Its pace comes from the walking
+  // parent. The child's extra steps only add a little vertical movement.
+  const swing=Math.sin(steps*2*Math.PI-.34)
+  const rise=Math.sin(steps*2*Math.PI*adultHeight/childHeight)
+  const span=6.216+.685*tirage(group,1891)
+  const u=time+.194*Math.sin(.63*time)
+  const reply=.242+.172*tirage(group,1892)
   return {
-    adult:periodic(time,6.65,2.243,.725),child:periodic(time-.31,6.65,1.971,.553),
-    forward:.139+.034*swing,height:.43*adultHeight+.145*childHeight+.011*swing
+    adult:periodic(u,span,2.193,.704),child:periodic(u-reply,span,1.941,.582),
+    forward:.114+.069*swing,height:.425*adultHeight+.128*childHeight+.011*swing+.006*rise
   }
 }

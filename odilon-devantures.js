@@ -1,6 +1,6 @@
 // Devantures vues en enfilade. Conserver les emplacements du relevé et
 // le tampon de profondeur du quartier, y compris derrière les passants.
-import {lieux,travees} from './odilon-adresses.js';
+import {lieux,travees,fournil} from './odilon-adresses.js';
 import {oriel,aLaFenetre,pierre,zinc,terre,feuillage,fleur,fond,abatJour,rideau,pli,
   habit,peau,cheveux,arrosoir,eau,page,cuisine,visiteur,decorOriel,fermeture,
   bois,tissu,livre,plante,centrePot} from './odilon-oriels.js';
@@ -41,10 +41,10 @@ function tableau(g,x,y,h,motif,refait){
   }
 }
 
-function comptoir(g,nom,stock,art){
+function comptoir(g,nom,stock,art,plateau){
   // Le passage devant les portes reste libre. Une caisse ouverte, visible
   // en bout de comptoir, se vide rang par rang au cours du service.
-  const y=1.332;
+  const y=fournil.centre;
   if(nom==='galerie'){
     g.box(bag,-.298,y,1.53,.168,.745,1.206);
     g.box(peinture,-.403,y,1.53,.051,.662,1.046);
@@ -54,8 +54,12 @@ function comptoir(g,nom,stock,art){
   g.box(coat,-.412,y,.535,.607,.708,.987);
   g.box(bag,-.433,y,1.045,.727,.803,.116);
   for(let n=0;n<stock;n++){
-    const x=-.687+.211*(n%3),v=y-.18+.313*Math.floor(n/3);
+    const neuf=plateau&&n>=plateau.avant;
+    if(neuf&&!plateau.course)continue;
+    const glisse=neuf?1.126*(1-plateau.course/48):0;
+    const x=-.687+.211*(n%3)+glisse,v=y-.18+.313*Math.floor(n/3);
     if(nom==='pain'){
+      g.box(bag,x,v,1.116,.212,.271,.029);
       const tip=[x-.228-.031*(n%2),v+.047,1.758+.11*(n%3)];
       baguette(g,[x,v,1.102],tip,.056,ocre,craie);
     }else{
@@ -147,7 +151,7 @@ export function devanture(f){
   const n=Math.round(clamp(f.parcels??0,0,3)),age=clamp(f.yearAge??0,0,7);
   const vente=!ferme&&f.vendu,accrochage=!ferme&&f.changement;
   const complet=!!f.complet,cuisson=!!f.fournee,service=!!f.service;
-  const cle=[nom,ouverture,deploiement,guirlande,works,refait,stock,art,n,age,
+  const cle=[nom,ouverture,deploiement,guirlande,works,refait,stock,art,n,age,f.plateau?.avant,f.plateau?.course,
     vente,accrochage,complet,cuisson,service].join('.');
   if(cache.has(cle))return cache.get(cle);
   const g=new Volume(),d=deploiement/16;
@@ -167,7 +171,7 @@ export function devanture(f){
   // géométriques distinguent le four, le cadre et la table du restaurant.
   if(ferme)chantier(g,works,nom);
   else if(etal){
-    if((ouverture||deploiement)&&!accrochage)comptoir(g,nom,stock,art);
+    if((ouverture||deploiement)&&!accrochage)comptoir(g,nom,stock,art,f.plateau);
     if(nom==='galerie'){
       g.box(steel,-1.188,-1.89,3.994,2.388,.062,.083);
       g.rod(steel,[-.21,-1.89,4.476],[-1.794,-1.89,3.99],.036,.036,4);

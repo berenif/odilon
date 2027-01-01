@@ -256,6 +256,21 @@ void main(){
   c+=(uGloss-1.)*min(c,spec*reflected);
   if(mat==6)c=leafTint(c);
   if(mat==3&&p.z<.054&&p.z>-.153)c*=warningJoint(p.xy);
+  // A transverse woven binding separates the ribbed entrance mat from
+  // the case front in the orthographic view. Both sit behind the glass.
+  if(p.z<.076&&p.z>.008&&p.x>-.14&&p.x<2.1&&p.y>-.14&&p.y<2.1){
+    vec2 aisle=.7071068*vec2(p.x-p.y,p.x+p.y);
+    vec2 edge=abs(aisle-vec2(-.026,1.382));
+    if(edge.x<.858&&edge.y<.476){
+      float margin=min(.661-edge.x,.304-edge.y);
+      float tile=mod(floor(aisle.x/.22)+floor((aisle.y-.907)/.22),2.);
+      vec3 flax=c*vec3(.69,.85,.98);
+      float braid=smoothstep(.017,.039,margin)*(1.-smoothstep(.052,.073,margin));
+      flax*=.68+.56*smoothstep(.06,.117,margin)+1.62*braid;
+      vec3 stone=c*mix(vec3(.82,.77,.71),vec3(2.07,2.25,2.36),tile);
+      c=mix(stone,flax,smoothstep(-.012,.013,margin));
+    }
+  }
   if(mat==9&&r>=90&&r<130)c+=vec3(.564,.444,.228)*(1.-uStreet)*uDay;
   if((mat==2||mat==3||mat==8)&&p.z<.055){
     float absorb=mat==2?.39:(mat==8?.19:.25);

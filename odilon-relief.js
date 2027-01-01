@@ -303,7 +303,7 @@ export function relief(sample=2,camera=paris){
     // Le cycliste vérifie le côté de la chaussée indépendamment du
     // pédalier, y compris quand il est en roue libre.
     const distance=actor.distance??0;
-    const regard=mesh.casque ? .98*Math.max(0,Math.sin(.21*distance+actor.id)-.61)*
+    const regard=mesh.casque ? actor.headTurn??.98*Math.max(0,Math.sin(.21*distance+actor.id)-.61)*
       Math.cos(.105*distance+.5*actor.id-.78) : glance;
     // Les jantes planes conservent leur normale pendant le roulement,
     // mais toute la roue avant tourne avec le braquage.

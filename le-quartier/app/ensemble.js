@@ -140,7 +140,7 @@ export class Ensemble {
           for(const x of [0,wheelbase])for(const s of sides)contact(localOffset(q,x,s*body.track),yaw,.418,.331,.814)
         }else{
           const rider=t.rider||(key==='cycle'?'thomas':'marcel')
-          const pair=riding(body,r[rider],q,{lamp,paint:colour,palette:outfit(t.colour,r[rider].variant)})
+          const pair=riding(body,r[rider],q,{rows:world.all,lamp,paint:colour,palette:outfit(t.colour,r[rider].variant)})
           add(pair.machine);add(pair.person,'rider')
           stats.bikes++
           contact(localOffset(q,wheelbase*.5,0),yaw,wheelbase*.953,.342,.309)
@@ -176,12 +176,15 @@ export class Ensemble {
         // Indoor shoes have the same weight as street shoes. The narrow
         // contact shadow still has to land on an exposed floor sample.
         if(life.contacts){
-          const shade=1-.29*life.room
+          // Ribbing on the shop mat runs parallel to the walk. A broader
+          // patch across the ribs keeps the feet on that horizontal surface.
+          const mat=t.shop==='bakery'&&t.role==='customer'?life.room:0
+          const shade=1-.29*life.room+.37*mat
           contact(point,yaw,.433,.317,.346*shade)
           for(const foot of life.contacts){
             const dy=Math.max(0,foot.p[2]-q.z)
             const a=foot.p.slice();a[2]=q.z
-            contact(a,foot.yaw,.214,.109,.659*shade*(1-ease(.023,.164,dy)))
+            contact(a,foot.yaw,.214+.054*mat,.109+.047*mat,.659*shade*(1-ease(.023,.164,dy)))
           }
         }
         return life
@@ -214,4 +217,3 @@ export class Ensemble {
     return packet
   }
 }
-

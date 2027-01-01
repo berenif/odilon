@@ -11,7 +11,7 @@ import {cover,canopyPose} from './canopy.js'
 import {carryingHands} from '../../shared/npc/umbrella.js'
 import {conversation,crossingLook,dogGlance,familyWalk,phoneCheck,speakingTurn,walkingSpeech,
   waitingGesture,weightShift} from '../../shared/npc/social.js'
-import {localOffset} from './formation.js'
+import {formation,localOffset} from './formation.js'
 import {transaction,bouquet,sipPose,cupTarget} from './counter.js'
 import {displayAt} from './trades.js'
 
@@ -69,25 +69,96 @@ export function dialogue(q,rows){
     return line
   }
   if(q.edge.r.kind!=='walk'||peer.edge.r.kind!=='walk')return
+  // Use one conversation clock even where a changed stride divides a
+  // walk into several phases. A real interruption ends that utterance.
+  age=Math.min(q.local,peer.local)
+  const encounter=t.events.find(e=>e.kind==='makeRoom'||e.kind==='window')
   const dx=peer.x-q.x,dy=peer.y-q.y
   const side=dy*Math.cos(q.yaw)-dx*Math.sin(q.yaw)
-  const near=ease(1.63,.88,Math.hypot(dx,dy))*ease(.14,.55,Math.abs(side))
+  let near=ease(1.63,.88,Math.hypot(dx,dy))*ease(.14,.55,Math.abs(side))
+  if(encounter){
+    const from=encounter.at,back=encounter.until
+    near*=1-ease(from-.44,from+.247,q.local)*ease(back+.47,back-.32,q.local)
+    // Let the answer begin once the two walkers are side by side again.
+    if(q.local>back-.32)age=q.local-back+.212
+  }
   if(!near)return
   // Both walkers use the first speaker's seed, even after a time jump.
   const group=t.voice?peer.trip.seed:t.seed
   for(let turn=0;age>=0;turn++){
     const {duration,pause}=speakingTurn(group,turn,1)
-    if(age<duration)return walkingSpeech(t.seed,age,duration,turn%2===t.voice,Math.sign(side),near)
+    if(age<duration){
+      const speaking=turn%2===t.voice
+      const attention=near*(speaking?1:ease(duration,duration-.38,age))
+      return walkingSpeech(t.seed,age,duration,speaking,Math.sign(side),attention)
+    }
     age-=duration+pause
   }
 }
+function streetLife(q,rows,opts,aim){
+  const t=q.trip,s=q.local
+  for(const e of t.events||[]){
+    if(s<e.at||s>e.until)continue
+    if(e.kind==='makeRoom'){
+      const other=rows.find(p=>p.trip.id===e.who)
+      if(!other)continue
+      const x=other.x-q.x,y=other.y-q.y,c=Math.cos(q.yaw),sn=Math.sin(q.yaw)
+      const ahead=c*x+sn*y,side=c*y-sn*x
+      const late=e.role==='front',lead=e.meet-s
+      const watch=ease(e.at,e.at+.451,s)*ease(-.184,.619,lead)
+      const turn=clamp(Math.atan2(side,Math.max(ahead,.46)),-.92,.92)
+      const tuck=ease(1.981,1.016,lead)*ease(-1.154,-.307,lead)
+      const check=late?ease(-.47,-1.34,lead)*ease(-2.87,-1.817,lead):0
+      const glance=turn*watch*(late?.626:1)
+      opts.glance=(opts.glance||0)+glance+.829*check
+      opts.twist=(opts.twist||0)+.236*glance-(late?.199:.473)*tuck+.156*check
+      if(!late)opts.tuck={side:1,amount:tuck,both:e.role==='behind'}
+      else opts.tuck={side:1,amount:tuck*.675}
+    }else if(e.kind==='window'){
+      const notice=e.role==='notice',side=e.dir
+      const look=ease(e.at,e.at+(notice?.642:.469),s)*ease(e.start+.197,e.start-.538,s)
+      const check=ease(e.start-.769,e.start-.232,s)*ease(e.start+.759,e.start+.097,s)
+      const friend=rows.find(p=>p.trip.id===e.who)
+      const across=notice?1:friend&&Math.abs(q.x-friend.x)>.27?1.187:.906
+      const target=notice?Math.PI*.5:q.phase.path.at(q.along).yaw+side*(1.808+.289*across)
+      const delta=lerpAngle(q.yaw,target,1)-q.yaw
+      const turn=clamp(delta,-1.18,1.18)
+      opts.glance=(opts.glance||0)+turn*look-side*(notice?.74:.33)*check
+      opts.twist=(opts.twist||0)+.288*turn*look-.186*side*check
+      opts.gaze=.051+.143*look
+      opts.lean=.048*look+.082*check
+      const load=ease(e.stop-.631,e.stop+.059,s)*ease(e.start-.042,e.start-.616,s)
+      const off=ease(e.start-.318,e.start+.475,s)*ease(e.start+1.184,e.start+.775,s)
+      opts.balance=side*(.78*load-.563*off)
+      opts.forward=.052*off
+      opts.lean+=.052*off
+    }
+  }
+}
+
 function crossing(q,rows,opts){
   const driver=rows?.find(p=>p.phase.action==='yield'&&p.phase.data?.cause===q.trip.id)
   const side=driver?Math.sign((driver.y-q.y)*Math.cos(q.yaw)-(driver.x-q.x)*Math.sin(q.yaw)):0
   const first=q.edge.r.crossing==='rue'?Math.sign(Math.cos(q.yaw)):1
   const progress=(q.along-q.edge.s)/(q.edge.end-q.edge.s)
   const scan=crossingLook(progress,first,side)
-  opts.glance=scan.look;opts.twist=scan.twist;opts.gaze=.023+scan.gaze
+  const pass=q.trip.events.find(e=>e.kind==='pass')
+  const road=pass?1-ease(.111,.207,progress)*ease(.54,.42,progress):1
+  opts.glance=scan.look*road;opts.twist=scan.twist*road;opts.gaze=.023+scan.gaze
+  for(const p of rows||[]){
+    if(p===q||p.trip.type!=='foot'||p.edge?.r?.crossing!==q.edge.r.crossing)continue
+    const x=p.x-q.x,y=p.y-q.y,c=Math.cos(q.yaw),s=Math.sin(q.yaw)
+    const side=c*y-s*x
+    if(Math.abs(side)>1.21||Math.cos(q.yaw-p.yaw)>-.24)continue
+    if(pass?.cause===p.trip.id){
+      const ahead=c*x+s*y,watch=ease(4.32,2.52,ahead)*ease(.377,1.58,ahead)
+      const turn=Math.atan2(side,Math.max(1,ahead))
+      opts.glance+=1.36*turn*watch
+      opts.twist+=.297*turn*watch
+    }
+    const close=ease(1.21,.57,Math.abs(side))*ease(1.64,.35,Math.abs(c*x+s*y))
+    if(close>(opts.tuck?.amount??0))opts.tuck={side:Math.sign(side),amount:close}
+  }
 }
 export function activity(registry,scene,q,world,state,options={}){
   const t=q.trip,key=options.body||t.asset,r=registry[key],k=r.scale||1
@@ -123,21 +194,48 @@ export function activity(registry,scene,q,world,state,options={}){
   function fixed(key,p,rot=identity){
     objects.push({key,local:mult(affine(p),rot)})
   }
+  const across=q.edge?.r?.kind==='crossing'
+  if(across)crossing(q,world.all,opts)
   if(t.extra==='child'){
     const child=!!options.child,s=child?1:-1
-    const pair=familyWalk(time,1.76*registry[t.asset].scale,1.76*registry[t.child||'nino'].scale)
+    opts.track=formation.child[child?1:0]
+    const pair=familyWalk(time,1.76*registry[t.asset].scale,1.76*registry[t.child||'nino'].scale,
+      t.seed,q.distance/strideOf(registry[t.asset]))
     const target=localOffset(q,pair.forward,-s*.012,pair.height)
-    aim(s,localPoint(frame,target),child?-1.16:-.295,s*.39,0,1,[-.74,s*.52,-.54])
-    hands[s].grasp=.52
-    const glance=child?pair.child:pair.adult
-    opts.glance=s*.72*glance;opts.gaze=.04-s*.41*glance;opts.twist=s*.14*glance
+    aim(s,localPoint(frame,target),child?-1.16:-.295,s*.39,0,1,child?[-.69,s*.428,-.857]:[-.77,s*.18,-.71])
+    hands[s].grasp=.52;hands[s].joined=true
+    // Keep looking ahead for a moment on *both* sides of a curb.
+    // The parent can still check even if the child has already turned
+    // towards the new street and misses the exchange.
+    let middle=1
+    for(const e of t.events)if(e.kind==='cross'){
+      const d=q.local-e.at,r=q.local-e.until
+      if(d<0)middle*=ease(-.019,-.744,d)
+      else if(r<0)middle*=ease(.194,1.379,Math.min(d,-r))
+      else middle*=child?ease(.534,1.587,r):ease(.044,.481,r)
+    }
+    const glance=(child?pair.child:pair.adult)*middle
+    opts.glance=mix(opts.glance??0,s*.845,glance)
+    opts.gaze=mix(opts.gaze??.04,.04-s*.464,glance)
+    opts.twist=mix(opts.twist??0,s*.181,glance*ease(.08,.734,glance))
+    if(!child)opts.dip=s*.068*middle*pair.child
   }
   if(options.dog){
     const watch=dogGlance(time)
     opts.glance=-.386*watch;opts.gaze=.044+.43*watch
   }
-  const across=q.edge?.r?.kind==='crossing'
-  if(across)crossing(q,world.all,opts)
+  const judge=t.events?.find(e=>e.kind==='judge'&&q.local>e.at&&q.local<e.until)
+  const rider=judge&&world.all.find(p=>p.trip.id===judge.cause)
+  if(rider){
+    const x=rider.x-q.x,y=rider.y-q.y,c=Math.cos(q.yaw),s=Math.sin(q.yaw)
+    const bearing=Math.atan2(c*y-s*x,c*x+s*y)
+    const angle=clamp(1.41*bearing,-1.373,1.373)
+    const v=q.local-judge.at,left=judge.until-q.local
+    const weight=ease(0,.39,v)*ease(0,1.04,left)
+    opts.glance=mix(opts.glance??0,angle,weight)
+    opts.twist=mix(opts.twist??0,.393*angle,ease(.21,.79,v)*ease(-.073,1.066,left))
+    opts.lean=(opts.lean??0)-.044*weight*Math.max(0,1-q.speed/t.speed)
+  }
   if(t.park||t.van){
     const l=Math.min(q.local,t.duration-q.local)
     // Settle into / rise out of the near-side seat within the vehicle.
@@ -159,6 +257,31 @@ export function activity(registry,scene,q,world,state,options={}){
     }
     opts.gaze=.281+.057*Math.cos(time*.68)
   }
+  if(t.role==='customer'&&t.shop==='bakery'&&action==='walk'){
+    const out=t.events.find(e=>e.kind==='exit'&&e.at>=q.phase.t&&e.at<=q.phase.t+q.phase.dt)
+    if(out&&prop){
+      const free=carryingHands(prop,t.rainGear,true).parcel
+      const u=q.local-out.at
+      opts.tuck={side:free,amount:ease(-.423,.128,u)*ease(1.674,1.212,u)}
+    }else if(!q.phase.travel?.v0){
+      const entry=t.events.find(e=>e.kind==='enter'&&e.at>q.local)
+      if(entry&&entry.at<q.phase.t+q.phase.dt){
+        // The look leads the turn. Use the actual bend in the route to
+        // the counter. This works from either end of the bakery line.
+        const yaw=q.phase.path.at(Math.min(q.along+.53,q.phase.to)).yaw
+        const turn=Math.sin(yaw-q.yaw)*ease(.014,.32,q.elapsed)
+        // The support shoe remains on its print. Average the path on
+        // either side of the hips while the other leg clears the bend.
+        const before=q.phase.path.at(Math.max(q.phase.from,q.along-.241)).yaw
+        const after=q.phase.path.at(Math.min(q.phase.to,q.along+.241)).yaw
+        opts.yaw=lerpAngle(q.yaw,lerpAngle(before,after,.5),.674*ease(.08,.47,q.elapsed)*ease(0,.43,entry.at-q.local))
+        opts.glance=.68*turn
+        opts.twist=.364*turn
+      }
+      opts.lean=.136*ease(.487,.186,q.elapsed)
+      opts.forward=.064*ease(.473,.19,q.elapsed)
+    }
+  }
   if(engaged&&stationary&&!options.child&&!display){
     // A few gestures separated by pauses. A shopper's last gesture is
     // receiving the parcel, and the next phase carries it out of the door.
@@ -167,21 +290,40 @@ export function activity(registry,scene,q,world,state,options={}){
       opts.balance=weightShift(t.seed,t.seed,q.elapsed,left)
     }
     if(action==='queue'){
-      const idle=waitingGesture(t.seed,t.seed,q.elapsed,q.phase.dt-q.elapsed,true)
-      if(idle?.gesture==='watch'){
+      const left=q.phase.dt-q.elapsed
+      const wait=info.slot===0&&q.phase.t>0?(q.elapsed-.952)*1.27:q.elapsed
+      const idle=info.late&&left<info.delay+2.01||wait<0?null:waitingGesture(t.seed,t.seed,wait,left,true)
+      const gap=info.delay-left
+      const check=info.late&&q.phase.dt>3.1?ease(-1.28,-.45,gap)*ease(.36,.98,left):0
+      if(check){
+        // Finish a brief cuff check as the person in front walks on.
+        aim(1,[.289,.022,1.176],-1.731,-.827,-1.15,check)
+        hands[1].carry=false
+        opts.glance=.292*check;opts.gaze=.061+.429*check*ease(.55,1.14,left);opts.lean=.073*check
+      }else if(idle?.gesture==='watch'){
         const k=idle.expression
         aim(1,[.342,.015,1.192],-1.719,-.975,-1.24,k)
+        hands[1].carry=false
         opts.gaze=.049+.49*k;opts.lean=.081*k
       }else if(idle)opts.glance=-idle.look
+      const cue=ease(1.29,.818,left)*ease(0,.265,left)
+      opts.glance=mix(opts.glance??0,-.389,cue)
+      opts.twist=-.151*cue
+      opts.lean=(opts.lean??0)+.136*ease(.618,.097,left)
+      opts.forward=.064*ease(.49,.117,left)
     }
     if(action==='order'){
       opts.glance=engaged*(.148*Math.sin(.82*time)+.177*active(time,12,3))
       opts.gaze=engaged*(.064+.073*Math.sin(2.42*time)*active(time,8.34,2.8))
-      const speak=active(time,13.2,3.98,.93)
+      const settle=t.shop==='bakery'?engaged*ease(3.21,1.35,q.elapsed):0
+      opts.lean=.073*settle
+      const speak=Math.max(active(time,13.2,3.98,.93),.713*settle)
       aim(1,[.324,.152,1.16+.095*Math.sin(4.23*time)],-1.44,.282,-.083,engaged*speak)
+      if(t.shop==='bakery')hands[1].carry=false
       if(!t.rainGear){
         const take=ease(q.phase.dt-1.82,q.phase.dt-.56,q.elapsed)
         aim(-1,[.499,-.092,1.112],-1.529,.816,0,take*engaged)
+        if(t.shop==='bakery')hands[-1].carry=false
       }
     }
     if(['look','close','open','return','wake','dress','pause','ready'].includes(action)){
@@ -358,15 +500,27 @@ export function activity(registry,scene,q,world,state,options={}){
       opts.twist=line.twist||0
       if(gesture==='talk'){
         const beat=Math.sin(time*3.47)
-        aim(1,[.312+.043*beat,.173,(seat?1.012:1.168)+.092*beat],-1.64,.282,-.083,v*free)
+        if(!seat&&t.events.some(e=>e.kind==='makeRoom')){
+          // Let the hand clear the bag at the hip. The answering chin
+          // leads this single beat and the elbow settles back afterwards.
+          const k=ease(.041,.651,v)
+          aim(1,[.311+.037*beat,.155,1.282+.041*beat],-1.709,.318,-.18,.983*k*free)
+          opts.glance*=1.143
+          opts.twist+=.113*opts.glance
+        }else aim(1,[.312+.043*beat,.173,(seat?1.012:1.168)+.092*beat],-1.64,.282,-.083,v*free)
+        // Speech starts and ends in the same free arm swing, including
+        // the first frame where a new gesture has zero strength.
+        hands[1].carry=false
       }else if(gesture==='listen'){
         opts.gaze=(opts.gaze??.044)+.166*v*free
         opts.lean=.044*v
       }else if(gesture==='farewell'){
         aim(1,[.25,.285+.096*Math.sin(11.2*time),1.29],-2.85,.18,0,v*free)
+        hands[1].carry=false
       }
     }
   }
+  if(t.role==='walker'&&!t.extra)streetLife(q,world.all,opts,aim)
   if(t.rainGear&&!options.child&&t.extra!=='child'&&!isShop&&!t.inside&&!hands[-1]?.matrix&&
      (!t.park||Math.min(q.local,t.duration-q.local)>1.861)){
     const {hand,open,rot,offset}=cover(r,q,state.weather,room)

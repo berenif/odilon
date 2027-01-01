@@ -17,27 +17,31 @@ export function luggage(q,frame,args){
   const raised=1.451+.367*unit
   const forwardEdge=mix(.521,.580,ease(.882,.981,unit))
   const aside=paper?.191*(1-ease(-6.142,-5.42,t)):0
-  const out=paper?.055*ease(-2.024,-1.557,t):0
+  const out=paper?.055*ease(-2.481,-2.014,t):0
   const stage=(x,h)=>worldAt(x,h,side*(.174+aside+out))
   const offer=ease(-6.145,-3.853,t)
-  const slide=ease(-4.563,-2.588,t)
+  const slide=ease(-4.599,-2.973,t)
   const take=ease(-2.828,-1.522,t)
-  const lower=ease(-1.945,-.98,t)
-  const down=ease(-1.388,-.736,t)
+  // The paper bag has to cross the 1.45 m glass case first. Collect it
+  // as soon as it reaches the near edge, then lower wrist and handle
+  // together. Keep the two owners on exactly the same clock at release.
+  const receive=paper?t+.457*ease(-3.47,-2.289,t)*(1-ease(-1.86,-.427,t)):t
+  const lower=ease(-1.945,-.98,receive)
+  const down=ease(-1.388,-.736,receive)
   const release=paper?-3.471:-3.729
   const aloft=paper?ease(-6.87,-5.536,t):ease(-6.97,-4.923,t)
   let x,h,reach,grasp,offset=0,drift=0,push=0
   if(paper){
     x=mix(distance-.214,1.128,ease(-5.814,-4.687,t))
     x=mix(x,forwardEdge,slide)
-    x=mix(x,.271,ease(-2.449,-1.916,t))
+    x=mix(x,.271,ease(-2.449,-1.916,receive))
     h=mix(1.217,raised+.03,aloft)
     h-=.03*ease(-5.367,-5.09,t)
-    h+=.028*ease(-2.66,-2.42,t)
+    h+=.028*ease(-2.66,-2.42,receive)
     h=mix(h,1.086,lower)
     reach=seller?1-ease(release,release+.893,t):ease(-4.624,-3.454,t)
-    grasp=seller?1-ease(-5.372,-5.109,t):ease(-2.811,-2.515,t)
-    drift=seller?ease(-5.24,-4.926,t):1-ease(-3.288,-2.816,t)
+    grasp=seller?1-ease(-5.372,-5.109,t):ease(-2.811,-2.515,receive)
+    drift=seller?ease(-5.24,-4.926,t):1-ease(-3.288,-2.816,receive)
     push=seller?ease(-4.995,-4.402,t):0
   }else{
     x=mix(distance-.332,.654,offer)
@@ -52,7 +56,7 @@ export function luggage(q,frame,args){
   const position=stage(x,h)
   // Carry the basket broadside at first, then turn the wrist and let the
   // handle slide to its balance point. The two owners agree at release.
-  const forward=mix(-side*Math.PI*.5,.092,ease(-1.986,-1.041,t))
+  const forward=mix(-side*Math.PI*.5,.092,ease(-1.986,-1.041,receive))
   const yaw=mix(entry-visitor.yaw+forward,.092,down)
   const a=seller?entry-q.yaw+forward:yaw
   const sway=.08*Math.cos(visitor.distance*4.18)*down
@@ -76,11 +80,11 @@ export function luggage(q,frame,args){
   const grip=vector(axes,[offset*ratio,0,0])
   for(let i=0;i<3;i++)p[i]+=grip[i]
   if(!seller)p=lerp3(p,[.245,s*.272,1.089],down)
-  const open=paper?(seller?1-ease(-5.058,-4.923,t):ease(-3.265,-2.962,t)):
+  const open=paper?(seller?1-ease(-5.058,-4.923,t):ease(-3.265,-2.962,receive)):
     (seller?1-ease(-3.529,-3.338,t):ease(-4.614,-4.381,t))
   return {s,item,p,owner:client.id,position,weight,hand,offset:grip,open:open*live*reach,
     amount:live*reach*(seller?1:1-down),grasp:live*grasp,
-    carryGrip:!seller&&down>0,contact:seller?0:ease(-2.344,-1.732,t),
+    carryGrip:!seller&&down>0,contact:seller?0:ease(-2.344,-1.732,receive),
     visible:(seller?t<release:t>=release)&&t>=-6.92001,
     lean:reach*(paper?(seller?.184:.296):seller?.261+.102*offer:.261)*(1-lower),
     pole:[-.58,s*.718,-.794],gaze:.143+(paper?-.277:.048)*reach+.176*lower,rot}

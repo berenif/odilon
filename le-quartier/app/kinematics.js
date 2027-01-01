@@ -178,8 +178,14 @@ export function onFoot(trip,path,speed,options={}){
       const id=e.r.crossing
       const lo=start+travel.timeAt(Math.max(e.s,from)-from)
       const hi=start+travel.timeAt(Math.min(e.end,to)-from)
-      trip.occupy(id,lo,hi,{crossing:true,edge:e.id})
-      trip.note('cross',{zone:id,until:hi},lo)
+      // A change of pace can split the travel, never the right of way.
+      const prev=trip.intervals.at(-1),ev=trip.events.at(-1)
+      if(prev?.edge===e.id&&prev.kind===id&&ev?.kind==='cross'&&Math.abs(prev.end-lo)<1e-6){
+        prev.end=hi;ev.until=hi
+      }else if(hi>lo){
+        trip.occupy(id,lo,hi,{crossing:true,edge:e.id})
+        trip.note('cross',{zone:id,until:hi},lo)
+      }
     }
     const outside=['threshold','queue'].includes(e.r.kind)||/^(tend|push|release)/.test(e.id)
     if(outside&&e.r.door){
