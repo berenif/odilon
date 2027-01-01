@@ -27,6 +27,7 @@ function crossing(x){
   return x;
 }
 const etal=lieux.pain.v+fournil.centre;
+const seuils=new Map(Object.values(lieux).map(({u,v})=>[v,u]));
 const passage=(x,side)=>side<0?smooth(fournil.demi+1.69,fournil.demi+.36,Math.abs(x-etal)):0;
 const wide=(x,side)=>side<0?
   (x>307&&x<353)||x>469:
@@ -53,17 +54,19 @@ export function pieton(options){
   if(kind==='meet')goalX+=.97*index;
   if(kind==='dog')goalX-=dir*.82;
   const {half:edge}=section(x);
-  const offset=options.fromDoor?2.03:lane(x,side,dir);
+  const depart=options.fromDoor&&side===-1?seuils.get(x):undefined;
+  const offset=options.fromDoor?Math.max(2.03,(depart??0)-section(x).east+.221):lane(x,side,dir);
   const p={...options,id,person,kind,index,dir,side,x,y:side*(edge+offset),
     height,width,stride,speed,arm,lean,radius,step:0,v:options.fromDoor?0:speed,faceX:dir,faceY:0,
     style:allure(person),load:poids(options.cargo??(kind==='groceries'?'shopping':null)),
-    launch:!!options.fromDoor,
+    launch:!!options.fromDoor,seuilSortie:depart,
     goalX,visited:goalX===undefined||(goalX-x)*dir<-.05,state:'walk',
     across:false,done:false,rejoin:!!options.fromDoor,turn:false,blocked:0,pass:null,slot:null,wait:18+12*trip(1),
     duration:kind==='meet'?12+13*trip(2):kind==='shelter'?10+13*trip(2):3+5*trip(2),
     hurry:trip(3)>.36,pace:1,offset,effort:1,hunch:0,expression:0,look:0,twist:0};
   if((kind==='groceries'||options.cargo==='shopping')&&trip(11)<.052+.059*(p.mood?.stress??0))
     p.spillAt??=4+trip(12)*32;
+  if(depart!=null){p.faceX=0;p.faceY=1;}
   if(kind==='dog'){
     p.dogX=x+.82*dir;
     p.dogY=side*(section(p.dogX).half+offset);
@@ -210,7 +213,8 @@ function move(p,walkers,dx,dy,dt){
 function franchir(p,gap,dt){
   if(!p.launch||!p.rejoin||gap>=0)return clamp(gap,-dt,dt);
   if(!p.departure||p.v<.001){
-    const duration=Math.max(.375,Math.ceil(-gap/dt)*dt);
+    const sortie=p.seuilSortie!=null?1.236:1;
+    const duration=Math.max(.375,Math.ceil(-gap/(dt*sortie))*dt);
     const ramp=Math.min(.76*duration,1.39/p.style.demarrage+.12*p.load);
     p.departure={duration,ramp,remaining:-gap};
   }
@@ -279,7 +283,10 @@ function along(p,walkers,t,dt,rain,near){
     }
     // Attendre un creux avant de quitter la devanture. Une personne
     // déjà dans le courant ne recule pas pour libérer une place.
-    const target=p.entering?2.03:p.rejoin||p.kind==='dog'?own:
+    // La largeur du trottoir varie. Finir le trajet derrière le
+    // battant réel, pas à une distance fixe du caniveau.
+    const profondeur=p.seuilU!=null?p.seuilU-section(x).east:0;
+    const target=p.entering?Math.max(2.03,profondeur+.497):p.rejoin||p.kind==='dog'?own:
       p.coteBord?.84:
       p.kind==='cross'||p.kind==='board'?curb(x,side):
         p.kind==='meet'&&p.index===1?1.49:wide(x,side)?1.99:1.28;
@@ -295,6 +302,7 @@ function along(p,walkers,t,dt,rain,near){
             q.offset<Math.min(p.offset,target)-p.radius-q.radius-.08||
             q.offset>Math.max(p.offset,target)+p.radius+q.radius+.08)))&&
         !(p.entering&&q.offset<p.offset-.61)&&
+        !(p.seuilU!=null&&q.kind!=='dog'&&(Math.abs(q.x-x)>p.radius+q.radius+.042||q.offset<p.offset-.16))&&
         !(p.entering&&q.dir===dir&&q.kind!=='dog'&&(x-q.x)*dir>p.radius+q.radius+.04)&&
         !(q.rejoin&&!q.turn&&q.offset>1.96&&Math.max(target,p.offset)<1.36)&&
         (Math.abs(q.x-x)<.66||q.kind==='dog'&&Math.abs(q.dogX-x)<.57||
@@ -321,13 +329,24 @@ function along(p,walkers,t,dt,rain,near){
           p.look=1.27*p.twist;
           allure-=.39*avis;
         }
-        move(p,walkers,0,side*franchir(p,gap,dt)*allure,dt);
+        if(p.seuilU!=null){
+          // Les deux approches arrivent de part et d'autre de la file.
+          // Présenter l'épaule, puis viser sa moitié de l'ouverture.
+          const devant=walkers.find(q=>q!==p&&!q.done&&q.side===side&&
+            Math.abs(q.x-p.exitX)<.22&&q.offset>own&&p.offset<q.offset+.23);
+          const demi=devant?Math.max(.401,p.radius+devant.radius+.063):.401;
+          const largeur=clamp(p.exitX-p.x,-demi,demi);
+          const reste=p.exitX-p.x-largeur;
+          const allonge=clamp(p.speed,1.14,1.53)*dt*allure;
+          const pas=clamp(reste,-.56*allonge,.56*allonge);
+          move(p,walkers,pas,side*Math.min(gap,Math.sqrt(allonge*allonge-pas*pas)),dt);
+        }else move(p,walkers,0,side*franchir(p,gap,dt)*allure,dt);
         // À la sortie, le regard se porte dans la future direction de la
         // marche. Le dernier pied posé près du bord s'oriente déjà en biais.
         if(p.rejoin)p.corner=p.faceY*dir*smooth(.64,0,Math.abs(target-p.offset));
         if(p.kind==='cross'&&p.rejoin)p.corner=p.faceY*dir*(.812+.348*smooth(.28,.025,Math.abs(target-p.offset)));
       }
-      if(p.entering&&p.offset>=1.97)p.done=true;
+      if(p.entering&&p.offset>=target-.06)p.done=true;
       p.blocked=p.v<.02?p.blocked+dt:0;
       if(p.blocked>2&&arrived&&optional){
         p.turn=false;leave(p);
@@ -441,6 +460,9 @@ function along(p,walkers,t,dt,rain,near){
     if(side!==q.side)continue;
     const d=(q.x-x)*dir;
     if(d<-.78||d>3.5)continue;
+    // Le porteur a déjà réservé l'autre battant. Son client peut
+    // franchir l'ouverture sous le contrôle de move().
+    if(q.holding?.id===p.id)continue;
     if(q.turn||q.state!=='walk'&&!q.across&&Math.abs(q.offset-target)<.59){
       const buffer=(p.kind==='dog'?.82:0)+(q.kind==='dog'&&q.dir!==dir?.82:0);
       if(d>buffer+.66)space=Math.min(space,d-buffer-.77);
@@ -572,6 +594,7 @@ function along(p,walkers,t,dt,rain,near){
   if(left<.01){
     if(door){
       p.entering=true;p.turn=true;p.faceX=0;p.faceY=side;
+      p.seuilU=seuils.get(p.exitX);
     }else p.done=true;
   }
 }

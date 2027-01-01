@@ -65,6 +65,8 @@ function enter(a,t,walkers,cars,flow){
     p.start=t;
     p.originX=p.x;
     priorites(p,t);
+    // Le parapluie récupéré s'ouvre en sortant, une seule fois.
+    if(a.recovered==='parapluie'&&flow.rain>=.18)p.averse=t;
     if(p.mission)p.duration=p.mission==='glove'?2.9:14.5;
     // Quelqu'un qui découvre l'averse depuis le porche se retire d'un
     // demi-pas, sur le côté libre. Les rendez-vous gardent leur heure.
@@ -195,6 +197,7 @@ function evolve(state,seed,report,agenda,since){
   for(let i=walkers.length-1;i>=0;i--){
     const p=walkers[i];
     if(p.resident)relever(state.events,p,state.next);
+    if(p.entering&&p.done&&p.seuilU!=null)state.portes={...state.portes,[p.exitX]:state.next};
     if(p.commerce&&p.done)admettre(state,p,state.next);
     if(p.reprise&&p.done)ressortir(state,p,state.next);
     if(p.done||p.x>556&&p.dir>0||p.x<258&&p.dir<0)walkers.splice(i,1);
@@ -204,9 +207,11 @@ function evolve(state,seed,report,agenda,since){
 function walker(p,t){
   const {x,y,faceX,faceY}=p;
   const u=section(x).centre-y;
-  const exit=p.entering?1-smooth(1.63,2.03,p.offset):
+  const exit=p.entering?p.seuilU!=null?1-smooth(.027,.421,u-p.seuilU):1-smooth(1.63,2.03,p.offset):
     p.toDoor||p.exitX===undefined?1:smooth(0,1.15,Math.abs(p.exitX-x));
-  const alpha=exit*smooth(0,.63,t-p.start)*(1-smooth(553,556,x));
+  const arrivee=p.seuilSortie!=null&&p.rejoin&&p.state==='walk'?
+    smooth(.226,.009,u-p.seuilSortie):smooth(0,.63,t-p.start);
+  const alpha=exit*arrivee*(1-smooth(553,556,x));
   return {...p,type:'walk',u,v:x,z:sol(u,x),
     angle:p.heading??Math.atan2(-faceY,faceX),distance:p.step,speed:p.v,preferred:p.speed,
     alpha,time:t};
@@ -277,6 +282,20 @@ function interpolate(a,b,k){
   return out;
 }
 
+// Seuls les départs admis dans l'intervalle de rendu peuvent ouvrir
+// le battant. Un passant qui attend encore à l'intérieur ne l'actionne
+// pas. La porte finit de glisser après le passage des épaules.
+function battants(bornes,t){
+  const largeur={};
+  for(const [v,fin] of Object.entries(bornes[0].portes))
+    if(t-fin<.76)largeur[v]=smooth(.76,.076,t-fin);
+  for(const pose of bornes)for(const p of pose.sorties){
+    const v=p.originX;
+    largeur[v]=Math.max(largeur[v]||0,smooth(-.443,.216,t-p.start));
+  }
+  return largeur;
+}
+
 export function quartier(seed,agenda=departs,since,history,profile){
   const settings=profile&&typeof profile==='object'?Object.freeze({...profile}):undefined;
   let state,tick,begin,end,bulletin,book,events,stationnes,comptoir;
@@ -285,7 +304,7 @@ export function quartier(seed,agenda=departs,since,history,profile){
   // joindre deux vraies empreintes, même après un changement de cap.
   const bornes=[];
   function initial(anchor){
-    return {anchor,next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],
+    return {anchor,portes:{},next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],
       history,settings,expanded:profile===true,events:new Map(),last:new Map()};
   }
   return (time,weather,report)=>{
@@ -318,8 +337,9 @@ export function quartier(seed,agenda=departs,since,history,profile){
       while(bornes.length&&bornes[0].at<at)bornes.shift();
       while(state.next<=at+.625){
         const pose=poses(state);
-        bornes.push({at:state.next,pose,parId:new Map(pose.map(p=>[p.id,p])),
-          events:[...state.events.values()],stationnes:state.cars.stationnes,comptoir:state.comptoir});
+        const sorties=pose.filter(p=>p.seuilSortie!=null&&p.start===state.next-dt);
+        bornes.push({at:state.next,pose,sorties,parId:new Map(pose.map(p=>[p.id,p])),
+          events:[...state.events.values()],stationnes:state.cars.stationnes,comptoir:state.comptoir,portes:state.portes});
         evolve(state,seed,report,agenda,since);
       }
       ({pose:begin,events,stationnes,comptoir}=bornes[0]);
@@ -357,7 +377,7 @@ export function quartier(seed,agenda=departs,since,history,profile){
       return b;
     });
     familles(actors);
-    return {actors,events,stationnes,facades:book?immeubles(book,time,actors,weather,events,comptoir):[],
+    return {actors,events,stationnes,facades:book?immeubles(book,time,actors,weather,events,comptoir,battants(bornes,time)):[],
       signals:signals.map(s=>signalAt(time,s)),time};
   };
 }

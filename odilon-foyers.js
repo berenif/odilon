@@ -147,7 +147,7 @@ function chambre(h,t,absents,weather,nom,visites,visiteur,bruit){
     aile,battant,linge,gouttes,flaque,invite,traits:action?identite(p):null,coat:p.coat,home:nom};
 }
 
-export function immeubles(book,t,actors,weather,events,cours){
+export function immeubles(book,t,actors,weather,events,cours,portes){
   const {plan}=book,{base,life,day,key}=plan;
   const {habitants,previous,depots,known,famille,bail}=archives.get(book)??preparer(book);
   const absents=new Set(),traces=incidents(plan,t);
@@ -163,7 +163,7 @@ export function immeubles(book,t,actors,weather,events,cours){
   const automne=smooth(901,1010,plan.mmdd)*(1-smooth(1128,1229,plan.mmdd));
   const printemps=smooth(302,528,plan.mmdd)*(1-smooth(924,1120,plan.mmdd));
   const pluie=weather.rain??0,sol=weather.road??pluie,mur=weather.wet??sol;
-  return facades(plan,t,actors).map((f,i)=>{
+  return facades(plan,t,actors,portes).map((f,i)=>{
     const nom=f.nom,dep=depots.find(a=>a.delivery.place===nom);
     const livraison=visites.find(e=>e.kind==='delivery'&&e.day===day&&e.place===nom);
     const enRoute=dep&&actors.some(a=>a.id===dep.id||a.shipment===dep.id);

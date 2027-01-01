@@ -160,8 +160,8 @@ export function devanture(f){
   g.box(interieur,-.06,0,1.43,.07,3.55,2.77);
   for(const s of [-1,1]){
     g.box(coat,-.17,s*1.78,1.48,.21,.128,2.94);
-    g.box(glass,-.13,s*(.42+.069*ouverture),1.31,.074,.83,2.49);
-    g.box(steel,-.18,s*(.05+.069*ouverture),1.31,.06,.052,2.49);
+    g.box(glass,-.13,s*(.42+.08*ouverture),1.31,.074,.83,2.49);
+    g.box(steel,-.18,s*(.05+.08*ouverture),1.31,.06,.052,2.49);
     g.box(steel,-.19,s*.91,1.42,.09,.075,2.71);
     g.box(coat,-.22,s*1.34,.26,.18,.84,.42);
     if(etal)g.box(bag,-.25,s*1.32,.81,.24,.84,.09);
