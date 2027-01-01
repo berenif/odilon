@@ -47,6 +47,33 @@ function collar(g){
   });
 }
 
+// Les deux paupières pivotent autour du même globe. La mise à l'échelle
+// du pivot enveloppe la cornée et son reflet sans déformer la pupille.
+function eyelids(head,paint,iris,d){
+  const socket=new Group();
+  socket.position.copy(iris.position);
+  socket.rotation.y=d<0?PI:0;
+  socket.scale.set(6.05,5.84,3.8);
+  head.add(socket);
+  const lids=sides.map(side=>form(socket,paint,g=>{
+    for(let i=0;i<=8;i++){
+      const a=i/8*PI/2;
+      for(let j=0;j<=16;j++){
+        const u=(j/16-.5)*PI;
+        const p=V(sin(u),side*cos(u)*sin(a),cos(u)*cos(a));
+        const id=g.vertex(p,i?0xc99d90:0x573f46,SKIN,1,null,p);
+        if(i&&j)g.quad(id-18,id-17,id,id-1,side<0);
+      }
+    }
+  }));
+  return open=>{
+    socket.visible=open<1;
+    const angle=Math.asin(open);
+    lids[0].rotation.x=angle;
+    lids[1].rotation.x=-angle;
+  };
+}
+
 function face(paint,head){
   form(head,paint,g=>{
     const rand=randomSource(447);
@@ -74,7 +101,7 @@ function face(paint,head){
       g.oval(V(-1.3*d,1.47,2.88*d),.87,.81,.45,0xfffdf5,FLASH,8,6);
     });
     iris.position.set(9,3,d*24);
-    return iris;
+    return eyelids(head,paint,iris,d);
   });
 }
 
@@ -150,8 +177,9 @@ function wing(body,paint,d){
     const wrist=shoulder.clone().add(span(arm,pigeonWing.arm));
     wrist.x+=17-23*flex;
     const n=angle=>V(0,cos(angle),-d*sin(angle));
-    const back=V(0,.22,d);
-    const normal=angle=>back.clone().lerp(n(angle),spread).normalize();
+    // Au repos le dessus de l'aile regarde le flanc. Suivre sa rotation
+    // sur le même arc que le bras, sans retourner les pennes sur la tranche.
+    const normal=angle=>n(mix(PI/2-.22,angle,spread));
     pad.rotation.x=-d*spread*(arm+.55);
     pad.scale.set(1-.48*spread,1-.28*spread,1);
     const outer=normal(hand),inner=normal(arm);
@@ -233,7 +261,7 @@ export function createPigeon(paint){
     body.rotation.set(p.bank,0,p.pitch,'ZXY');
     head.position.set(p.headX,p.headY,0);
     head.rotation.set(0,-p.look,-p.nod,'YXZ');
-    for(const eye of eyes)eye.scale.y=Math.max(.035,p.eye);
+    for(const blink of eyes)blink(p.eye);
     neck.position.set(37,6,0).applyQuaternion(body.quaternion).add(body.position);
     const axis=head.position.clone().sub(neck.position);
     neck.scale.y=axis.length();

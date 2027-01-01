@@ -6,7 +6,7 @@ import {hash} from './odilon-vent.js';
 import {tirage} from './odilon-hasard.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {section} from './odilon-voie.js';
-import {foulee,jambes} from './odilon-appuis.js';
+import {foulee,jambes,pasDuChien,sol} from './odilon-appuis.js';
 import {repos,viser} from './odilon-attente.js';
 import {visage} from './odilon-visage.js';
 import {main} from './odilon-mains.js';
@@ -105,28 +105,60 @@ function bottine(g,{heel,toe,yaw,pitch}){
   g.face(rubber,...prev);
 }
 
-function chien(g,a,hand,phase,scale){
-  // La laisse suit réellement le chien entre le potelet et le promeneur.
-  const dx=(section(a.dogX).centre-a.dogY-a.u)/scale,dy=(a.dogX-a.v)/scale;
+function chien(g,a,hand,reach,scale){
+  const u=section(a.dogX).centre-a.dogY,v=a.dogX,yaw=a.dogYaw??a.angle;
   const c=Math.cos(a.angle),s=Math.sin(a.angle);
-  const x=dx*c-dy*s,y=dy*c+dx*s;
-  const pull=a.gesture==='pull'?(a.expression??1):0;
-  const reach=a.state==='dog',swing=reach?0:.133*Math.sin(phase*2);
-  const collar=[x,y+.19,(reach?.294:.4)+.04*pull];
-  const low=[(x+hand[0])*.5,(y+hand[1])*.5,(hand[2]+collar[2])*.5-.125*(1-pull)];
-  g.rod(bag,hand,low,.013,.013,3);g.rod(bag,low,collar,.013,.013,3);
-  for(const u of [-1,1])for(const v of [-1,1]){
-    const leg=[x+.069*u,y+.138*v,.303];
-    g.rod(fur,leg,[leg[0],leg[1]+u*v*swing,.018],.043,.032,4);
+  const x=((u-a.u)*c-(v-a.v)*s)/scale,y=((v-a.v)*c+(u-a.u)*s)/scale;
+  const solLocal=(u,v)=>a.z==null?0:(sol(u,v)-a.z)/scale;
+  const z=solLocal(u,v),pull=a.gesture==='pull'?(a.expression??1):0;
+  const co=Math.cos(yaw),si=Math.sin(yaw),phase=a.dogPhase??0;
+  const debut=g.vertices.length;
+  for(const cote of [-1,1])for(const sens of [-1,1]){
+    const l=.069*cote,b=.138*sens;
+    const ancre=cote*sens<0?a.dogLeft:a.dogRight;
+    const age=ancre?phase-ancre.phase:0;
+    const vol=smooth(1,2,age);
+    // Garder les pattes d'une diagonale immobiles tandis que les deux
+    // autres rejoignent leur empreinte suivante, même dans un virage.
+    const point=p=>{
+      const r=Math.cos(p.yaw),t=Math.sin(p.yaw);
+      return [p.u+(l*r+b*t)*scale,p.v+(b*r-l*t)*scale];
+    };
+    const [pu,pv]=point(ancre??{u,v,yaw});
+    const avance=(b+pasDuChien*.5)*scale;
+    let tu=u+si*avance+l*co*scale,tv=v+co*avance-l*si*scale;
+    if(vol&&a.dogNext){
+      const k=smooth(a.previousDogPhase,a.dogNext.phase,phase),[nu,nv]=point(a.dogNext);
+      tu=mix(tu,nu,k);tv=mix(tv,nv,k);
+    }
+    const U=mix(pu,tu,vol),V=mix(pv,tv,vol);
+    const px=((U-u)*co-(V-v)*si)/scale,py=((V-v)*co+(U-u)*si)/scale;
+    const h=solLocal(U,V)-z+.031+.061*4*vol*(1-vol);
+    const patte=[px,py,h],coude=[(px+l)*.5,(py+b)*.5-.027*sens,.161+.44*h];
+    g.rod(fur,[l,b,.303],coude,.052,.034,5);
+    g.oval(fur,...coude,.036,.036,.042,6);
+    g.rod(fur,coude,patte,.034,.024,5);
+    g.oval(fur,...patte,.038,.049,.031,6);
   }
-  g.oval(fur,x,y,.317,.123,.27,.12,5);
-  g.rod(fur,[x,y-.19,.34],[x+.11*Math.sin(7*(a.time??0)),y-.373,.501],.039,.021,4);
-  const head=mix(reach?.164+.027*Math.sin(6.6*(a.time??0)):.456,.549,pull);
-  const turn=(x<0?1:-1)*pull+(reach?.36*Math.sin(3.9*(a.time??0))*(1-pull):0);
-  g.rod(fur,[x,y+.153,.332],[x+.094*turn,y+.278,head],.104,.094,5);
-  g.oval(fur,x+.094*turn,y+.31,head,.11,.125,.11,5);
-  g.oval(hair,x+.205*turn,y+.421-.124*pull,head-.027,.061,.084,.057,4);
-  g.rod(cloth,[x-.085,collar[1],collar[2]],[x+.085,collar[1],collar[2]],.071,.071,4);
+  g.oval(fur,0,0,.317,.123,.27,.12,5);
+  g.rod(fur,[0,-.19,.34],[.11*Math.sin(7*(a.time??0)),-.373,.501],.039,.021,4);
+  const head=mix(mix(.456,.164+.027*Math.sin(6.6*(a.time??0)),reach),.549,pull);
+  const turn=(x<0?1:-1)*pull+reach*.36*Math.sin(3.9*(a.time??0))*(1-pull);
+  g.rod(fur,[0,.153,.332],[.094*turn,.278,head],.104,.094,5);
+  g.oval(fur,.094*turn,.31,head,.11,.125,.11,5);
+  g.oval(hair,.205*turn,.421-.124*pull,head-.027,.061,.084,.057,4);
+  const hauteur=.4-.106*reach+.04*pull;
+  g.rod(cloth,[-.085,.19,hauteur],[.085,.19,hauteur],.071,.071,4);
+  // Ramener le chien dans le repère du maître avant de tendre la laisse.
+  const r=Math.cos(yaw-a.angle),t=Math.sin(yaw-a.angle),points=g.vertices;
+  for(let i=debut;i<points.length;i+=3){
+    const l=points[i],b=points[i+1];
+    points[i]=x+r*l+t*b;points[i+1]=y+r*b-t*l;points[i+2]+=z;
+  }
+  const collar=[x+t*.19,y+r*.19,z+hauteur];
+  const low=hand.map((q,i)=>(q+collar[i])*.5);
+  low[2]-=.125*(1-pull);
+  g.rod(bag,hand,low,.013,.013,3);g.rod(bag,low,collar,.013,.013,3);
 }
 
 // Une main reste disponible pour la laisse ou le parapluie. Les fleurs
@@ -340,7 +372,9 @@ function passant(a){
   const hunch=a.hunch??0,look=a.look??0,clock=a.time??0;
   const tempo=clock*(.91+.18*tirage(person,133))+turn*tirage(person,127);
   const frotte=act('sweep'),balancement=frotte*Math.sin((clock-(a.waitingSince??clock))*2.87);
-  const sniff=dog&&state==='dog'?.79+.21*Math.sin(tempo*1.93):0;
+  const reach=dog&&state==='dog'?smooth(0,.29,clock-(a.waitingSince??-Infinity))*
+    smooth(0,.26,(a.end??Infinity)-clock):0;
+  const sniff=reach*(.79+.21*Math.sin(tempo*1.93));
   const free=cargo||dog||phone||gant?-1:cover?-handle:
     gesture==='point'&&look?Math.sign(look):gesture==='hold'?-a.side*a.faceX:
     tirage(person,134)<.75?1:-1;
@@ -520,7 +554,7 @@ function passant(a){
     }
     main(g,a,s,elbow,hand,{free,raised,heavy,load,leash,mobile,lock,balai,gant,apple});
     if(load)provisions(g,cargo,hand);
-    if(leash)chien(g,a,hand,t,scale);
+    if(leash)chien(g,a,hand,reach,scale);
     if(mobile){
       const [x,y,z]=hand;
       g.box(rubber,x,y,z+.061,.105,.04,.17);

@@ -4,6 +4,8 @@ import {traveller} from '../docs/odilon-passants.js';
 import {pigments} from '../docs/odilon-phares.js';
 import {materials} from '../docs/odilon-vehicules.js';
 import {section} from '../docs/odilon-voie.js';
+import {sol} from '../docs/odilon-appuis.js';
+import {quartier} from '../docs/odilon-quartier.js';
 import {pieton} from '../docs/odilon-trottoir.js';
 
 const time=Date.UTC(2026,4,22,10)/1000;
@@ -106,5 +108,37 @@ test('Manteau · les cuisses se glissent sous les pans sans remonter à travers 
     const court=pose({...fields,garment:{hem:.04}}),long=pose({...fields,garment:{hem:.34}});
     assert.deepEqual(points(court,'rubber'),points(long,'rubber'));
     assert(top(long,'boots')<top(court,'boots')-.17);
+  }
+});
+
+test('Chien · les diagonales prennent appui sur la dalle et se reposent au potelet',()=>{
+  for(const dir of [-1,1]){
+    const balade={x:329.948-3*dir,id:3,kind:'dog',dir,side:-1,at:time};
+    const rue=quartier(7124,(_,minute)=>time/60===minute?[balade]:[]);
+    const empreintes=new Map();
+    let fixes=0,vole=0,arret=0;
+    for(let i=3;i<120;i++){
+      const [a]=rue(time+i/24,{rain:0}).actors;
+      const {u,v,z,angle}=a,m=traveller(a);
+      const c=Math.cos(angle),s=Math.sin(angle),k=a.height/1.76;
+      let appuis=0;
+      points(m,'fur').forEach(([x,y,h],index)=>{
+        const U=u+k*(x*c+y*s),V=v+k*(y*c-x*s);
+        const air=z+k*h-sol(U,V);
+        if(air>1e-5){empreintes.delete(index);return}
+        assert(air>=-1e-5);
+        appuis++;
+        if(empreintes.has(index)&&a.speed>1){
+          const [oldU,oldV]=empreintes.get(index);
+          assert(Math.hypot(U-oldU,V-oldV)<1e-5);
+          fixes++;
+        }
+        empreintes.set(index,[U,V]);
+      });
+      assert(appuis>=2);
+      if(a.speed>1&&appuis===2)vole++;
+      if(a.state==='dog'&&a.time-a.waitingSince>.4){assert.equal(appuis,4);arret++}
+    }
+    assert(fixes>30&&vole>15&&arret>20);
   }
 });

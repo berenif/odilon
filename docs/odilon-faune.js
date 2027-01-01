@@ -2,7 +2,7 @@
 // quitte la fenêtre. Aucune de ces trajectoires ne tire dans sa mémoire.
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {gustAt,hash,noise} from './odilon-vent.js';
-import {drawProfile} from './odilon-profils.js';
+import {drawProfile,profileRadius} from './odilon-profils.js';
 
 const {PI,sin,cos,abs}=Math;
 const pulse=(u,a,b,c,d)=>smooth(a,b,u)*(1-smooth(c,d,u));
@@ -126,7 +126,7 @@ export function flock(c,f,light,t){
   for(let i=lead.count-1;i>=0;i--){
     const p=i?trajectory(lead,t,light,f.w/f.h,i):lead;
     const x=p.x*f.w,size=p.size*unit;
-    if(x+2*size<f.left||x-2*size>f.right)continue;
+    if(x+profileRadius*size<f.left||x-profileRadius*size>f.right)continue;
     drawProfile(c,p,x,p.y*f.h,size);
   }
   if(lead.visible)return lead.kind;

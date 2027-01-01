@@ -1026,7 +1026,7 @@ export class Odilon {
       const t=this.elapsed;
       const strokes=smooth(.12,.22,t)*(1-interval(fraction,.36,.43,.49,.59));
       x.scratchBeat=.5+.5*strokes*Math.sin(t*37+.69*Math.sin(t*9.4));
-      x.roll+=.058*(x.scratchBeat-.5);
+      x.roll*=1+.21*(x.scratchBeat-.5);
     }
     if(a.pose.shake){
       x.shake*=Math.sin(PI*fraction);

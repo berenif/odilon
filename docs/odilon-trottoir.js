@@ -8,7 +8,7 @@ import {lien,reagir,orienter} from './odilon-gestes.js';
 import {observer,rencontre} from './odilon-regards.js';
 import {compagnons,accompagner} from './odilon-duos.js';
 import {ajuster} from './odilon-attente.js';
-import {allure,avancerAppuis,poids} from './odilon-appuis.js';
+import {allure,avancerAppuis,pasDuChien,poids} from './odilon-appuis.js';
 
 // Potelets et vitrines de blender/architecture/quartier.py. Dans les deux
 // passages étroits on ne double pas. La file côté chaussée s'écarte des
@@ -62,6 +62,10 @@ export function pieton(options){
   if(kind==='dog'){
     p.dogX=x+.82*dir;
     p.dogY=side*(section(p.dogX).half+offset);
+    p.dogYaw=dir<0?Math.PI:0;
+    p.dogPhase=0;
+    p.lastDogU=section(p.dogX).centre-p.dogY;
+    p.lastDogV=p.dogX;
   }
   return p;
 }
@@ -481,6 +485,30 @@ function along(p,walkers,t,dt,rain,near){
   }
 }
 
+// Les deux diagonales du trot alternent à chaque demi-foulée. Mesurer
+// celle du chien, qui peut encore avancer quand son maître s'arrête.
+function trotter(p,dt){
+  const u=p.lastDogU,v=p.lastDogV;
+  const du=section(p.dogX).centre-p.dogY-u,dv=p.dogX-v;
+  const distance=Math.hypot(du,dv),phase=p.dogPhase,yaw=p.dogYaw;
+  const moving=distance>.0001;
+  p.lastDogU=u+du;p.lastDogV=v+dv;
+  const angle=Math.atan2(du,dv)-yaw;
+  if(moving)p.dogYaw+=clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-4*dt,4*dt);
+  const step=pasDuChien*p.height/1.76,reach=moving?.5*step/distance:0;
+  if(!p.dogRight){
+    p.dogLeft={u:u-du*reach,v:v-dv*reach,yaw,phase:-1};
+    p.dogRight={u:u+du*reach,v:v+dv*reach,yaw,phase:0};
+  }
+  p.dogPhase=moving?phase+distance/step:Math.min(Math.ceil(phase),phase+dt*4);
+  // L'empreinte désigne le milieu des deux pattes au sol, en mètres.
+  for(let i=Math.floor(phase)+1;i<=p.dogPhase;i++){
+    const k=(i-phase)/(p.dogPhase-phase);
+    p[i%2?'dogLeft':'dogRight']={u:u+du*(k+reach),v:v+dv*(k+reach),
+      yaw:yaw+(p.dogYaw-yaw)*k,phase:i};
+  }
+}
+
 export function avancerPietons(walkers,t,dt,rain=0,cars=[]){
   const near=[];
   observer(walkers,cars,t,rain);
@@ -520,6 +548,7 @@ export function avancerPietons(walkers,t,dt,rain=0,cars=[]){
     }
   }
   for(const p of walkers)if(!p.done){
+    if(p.kind==='dog')trotter(p,dt);
     avancerAppuis(p,dt);
     orienter(p,t,dt);
   }

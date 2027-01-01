@@ -3,7 +3,7 @@
 import {lieux,travees} from './odilon-adresses.js';
 import {oriel,aLaFenetre,pierre,zinc,terre,feuillage,fleur,fond,abatJour,rideau,pli,
   habit,peau,cheveux,arrosoir,eau,page,cuisine,visiteur,decorOriel,fermeture,
-  bois,tissu,livre,plante} from './odilon-oriels.js';
+  bois,tissu,livre,plante,centrePot} from './odilon-oriels.js';
 import {clamp,mix} from './odilon-stage.js';
 import {tirage} from './odilon-hasard.js';
 import {Volume} from './odilon-volumes.js';
@@ -226,13 +226,15 @@ export function devanture(f){
 // L'auréole humide se rétracte autour de la descente. Les feuilles
 // restent exactement aux mêmes endroits en séchant et au retour de la pluie.
 const restes=new Map();
+const bordPot=-.75,impact=bordPot-.13;
 const depot={pain:2.55,porche:2.61,cour:-2.49,bureau:2.462,galerie:2.38,table:3.027};
 export function seuil(f){
   const {v,u}=lieux[f.nom],wet=Math.round(clamp(f.wet??0)*12);
   const n=Math.round(clamp(f.leaves??0)*21),bins=clamp(f.bins??0,0,2);
   const splash=Math.round(12*clamp(f.splash??0));
   if(!(wet||n||bins||splash))return null;
-  const key=[f.nom,wet,n,bins,splash].join('.');
+  const pot=splash&&centrePot(f.nom,f.rooms?.find(r=>r.flaque===f.splash));
+  const key=[f.nom,wet,n,bins,splash,pot].join('.');
   if(restes.has(key))return restes.get(key);
   const s=section(v),g=new Volume(),largeur=u-s.east;
   const sol=(x,y,h)=>[x,y,section(v+y).z-s.z+h];
@@ -246,9 +248,8 @@ export function seuil(f){
     for(const d of [-1,1])g.rod(rubber,[x+d*.135,y-.199,h+.091],[x+d*.19,y-.199,h+.091],.09,.09,6);
   }
   if(splash){
-    const {saillie,decalage}=travees[f.nom],r=splash/12;
-    g.oval(eclaboussure,-saillie,decalage-.592,section(v+decalage-.592).z-s.z+.025,
-      .264*r,.337*r,.016,7);
+    const y=travees[f.nom].decalage+impact,r=splash/12;
+    g.oval(eclaboussure,...sol(pot,y,.025),.264*r,.337*r,.016,7);
   }
   if(wet){
     const r=wet/12;
@@ -357,10 +358,12 @@ export function vitrines(buffer,faces,map,p,weather,time){
       if(room.person&&!room.vacant&&fermeture(room)<1)
         buffer.draw(aLaFenetre(f,i),pose,1,chambre);
       if(room.gouttes){
-        const gouttes=new Volume(),w=travees[f.nom].saillie;
+        // Déborder par le bord avant, au-delà de la jardinière du dessous.
+        const gouttes=new Volume(),x=centrePot(f.nom,room);
+        const hauteur=pose.z+.543-(section(pose.v+impact).z+.14);
         for(let j=0;j<5;j++){
-          const chute=(time*.91+.2*j)%1;
-          gouttes.oval(eau,-w-.076-.133*chute,-.617,.543-4.47*chute*chute,.019,.018,.065,3);
+          const chute=(time*Math.sqrt(4.905/hauteur)+.2*j)%1;
+          gouttes.oval(eau,x,mix(bordPot,impact,chute),.543-hauteur*chute*chute,.019,.018,.065,3);
         }
         buffer.draw(gouttes.finish(),pose,1,chambre);
       }

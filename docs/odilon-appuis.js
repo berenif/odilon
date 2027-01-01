@@ -21,6 +21,9 @@ export function allure(person){
     demarrage:2.55+.45*r(15),repos:.057+.064*r(16)};
 }
 
+// Distance parcourue entre les appuis de deux diagonales opposées.
+export const pasDuChien=.284;
+
 export const poids=cargo=>cargo==='crate'?1:cargo==='parcels'?.84:cargo==='frame'?.68:
   cargo==='shopping'?.34:cargo==='luggage'?.28:cargo==='bread'?.09:0;
 

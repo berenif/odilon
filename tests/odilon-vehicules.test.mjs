@@ -54,23 +54,60 @@ test('Jantes · un quart de tour mesuré sur la route laisse les passages de rou
   }
 });
 
-// Profondeurs des triangles traversés par un rayon parallèle à la rue.
-function* profondeurs({faces:f,vertices:v},mat,x,z){
+// Profondeurs des triangles traversés dans l'axe de la rue ou de profil.
+function* profondeurs({faces:f,vertices:v},mat,x,z,profil=false){
+  const abscisse=profil?1:0,profondeur=1-abscisse;
   for(let i=0;i<f.length;i+=4){
     if(f[i+3]!==mat)continue;
     const a=3*f[i],b=3*f[i+1],c=3*f[i+2];
-    const u=v[b]-v[a],w=v[b+2]-v[a+2],p=v[c]-v[a],q=v[c+2]-v[a+2];
+    const origine=v[a+abscisse],u=v[b+abscisse]-origine,p=v[c+abscisse]-origine;
+    const w=v[b+2]-v[a+2],q=v[c+2]-v[a+2];
     const det=u*q-p*w;
     if(Math.abs(det)<1e-9)continue;
-    const h=((x-v[a])*q-(z-v[a+2])*p)/det,k=(u*(z-v[a+2])-w*(x-v[a]))/det;
+    const h=((x-origine)*q-(z-v[a+2])*p)/det,k=(u*(z-v[a+2])-w*(x-origine))/det;
     if(h<0||k<0||h+k>1)continue;
-    yield (1-h-k)*v[a+1]+h*v[b+1]+k*v[c+1];
+    yield (1-h-k)*v[a+profondeur]+h*v[b+profondeur]+k*v[c+profondeur];
   }
 }
 
 function contient(mesh,mat,[x,y,z]){
   return [...profondeurs(mesh,mat,x,z)].some(d=>Math.abs(y-d)<.005);
 }
+
+test('Fourgons · les enseignes couvrent les deux battants sans déborder sur les joints',()=>{
+  for(const motif of ['frame','crate']){
+    const mesh=automobile('van',true,motif);
+    const dos=(mat,x,z)=>Math.min(...profondeurs(mesh,mat,x,z));
+    const visible=(x,z)=>{
+      const relief=dos(materials.paint,x,z)-dos(materials.plate,x,z);
+      assert(relief>0&&relief<.005,`${motif} à ${x}, ${z} : ${relief}`);
+    };
+    for(const s of [-1,1]){
+      for(const z of motif==='frame'?[1.24,1.76]:[1.3,1.61]){
+        for(const x of [.06,.32,.67])visible(s*x,z);
+        for(const x of [0,.75])assert.equal(dos(materials.plate,s*x,z),Infinity);
+      }
+      if(motif==='frame')visible(s*.635,1.5);
+      for(const [x,z] of [[.11,1.03],[.3,1.45]])
+        assert.equal(dos(materials.plate,s*x,z),Infinity);
+    }
+  }
+});
+
+test('Fourgons · les enseignes des flancs laissent libres la glissière et la cabine',()=>{
+  for(const motif of ['frame','crate']){
+    const mesh=automobile('van',true,motif);
+    const cote=(mat,y,z)=>[...profondeurs(mesh,mat,y,z,true)];
+    for(const z of motif==='frame'?[1.27,1.87]:[1.3,1.61]){
+      for(const y of [-1.5,-.2]){
+        const trait=cote(materials.plate,y,z),fond=cote(materials.paint,y,z);
+        assert(Math.min(...trait)<Math.min(...fond)&&Math.max(...trait)>Math.max(...fond));
+      }
+      assert.equal(cote(materials.plate,.82,z).length,0);
+    }
+    assert.equal(cote(materials.plate,-1.5,1.19).length,0);
+  }
+});
 
 test('Optiques · le troisième feu stop reste visible et appuyé sur le profil arrière',()=>{
   const fond=[materials.smoke,materials.seal,materials.paint];

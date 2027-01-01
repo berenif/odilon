@@ -13,6 +13,44 @@ try{
      {path:fileURLToPath(new URL(name,docs))});
  });
  await page.goto(base);
+ // À travers la brume, l'aile qui repasse sur le corps doit s'effacer
+ // dans la même proportion que sa pointe. Comparer toute la silhouette.
+ const profiles=await page.evaluate(async()=>{
+   const {drawProfile}=await import('./odilon-profils.js');
+   const {passage}=await import('./odilon-faune.js');
+   const {timeOutside}=await import('./odilon-paris.js');
+   const day={...timeOutside(Date.UTC(2026,5,15,12)),rain:0,wind:.43};
+   const night={...day,h:day.dusk+.47};
+   const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
+   c.width=c.height=256;
+   const metrics={};
+   for(const [t,weather] of [[4.5,day],[17.879,day],[38.05,day],[4.5,night]]){
+     const pose=passage(t,weather);
+     let error=0,peak=255;
+     for(const scale of [1,2.5])for(const sign of [-1,1])for(const phase of [.05,.31,.67,.85]){
+       const draw=(alpha,parent)=>{
+         g.resetTransform();
+         g.clearRect(0,0,256,256);
+         g.setTransform(scale,0,0,scale,128.35,127.75);
+         g.globalAlpha=parent;
+         drawProfile(g,{...pose,alpha,sign,phase},0,0,23);
+         return g.getImageData(0,0,256,256).data;
+       };
+       const full=draw(1,1),haze=draw(.3,1),layer=draw(1,.3);
+       let max=0;
+       for(let i=3;i<full.length;i+=4){
+         max=Math.max(max,full[i]);
+         error=Math.max(error,Math.abs(haze[i]-.3*full[i]),Math.abs(layer[i]-haze[i]));
+       }
+       peak=Math.min(peak,max);
+     }
+     metrics[pose.kind]={peak,error};
+   }
+   return metrics;
+ });
+ console.log('Silhouettes',profiles);
+ assert.deepEqual(Object.keys(profiles),['martinet','pigeon','crecerelle','pipistrelle']);
+ for(const [kind,{peak,error}] of Object.entries(profiles))assert(peak>190&&error<=2,kind);
  const stats=await page.evaluate(async()=>{
    const {Balcony,balconyImages}=await import('./odilon-scene.js');
    const {Odilon}=await import('./odilon-life.js');

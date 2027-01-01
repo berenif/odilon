@@ -152,8 +152,8 @@ export function actions(w,p,weather){
       pause(1.1);fluff();settle();break;
     case 'nuque':
       pause(1.45,{puff:.34});
-      pause(.77,{crouch:.31,roll:.34,nod:.31,scratch:.8});
-      pause(1.27+q*.82,{crouch:.37,roll:.38,nod:.37,scratch:1,puff:.38},{scratch:true,sound:'rustle'});
+      pause(.77,{crouch:.31,roll:-.23*face,nod:.31,scratch:.8});
+      pause(1.27+q*.82,{crouch:.37,roll:-.27*face,nod:.37,scratch:1,puff:.38},{scratch:true,sound:'rustle'});
       pause(.88,{nod:.11});fluff();scan();break;
     case 'etirement':
       pause(1.47,{crouch:.22,puff:.24});

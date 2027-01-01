@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
-import {facades,calendrier,jourLocal} from '../docs/odilon-adresses.js';
+import {facades,calendrier,jourLocal,travees} from '../docs/odilon-adresses.js';
 import {devanture,seuil,vitrines} from '../docs/odilon-devantures.js';
-import {oriel,aLaFenetre,decorOriel,bois,tissu,livre,plante} from '../docs/odilon-oriels.js';
+import {oriel,aLaFenetre,decorOriel,bois,tissu,livre,plante,arrosoir,eau,
+  habit,peau,rideau,abatJour} from '../docs/odilon-oriels.js';
 import {relief} from '../docs/odilon-relief.js';
 import {streetBox} from '../docs/odilon-voie.js';
 import {illumination,timeOutside} from '../docs/odilon-paris.js';
@@ -56,6 +57,62 @@ test('Façades · les voilages passent devant les gestes sans immobiliser la per
     assert.notDeepEqual(oriel(r,0).vertices,oriel({...r,growth:0},0).vertices);
   }
   assert(formes.size>=3);
+});
+
+test('Façades · les voisins traversent derrière les deux montants sans surgir dans le vide',()=>{
+  for(const f of rue)for(const i of [0,1]){
+    const w=travees[f.nom].saillie;
+    const piece=oriel(f,i);
+    let pan=-Infinity,lampe=Infinity;
+    for(let j=0;j<piece.faces.length;j+=4)for(let k=0;k<3;k++){
+      const m=piece.faces[j+3],p=3*piece.faces[j+k],y=piece.vertices[p+1];
+      if(m===rideau&&piece.vertices[p+2]<1.9)pan=Math.max(pan,y);
+      if(m===abatJour)lampe=Math.min(lampe,y);
+    }
+    assert(Number.isFinite(pan+lampe));
+    for(const action of ['pass','read','greet','water'])for(let n=0;n<=16;n++){
+      const phase=n/16,rooms=f.rooms.map(r=>({...r,action,phase}));
+      const {faces,vertices:v}=valide(aLaFenetre({...f,rooms,time:time+6*phase},i));
+      const label=[f.nom,i,action,phase].join(' · ');
+      let bec=false;
+      for(let j=0;j<faces.length;j+=4)for(let k=0;k<3;k++){
+        const x=v[3*faces[j+k]],m=faces[j+3];
+        if(m===arrosoir)bec||=x<-w;
+        else if(m!==eau)assert(x>=-w-1e-6&&x<=1e-6,label+' · x='+x);
+      }
+      if(action==='water')assert(bec,label);
+      if(action==='pass'){
+        assert(v.every((y,j)=>j%3!==1||y>pan&&y<lampe),label+' · rideau ou lampe');
+        if(n===0||n===16)assert.equal(faces.length,0,label);
+        // À l'entrée puis à la sortie, le corps reste en partie visible.
+        if(n===5||n===11){
+          const bord=n===5?-w:0;
+          assert(faces.length&&v.some((x,j)=>j%3===0&&Math.abs(x-bord)<1e-6),label);
+        }
+      }
+      if(n===8)assert(faces.length,label);
+    }
+  }
+});
+
+test('Façades · la tête reste reliée aux épaules pendant la traversée',()=>{
+  const rooms=porche.rooms.map(r=>({...r,action:'pass',phase:.5}));
+  for(let n=0;n<24;n++){
+    const {faces,vertices:v}=aLaFenetre({...porche,rooms,time:time+n/3},0);
+    // Au passage, la main est basse. Aucune tranche horizontale ne doit
+    // laisser apparaître le mur entre le menton et le col.
+    const bandes=[];
+    for(let i=0;i<faces.length;i+=4)if([habit,peau].includes(faces[i+3])){
+      const z=[0,1,2].map(j=>v[3*faces[i+j]+2]);
+      bandes.push([Math.min(...z),Math.max(...z)]);
+    }
+    let haut=1;
+    for(const [a,b] of bandes.sort(([a],[b])=>a-b)){
+      assert(a<=haut,'vide de '+(a-haut)+' m');
+      haut=Math.max(haut,b);
+    }
+    assert(haut>1.68);
+  }
 });
 
 test('Façades · les traces sèchent, les bacs et les paquets repartent',()=>{

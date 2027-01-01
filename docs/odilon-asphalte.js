@@ -1,5 +1,6 @@
 import {clamp,smooth} from './odilon-stage.js';
 import {project,lensPosition,signals,streetBox,section} from './odilon-voie.js';
+import {sol} from './odilon-appuis.js';
 import {lightsOn} from './odilon-phares.js';
 import {bodywork,foyer} from './odilon-vehicules.js';
 import {optiques,demiEmpattement} from './odilon-cycles.js';
@@ -145,7 +146,8 @@ export function asphalt(){
     const {sun,alpha,tailPower,turn}=material;
     shadow(a,shape,sun,alpha);
     if(a.kind==='dog'&&Number.isFinite(a.dogX)){
-      const q=project(section(a.dogX).centre-a.dogY,a.dogX,z);
+      const x=section(a.dogX).centre-a.dogY;
+      const q=project(x,a.dogX,sol(x,a.dogX));
       pool(road,q.x,q.y,.315*q.k,.092*q.k,'#0b101a',alpha*.76);
     }
     if(a.parked||type==='walk')return;
