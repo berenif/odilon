@@ -21,7 +21,7 @@ const palette=[
 const blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 const rgb=c=>'rgb('+c.map(Math.round).join(',')+')';
 export function colours(l){
-  const k=Math.max(1,palette.findIndex(x=>x[0]>=l.altitude));
+  const k=l.altitude>=palette.at(-1)[0]?palette.length-1:Math.max(1,palette.findIndex(x=>x[0]>=l.altitude));
   const a=palette[k-1],b=palette[k],t=clamp((l.altitude-a[0])/(b[0]-a[0]));
   const [high,low,lit,shadow]=a.slice(1).map((v,i)=>blend(v,b[1+i],t));
   const wet=clamp(l.rain+.74*l.snow);

@@ -35,7 +35,7 @@ button, select, a, summary { cursor: pointer; color: inherit; font: inherit; min
 button, a, select { background: none; border: 0; -webkit-tap-highlight-color: transparent; text-decoration: none }
 :is(a,button,summary,select,input):focus-visible { outline: 3px solid #ffe8a3; outline-offset: 3px }
 button:hover, a:hover, summary:hover { color: #fffaf0 }
-#fixture {
+#fixture, #regard {
   position: absolute;
   z-index: 1;
   right: max(2.1vw, env(safe-area-inset-right));
@@ -48,17 +48,35 @@ button:hover, a:hover, summary:hover { color: #fffaf0 }
   padding: 0;
   filter: drop-shadow(0 1.5px 1.5px #0e0b0aa6);
 }
-#fixture:disabled { visibility: hidden }
-#fixture { opacity: .63; transition: opacity .32s ease }
-#fixture.idle { opacity: 0; transition-duration: 1.4s }
-.contrast #fixture, .paused #fixture, #fixture:hover, #fixture:focus-visible, #fixture:active { opacity: 1; transition-duration: .12s }
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  #fixture, #fixture.idle { opacity: 1; transition: none }
+#regard { right: auto; left: max(2.1vw, env(safe-area-inset-left)) }
+:is(#fixture,#regard):disabled { visibility: hidden }
+#fixture, #regard { opacity: .63; transition: opacity .32s ease }
+:is(#fixture,#regard).idle { opacity: 0; transition-duration: 1.4s }
+.rapproche #regard.idle { opacity: .55 }
+.contrast :is(#fixture,#regard), .paused :is(#fixture,#regard), :is(#fixture,#regard):is(:hover,:focus-visible,:active),
+#regard.attentif { opacity: 1; transition-duration: .12s }
+#regard.attentif { filter: drop-shadow(0 0 5px #ffe4a89e) }
+#regard span {
+  position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%);
+  background: #10191fe8; color: var(--paper); border-radius: 20px; font-size: .82rem;
+  white-space: nowrap; padding: 6px 12px; opacity: 0; pointer-events: none;
 }
-#fixture:hover, #fixture:focus-visible { filter: brightness(1.19) }
-#fixture:active { transform: translateY(1px) }
-#fixture svg, #fixture canvas { position: absolute; inset: 6%; width: 88%; height: 88% }
-#fixture svg { filter: drop-shadow(0 1px .4px #ebddcd85) }
+#regard:focus-visible span, .rapproche #regard:not(.idle) span { opacity: 1 }
+@media (hover: hover) { #regard:hover span { opacity: 1 } }
+#regard .retour, .rapproche #regard .jumelles { display: none }
+.rapproche #regard .retour { display: initial; stroke-width: 4 }
+.rapproche main::after {
+  content: ""; pointer-events: none; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 63% 46%, transparent 28%, #0813204d 100%);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  :is(#fixture,#regard), :is(#fixture,#regard).idle { opacity: 1; transition: none }
+}
+:is(#fixture,#regard):is(:hover,:focus-visible) { filter: brightness(1.19) }
+:is(#fixture,#regard):active { transform: translateY(1px) }
+:is(#fixture,#regard) :is(svg,canvas) { position: absolute; inset: 6%; width: 88%; height: 88% }
+:is(#fixture,#regard) svg { filter: drop-shadow(0 1px .4px #ebddcd85) }
+#regard svg { stroke-width: 2.8 }
 #fixture .menu { stroke-width: 3.25 }
 .play, #sound .mute, .paused .menu, #sound[aria-pressed=false] .waves { display: none }
 .paused .play, #sound[aria-pressed=false] .mute { display: initial }
@@ -124,6 +142,41 @@ kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
   summary { line-height: 43px }
 }
 @media (forced-colors: active) {
-  #fixture canvas { visibility: hidden }
-  #fixture, #reglages { border: 2px solid ButtonText; color: ButtonText }
+  :is(#fixture,#regard) canvas { visibility: hidden }
+  #fixture, #regard, #reglages { border: 2px solid ButtonText; color: ButtonText }
 }
+#voisins button,#recherche { border:1px solid var(--border);border-radius:5px;padding:8px 12px;font-size:.86rem;margin:5px 0 }
+#recherche { width:100%;background:#0002;color:inherit;min-height:44px }
+#observations { max-height:40vh;overflow:auto;margin:10px 0 }
+#observations summary { display:flex;align-items:center;gap:12px;padding:6px 0 }
+#observations canvas { position:static;width:36px;height:auto;background:#ede4cf;border-radius:4px }
+#observations span { display:inline-block;width:12px;height:12px;margin-right:8px;border:1px solid #fff5;border-radius:50% }
+.genealogie {--filet:color-mix(in srgb,currentColor 38%,transparent);text-align:center;padding:12px 0}
+.genealogie h3 {font:normal 1.35rem Georgia,serif;margin:10px 0 16px}
+.branche {position:relative;padding:0 0 20px}
+.branche:not(:last-child)::after {content:"";position:absolute;left:50%;bottom:0;height:20px;border-left:1px solid var(--filet)}
+.branche strong {display:block;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px}
+.branche>div {display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.branche .parent {display:flex;align-items:center;flex-direction:column;justify-content:center;padding:5px;width:min(42%,140px);border:1px solid var(--filet);border-radius:8px;font:13px/1.35 Inter,sans-serif}
+.branche .parent.sujet {box-shadow:inset 0 0 0 1px currentColor}
+.branche .parent small {margin-top:5px}
+.branche button.parent:hover {background:#bb935523}
+.genealogie .parent canvas,#observations .genealogie canvas {background:none;width:78px;max-width:100%;height:auto}
+
+#ville, #quartier { display:block; width:fit-content; margin-top:.4rem; text-underline-offset:.2em }
+
+[data-city="new-york"] main { max-width: none }
+[data-city="new-york"] #presence {
+  width: auto; height: auto; transform-origin: 0 0; touch-action: none; cursor: grab;
+}
+[data-city="new-york"] #presence:active { cursor: grabbing }
+#loading { position: absolute; inset: 45% 0 auto; text-align: center; pointer-events: none }
+#camera {
+  position: absolute; display: flex; padding: 2px;
+  right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
+  border: 1px solid #ffffff38; border-radius: 28px;
+  background: #10191fcc; box-shadow: 0 3px 20px #0002;
+}
+#camera button { display: grid; place-items: center; width: 44px; font-size: 23px; border-radius: 50% }
+#camera button:hover { background: #ffffff24 }
+#camera #options { margin-left: 6px }

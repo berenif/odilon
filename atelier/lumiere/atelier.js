@@ -9,7 +9,7 @@ import {zone} from '../../docs/odilon-soleil.js';
 import {transmission} from '../../docs/odilon-eclairement.js';
 import {ledgeLight} from '../../docs/odilon-fenetre.js';
 import {description,visibilityLabel} from '../../docs/odilon-bulletin.js';
-import {sceneAt,sequences} from './sequences.js';
+import {openings,sceneAt,sequences} from './sequences.js';
 
 const $=id=>document.getElementById(id);
 const clock=new Intl.DateTimeFormat('fr-FR',{timeZone:zone,hour:'2-digit',minute:'2-digit'});
@@ -27,7 +27,8 @@ const select=(key,value)=>{
 };
 let format=matchMedia('(orientation: portrait)').matches?'phone':'desktop';
 let frame,life,paris,scene,loadedFormat,standing,visible=true;
-let name=location.hash==='#rue'?'rue':'pluie',at=0,playing=false,request,last,previous;
+let name=location.hash==='#rue'?'rue':location.hash==='#eclaircies'?'eclaircies':'pluie';
+let at=0,playing=false,request,last,previous;
 let busy=false,pending,version=0,ready=false;
 
 function fit(){
@@ -73,6 +74,7 @@ function controls(){
   select('seq',name);
   $('date').textContent=data.date+' 2026';
   if(fog)label('Label','Visibilité','À 100 m','À 640 m','À 1,8 km');
+  else if(name==='eclaircies')label('Label','Terrasse','Rue','Lorette','Sacré-Cœur');
   else if(name==='rue')label('Label','Premier feu','Lorette','Visibilité','Chaussée');
   else if(name==='pluie')label('Label','Soleil','Visibilité','Zinc mouillé','Chaussée');
   else label('Label','Hauteur','Azimut','Ombre de 1 m','Appui');
@@ -89,14 +91,16 @@ function controls(){
 }
 function describe(state,light){
   const {altitude:h,azimuth,visibility:v,zinc,road}=light;
-  const street=name==='rue',time=(street?seconds:clock).format(state.at),fog=name==='brume';
+  const street=name==='rue',breaks=name==='eclaircies',fog=name==='brume';
+  const time=(street||breaks?seconds:clock).format(state.at);
   $('hour').textContent=time;
   $('hour').dateTime=new Date(state.at).toISOString();
-  $('condition').textContent=fog?'Contraste conservé':street?'Pluie au crépuscule':name==='pluie'?
+  $('condition').textContent=fog?'Contraste conservé':breaks?'Soleil transmis':street?'Pluie au crépuscule':name==='pluie'?
     description(light)+(light.rate>.05?' · '+number.format(light.rate)+' mm/h':''):
     'Ombre sur un toit horizontal';
   $('link').textContent=state.link;
   if(fog)label('',visibilityLabel(v),...[100,640,1800].map(d=>percent(transmission(d,v))));
+  else if(breaks)label('',...openings(light).map(percent));
   else if(street){
     const signals=scene.street?.signals??['—','—'];
     label('',...signals.map(s=>s[0].toUpperCase()+s.slice(1)),visibilityLabel(v),percent(road));

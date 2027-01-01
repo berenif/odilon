@@ -3,27 +3,33 @@
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {sequences} from '../atelier/lumiere/sequences.js';
 
 const fps=25;
-const frames=Number(process.argv[3]??sequences.pluie.duration*fps);
-const target=resolve(process.argv[2]??'dist/lumiere/Apres-l-averse.mp4');
+const breaks=process.argv.includes('--eclaircies');
+const [file,count]=process.argv.slice(2).filter(s=>!s.startsWith('--'));
+const track=breaks?sequences.eclaircies:sequences.pluie;
+const frames=Number(count??track.duration*fps);
+const target=resolve(file??'dist/lumiere/'+(breaks?'Eclaircies':'Apres-l-averse')+'.mp4');
 const input=new URL('../dist/lumiere/Lumiere.html',import.meta.url);
 const browser=await chromium.launch();
 const elapsed=performance.now();
 try{
   const page=await browser.newPage({viewport:{width:1600,height:900},deviceScaleFactor:1,
     reducedMotion:'no-preference',locale:'fr-FR'});
-  await page.route(/^https?:/,route=>route.abort());
-  await page.goto(input.href);
+  const source=process.argv.includes('--https')?'https://fichier.invalid/Lumiere.html':input.href;
+  await page.route(/^https?:/,route=>route.request().url()===source?
+    route.fulfill({path:fileURLToPath(input)}):route.abort());
+  await page.goto(source+(breaks?'#eclaircies':''));
   await page.waitForFunction(()=>document.querySelector('#stage').getAttribute('aria-busy')==='false');
   const film=spawn(process.env.FFMPEG??'ffmpeg',['-hide_banner','-loglevel','error','-y',
     '-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0','-an',
     '-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p',
     '-c:v','libx264','-preset','slow','-crf','15','-threads','4','-g',String(fps*4),
     '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',
-    '-metadata','title=Odilon · Après l’averse','-metadata','comment=Reconstitution · Paris, 14 septembre 2026',
+    '-metadata','title=Odilon · '+track.name,'-metadata','comment=Reconstitution · Paris, '+track.date+' 2026',
     target],{stdio:['pipe','ignore','inherit'],windowsHide:true});
   const exit=once(film,'close');
   let problem;

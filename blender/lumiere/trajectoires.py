@@ -15,8 +15,8 @@ from PIL import Image
 from rayons import LATITUDE, solar, world, receivers, footprints
 
 
-def arc(declination):
-    return degrees(acos(-tan(LATITUDE)*tan(radians(declination))))
+def arc(declination, latitude=LATITUDE):
+    return degrees(acos(-tan(latitude)*tan(radians(declination))))
 
 
 def limits(block, slots):
@@ -46,20 +46,21 @@ def limits(block, slots):
     return result, [int(duration.sum()), *np.take_along_axis(lengths, order, axis=1).sum(axis=0).tolist()]
 
 
-def penumbra(scene, origins, samples, threads):
+def penumbra(scene, origins, samples, threads, latitude=LATITUDE, bearing=None):
     """Repérer les pixels traversés par une ombre au cours de l'année.
 
     Chaque visée est évaluée dans la scène entière. Sur les surfaces
     uniformément éclairées, le rayon central suffit au reste du calcul.
     """
     def compare(declination, part):
-        direction = solar(declination, arc(declination)*part)[None]
+        direction = solar(declination, arc(declination, latitude)*part, latitude, **bearing)[None]
         center = scene.run(origins, direction, query='OCCLUDED') < 0
         mixed = np.zeros(len(origins), bool)
         for i, sub in samples:
             visible = scene.run(sub, direction, query='OCCLUDED') < 0
             mixed[i] |= visible != center[i]
         return mixed
+    bearing = bearing or {}
     count = np.zeros(len(origins), np.int8)
     for i, _ in samples:
         count[i] += 1
@@ -77,15 +78,15 @@ def penumbra(scene, origins, samples, threads):
     return selected, field, count[selected]
 
 
-def bake(scene, origins, pixels, path, height, declination, threads, profile=None):
+def bake(scene, origins, pixels, path, height, declination, threads, profile=None, *, width=None, latitude=LATITUDE, bearing=None):
     n = len(pixels)
     start = perf_counter()
-    span = arc(declination)
+    span = arc(declination, latitude)
     # Centre du disque solaire. La taille apparente du disque et la lumière
     # diffuse se combinent avec ces temps dans le navigateur.
     steps = 255
     def cast(i):
-        d = solar(declination, span*(2*(i+.5)/steps-1))
+        d = solar(declination, span*(2*(i+.5)/steps-1), latitude, **(bearing or {}))
         clear = scene.run(origins, d[None], query='OCCLUDED') < 0
         if profile:
             # Une seule limite d'ensoleillement par transition. La majorité
@@ -103,7 +104,7 @@ def bake(scene, origins, pixels, path, height, declination, threads, profile=Non
     print(f'{declination:+.3f}° · {rays*steps:,} rayons · {perf_counter()-start:.2f} s', flush=True)
     stats = np.zeros(4, np.int64)
     size = 32768
-    result = np.zeros((height*round(height*2.4), 3, 2), np.uint8)
+    result = np.zeros((height*(width or round(height*2.4)), 3, 2), np.uint8)
     for i in range(0, n, size):
         block = np.unpackbits(packed[:, i//8:(i+size)//8], axis=1)[:, :min(size, n-i)].T
         table, sums = limits(block, 3)

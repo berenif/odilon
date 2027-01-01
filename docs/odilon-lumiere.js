@@ -1,7 +1,7 @@
 import {reserve} from './odilon-reserve.js';
 import {cadrage} from './odilon-optique.js';
 import {cityKernel,exposure} from './odilon-eclairement.js';
-import {weatherSky} from './odilon-voute.js';
+import {weatherSky,colours} from './odilon-voute.js';
 import {clamp} from './odilon-stage.js';
 import {sensor,streetBox} from './odilon-voie.js';
 import {streetView} from './odilon-rue.js';
@@ -20,8 +20,8 @@ function canvas(w,h){
   return c;
 }
 
-export function sources(p){
-  const list=['relief','ciel','versants','logement'];
+export function sources(p,crop){
+  const list=['relief','ciel','versants'];
   if(p.beam[0]>.0001){
     list.push('mur');
     for(const k of [p.lo,p.hi])list.push('soleil-'+k+'-0','soleil-'+k+'-1');
@@ -29,6 +29,7 @@ export function sources(p){
   if(p.rooms>.00001||p.lamps>.00001)list.push('circuits');
   if(p.lamps>.00001)list.push('veille');
   if(p.road>.002)list.push('eau');
+  if(!crop?.fullRoad||p.rooms>.00001)list.push('logement');
   return list;
 }
 
@@ -113,7 +114,7 @@ function developer(image){
   const maps={};
   async function render(p,crop){
     if(previous?.w!==crop.w||previous.x0!==crop.x0||previous.generation!==crop.generation)loaded=[];
-    const keep=sources(p),add={};
+    const keep=sources(p,crop),add={};
     const todo=keep.filter(name=>!loaded.includes(name));
     async function batch(){
       while(todo.length){
@@ -150,10 +151,12 @@ function developer(image){
   return {render,stop,get mode(){return job?'worker':'canvas'}};
 }
 
-export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}){
+export const parisView=options=>cityView(options);
+export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false}={}){
   const store=reserve(path);
   const render=developer(store.image),sky=weatherSky(await store.image('nuages'));
-  const street=streetView(animate);
+  const street=view?.street??streetView(animate);
+  const regionFor=view?.region??region;
   let band;
   let shown,last,waiting=0,stamp=-Infinity,serial=0,error=null,change=0;
   let next=null,blending=false,tick=0,duration=.86,previousLight;
@@ -172,19 +175,26 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
       next={f,light,instant,t,fade};
       return;
     }
-    const p=exposure(light),crop=region(f);
+    const p=exposure(light),crop=regionFor(f);
     crop.generation=store.generation;
-    crop.street=streetBox;
+    crop.street=view?.box??streetBox;
+    if(view){
+      p.camera=view.camera;
+      p.autumn=light.calendar>=901?clamp((.55-light.season)*1.6):0;
+      p.winter=clamp(-light.season*1.6-.42);
+    }
     waiting=performance.now()||1;
     stamp=t;
     try{
       const data=await render.render(p,crop);
       const canvas=paint(crop,data.out,last?.canvas);
-      street.develop(data.street,p);
+      // Les pixels du trottoir portent déjà la part locale du faisceau.
+      // Ne pas appliquer au trafic l'ombre de la fenêtre une deuxième fois.
+      street.develop(data.street,p.cloud?{...p,cloud:null,beam:p.cloud.beam,sunlit:p.cloud.sunlit}:p);
       const same=crop.w===shown?.crop.w&&crop.x0===shown.crop.x0;
       last=shown;
       shown={canvas,crop,at:light.h,elevation:light.altitude,visibility:light.visibility,
-        layers:sources(p).length,coarse:store.coarse,ms:performance.now()-waiting};
+        layers:sources(p,crop).length,coarse:store.coarse,ms:performance.now()-waiting};
       error=null;
       blending=!!same&&!instant;
       previousLight=light;
@@ -208,7 +218,7 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
   }
   function update(f,light,t,reduced=false){
     if(band&&!waiting)void store.prepare(band.lo,band.hi);
-    const crop=region(f);
+    const crop=regionFor(f);
     const moved=shown&&(shown.crop.w!==crop.w||shown.crop.x0!==crop.x0);
     if(waiting)return;
     if(error&&t<stamp&&t>=stamp-9)return;
@@ -219,7 +229,10 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
     // Quand le ciel et les ombres sont stables, le passage du temps seul
     // ne justifie pas une nouvelle lecture de chaque pixel de la rue.
     const a=previousLight,b=light;
+    const drift=a?.cloudsAbove&&b.cloudsAbove?
+      Math.hypot(a.cloudsAbove.x-b.cloudsAbove.x,a.cloudsAbove.y-b.cloudsAbove.y)*b.cloudsAbove.amount:0;
     if(!moved&&!reset&&!refine&&!error&&a&&t-stamp<30&&a.yearDay===b.yearDay&&Math.abs(a.h-b.h)<.009&&
+       drift<3&&!!a.cloudsAbove===!!b.cloudsAbove&&
        (a.night===1&&b.night===1||Math.abs(a.angle-b.angle)<.033)&&
        Math.abs(a.shade-b.shade)<.015&&Math.abs(a.sunlit-b.sunlit)<.009&&
        Math.abs(a.dhi-b.dhi)<2&&Math.abs(a.rain-b.rain)<.012&&
@@ -237,7 +250,7 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
     sky(ctx,f,light,t,reduced);
     ctx.imageSmoothingQuality=filter;
     if(!shown)return;
-    const {x,height}=cadrage(f),{crop}=shown;
+    const {x,height}=view?.framing??cadrage(f),{crop}=shown;
     const k=height/crop.height;
     const l=x+(crop.x0-crop.width*.5)*k;
     const amount=blending?clamp((t-change)/duration):1;
@@ -276,12 +289,42 @@ export async function parisView({path='lumiere/',redraw=()=>{},animate=false}={}
     ctx.scale(1/dpr,1/dpr);
     ctx.drawImage(result,left,0);
     ctx.restore();
+    if(!reduced)view?.ripples(ctx,result,t,light);
   }
-  return {request,update,draw,street:street.draw,stop(){render.stop();street.stop()},
+  // La matrice du contexte projette directement le capteur sur le cadre
+  // rapproché. Ne pas agrandir en mémoire les 3 456 colonnes de la ville.
+  function detail(ctx,rect,light,t){
+    tick=t;
+    const amount=blending?clamp((t-change)/duration):1;
+    // La ville est translucide dans la brume. Remettre le ciel derrière
+    // la pierre à chaque image, même pendant le fondu entre deux lumières.
+    const {x,y,w,h}=rect;
+    ctx.fillStyle='rgb('+colours(light).horizon.map(Math.round).join(',')+')';
+    ctx.fillRect(x-1,y-1,w+2,h+2);
+    if(amount<1&&last){
+      const left=Math.floor(x)-1,top=Math.floor(y)-1;
+      const width=Math.ceil(w)+3,height=Math.ceil(h)+3;
+      if(scratch.width!==width||scratch.height!==height){scratch.width=width;scratch.height=height}
+      const c=scratch.getContext('2d');
+      c.clearRect(0,0,width,height);
+      c.save();
+      c.globalCompositeOperation='lighter';
+      c.globalAlpha=1-amount;
+      c.drawImage(last.canvas,last.crop.x0-left,-top);
+      c.globalAlpha=amount;
+      c.drawImage(shown.canvas,shown.crop.x0-left,-top);
+      c.restore();
+      ctx.drawImage(scratch,left,top);
+    }else{
+      blending=false;
+      ctx.drawImage(shown.canvas,shown.crop.x0,0);
+    }
+  }
+  return {request,update,draw,detail,street:street.draw,stop(){render.stop();street.stop()},
     get serial(){return serial},get blending(){return blending},
     get status(){
       if(!shown)return {ready:false};
       const {canvas,...fields}=shown;
-      return {...fields,ready:true,serial,mode:render.mode,waiting:!!waiting,error};
+      return {...fields,ready:true,serial,lo:band.lo,hi:band.hi,mode:view?.name??render.mode,backend:render.mode,waiting:!!waiting,error};
     }};
 }

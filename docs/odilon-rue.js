@@ -1,7 +1,9 @@
 import {closeImages,parallel,transfer} from './odilon-fil.js';
 import {cadrage} from './odilon-optique.js';
 import {hash} from './odilon-vent.js';
-import {sensor,streetBox} from './odilon-voie.js';
+import {cle} from './odilon-hasard.js';
+import {identite} from './odilon-population.js';
+import {project,sensor,streetBox} from './odilon-voie.js';
 import {traffic,parked} from './odilon-trafic.js';
 import {quartier} from './odilon-quartier.js';
 import {traveller} from './odilon-passants.js';
@@ -14,13 +16,15 @@ import {jourLocal} from './odilon-adresses.js';
 import {journal} from './odilon-souvenirs.js';
 import {sources} from './odilon-echo.js';
 
-function compose(c,f,{road,water,paper,halos}){
-  const {x,height}=cadrage(f),k=height/sensor.height;
+function compose(c,f,{road,water,paper,halos},close){
   const {x:left,y:top,w,h}=streetBox;
   c.save();
-  c.beginPath();c.rect(f.left,0,f.right-f.left,f.seam);c.clip();
-  c.translate(x-sensor.width*.5*k,0);
-  c.scale(k,k);
+  if(!close){
+    const {x,height}=cadrage(f),k=height/sensor.height;
+    c.beginPath();c.rect(f.left,0,f.right-f.left,f.seam);c.clip();
+    c.translate(x-sensor.width*.5*k,0);
+    c.scale(k,k);
+  }
   c.imageSmoothingQuality='medium';
   c.drawImage(road,left,top);
   if(water){
@@ -34,7 +38,7 @@ function compose(c,f,{road,water,paper,halos}){
   c.restore();
 }
 
-function renderer(){
+function renderer(live=false){
   const buffers=[],paving=asphalt();
   let simulate=traffic(),map,p,frame,dirty,last,world,origin,history,rangee;
   function remember(events){
@@ -46,7 +50,7 @@ function renderer(){
     paving.develop(map,p);
     dirty=true;
   }
-  function render(weather,t,detail,seed,report,since,sample=2){
+  function render(weather,t,detail,seed,report,since,sample=2,cull=false){
     if(!map)return;
     // Changer le grossissement sans recommencer la simulation. Une seule
     // surface par résolution, réutilisée d'une prise à la suivante.
@@ -55,10 +59,10 @@ function renderer(){
     if(!simulate||seed!==world||origin!==since){
       world=seed;
       origin=since;
-      simulate=seed==null?traffic():quartier(seed,undefined,since,history);
+      simulate=seed==null?traffic():quartier(seed,undefined,since,history,live||history?.expanded);
       frame=null;
     }
-    if(!dirty&&frame&&t===frame.time&&last.status.detail===detail)return last;
+    if(!dirty&&frame&&t===frame.time&&last.status.detail===detail&&last.status.cull===cull)return last;
     // Dans une prise fixe, on peut changer l'heure de Paris en gardant
     // la même seconde de circulation. Reconstituer alors la file propre
     // à cette heure, comme si on avait ouvert l'étude directement ici.
@@ -73,7 +77,8 @@ function renderer(){
     }
     if(dirty)buffer.develop(map);
     paving.begin(weather,p,detail,dirty);
-    let cars=0,walking=0,riding=0;
+    let culled=0,cars=0,walking=0,riding=0;
+    const candidates=[];
     function draw(a){
       const walk=a.type==='walk',bike=a.type==='bike'||a.type==='scooter'||a.type==='kick';
       const material=shadeFor(a,map,p,weather,frame.time);
@@ -81,8 +86,12 @@ function renderer(){
       paving.actor(a,material);
       const model=walk||bike?traveller(a):automobile(a.type,a.signal!=null,a.delivery?.cargo);
       const scale=a.height?a.height/1.76:walk?.911+.144*hash(a.id+24):1;
-      buffer.draw(model,a,scale,material.shade);
-      if(walk)walking++;
+      if(buffer.draw(model,a,scale,material.shade,cull)===false)culled++;
+      if(walk){
+        walking++;
+        if(live&&material.alpha>.6&&a.alpha>.75&&(a.resident||a.neighbor||a.figure&&a.i!=null))
+          candidates.push(a);
+      }
       else if(bike&&!a.parked)riding++;
       else if(!a.parked)cars++;
     }
@@ -100,7 +109,25 @@ function renderer(){
     paving.finish(frame.signals);
     buffer.print();
     paving.lights(buffer);
-    const status={cars,walking,riding,signals:frame.signals,time:frame.time,detail};
+    const status={cull,culled,cars,walking,riding,signals:frame.signals,time:frame.time,detail,sample};
+    if(live){
+      status.visible=[];
+      for(const a of candidates){
+        const point=project(a.u,a.v,a.z+a.height*.7);
+        // Le corps possède lui-même une épaisseur. Tester un peu devant
+        // le buste une fois toutes les voitures et les façades dessinées.
+        if(point.x<streetBox.x||point.x>=streetBox.x+streetBox.w||point.y<streetBox.y||point.y>=sensor.height||
+           buffer.coverage({...point,depth:point.depth-.32},point.k*.13)<.7)continue;
+        const group=a.infant?a.id:a.group;
+        if(a.infant){
+          const baby=project(a.u,a.v,a.z+a.height*.79);
+          if(buffer.coverage({...baby,depth:baby.depth-.4},baby.k*.09)>.78)
+            status.visible.push({who:a.infant,trip:cle(a.id,39214),group,x:baby.x,y:baby.y,v:Math.round(a.v),coat:a.accent});
+        }
+        status.visible.push({who:a.resident??a.neighbor??identite(a.i+20),trip:a.id,
+          x:point.x,y:point.y,v:Math.round(a.v),group,code:a.garment?.code,outfit:a.outfit,coat:a.coat??0x495661});
+      }
+    }
     if(frame.events)Object.assign(status,{events:frame.events,sources:sources(frame,weather)});
     return last={road:paving.road,water:weather.road>.005?paving.water:null,
       paper:buffer.paper,halos:paving.halos,status};
@@ -111,11 +138,11 @@ function renderer(){
 // Le balcon peut confier le travail de profondeur à un autre fil. Un seul
 // instant en cours, sans file d'images à rattraper après une pause.
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
-  const job=renderer();
+  const job=renderer(true);
   self.onmessage=({data})=>{
     if(data.pixels)return job.develop(data.pixels,data.p);
     if(data.history)return job.remember(data.history);
-    const {status,...images}=job.render(data.weather,data.time,data.detail,data.seed,data.report,data.since);
+    const {status,...images}=job.render(data.weather,data.time,data.detail,data.seed,data.report,data.since,data.sample,data.cull);
     transfer(status,images);
   };
   self.postMessage(null);
@@ -134,7 +161,7 @@ export function streetView(animate=false){
     closeImages(shown);
     shown=null;
   }
-  function draw(c,f,weather,t,reduced=false,managed=false,detail=1,seed,report,since,review){
+  function draw(c,f,weather,t,reduced=false,managed=false,detail=1,seed,report,since,review,cull=false,close=false){
     if(!pixels)return;
     if(world!==seed||origin!==since){
       stop();
@@ -164,7 +191,7 @@ export function streetView(animate=false){
       helper?.send({history});
     }
     if(frozen!=null&&shown){
-      compose(c,f,shown);
+      compose(c,f,shown,close);
       return {...shown.status,mode:shown.local?'canvas':'worker'};
     }
     if(animate&&helper===undefined&&!managed&&!reduced&&shown){
@@ -173,41 +200,42 @@ export function streetView(animate=false){
       if(history)helper?.send({history});
     }
     const live=helper?.running&&!managed&&!reduced;
+    // Même instant et même simulation en plan rapproché. Seul le tampon
+    // des silhouettes gagne en résolution, sur les deux fils de dessin.
+    const study=!animate&&!managed&&seed!=null&&c.getTransform().a*f.seam>2*sensor.height;
+    const sample=study||close&&!cull&&detail>0?4:2;
     const lapse=time-previous;
     let advanced=false;
     // Une image lente du navigateur n'est pas en soi une panne du worker.
     // Accepter la réponse à la demande précédente pendant le temps de
     // cette image. Après une vraie interruption, reprendre en synchrone.
     if(live&&lapse>0&&lapse<=.55){
-      const next=helper.take({weather,time,detail,seed,report,since});
+      const next=helper.take({weather,time,detail,seed,report,since,cull,sample});
       // Un dessin de secours a pu dépasser une réponse tardive. Ne pas
       // remonter la file d'une image à l'arrivée de cette réponse.
-      if(next&&next.status.time<=time&&(!shown||next.status.time>=shown.status.time)&&
+      if(next&&next.status.sample===sample&&next.status.cull===cull&&next.status.time<=time&&(!shown||next.status.time>=shown.status.time)&&
         (detail<1||next.status.detail===1)){
         advanced=next.status.time>shown?.status.time;
         drop();
         shown=next;
       }else closeImages(next);
     }
-    const refine=detail===1&&shown&&shown.status.detail!==1;
+    const refine=shown&&(shown.status.sample!==sample||shown.status.cull!==cull||detail===1&&shown.status.detail!==1);
     const late=shown&&lapse!==0&&(time<shown.status.time||
       time-shown.status.time>Math.min(.55,.16+(advanced?lapse:0)));
     if(!live||!shown||refine||late){
       if(!local){
-        local=renderer();
+        local=renderer(animate);
         if(history)local.remember(history);
       }
       if(dirty){local.develop(pixels,light);dirty=false}
       const at=refine&&previous===time?shown.status.time:time;
-      // Dans le carnet, le cadre rapproché dépasse les deux échantillons
-      // par pixel du balcon. Le direct et la vue d'ensemble restent en 2×.
-      const zoom=!animate&&!managed&&seed!=null&&c.getTransform().a*f.seam>2*sensor.height;
       drop();
-      shown=local.render(weather,at,detail,seed,report,since,zoom?4:2);
+      shown=local.render(weather,at,detail,seed,report,since,sample,cull);
       shown.local=true;
     }
     previous=time;
-    compose(c,f,shown);
+    compose(c,f,shown,close);
     if(!reduced&&!managed)carnet?.note(shown.status.events,shown.status.time);
     return {...shown.status,mode:shown.local?'canvas':'worker'};
   }

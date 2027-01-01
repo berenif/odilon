@@ -49,6 +49,22 @@
 </div>
 </article>
 </div>
+<details id="registre">
+<summary>Répertoire des 1 200 personnes</summary>
+<div>
+<label>Rechercher<input id="nom" type="search" placeholder="Nom, activité, lieu…"></label>
+<label>Portrait<select id="annuaire"></select></label>
+<label>Date de référence<input type="date" id="au"></label>
+</div>
+<section id="reperes" aria-label="Familles au fil du temps">
+<button id="fratrie">Élodie et Mathieu</button>
+<button id="rentree">La rentrée d’Iris</button>
+<button id="naissance">Un nouveau-né</button>
+<button id="descendance">Vingt-cinq ans plus tard</button>
+</section>
+<section id="fiche" aria-live="polite"></section>
+<button id="passage">Voir le prochain passage</button>
+</details>
 <footer>Étude de la rue Laffitte &nbsp; · &nbsp; Heure de Paris <span>Carnet 71129 &nbsp; · &nbsp; Météo simulée</span></footer>
 </main>
 <script type="module" src="carnet.js"></script>

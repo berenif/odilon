@@ -1,0 +1,23 @@
+[
+  {
+    "asset": "compact",
+    "frames": 160,
+    "edges": 50398,
+    "rootZ": 0.1474609375,
+    "problems": []
+  },
+  {
+    "asset": "estate",
+    "frames": 160,
+    "edges": 50398,
+    "rootZ": 0.14111328125,
+    "problems": []
+  },
+  {
+    "asset": "van",
+    "frames": 160,
+    "edges": 37237,
+    "rootZ": 0.14111328125,
+    "problems": []
+  }
+]

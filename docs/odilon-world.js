@@ -1,10 +1,11 @@
+import {localKey} from './odilon-ville.js';
 import {clamp,hideout,objects,place,rail} from './odilon-stage.js';
 import {hash,sun} from './odilon-paris.js';
 import {goods,routines} from './odilon-intentions.js';
 import {previousEntry} from './odilon-stockage.js';
 
-export const worldKey='odilon-balcon-v2';
-export const formerKey='odilon-v1';
+export const worldKey=localKey('odilon-balcon-v2');
+export const formerKey=localKey('odilon-v1');
 const count=n=>Number.isSafeInteger(n)?clamp(n,0,1e6):0;
 const date=n=>Number.isSafeInteger(n)&&n>=0&&n<=8.64e15?n:0;
 const num=(n,base,lo=0,hi=1)=>Number.isFinite(n)?clamp(n,lo,hi):base;
@@ -149,7 +150,7 @@ function settings(w,raw){
   // L'absence de préférence dans les anciens carnets suit le temps de Paris.
   if(raw?.localWeather===true)w.settings.localWeather=true;
   if(['auto','oui','non'].includes(raw?.motion))w.settings.motion=raw.motion;
-  if(raw?.quality==='standard')w.settings.quality='standard';
+  if(raw?.quality==='standard'||raw?.quality==='performance')w.settings.quality=raw.quality;
   w.settings.sound=raw?.sound!==false;
   w.settings.contrast=raw?.contrast===true;
   w.settings.descriptions=raw?.descriptions===true;

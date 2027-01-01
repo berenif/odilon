@@ -1,3 +1,4 @@
+import {carnetVoisins} from './odilon-carnet.js';
 import {Balcony,balconyImages} from './odilon-scene.js';
 import {parisView} from './odilon-lumiere.js';
 import {illumination} from './odilon-paris.js';
@@ -10,22 +11,28 @@ import {Foley} from './odilon-sound.js';
 import {paysage} from './odilon-echo.js';
 import {oublierRue} from './odilon-souvenirs.js';
 import {shortcuts} from './odilon-input.js';
+import {planRue,porche} from './odilon-regard.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('presence'),panel=$('reglages'),button=$('fixture');
+const binoculars=$('regard'),balconyLabel=canvas.getAttribute('aria-label');
 const prefers=matchMedia('(prefers-reduced-motion: reduce)');
 const audio=new Foley($('bruits'),$('rue'),$('averse'));
 const sonsDeRue=paysage();
 const size=()=>frameOf(canvas.clientWidth||innerWidth||1,canvas.clientHeight||innerHeight||1);
 let f=size(),scene,life;
+let target=null,view=null,nextLook=0;
 const memory=new BalconyMemory(Date.now());
+const voisins=carnetVoisins(memory);
+const autonome=document.documentElement.hasAttribute('data-autonome');
+if(autonome)$('direct').parentElement.hidden=true;
 const settings=()=>memory.world.settings;
 const reduced=()=>settings().motion==='oui'||settings().motion==='auto'&&prefers.matches;
 let paused=false,away=false,failed=false,ready=false;
 let request,previous,painted=0,lastSave=0,observed=false;
 const running=()=>ready&&!failed&&!away&&!paused&&!panel.open;
 const standardMemory=$('memoire').textContent;
-const station=new Station({enabled:!settings().localWeather,online:navigator.onLine!==false,
+const station=new Station({enabled:!autonome&&!settings().localWeather,online:navigator.onLine!==false,
   change:showWeather});
 function showWeather(){
   if(!panel.open)return;
@@ -44,8 +51,12 @@ for(const event of ['online','offline'])window.addEventListener(event,connect);
 let dimTimer,bulletinClock;
 function revealControls(){
   button.classList.remove('idle');
+  binoculars.classList.remove('idle');
   clearTimeout(dimTimer);
-  dimTimer=setTimeout(()=>button.classList.add('idle'),4200);
+  dimTimer=setTimeout(()=>{
+    button.classList.add('idle');
+    binoculars.classList.add('idle');
+  },4200);
 }
 for(const name of ['pointermove','pointerdown','keydown','focusin'])
   window.addEventListener(name,revealControls,{passive:true});
@@ -64,6 +75,7 @@ const effects=(name,x,gain)=>audio.play(name,x,gain);
 // Une actualisation ou un bref changement d’onglet prolonge la même observation.
 const arrival=gap=>gap==null||gap>=4;
 function visit(observe){
+  nextLook=0;
   const next=new Odilon(memory.world,f,{observe,station,sound:effects,notify:announce});
   // En rentrant, le balcon peut être vide ou endormi sans qu'aucune
   // nouvelle action ne déclenche la description de la scène.
@@ -73,7 +85,7 @@ function visit(observe){
 }
 function syncControls(){
   const cfg=settings();
-  station.setEnabled(!cfg.localWeather);
+  station.setEnabled(!autonome&&!cfg.localWeather);
   $('direct').checked=station.enabled;
   showWeather();
   document.body.classList.toggle('paused',paused);
@@ -108,21 +120,33 @@ function fail(error){
   audio.mute(true);
   sonsDeRue.silence();
   button.disabled=true;
+  binoculars.disabled=true;
   $('error').hidden=false;
   $('reload').focus();
   console.error(error);
 }
+const watch=cue=>life.watchStreet(cue);
 function repaint(interval=0){
   if(!scene||!life||failed||away)return;
   try{
     const previous=scene.passage;
-    scene.draw(life,{reduced:reduced(),paused:paused||panel.open,interval});
+    const still=reduced();
+    view=target?planRue(f,target,scene.paris.status.crop):null;
+    scene.draw(life,{reduced:still,paused:paused||panel.open,interval,view});
     if(scene.passage&&previous!==scene.passage)announce(neighbours[scene.passage]);
+    if(running()&&!document.hidden){
+      if(life.attention?.cue)life.followStreet(scene.street?.visible??[]);
+      const available=!view&&!still&&life.t>=nextLook;
+      if(voisins.sample(scene.street,f,view,available?watch:null))nextLook=life.t+24;
+    }
+    binoculars.classList.toggle('attentif',!view&&!still&&!!life.attention?.cue);
     audio.outside(scene.weather);
     sonsDeRue.ecouter(audio,scene.street,running()&&!reduced());
   }catch(e){fail(e)}
 }
 function save(){
+  if(voisins.importing)return;
+  voisins.flush();
   if(!life||failed)return;
   const now=Date.now();
   // Un onglet masqué ne fait pas repartir la date de départ.
@@ -183,6 +207,21 @@ function togglePause(){
   repaint();
   announce(paused?'Observation en pause.':'L’observation reprend.',true);
 }
+function toggleView(){
+  if(!ready||failed||away)return;
+  // Le cadrage reste fixe, même si le passant tourne au coin de la rue.
+  const gaze=life.attention;
+  target=target?null:gaze?.cue&&!reduced()?{x:gaze.x,y:gaze.y}:porche;
+  const label=target?'Revenir au balcon':'Regarder la rue';
+  document.body.classList.toggle('rapproche',!!target);
+  binoculars.setAttribute('aria-label',label);
+  binoculars.querySelector('span').textContent=label;
+  canvas.setAttribute('aria-label',target?'Rue Laffitte depuis le balcon, vue rapprochée':balconyLabel);
+  if(panel.open)panel.close();
+  revealControls();
+  repaint();
+  announce(target?'Vue rapprochée de la rue Laffitte. R ou Échap pour revenir au balcon.':'Retour au balcon.',true);
+}
 function toggleSound(){
   const cfg=settings();
   cfg.sound=!cfg.sound;
@@ -213,6 +252,7 @@ function open(){
   repaint();
 }
 function shortcut(key){
+  if(key==='r'||key==='escape'&&target)toggleView();
   if(key==='p'||key===' ')togglePause();
   if(key==='s')toggleSound();
   if(key==='f')fullscreen();
@@ -223,6 +263,7 @@ $('sound').onclick=toggleSound;
 $('fullscreen').onclick=fullscreen;
 $('reload').onclick=()=>location.reload();
 button.onclick=()=>paused?togglePause():open();
+binoculars.onclick=toggleView;
 $('close').onclick=()=>panel.close();
 panel.addEventListener('click',e=>{
   if(e.target!==panel)return;
@@ -256,6 +297,7 @@ $('cancel').onclick=()=>{
   $('confirm').hidden=true;$('forget').hidden=false;$('forget').focus();
 };
 $('erase').onclick=()=>{
+  voisins.erase();
   oublierRue(memory.world);
   memory.world=createWorld(Date.now());
   life=visit(false);
@@ -297,7 +339,7 @@ function visibility(leaving=false){
     if(!observed||fresh||gap>=60||mode!==memory.world.mode)life=visit(!paused&&returned);
     else if(!paused&&returned)life.windowOpened();
     observed=true;
-    station.setEnabled(!settings().localWeather);
+    station.setEnabled(!autonome&&!settings().localWeather);
     resize(scene?.fallback);
     save();
     connect();
@@ -317,6 +359,7 @@ window.__odilon={get state(){
   const body=scene.pose;
   return structuredClone({ready,failed,paused,away,reading:panel.open,t,phase,renderer:scene.crow.renderer,
     description:summary,passage:scene.passage,pigeon:scene.pigeon,intention:trip?.kind??task?.kind??null,automatic:true,
+    view,regard:life.attention?.cue?.kind??null,
     action:trip?.kind??(current?.jump?'jump':current?.go?'walk':current?.reach?current.mode:current?.sound??'pose'),
     site,sleeping,absent,waking:!!life.waking,mode:w.mode,
     bird:absent?null:w.bird,head:body?.head??null,feet:body?.feet??null,tip:body?.tip??null,
@@ -338,6 +381,7 @@ try{
   };
   const [pictures,paris]=await Promise.all([balconyImages(),parisView({redraw,animate:true})]);
   $('button-face').getContext('2d').drawImage(pictures.bits.bouton,0,0,160,160);
+  $('regard-face').getContext('2d').drawImage(pictures.bits.bouton,0,0,160,160);
   observed=!away;
   life=visit(observed&&arrival(memory.absent));
   // Lancer les premières couches de la ville pendant la construction du plumage.
@@ -349,6 +393,7 @@ try{
   if(!failed){
     ready=true;
     button.disabled=false;
+    binoculars.disabled=false;
     revealControls();
     if(!away)save();
     clock();

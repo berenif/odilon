@@ -8,7 +8,7 @@ export class VisualQuality {
     this.reset(mode);
   }
   reset(mode=this.mode){
-    this.mode=mode==='standard'?'standard':'ultra';
+    this.mode=mode==='standard'||mode==='performance'?mode:'ultra';
     this.detail=1;
     this.compact=false;
     this.slow=0;

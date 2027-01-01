@@ -1,0 +1,907 @@
+{
+  "seed": 173618,
+  "stamp": 1781692920000,
+  "fps": 48,
+  "orders": [
+    {
+      "shop": "bakery",
+      "actor": "mariam",
+      "staff": "baker",
+      "customer": "walk/7423721/bakery0",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:45:30.455Z",
+      "peak": {
+        "handoffJump": 0.0000056111593742524946,
+        "handOffset": 0.004115836932097233,
+        "speed": 2.275799226278423,
+        "handSpeed": 2.2757992262784232,
+        "exitGrip": 2.482534153247273e-16
+      },
+      "where": {
+        "handoffJump": -3.471,
+        "handOffset": -5.0625,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.5
+      }
+    },
+    {
+      "shop": "bakery",
+      "actor": "blanche",
+      "staff": "baker",
+      "customer": "walk/7423721/bakery1",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:47:04.876Z",
+      "peak": {
+        "handoffJump": 0.0000056111593709218255,
+        "handOffset": 0.03518151986753587,
+        "speed": 1.991483784805078,
+        "handSpeed": 1.991483784805087,
+        "exitGrip": 3.1401849173675503e-16
+      },
+      "where": {
+        "handoffJump": -3.471,
+        "handOffset": -2.22917,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.375
+      }
+    },
+    {
+      "shop": "bakery",
+      "actor": "lea",
+      "staff": "baker",
+      "customer": "walk/7423721/bakery2",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:48:17.007Z",
+      "peak": {
+        "handoffJump": 0.000005611159259455434,
+        "handOffset": 0.00411584730357636,
+        "speed": 2.0846204180528916,
+        "handSpeed": 2.0846204180528907,
+        "exitGrip": 2.7194799110210365e-16
+      },
+      "where": {
+        "handoffJump": -3.471,
+        "handOffset": -5.0625,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.5625
+      }
+    },
+    {
+      "shop": "bakery",
+      "actor": "leon",
+      "staff": "baker",
+      "customer": "walk/7423722/queue0/0",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:49:25.347Z",
+      "peak": {
+        "handoffJump": 0.000005611159245466624,
+        "handOffset": 0.015623510897356764,
+        "speed": 2.225019950383908,
+        "handSpeed": 2.225019950383913,
+        "exitGrip": 2.7194799110210365e-16
+      },
+      "where": {
+        "handoffJump": -3.471,
+        "handOffset": -2.22917,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": 0.52083
+      }
+    },
+    {
+      "shop": "bakery",
+      "actor": "ines",
+      "staff": "baker",
+      "customer": "walk/7423722/queue0/1",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:49:43.478Z",
+      "peak": {
+        "handoffJump": 0.000005611159239693464,
+        "handOffset": 0.004115849116593126,
+        "speed": 2.1487108681863356,
+        "handSpeed": 2.1487108681863396,
+        "exitGrip": 2.7194799110210365e-16
+      },
+      "where": {
+        "handoffJump": -3.471,
+        "handOffset": -5.0625,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.66667
+      }
+    },
+    {
+      "shop": "florist",
+      "actor": "nora",
+      "staff": "florist",
+      "customer": "walk/7423720/florist3",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:44:40.577Z",
+      "peak": {
+        "handoffJump": 1.4359651245854366e-9,
+        "handOffset": 0.061123338175063525,
+        "speed": 1.6492086882620693,
+        "handSpeed": 1.6492086882621486,
+        "exitGrip": 1.8038988979531736e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -6.91667,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": 1.75
+      }
+    },
+    {
+      "shop": "florist",
+      "actor": "lea",
+      "staff": "florist",
+      "customer": "walk/7423721/florist0",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:45:53.245Z",
+      "peak": {
+        "handoffJump": 1.4040359430644855e-9,
+        "handOffset": 0.06112105783813527,
+        "speed": 1.614670287783614,
+        "handSpeed": 1.6146702877836159,
+        "exitGrip": 1.8038988979531736e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -6.91667,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": 1.58333
+      }
+    },
+    {
+      "shop": "florist",
+      "actor": "alban",
+      "staff": "florist",
+      "customer": "walk/7423721/florist1",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:46:30.792Z",
+      "peak": {
+        "handoffJump": 1.5783668261271089e-9,
+        "handOffset": 0.06112133618575807,
+        "speed": 1.811539176167268,
+        "handSpeed": 1.8115391761672686,
+        "exitGrip": 1.784146017590271e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -6.91667,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.27083
+      }
+    },
+    {
+      "shop": "florist",
+      "actor": "judith",
+      "staff": "florist",
+      "customer": "walk/7423721/florist2",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:47:54.866Z",
+      "peak": {
+        "handoffJump": 1.3537743703828653e-9,
+        "handOffset": 0.06112000678650955,
+        "speed": 1.5853126645290603,
+        "handSpeed": 1.5853126645289808,
+        "exitGrip": 1.7832822334594722e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -6.91667,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.66667
+      }
+    },
+    {
+      "shop": "florist",
+      "actor": "mariam",
+      "staff": "florist",
+      "customer": "walk/7423722/florist0",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:50:20.714Z",
+      "peak": {
+        "handoffJump": 1.4433355621790156e-9,
+        "handOffset": 0.061121198355589865,
+        "speed": 1.6699317372593834,
+        "handSpeed": 1.6699317372593825,
+        "exitGrip": 1.790180836524724e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -6.91667,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": 1.45833
+      }
+    },
+    {
+      "shop": "market",
+      "actor": "ines",
+      "staff": "grocer",
+      "customer": "walk/7423720/market2",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:43:38.677Z",
+      "peak": {
+        "handoffJump": 1.580831359149215e-7,
+        "handOffset": 0.06205264417132578,
+        "speed": 1.867148014594517,
+        "handSpeed": 1.8671480145945065,
+        "exitGrip": 3.560078619640797e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -3.89583,
+        "speed": 1.75,
+        "handSpeed": 1.75,
+        "exitGrip": 0.04167
+      }
+    },
+    {
+      "shop": "market",
+      "actor": "alban",
+      "staff": "grocer",
+      "customer": "walk/7423720/market3",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:44:50.094Z",
+      "peak": {
+        "handoffJump": 2.1703384722737695e-7,
+        "handOffset": 0.053128034683109567,
+        "speed": 1.8726853290327754,
+        "handSpeed": 1.8726853290327754,
+        "exitGrip": 3.561376734039321e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -3.875,
+        "speed": 1.70833,
+        "handSpeed": 1.70833,
+        "exitGrip": 1.29167
+      }
+    },
+    {
+      "shop": "market",
+      "actor": "claire",
+      "staff": "grocer",
+      "customer": "walk/7423721/market1",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:47:00.896Z",
+      "peak": {
+        "handoffJump": 2.0429854435954908e-7,
+        "handOffset": 0.05913863709469966,
+        "speed": 1.74316271741315,
+        "handSpeed": 1.7431627174131448,
+        "exitGrip": 3.5596458096434965e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -3.875,
+        "speed": 0.89583,
+        "handSpeed": 0.89583,
+        "exitGrip": 1
+      }
+    },
+    {
+      "shop": "market",
+      "actor": "karim",
+      "staff": "grocer",
+      "customer": "walk/7423724/market0",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:57:36.054Z",
+      "peak": {
+        "handoffJump": 2.4512680951715993e-7,
+        "handOffset": 0.053742199521334424,
+        "speed": 1.7158305215823382,
+        "handSpeed": 1.7158305215823275,
+        "exitGrip": 3.561376734039321e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -3.875,
+        "speed": 1.625,
+        "handSpeed": 1.625,
+        "exitGrip": 0.95833
+      }
+    },
+    {
+      "shop": "market",
+      "actor": "claire",
+      "staff": "grocer",
+      "customer": "walk/7423724/market1",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:58:56.059Z",
+      "peak": {
+        "handoffJump": 1.7600074286860945e-7,
+        "handOffset": 0.059124767267797244,
+        "speed": 1.634001721179275,
+        "handSpeed": 1.6340017211792652,
+        "exitGrip": 3.5596458096434965e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -3.875,
+        "speed": 1.75,
+        "handSpeed": 1.75,
+        "exitGrip": -0.41667
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "lou",
+      "staff": "server",
+      "customer": "walk/7423720/cafe2",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:43:05.011Z",
+      "peak": {
+        "handoffJump": 0.000013092910486456333,
+        "handOffset": 0.06625070552728188,
+        "speed": 1.1152083078274846,
+        "handSpeed": 1.9502230429199576
+      },
+      "where": {
+        "handoffJump": -6.82169,
+        "handOffset": -1.4375,
+        "speed": -0.375,
+        "handSpeed": -0.29167
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "paul",
+      "staff": "server",
+      "customer": "walk/7423720/cafe3",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:44:34.235Z",
+      "peak": {
+        "handoffJump": 0.00001242161412484677,
+        "handOffset": 0.0660648479361647,
+        "speed": 1.1456798927420315,
+        "handSpeed": 2.1259968862122074
+      },
+      "where": {
+        "handoffJump": -7.19035,
+        "handOffset": -7.25,
+        "speed": -0.375,
+        "handSpeed": -0.3125
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "emile",
+      "staff": "server",
+      "customer": "walk/7423721/cafe0",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:46:25.654Z",
+      "peak": {
+        "handoffJump": 0.000010172640264372035,
+        "handOffset": 0.06567540609911829,
+        "speed": 1.1314628787586278,
+        "handSpeed": 2.066779963849033
+      },
+      "where": {
+        "handoffJump": -8.78,
+        "handOffset": -1.85417,
+        "speed": -0.375,
+        "handSpeed": -0.3125
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "gabriel",
+      "staff": "server",
+      "customer": "walk/7423721/cafe2",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:48:09.719Z",
+      "peak": {
+        "handoffJump": 0.000010172640264372035,
+        "handOffset": 0.06057210115672662,
+        "speed": 1.1269467102271462,
+        "handSpeed": 2.161484248211869
+      },
+      "where": {
+        "handoffJump": -8.78,
+        "handOffset": -1.83333,
+        "speed": -0.375,
+        "handSpeed": -0.3125
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "rachel",
+      "staff": "server",
+      "customer": "walk/7423721/cafe3",
+      "mode": "clear",
+      "hand": "R",
+      "collect": "2026-06-17T10:48:31.938Z",
+      "peak": {
+        "handoffJump": 0.00001168916940041953,
+        "handOffset": 0.0631273642618314,
+        "speed": 1.1285707195085943,
+        "handSpeed": 1.986186651006689
+      },
+      "where": {
+        "handoffJump": -7.6409,
+        "handOffset": -7.70833,
+        "speed": -0.375,
+        "handSpeed": -0.3125
+      }
+    },
+    {
+      "shop": "bakery",
+      "actor": "nora",
+      "staff": "baker",
+      "customer": "walk/7423721/bakery1",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:46:49.704Z",
+      "peak": {
+        "handoffJump": 0.000005611159258567255,
+        "handOffset": 0.004115847381607923,
+        "speed": 2.156882778180737,
+        "handSpeed": 2.156882778180722,
+        "exitGrip": 3.1401849173675503e-16
+      },
+      "where": {
+        "handoffJump": -3.471,
+        "handOffset": -5.0625,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.35417
+      }
+    },
+    {
+      "shop": "bakery",
+      "actor": "solange",
+      "staff": "baker",
+      "customer": "walk/7423724/bakery0",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:57:43.674Z",
+      "peak": {
+        "handoffJump": 0.0000056111592883212325,
+        "handOffset": 0.0041158446827748345,
+        "speed": 2.1456643648983187,
+        "handSpeed": 2.145664364898326,
+        "exitGrip": 3.1401849173675503e-16
+      },
+      "where": {
+        "handoffJump": -3.471,
+        "handOffset": -5.0625,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.625
+      }
+    },
+    {
+      "shop": "bakery",
+      "actor": "karim",
+      "staff": "baker",
+      "customer": "walk/7423726/bakery0",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T11:05:08.632Z",
+      "peak": {
+        "handoffJump": 0.0000056111592523500065,
+        "handOffset": 0.004115847958345676,
+        "speed": 2.28698572016567,
+        "handSpeed": 2.2869857201656627,
+        "exitGrip": 3.3306690738754696e-16
+      },
+      "where": {
+        "handoffJump": -3.471,
+        "handOffset": -5.0625,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.58333
+      }
+    },
+    {
+      "shop": "bakery",
+      "actor": "leon",
+      "staff": "baker",
+      "customer": "walk/7423726/bakery1",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T11:06:27.318Z",
+      "peak": {
+        "handoffJump": 0.00000561115924768707,
+        "handOffset": 0.01634811781840697,
+        "speed": 2.188098368347524,
+        "handSpeed": 2.188098368347531,
+        "exitGrip": 3.3306690738754696e-16
+      },
+      "where": {
+        "handoffJump": -3.471,
+        "handOffset": -2.22917,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.1875
+      }
+    },
+    {
+      "shop": "bakery",
+      "actor": "jules",
+      "staff": "louise",
+      "customer": "walk/7423728/bakery0",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T11:13:10.678Z",
+      "peak": {
+        "handoffJump": 0.000005611159364038443,
+        "handOffset": 0.02662522318667996,
+        "speed": 2.433018439875705,
+        "handSpeed": 2.4330184398756813,
+        "exitGrip": 3.3306690738754696e-16
+      },
+      "where": {
+        "handoffJump": -3.471,
+        "handOffset": -5.0625,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.33333
+      }
+    },
+    {
+      "shop": "florist",
+      "actor": "oscar",
+      "staff": "florist",
+      "customer": "walk/7423720/florist3",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:44:37.211Z",
+      "peak": {
+        "handoffJump": 1.5424936328223282e-9,
+        "handOffset": 0.061122310825975336,
+        "speed": 1.7355546698757407,
+        "handSpeed": 1.7355546698757354,
+        "exitGrip": 1.790180836524724e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -6.91667,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.0625
+      }
+    },
+    {
+      "shop": "florist",
+      "actor": "jun",
+      "staff": "florist",
+      "customer": "walk/7423721/florist0",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:45:49.916Z",
+      "peak": {
+        "handoffJump": 1.3954663535820089e-9,
+        "handOffset": 0.06112081206202131,
+        "speed": 1.6457548759190308,
+        "handSpeed": 1.6457548759190144,
+        "exitGrip": 1.7798229048217483e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -6.91667,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.58333
+      }
+    },
+    {
+      "shop": "florist",
+      "actor": "emile",
+      "staff": "florist",
+      "customer": "walk/7423722/florist2",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:52:19.538Z",
+      "peak": {
+        "handoffJump": 1.4278480064966459e-9,
+        "handOffset": 0.061120329000598946,
+        "speed": 1.61985103386089,
+        "handSpeed": 1.6198510338609007,
+        "exitGrip": 1.7798229048217483e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -6.91667,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": -0.29167
+      }
+    },
+    {
+      "shop": "florist",
+      "actor": "lea",
+      "staff": "florist",
+      "customer": "walk/7423724/florist1",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:58:29.755Z",
+      "peak": {
+        "handoffJump": 1.4047953356133291e-9,
+        "handOffset": 0.061121150315404445,
+        "speed": 1.6146702872231304,
+        "handSpeed": 1.614670287223141,
+        "exitGrip": 1.8038988979531736e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -6.91667,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": 1.39583
+      }
+    },
+    {
+      "shop": "florist",
+      "actor": "gabriel",
+      "staff": "florist",
+      "customer": "walk/7423722/florist0",
+      "mode": "rain",
+      "hand": "R",
+      "collect": "2026-06-17T10:50:24.635Z",
+      "peak": {
+        "handoffJump": 1.5665920782836906e-9,
+        "handOffset": 0.0611238034641345,
+        "speed": 1.7666392337050714,
+        "handSpeed": 1.7666392337049919,
+        "exitGrip": 1.831026719408895e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -6.91667,
+        "speed": -0.3125,
+        "handSpeed": -0.3125,
+        "exitGrip": 1.70833
+      }
+    },
+    {
+      "shop": "market",
+      "actor": "judith",
+      "staff": "grocer",
+      "customer": "walk/7423724/market0",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:57:32.715Z",
+      "peak": {
+        "handoffJump": 2.0673683931438092e-7,
+        "handOffset": 0.0679123200731098,
+        "speed": 1.844560658069585,
+        "handSpeed": 1.8445606580695806,
+        "exitGrip": 3.5665644669189445e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -3.91667,
+        "speed": 1.20833,
+        "handSpeed": 1.20833,
+        "exitGrip": 1.75
+      }
+    },
+    {
+      "shop": "market",
+      "actor": "adrien",
+      "staff": "grocer",
+      "customer": "walk/7423724/market1",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:58:54.886Z",
+      "peak": {
+        "handoffJump": 2.736984932028008e-7,
+        "handOffset": 0.06611750435039179,
+        "speed": 1.8325318006841589,
+        "handSpeed": 1.8325318006841451,
+        "exitGrip": 3.559754017076216e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -3.91667,
+        "speed": 1.5625,
+        "handSpeed": 1.5625,
+        "exitGrip": -0.375
+      }
+    },
+    {
+      "shop": "market",
+      "actor": "paul",
+      "staff": "grocer",
+      "customer": "parkWalk/20621/1707356001",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T11:03:20.951Z",
+      "peak": {
+        "handoffJump": 6.491013054832351e-8,
+        "handOffset": 0.07211540882846762,
+        "speed": 1.699718136697495,
+        "handSpeed": 1.9048928994061622,
+        "exitGrip": 3.5596458096434965e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -3.91667,
+        "speed": -0.3125,
+        "handSpeed": 1.75,
+        "exitGrip": -0.14583
+      }
+    },
+    {
+      "shop": "market",
+      "actor": "judith",
+      "staff": "grocer",
+      "customer": "walk/7423726/market1",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T11:07:10.816Z",
+      "peak": {
+        "handoffJump": 1.3778441854128687e-7,
+        "handOffset": 0.07379522139406038,
+        "speed": 1.724497780934905,
+        "handSpeed": 1.724497780934905,
+        "exitGrip": 3.561376734039321e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -3.91667,
+        "speed": 1.22917,
+        "handSpeed": 1.22917,
+        "exitGrip": 1.75
+      }
+    },
+    {
+      "shop": "market",
+      "actor": "mariam",
+      "staff": "grocer",
+      "customer": "walk/7423726/market3",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T11:08:40.389Z",
+      "peak": {
+        "handoffJump": 1.9604883405577311e-7,
+        "handOffset": 0.06652719062528775,
+        "speed": 1.981167745850362,
+        "handSpeed": 1.9811677458503514,
+        "exitGrip": 3.561376734039321e-15
+      },
+      "where": {
+        "handoffJump": 0,
+        "handOffset": -3.91667,
+        "speed": 1.29167,
+        "handSpeed": 1.29167,
+        "exitGrip": 1.625
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "paul",
+      "staff": "server",
+      "customer": "walk/7423720/cafe3",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:44:31.381Z",
+      "peak": {
+        "handoffJump": 0.00001242161412484677,
+        "handOffset": 0.04069875444459987,
+        "speed": 1.029742779672389,
+        "handSpeed": 2.262784367926456
+      },
+      "where": {
+        "handoffJump": -7.19035,
+        "handOffset": -7.22917,
+        "speed": -0.375,
+        "handSpeed": -0.375
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "judith",
+      "staff": "server",
+      "customer": "walk/7423722/cafe3",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:52:03.022Z",
+      "peak": {
+        "handoffJump": 0.00001040856373091259,
+        "handOffset": 0.04527004638832075,
+        "speed": 1.0422730662089759,
+        "handSpeed": 1.8234643460835744
+      },
+      "where": {
+        "handoffJump": -8.58099,
+        "handOffset": -1.875,
+        "speed": -0.375,
+        "handSpeed": -0.3125
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "david",
+      "staff": "server",
+      "customer": "walk/7423723/cafe0",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:53:15.808Z",
+      "peak": {
+        "handoffJump": 0.000010746310479703425,
+        "handOffset": 0.04077028059376832,
+        "speed": 1.0087400782256362,
+        "handSpeed": 2.225672307241052
+      },
+      "where": {
+        "handoffJump": -8.3113,
+        "handOffset": -1.77083,
+        "speed": -0.375,
+        "handSpeed": -0.3125
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "oscar",
+      "staff": "server",
+      "customer": "walk/7423723/cafe3",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T10:56:17.406Z",
+      "peak": {
+        "handoffJump": 0.000010586699247028264,
+        "handOffset": 0.04069687415772066,
+        "speed": 1.0334022924551423,
+        "handSpeed": 2.1455538969853647
+      },
+      "where": {
+        "handoffJump": -1.81657,
+        "handOffset": -1.77083,
+        "speed": -0.375,
+        "handSpeed": -0.3125
+      }
+    },
+    {
+      "shop": "cafe",
+      "actor": "ines",
+      "staff": "server",
+      "customer": "walk/7423724/cafe3",
+      "mode": "rain",
+      "hand": "L",
+      "collect": "2026-06-17T11:00:24.462Z",
+      "peak": {
+        "handoffJump": 0.000010172640264372035,
+        "handOffset": 0.04081493034753583,
+        "speed": 1.015631023325212,
+        "handSpeed": 1.942579093401361
+      },
+      "where": {
+        "handoffJump": -8.78,
+        "handOffset": -8.8125,
+        "speed": -0.375,
+        "handSpeed": -0.3125
+      }
+    }
+  ]
+}

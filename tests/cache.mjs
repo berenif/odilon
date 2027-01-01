@@ -69,6 +69,7 @@ try{
   const paths=await page.evaluate(async()=>{
     // La première image arrive avant l'installation du service worker.
     const expected=['index.html','presence.js','odilon-lumiere.js','odilon-rue.js',
+      'odilon-familiers.js','odilon-regard.js',
       'odilon-trafic.js','odilon-relief.js','lumiere/circuits.webp','lumiere/annee.webp'];
     const timeout=performance.now()+20000;
     while(performance.now()<timeout){

@@ -17,6 +17,7 @@
     "lumiere": "node scripts/lumiere.mjs",
     "epreuve:lumiere": "node scripts/epreuve-lumiere.mjs",
     "test:cache": "node tests/cache.mjs",
+    "test:manhattan": "node scripts/offline.mjs && node tests/manhattan.mjs",
     "test:rue": "node tests/rue.mjs",
     "test:qualite": "node scripts/offline.mjs && node tests/qualite.mjs",
     "test:heures": "node tests/heures.mjs",
@@ -41,6 +42,7 @@
     "test:cadrage": "node scripts/cadrage.mjs && node tests/cadrage.mjs",
     "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
     "test:browser": "node scripts/offline.mjs && node tests/browser.mjs",
+    "test:regard": "node scripts/offline.mjs && node tests/regard.mjs",
     "offline": "node scripts/offline.mjs"
   },
   "devDependencies": {

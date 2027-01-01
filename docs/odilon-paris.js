@@ -1,6 +1,7 @@
 // Une vue immobile. Horloge de Paris, estimation de la météo et mouvements locaux.
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {fraction,hash,noise} from './odilon-vent.js';
+import {bank,shadeAt} from './odilon-eclaircies.js';
 import {flock} from './odilon-faune.js';
 import {basin,exposure} from './odilon-abri.js';
 export {gustAt,hash} from './odilon-vent.js';
@@ -11,13 +12,15 @@ export {conditions as timeOutside} from './odilon-meteo.js';
 
 // Même occultation pour les reflets du ciel, les ombres et le plumage.
 // L'horloge de l'action se fige pendant la pause, donc le nuage aussi.
-export function illumination(light,t){
+export function illumination(light,t,displacement){
   const drift=noise(.034*t+1.61)+.5*noise(.073*t+11.15);
   const passage=smooth(.41,1.19,drift);
-  const shade=passage*light.clouds*(1-light.night);
+  const uniform=passage*light.clouds*(1-light.night);
+  const cloudsAbove=bank(light,t,uniform,displacement);
+  const shade=cloudsAbove?shadeAt(cloudsAbove):uniform;
   const wind=clamp(light.wind+(noise(.38*t+.16)-.5)*.8*(light.gustiness??0),-1,1);
   const sunlit=light.sunlit*(1-.91*shade);
-  return {...light,wind,shade,sky:light.sky*(1-.145*shade),sunlit,
+  return {...light,wind,shade,cloudsAbove,sky:light.sky*(1-.145*shade),sunlit,
     warm:light.warm*(1-.46*shade)};
 }
 
@@ -154,7 +157,7 @@ export function clouds(c,f,light,t){
   c.restore();
 }
 
-export function showers(c,f,light,t,front){
+export function showers(c,f,light,t,front,cull=false){
   const {rain,wind,sky,night,snow}=light;
   const {w,h,sy}=f;
   if(snow>.004){
@@ -167,6 +170,7 @@ export function showers(c,f,light,t,front){
       const y=v*(front?h:f.seam);
       const x=w*fraction(hash(73*n+Math.floor(a))+.23*wind*v+.031*Math.sin(t*.86+9*n));
       const radius=Math.max(.56,sy*z*(1.64+.57*Math.sin(n+1.85*t)));
+      if(cull&&(x+1.17*radius+1<f.left||x-1.17*radius-1>f.right))continue;
       c.globalAlpha=Math.min(1,snow*5)*(.17+.46*k)*(.69+.31*sky);
       c.beginPath();c.ellipse(x,y,radius,radius*1.17,.77,0,Math.PI*2);c.fill();
     }
@@ -188,12 +192,14 @@ export function showers(c,f,light,t,front){
     const y=v*(front?h:f.seam);
     const x=w*fraction(hash(k*91+87*step)+drift*y/w);
     const len=(16+12*r)*sy*z;
+    const pad=1+Math.max(.45,sy*z)/2;
+    if(cull&&(x+Math.max(0,len*drift)+pad<f.left||x+Math.min(0,len*drift)-pad>f.right))continue;
     c.globalAlpha=(front?.13:.245)*Math.min(1,rain*4)*(.25+.75*sky)*(.44+.51*r);
     c.lineWidth=Math.max(.45,sy*z);
     c.beginPath();c.moveTo(x,y);c.lineTo(x+len*drift,y+len);c.stroke();
   }
   // Impacts brefs sur la pierre.
-  if(!front){
+  if(!front&&f.ground){
     for(let i=0;i<rain*39;i++){
       const n=t*(.87+.34*hash(i))+hash(i+121),p=fraction(n)*4;
       if(p>1)continue;

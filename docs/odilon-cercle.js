@@ -5,7 +5,7 @@ import {smooth,clamp} from './odilon-stage.js';
 import {visible} from './odilon-regards.js';
 import {jourLocal} from './odilon-adresses.js';
 
-const acteur=p=>p.resident??(p.figure&&p.figure!=='guest'?
+const acteur=p=>p.resident??p.neighbor??(p.figure&&p.figure!=='guest'?
   'hab'+String.fromCharCode(97+Math.floor(p.i/26),97+p.i%26):null);
 const marche=p=>!p.episode&&!p.holding&&!p.done&&!p.turn&&!p.rejoin&&!p.entering&&
   !p.courier&&!p.across&&p.kind==='walk'&&p.state==='walk'&&p.pass==null&&
@@ -16,6 +16,8 @@ const proches=(p,q)=>p.side===q.side&&Math.abs(p.x-q.x)<4.4;
 
 function connaissance(p,q){
   if(lien(p,q)>=2)return true;
+  if(p.contacts?.includes(acteur(q))||q.contacts?.includes(acteur(p)))return true;
+  if(p.neighbor&&q.neighbor)return p.cercle===q.cercle;
   if(p.figure&&q.figure)return p.cercle===q.cercle&&p.figure!=='guest'&&q.figure!=='guest';
   const habitant=p.resident?p:q,tiers=p.resident?q:p;
   return ({dessin:['pauline','yan'],atelier:['abel','louise'],ecole:['rose','lila'],
@@ -50,7 +52,7 @@ export function croiser(state,t){
   if(flow.rain>.63)return;
   let dispo;
   for(const p of walkers){
-    if(!(p.figure||p.resident)||!marche(p)||t-p.dernierCercle<28||!large(p))continue;
+    if(!(p.figure||p.resident||p.neighbor)||!marche(p)||t-p.dernierCercle<28||!large(p))continue;
     (dispo??=[]).push(p);
   }
   if(!dispo||dispo.length<2)return;
@@ -78,7 +80,7 @@ export function croiser(state,t){
     if(p.group!=null||t-p.dernierCercle<28)continue;
     for(const q of dispo){
       if(q===p||q.group!=null||q.dir===p.dir||!proches(p,q)||(q.x-p.x)*p.dir<1||
-          t-q.dernierCercle<28||!(q.figure||p.figure)||!visible(p,q,walkers,cars))continue;
+          t-q.dernierCercle<28||!(q.figure||p.figure||q.neighbor||p.neighbor)||!visible(p,q,walkers,cars))continue;
       const connu=seSouvenir(state,p,q,t);
       if(!connu&&!connaissance(p,q))continue;
       const ouverture=q.mood?.openness??tirage(q.person,3716);

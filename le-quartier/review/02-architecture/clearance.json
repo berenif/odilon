@@ -1,0 +1,608 @@
+{
+  "warningStrips": [
+    {
+      "strip": 1,
+      "bounds": [
+        0.29000000000000004,
+        -5.596,
+        3.41,
+        -5.196999999999999
+      ],
+      "nearest": "Bec 04 · fonte et verre",
+      "gap": 0.2943
+    },
+    {
+      "strip": 2,
+      "bounds": [
+        0.2899999999999999,
+        -15.303,
+        3.41,
+        -14.904
+      ],
+      "nearest": "Bornes et arceaux",
+      "gap": 0.4975
+    },
+    {
+      "strip": 3,
+      "bounds": [
+        -11.853,
+        -1.48,
+        -11.453999999999999,
+        1.6400000000000001
+      ],
+      "nearest": "Cédez le passage",
+      "gap": 0.645
+    },
+    {
+      "strip": 4,
+      "bounds": [
+        -5.045999999999999,
+        -1.48,
+        -4.647,
+        1.6400000000000001
+      ],
+      "nearest": "Bornes et arceaux",
+      "gap": 0.7763
+    }
+  ],
+  "method": "Distances to evaluated geometry, the kerb, occupied seats, grates, queue & full shelves. Body outlines swept at most 0.09 m apart. Steering is the equivalent bicycle angle.",
+  "walk": [
+    {
+      "route": "sideByShops",
+      "object": "Chute EP.006",
+      "halfWidth": 0.9712,
+      "width": 1.9423,
+      "point": [
+        -2.619,
+        32.3956298828125
+      ],
+      "obstacle": [
+        -1.6478291749954224,
+        32.3956298828125
+      ],
+      "through": true
+    },
+    {
+      "route": "sideByCafe",
+      "object": "Galerie 2",
+      "halfWidth": 0.7565,
+      "width": 1.513,
+      "point": [
+        -12.206,
+        7.480999946594238
+      ],
+      "obstacle": [
+        -12.962499618530273,
+        7.480999946594238
+      ],
+      "through": true
+    },
+    {
+      "route": "cafeBend",
+      "object": "Bordure",
+      "halfWidth": 1.256,
+      "width": 2.512,
+      "point": [
+        -12.206,
+        0.08
+      ],
+      "obstacle": [
+        -10.95,
+        0.0799999999999983
+      ],
+      "through": true
+    },
+    {
+      "route": "cafeWalk",
+      "object": "Grille 13",
+      "halfWidth": 0.92,
+      "width": 1.84,
+      "point": [
+        -31.120000000000005,
+        -3.24
+      ],
+      "obstacle": [
+        -31.12,
+        -4.16
+      ],
+      "through": true
+    },
+    {
+      "route": "corner",
+      "object": "Portail à pan coupé",
+      "halfWidth": 1.6178,
+      "width": 3.2357,
+      "point": [
+        -2.619,
+        0.08
+      ],
+      "obstacle": [
+        -1.475011407852173,
+        1.2239885921478273
+      ],
+      "through": true
+    },
+    {
+      "route": "offCorner",
+      "object": "File 2",
+      "halfWidth": 1.033,
+      "width": 2.066,
+      "point": [
+        1.4740000000000002,
+        -3.378
+      ],
+      "obstacle": [
+        1.474,
+        -2.345
+      ],
+      "through": true
+    },
+    {
+      "route": "timber",
+      "object": "Grille 6",
+      "halfWidth": 0.892,
+      "width": 1.784,
+      "point": [
+        7.239999999999998,
+        -3.378
+      ],
+      "obstacle": [
+        7.239999999999999,
+        -4.2700000000000005
+      ],
+      "through": true
+    },
+    {
+      "route": "flowerWalk",
+      "object": "Bornes et arceaux",
+      "halfWidth": 1.1557,
+      "width": 2.3114,
+      "point": [
+        10.543886184692383,
+        -3.378
+      ],
+      "obstacle": [
+        10.543886184692383,
+        -4.533701419830322
+      ],
+      "through": true
+    },
+    {
+      "route": "marketWalk",
+      "object": "Cagette 0",
+      "halfWidth": 0.787,
+      "width": 1.574,
+      "point": [
+        18.184,
+        -3.378
+      ],
+      "obstacle": [
+        18.184,
+        -2.5909999999999997
+      ],
+      "through": true
+    },
+    {
+      "route": "eastWalk",
+      "object": "Grille 9",
+      "halfWidth": 0.822,
+      "width": 1.644,
+      "point": [
+        38.68,
+        -3.378
+      ],
+      "obstacle": [
+        38.68,
+        -4.2
+      ],
+      "through": true
+    },
+    {
+      "route": "mailW",
+      "object": "Bec 14 · fonte et verre",
+      "halfWidth": 0.8832,
+      "width": 1.7663,
+      "point": [
+        -20.200000762939453,
+        -15.971
+      ],
+      "obstacle": [
+        -20.200000762939453,
+        -16.854150772094727
+      ],
+      "through": true
+    },
+    {
+      "route": "mailE",
+      "object": "Bec 12 · fonte et verre",
+      "halfWidth": 0.8832,
+      "width": 1.7663,
+      "point": [
+        21.32999992370606,
+        -15.971
+      ],
+      "obstacle": [
+        21.329999923706055,
+        -16.854150772094727
+      ],
+      "through": true
+    },
+    {
+      "route": "zebraRue",
+      "object": "Portail à pan coupé",
+      "halfWidth": 1.6178,
+      "width": 3.2357,
+      "point": [
+        -2.619,
+        0.08
+      ],
+      "obstacle": [
+        -1.475011407852173,
+        1.2239885921478273
+      ],
+      "through": true
+    },
+    {
+      "route": "zebraAvenue",
+      "object": "File 2",
+      "halfWidth": 1.0854,
+      "width": 2.1709,
+      "point": [
+        1.85,
+        -3.378
+      ],
+      "obstacle": [
+        1.558182556403794,
+        -2.3325126973623407
+      ],
+      "through": true
+    },
+    {
+      "route": "enterBakery",
+      "object": "bakery · seuil et dormant",
+      "halfWidth": 0.9547,
+      "width": 1.9093,
+      "point": [
+        0.0,
+        0.0
+      ],
+      "obstacle": [
+        -0.6629125475883484,
+        0.6869542002677917
+      ],
+      "through": false
+    },
+    {
+      "route": "insideBakery",
+      "object": "Comptoir des gâteaux",
+      "halfWidth": 0.574,
+      "width": 1.148,
+      "point": [
+        1.12713,
+        1.12713
+      ],
+      "obstacle": [
+        1.53300741314888,
+        1.53300741314888
+      ],
+      "through": false
+    },
+    {
+      "route": "enterCafe",
+      "object": "Convive 00",
+      "halfWidth": 0.4405,
+      "width": 0.881,
+      "point": [
+        -13.975985377402376,
+        2.0475118782164823
+      ],
+      "obstacle": [
+        -14.405208889759924,
+        1.9484265730144328
+      ],
+      "through": false
+    },
+    {
+      "route": "insideCafe",
+      "object": "cafe · seuil et dormant",
+      "halfWidth": 0.5745,
+      "width": 1.149,
+      "point": [
+        -14.14,
+        3.377000093460083
+      ],
+      "obstacle": [
+        -13.565500259399414,
+        3.377000093460083
+      ],
+      "through": false
+    },
+    {
+      "route": "enterFlorist",
+      "object": "florist · seuil et dormant",
+      "halfWidth": 0.6047,
+      "width": 1.2095,
+      "point": [
+        11.74,
+        -1.38
+      ],
+      "obstacle": [
+        12.344499588012695,
+        -1.3630000352859497
+      ],
+      "through": false
+    },
+    {
+      "route": "insideFlorist",
+      "object": "florist · seuil et dormant",
+      "halfWidth": 0.6045,
+      "width": 1.209,
+      "point": [
+        11.74,
+        -1.212999939918518
+      ],
+      "obstacle": [
+        12.344499588012695,
+        -1.212999939918518
+      ],
+      "through": false
+    },
+    {
+      "route": "enterMarket",
+      "object": "market · seuil et dormant",
+      "halfWidth": 0.6547,
+      "width": 1.3094,
+      "point": [
+        21.18,
+        -1.38
+      ],
+      "obstacle": [
+        20.525501251220703,
+        -1.3630000352859497
+      ],
+      "through": false
+    },
+    {
+      "route": "insideMarket",
+      "object": "market · seuil et dormant",
+      "halfWidth": 0.6545,
+      "width": 1.309,
+      "point": [
+        21.18,
+        -1.3630000352859497
+      ],
+      "obstacle": [
+        20.525501251220703,
+        -1.3630000352859497
+      ],
+      "through": false
+    },
+    {
+      "route": "enterHome",
+      "object": "home · seuil et dormant",
+      "halfWidth": 0.9297,
+      "width": 1.8593,
+      "point": [
+        8.15,
+        -1.38
+      ],
+      "obstacle": [
+        9.079499244689941,
+        -1.3630000352859497
+      ],
+      "through": false
+    },
+    {
+      "route": "insideHome",
+      "object": "Porche en pierre",
+      "halfWidth": 0.9087,
+      "width": 1.8174,
+      "point": [
+        8.15,
+        -0.05
+      ],
+      "obstacle": [
+        7.610795974731445,
+        0.6814230680465698
+      ],
+      "through": false
+    },
+    {
+      "route": "queue",
+      "object": "Vitrine 1",
+      "halfWidth": 0.4664,
+      "width": 0.9328,
+      "point": [
+        1.27357921783866,
+        -2.0148207447387114
+      ],
+      "obstacle": [
+        1.365260362625122,
+        -1.5575000047683716
+      ],
+      "through": false
+    }
+  ],
+  "vehicles": [
+    {
+      "route": "east",
+      "vehicle": "van",
+      "maximumSteering": 0.0,
+      "samples": 1179,
+      "kerbGap": 1.1435,
+      "closestCorner": [
+        -53.982,
+        -13.2565
+      ],
+      "outside": false
+    },
+    {
+      "route": "bikeEast",
+      "vehicle": "cycle",
+      "maximumSteering": 0.0,
+      "samples": 1179,
+      "kerbGap": 0.65,
+      "closestCorner": [
+        -53.34,
+        -13.75
+      ],
+      "outside": false
+    },
+    {
+      "route": "west",
+      "vehicle": "van",
+      "maximumSteering": 0.0,
+      "samples": 1179,
+      "kerbGap": 1.1435,
+      "closestCorner": [
+        53.982,
+        -7.243499999999999
+      ],
+      "outside": false
+    },
+    {
+      "route": "bikeWest",
+      "vehicle": "cycle",
+      "maximumSteering": 0.0,
+      "samples": 1179,
+      "kerbGap": 0.65,
+      "closestCorner": [
+        53.34,
+        -6.75
+      ],
+      "outside": false
+    },
+    {
+      "route": "inbound",
+      "vehicle": "van",
+      "maximumSteering": 0.0,
+      "samples": 611,
+      "kerbGap": 0.8335,
+      "closestCorner": [
+        -10.1165,
+        52.982
+      ],
+      "outside": false
+    },
+    {
+      "route": "turnWest",
+      "vehicle": "van",
+      "maximumSteering": 31.427,
+      "samples": 621,
+      "kerbGap": 0.8339,
+      "closestCorner": [
+        -10.116113142194076,
+        -1.850332752440015
+      ],
+      "outside": false
+    },
+    {
+      "route": "turnEast",
+      "vehicle": "van",
+      "maximumSteering": 23.284,
+      "samples": 861,
+      "kerbGap": 0.2712,
+      "closestCorner": [
+        -2.226817025527688,
+        -14.12884993850847
+      ],
+      "outside": false
+    },
+    {
+      "route": "deliveryApproach",
+      "vehicle": "van",
+      "maximumSteering": 5.313,
+      "samples": 551,
+      "kerbGap": 0.8227,
+      "closestCorner": [
+        -10.127302278301764,
+        17.592374697737522
+      ],
+      "outside": false
+    },
+    {
+      "route": "deliveryReverse",
+      "vehicle": "van",
+      "maximumSteering": 25.32,
+      "samples": 210,
+      "kerbGap": 0.1026,
+      "closestCorner": [
+        -5.6526205850438975,
+        12.832008669542388
+      ],
+      "outside": false
+    },
+    {
+      "route": "deliveryExit",
+      "vehicle": "van",
+      "maximumSteering": 25.32,
+      "samples": 210,
+      "kerbGap": 0.1026,
+      "closestCorner": [
+        -5.6526205850438975,
+        12.832008669542386
+      ],
+      "outside": false
+    },
+    {
+      "route": "deliveryRejoin",
+      "vehicle": "van",
+      "maximumSteering": 7.87,
+      "samples": 145,
+      "kerbGap": 0.6398,
+      "closestCorner": [
+        -10.32912161756315,
+        -2.2793601419623895
+      ],
+      "outside": false
+    },
+    {
+      "route": "parkingApproach",
+      "vehicle": "estate",
+      "maximumSteering": 4.975,
+      "samples": 460,
+      "kerbGap": 0.8558,
+      "closestCorner": [
+        -10.094226591745322,
+        25.86128058549238
+      ],
+      "outside": false
+    },
+    {
+      "route": "parkingReverse",
+      "vehicle": "estate",
+      "maximumSteering": 23.89,
+      "samples": 210,
+      "kerbGap": 0.1357,
+      "closestCorner": [
+        -5.685720646080663,
+        21.040553324637354
+      ],
+      "outside": false
+    },
+    {
+      "route": "parkingExit",
+      "vehicle": "estate",
+      "maximumSteering": 23.89,
+      "samples": 210,
+      "kerbGap": 0.1357,
+      "closestCorner": [
+        -5.685720646080663,
+        21.040553324637354
+      ],
+      "outside": false
+    },
+    {
+      "route": "parkingRejoin",
+      "vehicle": "estate",
+      "maximumSteering": 2.008,
+      "samples": 236,
+      "kerbGap": 0.7895,
+      "closestCorner": [
+        -10.160514760648566,
+        -1.8244097939934438
+      ],
+      "outside": false
+    }
+  ]
+}

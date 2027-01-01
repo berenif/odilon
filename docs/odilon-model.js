@@ -1026,22 +1026,25 @@ export function createCrow(material,{compact=false}={}){
   function pose(a){
     const {turn,lean,crouch,hop,stride,step,wing,flap,reach}=a;
     const breath=a.breath??0, bob=a.bob??0;
+    const flank=a.flank??breath,shoulderLift=a.shoulder??breath;
     const tuck=a.tuck??0,puff=a.puff??0,fold=a.fold??0,scratch=a.scratch??0;
     const flying=a.legs??0,stretch=a.stretch??0,fan=a.fan??0;
     const near=a.near??(Math.cos(turn)<0?-1:1);
     spread=(a.flight??0)>.011||stretch>.013;
     const perched=(a.perch??0)*(1-flying);
     const weight=a.weight??0,quiver=a.quiver??0;
-    const gust=a.gust??0,draft=Math.abs(gust),settle=a.settle??0;
+    const gust=a.breeze===undefined?a.gust??0:0,draft=Math.abs(gust),settle=a.settle??0;
+    const tailWind=a.breeze?.tail??gust,upwind=a.breeze?.up??draft;
     const wet=clamp(a.wetness??0);
     // L'air retenu dans le duvet arrondit le jabot, sans modifier
     // l'ossature ni les points de prise du bec et des griffes.
     const loft=clamp(a.cold??0)*(1-.66*wet)*(1-.84*flying)*(1-.6*puff);
     const loose=(.68*puff+.64*draft+.32*settle)*(1-.41*wet);
-    chestPose(back,loose+quiver*1.6+.43*loft,quiver*2.4,wet,breath*(1-flying));
-    nape(crown,.48*loose+a.crest,quiver,wet,smooth(.3,.96,a.preen??0));
+    chestPose(back,loose+quiver*1.6+.43*loft,quiver*2.4,wet,breath*(1-flying),flank*(1-flying),a.breeze?.back);
+    nape(crown,.48*loose+a.crest,quiver,wet,smooth(.3,.96,a.preen??0),a.breeze?.crown);
     back.scale.set(1+.049*loft,1+.019*loft,1+.067*loft);
-    const lift=hop+bob-14*tuck-6*perched;
+    const load=a.restLoad??0,sink=a.sink??0,roll=.022*load;
+    const lift=hop+bob-14*tuck-6*perched-sink;
     const hipY=pelvis.y+lift-crouch*24+(a.pushLift??0);
     const phase=Math.sin(step);
     const balance=near*(fold-stretch-scratch);
@@ -1049,11 +1052,12 @@ export function createCrow(material,{compact=false}={}){
     const preen=a.preen??0;
     const angle=-lean*.87-stride*.023*Math.cos(step*2)+.133*perched+.081*upright+.064*preen;
     root.rotation.y=-turn;
-    torso.rotation.set(.086*balance+.023*stride*phase+(a.bank??0),0,angle,'ZXY');
-    const travel=a.travel??0;
+    torso.rotation.set(.086*balance+.023*stride*phase+(a.bank??0)+roll,0,angle,'ZXY');
+    const advance=-3.6*load*Math.cos(turn);
+    const travel=(a.travel??0)+advance;
     const shiftZ=hipShift(weight,stride,perched);
-    torso.position.set(pelvis.x+5*lean+travel,hipY+breath*(.8+.56*tuck),1.65*stride*phase+10*balance+shiftZ);
-    torso.scale.set(1+.005*breath+.037*puff,1+.009*breath+.065*puff,1+.014*breath+.03*crouch+.093*puff);
+    torso.position.set(pelvis.x+5*lean+travel,hipY+breath*(.45+.91*tuck),1.65*stride*phase+10*balance+shiftZ);
+    torso.scale.set(1+.037*puff,1+.065*puff,1+.03*crouch+.093*puff);
     // Le croupion bascule avec le corps. Avant qu'une rectrice ne touche
     // la pierre, relever la queue autour de ce point et non autour du bassin.
     const tailHeight=hipY+tailJoint.position.x*Math.sin(angle)+tailJoint.position.y*Math.cos(angle);
@@ -1067,11 +1071,11 @@ export function createCrow(material,{compact=false}={}){
       upright*(.066+.085*stride)+.12*preen;
     const blend=Math.max(0,.19-Math.abs(tail-limit))*brake;
     tailJoint.rotation.z=Math.min(limit,tail)-blend*blend/.76;
-    tailJoint.rotation.y=.057*stride*phase+.011*breath+.6*(a.bank??0)-.048*weight+quiver+.028*gust;
-    fanTail(rudder,fan+.042*draft,a.bank??0);
+    tailJoint.rotation.y=.057*stride*phase+.6*(a.bank??0)-.048*(weight-load+(a.counter??0))+quiver+.028*tailWind;
+    fanTail(rudder,fan+.042*Math.abs(tailWind),a.bank??0);
     for(const {arm,side,wrist,coverts} of wings){
       const ripple=(draft-.39*side*gust)*(1-.61*wet);
-      raiseBarbs(coverts,.8*ripple+.28*loft,quiver+gust*.41,wet);
+      raiseBarbs(coverts,.8*ripple+.28*loft,quiver+gust*.41,wet,false,a.breeze?.wing[side]);
       const spread=clamp(wing+.42*flap+.42*quiver*side,0,1.02);
       const out=spread*clamp(spread*1.23);
       // L'aile du côté du bec se soulève, le poignet se range après
@@ -1083,11 +1087,11 @@ export function createCrow(material,{compact=false}={}){
       const preening=side===near?a.preenWing??0:0;
       const trail=side===near?a.preenWrist??0:0;
       combCoverts(coverts,side,preening*(a.comb??0),a.patch??0,a.draw??0);
-      arm.rotation.set(-side*(1.21*out+.014*breath+.06*shoulder+.18*preening),
+      arm.rotation.set(-side*(1.21*out+.018*shoulderLift+.06*shoulder+.18*preening),
         side*(.74*out+.03*spread+.17*preening),
         -.02*spread-.39*out-.013*side*stride*phase-.038*shoulder-.235*preening,'YZX');
-      wrist.rotation.set(0,side*(.12*out-.019*spread+.014*gust)+quiver*.22,
-        -.055*out+.43*quiver-.025*flex-.011*draft-.135*trail);
+      wrist.rotation.set(0,side*(.12*out-.019*spread)+.014*(a.breeze?.wrist??side*gust)+quiver*.22,
+        -.055*out+.43*quiver-.025*flex-.011*upwind-.135*trail);
       wrist.scale.set(1-.09*out,1+.06*out,1+.80*out);
       const extension=side===near?stretch:0;
       const contact=a.contact==null?null:a.contact-smooth(0,.085,a.contact)*side*a.skew;
@@ -1223,17 +1227,24 @@ export function createCrow(material,{compact=false}={}){
       link(shin,heel,ankle.clone().add(V(0,5,0)),true);
     }
     const rest=shift(skull,pelvis);
-    rest.y+=breath*(.95+.85*tuck)-21*crouch-31*preen-.65*bob-24*scratch+14*tuck-4*perched+(a.gaitLift??0);
+    rest.y+=breath*(.55+1.25*tuck)-21*crouch-31*preen-.65*bob-24*scratch+14*tuck-4*perched+(a.gaitLift??0);
     // L'occiput tourne autour de l'atlas à la base du crâne. Le regard
     // reste stable entre deux fixations malgré le mouvement du bréchet.
     const alert=(1-tuck)*(1-preen)*(1-scratch)*(1-flying)*(1-stride);
     const attentive=upright*alert*(1-smooth(.12,.5,a.nod));
-    rest.y+=(a.lift??0)-1.48*breath*alert+attentive*(4.4-5.3*a.nod);
+    rest.y+=(a.lift??0)-.86*breath*alert+attentive*(4.4-5.3*a.nod);
     rest.x+=(a.surge??0)+5.2*attentive+6*preen-18*scratch-39*tuck+
       alert*(13*(Math.cos(a.look)-1)+9*Math.sin(a.nod));
     const dir=Math.cos(turn)<0?-1:1;
     rest.z+=(preen*59+22*tuck+27*scratch)*dir+alert*(14*Math.sin(a.look)-3.4*weight);
+    // Pendant un changement d'appui, la nuque compense le roulis et
+    // laisse le bassin passer sous la tête sans dévier le regard.
+    rest.z-=roll*rest.y;
+    rest.y+=roll*rest.z;
     headJoint.position.copy(rest).applyQuaternion(torso.quaternion).add(torso.position);
+    headJoint.position.x-=.92*advance;
+    headJoint.position.y+=.9*sink;
+    headJoint.position.z-=2.2*load;
     headJoint.rotation.set(a.roll+dir*.16*tuck,-a.look-dir*2.63*tuck,-a.nod-.51*tuck,'YXZ');
     headJoint.scale.set(.93+.024*puff,.952+.043*puff,.956+.058*puff);
     // Le même point pilote la portée du cou et la prise. Entre les lèvres

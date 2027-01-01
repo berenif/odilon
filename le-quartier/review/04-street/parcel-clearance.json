@@ -1,0 +1,53 @@
+{
+  "poses": 7171,
+  "cardboard": [
+    0.369,
+    0.508,
+    0.248
+  ],
+  "inset": 0.002,
+  "spacing": 0.02,
+  "raysPerPose": 1198,
+  "staticTriangles": 672859,
+  "rays": 8836448,
+  "violations": 0,
+  "shops": {
+    "bakery": {
+      "poses": 1786,
+      "start": -28.917561292648315,
+      "end": 45.457438707351685,
+      "movingDoors": {
+        "bakery · vantail droit": 5,
+        "bakery · vantail gauche": 18
+      },
+      "intersections": {}
+    },
+    "florist": {
+      "poses": 1786,
+      "start": -40.469353437423706,
+      "end": 33.905646562576294,
+      "movingDoors": {
+        "florist · vantail gauche": 59
+      },
+      "intersections": {}
+    },
+    "market": {
+      "poses": 1840,
+      "start": -48.90376591682434,
+      "end": 27.72123408317566,
+      "movingDoors": {
+        "market · vantail gauche": 65
+      },
+      "intersections": {}
+    },
+    "cafe": {
+      "poses": 1759,
+      "start": -34.67323708534241,
+      "end": 38.57676291465759,
+      "movingDoors": {
+        "cafe · vantail gauche": 58
+      },
+      "intersections": {}
+    }
+  }
+}

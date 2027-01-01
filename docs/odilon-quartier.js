@@ -20,6 +20,7 @@ import {sol} from './odilon-appuis.js';
 import {servir,admettre} from './odilon-commerces.js';
 import {croiser,presenter} from './odilon-cercle.js';
 import {priorites,decider,ressortir} from './odilon-imprevus.js';
+import {choisirTenue} from './odilon-vestiaire.js';
 import {stationner} from './odilon-stationnement.js';
 
 const dt=1/8;
@@ -30,7 +31,7 @@ function meteo(sec,report){
   const snow=mix(local.snow,report?.snow??0,w);
   const rain=(1-Math.exp(-.57*mix(local.rate,report?.rate??0,w)))*(1-smooth(.015,.23,snow));
   const temperature=mix(local.temperature,report?.temperature??local.temperature,w);
-  return {...activity({...day,rain,snow}),rain,temperature};
+  return {...activity({...day,rain,snow}),rain,temperature,snow,gust:mix(local.gust,report?.gust??local.gust,w)};
 }
 
 function enter(a,t,walkers,cars,flow){
@@ -75,6 +76,10 @@ function enter(a,t,walkers,cars,flow){
     }
     const ressenti=flow.temperature-3*flow.rain+4*(tirage(p.person,512)-.5);
     p.outfit=ressenti<9?'winter':ressenti>20?'summer':a.outfit??'mid';
+    if(a.closet){
+      p.garment=choisirTenue(a.closet,a.day,flow,a.usage);
+      p.coat=p.garment.coat;p.outfit=p.garment.outfit;
+    }
     const patience=tirage(p.person,796);
     p.hesitation=.35+.7*patience+(tirage(p.id,797)<.09?1.64:0);
     walkers.push(p);
@@ -133,7 +138,7 @@ function evolve(state,seed,report,agenda,since){
   if(minute!==state.minute){
     state.minute=minute;
     state.flow=meteo(t,report);
-    pending.push(...agenda(seed,minute,since,state.history,settings));
+    pending.push(...agenda(seed,minute,since,state.history,settings??state.expanded));
     if(agenda===departs){
       state.plan=programme(seed,t,since,state.history,settings).plan;
       pending.sort((a,b)=>a.at-b.at||a.id-b.id);
@@ -162,7 +167,7 @@ function evolve(state,seed,report,agenda,since){
     for(const a of cars)if(a.rider&&!a.lookbook){
       a.lookbook=tenue({...a.journey?.who,type:a.type,id:a.id},state.plan,state.flow);
     }
-    for(const p of walkers)if(!p.lookbook)p.lookbook=tenue(p,state.plan,state.flow);
+    for(const p of walkers)if(!p.lookbook&&!p.garment)p.lookbook=tenue(p,state.plan,state.flow);
     for(const a of state.side)if(!a.lookbook&&['bike','kick','scooter'].includes(a.type))
       a.lookbook=tenue(a,state.plan,state.flow);
   }
@@ -248,11 +253,11 @@ function interpolate(a,b,k){
 }
 
 export function quartier(seed,agenda=departs,since,history,profile){
-  const settings=profile&&Object.freeze({...profile});
+  const settings=profile&&typeof profile==='object'?Object.freeze({...profile}):undefined;
   let state,tick,begin,end,bulletin,book,events,stationnes;
   function initial(anchor){
     return {anchor,next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],
-      history,settings,events:new Map(),last:new Map()};
+      history,settings,expanded:profile===true,events:new Map(),last:new Map()};
   }
   return (time,weather,report)=>{
     const at=Math.floor(time*8)/8;

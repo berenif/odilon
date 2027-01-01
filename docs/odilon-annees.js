@@ -2,7 +2,7 @@
 // indiqués sont ceux du début de l'observation, pas ceux des interprètes.
 import {cle} from './odilon-hasard.js';
 
-const vies={
+export const vies={
   nora:[32,null,'coursière'],andre:[69,null,'ancien imprimeur'],
   madeleine:[66,'porche','ancienne bibliothécaire'],sam:[31,'cour','infirmier de nuit'],
   luc:[49,'porche','boulanger'],alma:[43,'porche','galeriste'],

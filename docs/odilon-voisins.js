@@ -33,7 +33,7 @@ export const habitants=[
   portrait('ines','Inès','none',1.57,1.438,0.058,0.231,1.68,.472,'tail',4,4,'none',false,0,0x314958,0xd48f69,'Queue de cheval cuivrée')
 ];
 const annuaire=new Map(habitants.map((p,i)=>[p.slug,{...p,index:i+1}]));
-const liens=[
+export const liens=[
   ['andre','madeleine',4],['andre','luc',2],['madeleine','mado',3],['madeleine','lila',2],
   ['nora','sam',2],['nora','felix',2],['sam','mado',3],['sam','luc',1],
   ['luc','chiara',3],['luc','samir',2],['samir','ines',3],['alma','marcel',3],

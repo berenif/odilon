@@ -1,3 +1,4 @@
+import {registre} from "./registre.js";
 import {prises,portraits,chroniques,allures,quotidien,seed,since} from './prises.js';
 import {quartier} from '../../docs/odilon-quartier.js';
 import {paysage} from '../../docs/odilon-echo.js';
@@ -89,7 +90,7 @@ async function charger(){
     while(prochain){
       scene=prochain;prochain=null;
       sons.silence();
-      events=souvenirs(scene.apres);
+      events=scene.expanded?Object.assign([],{expanded:true}):souvenirs(scene.apres);
       $('date').textContent=jour.format(scene.at*1000);
       $('numero').textContent=String(index+1).padStart(2,'0')+' / '+String(liste.length).padStart(2,'0');
       $('titre').textContent=scene.titre;
@@ -181,3 +182,4 @@ function ouvrir(){
 window.addEventListener('hashchange',ouvrir);
 ouvrir();
 requestAnimationFrame(animer);
+registre(collection);

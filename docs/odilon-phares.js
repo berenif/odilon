@@ -69,10 +69,10 @@ function sunshine(map,a){
 
 // Modulation locale par les foyers. Le reflet se déplace sur la carrosserie
 // quand la voiture sort de la zone éclairée, même quand le ciel est immobile.
-function lanterns(a,power){
+function lanterns(a,power,fixtures=lamps){
   const lights=[];
   if(power<.0001)return lights;
-  for(const l of lamps){
+  for(const l of fixtures){
     const u=l.u-a.u,v=l.v-a.v,w=l.z-a.z-.94,d=u*u+v*v+w*w;
     if(d>22*22)continue;
     const r=1/Math.sqrt(d),x=u*r,y=v*r,z=w*r;
@@ -85,7 +85,7 @@ function lanterns(a,power){
 
 export function pigments(a){
   const {id,type,person}=a;
-  const colour=cars[a.colour]??(type==='taxi'?cars[1]:type==='van'?cars[0]:pick(cars,id+19));
+  const colour=a.paint!=null?linear(a.paint):cars[a.colour]??(type==='taxi'?cars[1]:type==='van'?cars[0]:pick(cars,id+19));
   const colours=ink.slice();
   colours[paint]=colour;
   colours[coat]=pick(jackets,id+222);colours[face]=pick(skins,id+47);
@@ -145,12 +145,12 @@ export function pigments(a){
 export const blinking=(a,t)=>!a.parked&&(a.signal==null?
   a.v>534&&a.angle>=0&&a.angle<1.43&&(t*1.52)%1<.48:a.signal!==0&&a.blink);
 
-export function shadeFor(a,map,p,l,t){
+export function shadeFor(a,map,p,l,t,view){
   const {angle,parked}=a;
-  const lights=lanterns(a,p.lamps);
+  const lights=lanterns(a,p.lamps,view?.lamps);
   const c=Math.cos(angle),s=Math.sin(angle);
   const colours=pigments(a);
-  const light=lightsOn(l),sun=sunshine(map,a),distance=a.v+12;
+  const light=lightsOn(l),sun=view?.sun??sunshine(map,a),distance=view?.depth??a.v+12;
   const display=transmission(distance,l.visibility),spark=Math.exp(-2.09*distance/l.visibility);
   const alpha=(a.alpha??1)*display,opacity=Math.round((a.alpha??1)*255);
   const [airR,airG,airB]=p.horizon;
@@ -166,10 +166,11 @@ export function shadeFor(a,map,p,l,t){
   const file=1-smooth(1.1,10.5,a.speed??0)*(a.type==='bike'?.76:.56);
   const passage=.18*a.v;
   const facade=.28*Math.sin(passage+.32*a.u);
+  const viewX=view?.x??.02,viewY=view?.y??1,viewZ=view?.z??-.073;
   const shade=(mat,x,y,z,X,Y,Z)=>{
     let u=x*c+y*s,v=y*c-x*s;
     // Les surfaces sont à double face. Orienter la normale vers l'objectif.
-    if(v+.02*u-.073*z>0){u=-u;v=-v;z=-z}
+    if(viewY*v+viewX*u+viewZ*z>0){u=-u;v=-v;z=-z}
     const [red,green,blue]=colours[mat];
     const vitre=mat===glass||mat===materials.smoke;
     const metal=mat===steel||mat===materials.rim||mat===materials.alloy;

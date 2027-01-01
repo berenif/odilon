@@ -1,0 +1,17 @@
+{
+  "chromium": "151.0.7922.34",
+  "utcMs": 1781667964000,
+  "roi3840": [
+    2440,
+    805,
+    2540,
+    935
+  ],
+  "medianDawnChange": 0.0,
+  "peakDawnChange": 0.0,
+  "over25": 0,
+  "over50": 0,
+  "midnightMedian": 6.791399955749512,
+  "midnightUnder5": 0.07789115646258503,
+  "dayMedian": 42.777000427246094
+}

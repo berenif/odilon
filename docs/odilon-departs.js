@@ -1,5 +1,6 @@
 // Les rendez-vous suivent l'horloge de Paris comme les vitrines. Les trajets
 // se mesurent en secondes réelles, même la nuit du changement d'heure.
+import {distribuer,habiller,passagesFamiliers} from './odilon-sorties.js';
 import {programme} from './odilon-routines.js';
 import {clientsDuJour} from './odilon-commerces.js';
 import {ouvert,lieux} from './odilon-adresses.js';
@@ -19,6 +20,7 @@ export const habitues=(seed,sec,since)=>programme(seed,sec,since).list;
 // dépendent du créneau absolu et de la famille de trajet, jamais des voisins.
 export function departs(seed,minute,since,events,settings){
   const start=minute*60;
+  const expanded=settings===true||settings?.expanded;
   const book=programme(seed,start,since,events,settings);
   const {plan,list:trips,visitors}=book;
   const scale=settings?.flowScale??1;
@@ -72,6 +74,7 @@ export function departs(seed,minute,since,events,settings){
     }
     put(a);
   }
+  if(expanded&&since!=null)distribuer(plan,minute,list,events);
   // Un rendez-vous a une heure limite commune. Un contretemps peut
   // laisser le premier arrivé seul devant la vitrine.
   if(tirage(key,501)<.31*flow.people*flux.passants*scale){
@@ -88,8 +91,9 @@ export function departs(seed,minute,since,events,settings){
   };
   clientsDuJour(book,minute,passant);
   interventions(plan,minute,passant);
-  for(const a of figures(plan))if(a.at>=start&&a.at<start+60)passant(a);
+  for(const a of expanded?passagesFamiliers(plan):figures(plan))if(a.at>=start&&a.at<start+60)passant(a);
   for(const a of trips)if(a.at>=start&&a.at<start+60)put(a);
   for(const a of visitors)if(a.at>=start&&a.at<start+60)put(a);
+  if(expanded)habiller(plan,list);
   return list.sort((a,b)=>a.at-b.at||a.id-b.id);
 }

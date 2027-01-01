@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr" data-city="new-york">
+<head>
+  <base href="../">
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.open-meteo.com/v1/forecast; worker-src 'self' blob:">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#11191f">
+  <title>Odilon · Central Park</title>
+  <meta name="description" content="Observez les passants et les taxis au bord de Central Park à New York.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Odilon · Central Park">
+  <meta property="og:description" content="La Cinquième Avenue au fil des saisons.">
+  <meta property="og:image" content="https://berenif.github.io/odilon/lumiere/manhattan.webp">
+  <meta property="og:image:alt" content="La promenade de Central Park et le pont sur le plan d’eau.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="presence.css">
+</head>
+<body>
+  <audio id="rue" loop preload="none" src="odilon-rue.mp3"></audio>
+  <audio id="averse" loop preload="none" src="odilon-averse.mp3"></audio>
+  <main>
+    <canvas id="presence" width="2560" height="1440" tabindex="0" aria-label="Central Park et la Cinquième Avenue. Glissez ou utilisez les flèches pour déplacer la vue. Plus et moins pour zoomer, zéro pour recentrer."></canvas>
+    <p id="loading" role="status">Central Park · New York</p>
+    <nav id="camera" aria-label="Vue">
+      <button data-key="-" aria-label="Éloigner">−</button>
+      <button data-key="0" aria-label="Recentrer" title="Recentrer (0)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
+      </button>
+      <button data-key="+" aria-label="Rapprocher">+</button>
+      <button id="options" aria-label="Réglages" title="Réglages (G)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>
+      </button>
+    </nav>
+  </main>
+
+  <dialog id="reglages" aria-labelledby="titre">
+    <header>
+      <button id="close" aria-label="Fermer les réglages" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+      </button>
+      <h1 id="titre">Odilon · Central Park</h1>
+      <p>Central Park, New York</p>
+      <a id="ville" href="./">← Rue Laffitte, Paris</a>
+      <a id="quartier" href="le-quartier/">Le Quartier, Paris →</a>
+    </header>
+    <div class="actions">
+      <button id="pause" aria-keyshortcuts="P Space">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="menu" d="M8 5v14M16 5v14"/><path class="play" d="M6 4l13 8-13 8z"/></svg>
+        <span>Pause</span>
+      </button>
+      <button id="sound" aria-keyshortcuts="S" aria-pressed="true" aria-label="Son">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9H1v6h3l7 5V4z"/><path class="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="mute" d="M16 9l6 6M16 15l6-6"/></svg>
+        <span>Son actif</span>
+      </button>
+      <button id="fullscreen" aria-keyshortcuts="F">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        <span>Plein écran</span>
+      </button>
+    </div>
+    <details id="meteo">
+      <summary>Météo à New York <span id="heure"></span></summary>
+      <section aria-label="Temps à New York">
+        <h2 id="ciel"></h2>
+        <p id="vent"></p>
+        <p id="horaires"></p>
+        <p id="origine"></p>
+        <p id="actualisation"></p>
+      </section>
+      <label>Recevoir la météo de New York <input id="direct" type="checkbox" checked></label>
+      <p>Le soleil suit l’heure de New York. La couverture nuageuse, la visibilité et la lumière directe et diffuse règlent les ombres et la brume. La pluie mouille la rue et les toits, qui sèchent chacun à leur rythme.</p>
+      <p>Seules les coordonnées fixes du toit servent à la météo. Aucune géolocalisation.</p>
+      <p>Estimations <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+        adaptées à la scène (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).
+        Les nuages, les rafales, la circulation et les horaires d’éclairage sont simulés. Sans bulletin récent, la simulation locale prend le relais.</p>
+    </details>
+    <details id="qualite">
+      <summary>Qualité visuelle <span id="niveau"></span></summary>
+      <label>Niveau de détail
+        <select id="quality" aria-describedby="modes">
+          <option value="auto">Auto</option>
+          <option value="performance">Performance</option>
+          <option value="ultra">Ultra</option>
+        </select>
+      </label>
+      <p id="modes">Le mode Performance simplifie les silhouettes lointaines. Le mode Auto adapte leur détail à la cadence de dessin.</p>
+    </details>
+    <p id="secours" role="status"></p>
+    <details id="access">
+      <summary>Accessibilité</summary>
+      <label>Mouvements
+        <select id="motion">
+          <option value="auto">Selon l’appareil</option>
+          <option value="oui">Réduits</option>
+          <option value="non">Complets</option>
+        </select>
+      </label>
+      <label>Contraste renforcé <input id="contrast" type="checkbox"></label>
+    </details>
+    <p>Glissez ou utilisez les flèches pour explorer la vue. Pincez ou utilisez la molette pour zoomer. La touche 0 rétablit le cadrage initial.</p>
+  </dialog>
+  <script type="module" src="odilon-central.js"></script>
+</body>
+</html>

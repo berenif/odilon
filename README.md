@@ -1,30 +1,67 @@
 # Le balcon d’Odilon
 
-[Observer Odilon](https://berenif.github.io/odilon/)
+[Observer Odilon](https://berenif.github.io/odilon/) · [Le Quartier, Paris](https://berenif.github.io/odilon/le-quartier/) · [Central Park, New York](https://berenif.github.io/odilon/new-york/)
 
 [![Odilon endormi face au Sacré-Cœur](docs/balcon.jpg)](https://berenif.github.io/odilon/)
 
 À la fenêtre du boulevard des Italiens, la rue Laffitte mène le regard jusqu’à Montmartre. La corneille peut descendre sur la pierre, emporter une brindille, quitter le cadre ou s’endormir. La vue reste fixe pendant ses absences.
 
-Pour ouvrir la version autonome, lancer **Odilon.html** dans un navigateur récent. Depuis les sources, **npm run offline** recrée ce fichier dans **dist/** sans lancer Blender.
+## Le Quartier, Paris
+
+[Ouvrir la fenêtre sur la boulangerie](https://berenif.github.io/odilon/le-quartier/). Au fil de la journée, la lumière passe d’un appartement à l’autre et les habitués s’arrêtent à la terrasse d’en face. Faites glisser la vue et zoomez avec la molette ou deux doigts. La touche **0** ramène à la boulangerie et **G** ouvre les réglages.
+
+[Voir la construction du quartier, les études Blender et les essais de circulation](le-quartier/).
+
+## Central Park, New York
+
+Ouvrir [la page de New York](https://berenif.github.io/odilon/new-york/) ou [celle de la rue Laffitte](https://berenif.github.io/odilon/). La touche **G** donne accès aux autres vues, dont Le Quartier. Chaque page conserve ses réglages. Le carnet des voisins de la rue Laffitte reste à Paris.
+
+À Manhattan, le soleil et la fréquentation suivent l’heure de New York. Les taxis, les autobus et les vélos longent le parc. Les deux sens de la traversée s’ouvrent pendant le feu rouge. Les bulletins Open-Meteo correspondent à la lisière sud du parc. Sans connexion, la simulation locale prend le relais.
+
+La vue est une interprétation de la lisière du parc. La scène Blender comprend la chaussée, les trottoirs, les immeubles, les arbres, le pont et le plan d’eau. La caméra orthographique est placée à 100 mètres du sol, côté parc. La vue isométrique couvre 84 mètres de largeur avec une inclinaison de 35,26° vers le bas. Les véhicules et les passants suivent les mêmes axes de projection que la maquette et gardent leur échelle sur toute l’avenue. Le tampon de profondeur de la rue Laffitte compare chaque fragment à la distance mesurée par Cycles. La vue de New York s’ouvre directement sur la ville. Glisser ou utiliser les flèches pour explorer le cadre. La molette, le pincement et les touches **+** et **−** règlent le zoom. **0** ou **Début** rétablit le cadrage initial. La caméra reste au même point de vue dans la maquette.
+
+Comme à Paris, Embree trace 255 directions pour chacune des treize déclinaisons du soleil, à la latitude de la scène. Le navigateur interpole les deux courses voisines et développe la lumière du ciel, les ombres, les fenêtres, les lampes et la chaussée mouillée avec le même moteur dans les deux villes.
+
+Cycles calcule la lumière du ciel à 3 840 × 2 160 et les passes des lampes, des logements et des reflets à 3 200 × 1 800. L’échantillonnage adaptatif monte à 256 échantillons par pixel. Open Image Denoise s’appuie sur l’albédo et les normales avant réduction en lumière linéaire à 2 560 × 1 440. Les distances, les indices de matériaux et les horaires d’ensoleillement sont calculés directement à la résolution finale pour préserver les contours.
+
+Ouvrir [le modèle Blender éditable](blender/manhattan/Manhattan.blend) et appuyer sur **0** au pavé numérique pour quitter ou reprendre la vue de la caméra. Pour reconstruire la scène, exécuter les commandes suivantes avec Blender 4.3 équipé d’Open Image Denoise, NumPy, SciPy, Pillow, OpenEXR et embreex. Le modèle reconstruit est dans `dist/manhattan/Manhattan.blend`. Le script de modélisation écrit aussi les axes de prise et les repères métriques du navigateur. Les passants et les véhicules sont animés dans le navigateur.
+
+```sh
+blender -b --python-exit-code 1 -P blender/manhattan/scene.py -- modele masques
+node scripts/manhattan.mjs --masques
+blender -b dist/manhattan/Manhattan.blend --python-exit-code 1 -P blender/manhattan/lumiere.py
+python3 blender/manhattan/soleil.py
+python3 blender/manhattan/livraison.py
+npm run offline
+```
+
+Pour tester les deux pages avec Chromium, servir le dépôt en local avec `python3 -m http.server 8093 --bind 127.0.0.1` puis lancer `npm run test:manhattan`. Les variables `ODILON_URL`, `CHROMIUM` et `CAPTURES` permettent de préciser l’adresse du serveur, le navigateur et le dossier de captures.
+
+## Version autonome et études parisiennes
+
+Pour ouvrir la version autonome, lancer **Odilon.html** pour Paris ou **Odilon-New-York.html** pour New York dans un navigateur récent. Depuis les sources, **npm run offline** recrée les deux fichiers dans **dist/** sans lancer Blender.
 
 Pour examiner le [cadrage de la rue Laffitte](blender/cadrage/README.md), lancer **npm run cadrage** puis ouvrir **dist/camera/Cadrage.html**. L’étude superpose la photographie et les contours de la maquette dans la fenêtre d’Odilon, sur ordinateur et sur téléphone. Elle fonctionne hors ligne, indépendamment du calendrier des visites.
 
 Pour examiner [l’architecture et les matières](blender/architecture/README.md) dans ce même cadre, lancer **npm run architecture** puis ouvrir **dist/architecture/Architecture.html**. Cliquer sur la rue pour comparer les ombres, la pierre, le verre et les toits. L’étude inclut la vue en plâtre, le cliché de 2010 et les mesures de contrôle.
 
-Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouvrir **Odilon.html** puis **G → Météo à Paris**. La fenêtre indique l’heure du bulletin, le vent, la visibilité, le lever et le coucher du soleil. L’option **Recevoir la météo de Paris** permet de choisir la simulation locale.
+Dans **G → Qualité visuelle**, choisir **Performance** pour éviter de tracer les passants et les véhicules entièrement masqués par le relief ou par d’autres objets. Leurs mouvements, leurs ombres et leurs reflets continuent. Le mode conserve la résolution initiale de **Standard** et les détails de la rue. Le choix reste enregistré sur cet appareil.
+
+Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouvrir le site puis **G → Météo à Paris**. La fenêtre indique l’heure du bulletin, le vent, la visibilité, le lever et le coucher du soleil. L’option **Recevoir la météo de Paris** permet de choisir la simulation locale.
 
 Pour rejouer **Après l’averse**, lancer **npm run lumiere** et ouvrir **dist/lumiere/Lumiere.html**. La réglette traverse une averse, une interruption des bulletins et le retour des éclaircies avant la nuit. **Brume**, **Juin** et **Décembre** permettent de comparer les distances et les ombres sans modifier le carnet. Ces reconstitutions sont indépendantes de la météo en direct.
+
+Dans **Éclaircies**, suivre pendant 70 secondes l’ombre des nuages sur la rue Laffitte. Au départ, le fronton de Notre-Dame-de-Lorette prend le soleil. Au dernier repère, il est à l’ombre et le dôme du Sacré-Cœur s’éclaire. Les quatre chiffres indiquent la part du soleil direct qui traverse les nuages à chaque endroit.
 
 Pour observer [la circulation et les éclairages du soir](blender/rue/README.md), choisir **Rue** dans **Lumiere.html**. La séquence suit les feux, les cyclistes et les piétons pendant 72 secondes sous la pluie. Dans **Odilon.html**, le trafic et les horaires des fenêtres sont simulés à l’heure de Paris. Les phares se reflètent sur la chaussée à mesure qu’elle se mouille.
 
 Pour retrouver [les habitués de la rue Laffitte](references/rue-laffitte.md), regarder le trottoir de droite. Le matin, deux voisins se donnent rendez-vous devant une vitrine. Le soir, un chien s’attarde près d’un potelet. La touche **P** fige la rue. À la reprise, la vue rejoint l’heure présente.
 
-Pour [comparer la rue à des prises fixes](atelier/vie/README.md), lancer **npm run paris** et ouvrir l’adresse locale affichée. L’atelier réunit les relevés, les essais de circulation et les réglages du quartier. **npm run paris:offline** prépare **dist/Paris.html** avec deux exemples fictifs. L’[analyse vidéo locale](scripts/footage/README.md) utilise OpenCV. Les [mesures](references/vie-mesures.md) restent séparées du carnet du balcon.
-
 Pour suivre [vingt voisins au fil des semaines](references/voisins.md), lancer **npm run voisins** et ouvrir **dist/Voisins.html**. Aux onze scènes et vingt portraits s’ajoutent les [dix-neuf chroniques](references/chroniques.md) de l’onglet **Au fil des ans**. Un samedi, Pauline tient la porte à Madeleine. Le lendemain, elles se retrouvent devant le fournil. **Voisins.html** fonctionne hors ligne, indépendamment du carnet personnel.
 
-**G → Réglages → Qualité visuelle** permet de choisir **Ultra** (par défaut, y compris après Auto) ou **Standard**. Standard allège d’abord les ombres et les reflets lointains quand le dessin ralentit. Ultra conserve les détails au plus haut niveau pris en charge, y compris pendant l’envol. Ce choix reste sur l’appareil. Les mouvements réduits se règlent séparément.
+Pour [comparer la rue à des prises fixes](atelier/vie/README.md), lancer **npm run paris** et ouvrir l’adresse locale affichée. L’atelier réunit les relevés, les essais de circulation et les réglages du quartier. **npm run paris:offline** prépare **dist/Paris.html** avec deux exemples fictifs. L’[analyse vidéo locale](scripts/footage/README.md) utilise OpenCV. Les [mesures](references/vie-mesures.md) restent séparées du carnet du balcon.
+
+**G → Réglages → Qualité visuelle** permet de choisir **Ultra** (par défaut, y compris après Auto), **Standard** ou **Performance**. Standard allège d’abord les ombres et les reflets lointains quand le dessin ralentit. Ultra conserve les détails au plus haut niveau pris en charge, y compris pendant l’envol. Ce choix reste sur l’appareil. Les mouvements réduits se règlent séparément.
 
 Le [carnet d’essais](https://berenif.github.io/odilon/controle/) propose une épreuve de deux minutes sur l’appareil utilisé, un contrôle du retour de WebGL et des références pour comparer la lumière à Paris. Le [protocole](references/controle.md) décrit les mesures, la lecture des résultats et les essais hors ligne.
 
@@ -41,6 +78,12 @@ La lumière et la météo de la scène règlent ces apparitions. Le regard d’O
 Les [trois études sur des corneilles filmées](references/corneille.md) détaillent le mouvement de la tête pendant un appel, le transfert du poids à la marche et la position des rémiges au décollage et à la réception.
 
 L’œil, la tête, le cou et les appuis réagissent à des moments différents. Odilon examine un objet en inclinant la tête et suit plus longtemps un oiseau en mouvement. Une série de coups d’œil peut se terminer par une longue période immobile. `docs/odilon-attitude.js` règle ces mouvements indépendamment du calendrier des visites. Un nouveau dessin de la même pose ne fait pas avancer l’horloge.
+
+Au repos, regarder le bas de la poitrine. Le bréchet avance et descend à l’inspiration. Les flancs suivent, puis les couvertures de l’aile. Le retour est plus lent et la pause varie d’un souffle à l’autre. Par moments, Odilon fléchit les jarrets et porte son poids sur une patte. Le cou stabilise le regard, la queue compense le déplacement du bassin. Les huit griffes gardent leur place.
+
+Le vent passe entre les rangs de plumes. Les pointes se soulèvent et s’inclinent dans le sens de la rafale, davantage sur le côté exposé. Les longues rémiges et la queue réagissent plus lentement que les plumes du cou. Une plume mouillée se soulève moins. Ces gestes sont des choix d’animation. En mouvement réduit, la respiration reste discrète, le plumage et les appuis restent au calme.
+
+Pour revoir ces gestes en gros plan, lancer `node scripts/film-odilon.mjs` avec Chromium de Playwright et FFmpeg. Le film **dist/repos/Odilon.mp4** dure 14 secondes à vitesse réelle. Le décor de la rue reste fixe et la mise au point se fait sur Odilon. L’option `--poses` produit huit vues sans encoder le film. Ajouter `--canvas` pour voir le rendu de secours.
 
 Sur la pierre, le corps avance pendant que la tête reste presque fixe, puis le cou se projette vers l’avant. Les doigts prennent appui avant le pas suivant. Pendant la toilette, la pointe du bec suit la courbe d’une plume de l’aile. Si la rue détourne son attention, Odilon reprend la passe là où il l’avait interrompue.
 
@@ -122,7 +165,7 @@ Les [contrôles de lumière](blender/lumiere/README.md) comparent les ombres, la
 
 ## La lumière sur la ville
 
-Le [modèle de la rue Laffitte](blender/architecture/README.md) s’étend depuis les toits proches jusqu’à Montmartre. La caméra calée sur la photographie de Tangopaso ne se déplace pas. Blender prépare le relief, les normales, la lumière réfléchie et les sources du soir. Le navigateur calcule la position du soleil et retrouve les intervalles pendant lesquels chaque surface est exposée. Un nuage adoucit les ombres sur les toits, l’appui et les plumes. La pierre sous un balcon reçoit moins d’eau qu’une toiture exposée.
+Le [modèle de la rue Laffitte](blender/architecture/README.md) s’étend depuis les toits proches jusqu’à Montmartre. La caméra calée sur la photographie de Tangopaso ne se déplace pas. Blender prépare le relief, les normales, la lumière réfléchie et les sources du soir. Le navigateur calcule la position du soleil et retrouve les intervalles pendant lesquels chaque surface est exposée. Par temps variable, le vent pousse les ombres des nuages sur les toits. La hauteur et la distance des façades déterminent quand le soleil les atteint. L’appui et le plumage d’Odilon partagent la lumière à la fenêtre. La pierre sous un balcon reçoit moins d’eau qu’une toiture exposée.
 
 Dans **Lumiere.blend**, les images 1 à 2 200 suivent l’après-midi et le soir. Les cinq suivantes comparent les solstices et trois portées de visibilité. Le [mode d’emploi](blender/lumiere/README.md) décrit le rapport entre le rendu de travail sous Cycles et la fenêtre du jeu.
 
@@ -164,21 +207,46 @@ Les [données et relevés](blender/geo/laffitte/README.md) sont fournis pour cet
 
 ## À la fenêtre
 
-Le premier clic ou toucher active le son. Odilon ne suit pas le curseur. Le bouton rond en bas à droite ouvre les réglages.
+Le premier clic ou toucher active le son. Odilon ne suit pas le curseur. Les jumelles en bas à gauche rapprochent la rue. Le bouton rond en bas à droite ouvre les réglages.
 
 | Touche | Commande |
 | --- | --- |
 | G ou ? | Ouvrir ou fermer les réglages |
-| Échap | Fermer le panneau |
+| R | Regarder la rue ou revenir au balcon |
+| Échap | Fermer le panneau ou revenir au balcon |
 | P ou Espace | Suspendre ou reprendre l’observation |
 | S | Activer ou couper le son |
 | F | Activer ou quitter le plein écran, selon le navigateur |
 
 L’accessibilité comprend les mouvements réduits, le contraste renforcé et des descriptions pour lecteur d’écran.
 
-La lumière et le rythme d’Odilon suivent **Europe/Paris**, où que se trouve le navigateur. Les [estimations Open-Meteo](https://open-meteo.com/en/docs) sont demandées pour le toit du 19 boulevard des Italiens. Aucune géolocalisation du visiteur. Les nuages, les rafales, la chute des gouttes et le séchage sont simulés sur l’appareil. Un bulletin qui vieillit laisse progressivement place à une météo locale. Le dernier bulletin et l’humidité sont conservés à part.
+La lumière et le rythme d’Odilon suivent **Europe/Paris**, où que se trouve le navigateur. Sur le site avec la météo en direct, les [estimations Open-Meteo](https://open-meteo.com/en/docs) sont demandées pour le toit du 19 boulevard des Italiens. Aucune géolocalisation du visiteur. Les nuages, les rafales, la chute des gouttes et le séchage sont simulés sur l’appareil. Un bulletin qui vieillit laisse progressivement place à une météo locale. Le dernier bulletin et l’humidité sont conservés à part.
 
 Le navigateur conserve les visites, les trouvailles et les réglages dans le stockage local sous la clé `odilon-balcon-v2`. À la première ouverture, le balcon reprend les anciens carnets compatibles d’Odilon disponibles sur la même origine. Le carnet peut être effacé depuis **Vie à la fenêtre**.
+
+### Le regard d’Odilon
+
+Dès le troisième passage d’une même personne dans le carnet, Odilon peut suspendre sa toilette et la suivre des yeux. Les jumelles s’éclairent alors un instant. Appuyer sur **R** ou toucher les jumelles pour voir ce qu’il regarde. À tout autre moment, elles donnent sur le porche de la rue Laffitte. Le cadre reste fixe et la vie au balcon continue. **R**, **Échap** ou la flèche ramènent au balcon.
+
+Après une semaine sans revoir un voisin, Odilon se redresse avant de se pencher. Si une silhouette passe à une heure inhabituelle, il incline la tête. S’il a vu deux voisins ensemble deux fois de suite et que l’un manque leur rendez-vous, il cherche un instant du regard celui qui manque. Ces gestes dépendent des passages observés dans la fenêtre. Avec les mouvements réduits, les jumelles restent disponibles et la rue reste immobile.
+
+### Le carnet des voisins
+
+Dans **Odilon.html**, choisir **G → Les voisins**. Une silhouette entre dans le carnet après un passage suffisamment dégagé. Les passages suivants révèlent son nom puis quelques souvenirs. Une pause, une fenêtre masquée ou un retour après plusieurs jours ne créent aucune observation rétroactive.
+
+**Exporter mon quartier** télécharge un fichier JSON avec la graine, les souvenirs d’Odilon, les événements de la rue et les observations. Avant de déplacer le fichier HTML ou de changer de navigateur, conserver cette copie. **Restaurer mon quartier** vérifie le fichier et demande confirmation avant de remplacer la partie en cours. Fermer les autres onglets du jeu avant de restaurer.
+
+La version 1 du registre recrée les identités à partir de la graine et de la date de départ. IndexedDB conserve les étapes, les souvenirs et les passages dans des catégories distinctes. Les passages et souvenirs sont limités à 48 de chaque sorte par personne. Si IndexedDB est indisponible, le navigateur essaie le stockage local. Sans stockage accessible, exporter avant de fermer la page.
+
+Dans **Voisins.html**, déplier **Répertoire des 1 200 personnes** pour chercher un nom, une activité ou un lieu. Cette étude utilise sa propre graine (71129). Les prises historiques gardent le calendrier original. Les nouvelles scènes utilisent les horaires étendus. Les 20 personnages principaux et les 180 voisins réguliers ont chacun un récit écrit en français, avec un projet, un tournant et deux dénouements. La graine détermine le dénouement. Le registre compose les 1 000 autres biographies à partir de fragments français.
+
+Pour suivre une famille, choisir **Un nouveau-né** ou **Vingt-cinq ans plus tard**, puis sélectionner un portrait dans l’arbre. La date détermine les âges, les études, le métier et la composition du foyer. Le calendrier du répertoire couvre trente ans. Les naissances et les installations sont prévues pour des familles déterminées et ne se répètent pas indéfiniment. Dans le carnet d’Odilon, les liens familiaux se dévoilent au fil des rencontres observées.
+
+Déplier **Garde-robe** et choisir une pastille pour essayer une des quatre nuances de chaque coupe. Dans la rue, la météo, la sortie et le jour orientent le choix des vêtements. Les portraits et les vêtements sont dessinés localement. Les deux fichiers HTML fonctionnent séparément hors ligne.
+
+Le [plan de réalisation](references/mille-vies.md) décrit les objectifs du quartier.
+
+Pour vérifier la recherche, la visibilité, le refus d’une sauvegarde incorrecte et la restauration dans Chromium, lancer `npm run offline`, `npm run voisins` puis `node tests/quartier-offline.mjs`.
 
 ## Tests et fichier hors ligne
 
@@ -190,7 +258,7 @@ npm test
 npm run offline
 ```
 
-Les tests couvrent les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La dernière commande rassemble le jeu dans `dist/Odilon.html`. Ce fichier s’ouvre directement dans un navigateur récent. Tous les mois de l’année sont inclus. Le direct et les liens externes nécessitent une connexion. Sur un site HTTPS, un navigateur compatible peut aussi rouvrir le balcon hors ligne après une première visite complète.
+Les tests couvrent les routines, le calendrier, les appuis, les trajectoires, les changements d’écran et la mémoire. La dernière commande rassemble le jeu dans `dist/Odilon.html`. Ce fichier s’ouvre directement dans un navigateur récent. Tous les mois de l’année sont inclus. Le fichier autonome utilise uniquement la simulation météo locale. Le direct reste disponible sur le site. Sur un site HTTPS, un navigateur compatible peut aussi rouvrir le balcon hors ligne après une première visite complète.
 
 ### Vérification dans les navigateurs
 
@@ -199,6 +267,7 @@ Pour vérifier le site et le fichier autonome avec Chromium, Firefox et WebKit, 
 ```sh
 npx playwright install chromium firefox webkit
 npm run test:browser
+npm run test:regard
 npm run test:lumiere -- --vues
 npm run test:rue
 npm run test:cache
@@ -216,11 +285,15 @@ npm run test:charge
 npm run epreuve:lumiere
 ```
 
+Pour mesurer le temps de dessin de la rue à qualité identique, lancer `npm run test:rue -- --mesure`. Après deux tours de chauffe, le test alterne Auto et Performance sur les mêmes 36 instants et compare huit tours par mode. Pour chronométrer la scène complète en paysage et en portrait, lancer `npm run test:charge -- --performance --quick` puis `npm run test:charge -- --ultra --quick`. Vérifier les résolutions dans les rapports avant de comparer les temps.
+
 Après ces vérifications, `npm run bilan` assemble les vues, le graphique des temps de dessin et les mesures dans `dist/controle/Review.html`. Les [tirages facultatifs avec FFmpeg](references/controle.md#refaire-les-prises-sans-service-extérieur) ajoutent les films de la rue et de l’envol, deux minutes de pluie en plan fixe dans chaque format et les deux solstices. `npm run bilan:solstices` vérifie les prises de chaque heure et crée `dist/controle/Solstices.html` pour comparer deux films à la même minute de Paris.
 
 Sur un poste Linux sans les bibliothèques nécessaires aux navigateurs, utiliser `npx playwright install --with-deps chromium firefox webkit` pour l’installation.
 
 Le contrôle des commandes sert les fichiers locaux à l’adresse simulée du projet. Il vérifie le panneau des réglages, le son, les gestes tactiles, le clavier, les mouvements réduits, le passage en paysage et la conservation des réglages.
+
+`npm run test:regard` rejoue les vendredis 22 et 29 mai 2026 à 8 h 39, heure de Paris, avec deux passages antérieurs dans un carnet d’essai. Chromium vérifie la réaction à Madeleine puis l’attente d’André, sur le site et dans le fichier autonome. Les captures se trouvent dans `dist/regard/`. L’option `-- --https` permet de servir le fichier à une adresse simulée lorsque le navigateur interdit les adresses `file://`.
 
 Les essais de météo utilisent des bulletins inventés. Le contrôle du cache arrête la desserte HTTP, rouvre le balcon en septembre et en novembre puis rétablit le réseau. Les vues et planches se trouvent dans `dist/lumiere/`.
 
