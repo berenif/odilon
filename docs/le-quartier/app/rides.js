@@ -1,6 +1,7 @@
 // The road spline is the locus of the rear axle, not the centre of a car.
 // The same skinning matrices drive Blender pose bones and the web renderer.
 import {wheelTravel} from './rolling.js'
+import {driverGlance,indicatorPulse,steeringAngle} from '../../shared/vehicle.js'
 import {cargoPose} from './cargo.js'
 import {TAU,clamp,lerp3,ease,mix,minus,plus,scale} from './math.js'
 import {affine,mult,point,pivot,vector,identity} from './pose.js'
@@ -8,10 +9,9 @@ import {at,on,actor,sides,suffix,humanBody,leg,arm,gripBar,axisTurn,scaledFrame}
 
 function lamps(q,lamp){
   const t=q.trip,brake=(q.accel<-.33||q.speed<.18)&&!['unload','park'].includes(q.phase.action)
-  const blink=(q.local*1.415)%1<.52
   let left=false,right=false
-  if(blink)for(const e of t.events){
-    if(e.kind==='signal'&&e.at<=q.local&&e.until>q.local){
+  for(const e of t.events){
+    if(e.kind==='signal'&&e.until>q.local&&indicatorPulse(q.local-e.at)){
       left=e.side==='left';right=!left
     }
   }
@@ -25,8 +25,7 @@ export function autoPose(r,q,options={}){
   const angle=q.curvature||0,L=r.wheelbase
   const distances=wheelTravel(q,r)
   for(const s of sides){
-    const tag=suffix(s),v=1-s*r.track*angle
-    const steer=Math.atan2(angle*L,v)
+    const tag=suffix(s),steer=steeringAngle(angle,L,r.track,s)
     for(const name of ['Front'+tag,'Rear'+tag]){
       const spin=distances[(name[0]==='F'?0:2)+(s<0?1:0)]/r.radius
       parts[name]=at(r.pivots[name],name[0]==='F'?steer:0,spin)
@@ -47,7 +46,7 @@ export function autoPose(r,q,options={}){
   const pivotSeat=r.pivots.DriverBody
   const seated=q.trip.operator?plus(pivotSeat,[0,0,-.153]):plus(pivotSeat,[.02*away,.135*away,-.062*away])
   parts.DriverBody=pivot(seated,pivotSeat,affine(undefined,away*.243,away*.24,0,[m,m,m]))
-  const scan=Math.sin(.71*t+.21)*.065+clamp(angle*L,-.45,.45)
+  const scan=driverGlance(t,angle,L)
   parts.Driver=mult(parts.DriverBody,at(r.pivots.Driver,scan,.024+.012*Math.sin(1.63*t)))
   const vehicle=lamps(q,options.lamp||0)
   if(away>.899)vehicle.fill(0)

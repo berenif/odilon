@@ -39,7 +39,8 @@ export function veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,l
     }
     const x=mix(pans[0][0],pans[1][0],k),y=mix(pans[0][1],pans[1][1],k);
     const levee=mix(pans[0][2],pans[1][2],k);
-    return g.point(x+(skirt?.773:.522)*w*a,y+(d+(skirt?.061:.012)+.014*a*b)*b,
+    const ample=g.detail?.33*Math.abs(pans[1][1]-pans[0][1])*Math.max(0,1-2.6*Math.abs(a)):0;
+    return g.point(x+(skirt?.773:.522)*w*a,y+(d+(skirt?.061:.012)+.014*a*b+ample)*b,
       hem+.5*levee*(1+b)+.026*a*a-a*roll*.65+.009*a*b);
   });
   niveaux.push(prev);
@@ -62,15 +63,17 @@ export function veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,l
     prev=ids;
   }
   const taille=shape?.[2]??(.84+aisance*.111);
-  if(cut==='hoodie'||cut==='shell')g.oval(fold,rock,lean-d,shoulder-.034,.148,.085,.118,8);
+  const capuche=cut==='hoodie'||cut==='shell';
+  if(capuche&&!g.detail)g.oval(fold,rock,lean-d,shoulder-.034,.148,.085,.118,8);
   rang(hip+.056,.96,d+.003,.15,.007,skirt?materials.boots:coat,.012);
   rang(hip+.138,taille,d-.006,.32,.01,coat,-.011);
   rang(hip+.184,taille+.034,d+.004,.41,.018,coat,.014);
   if(cut==='stripe'||cut==='puffer'){
-    for(let i=1;i<=5;i++){
-      const u=i/6,rib=i%2===1;
-      rang(mix(hip+.184,shoulder-.083,u),1+(rib?.03:0),d+(rib?.015:0),.41+.45*u,.018,
-        rib?(cut==='stripe'?materials.cloth:fold):coat);
+    const rayures=g.detail&&cut==='stripe',count=rayures?12:6;
+    for(let i=1;i<count;i++){
+      const rib=i%2===1,u=(i-(rayures&&rib?.52:0))/count;
+      rang(mix(hip+.184,shoulder-.083,u),1+(rib?.018:0),d+(rib?(rayures?.005:.015):0),.41+.45*u,.018,
+        rib?(rayures?materials.canvas:cut==='stripe'?materials.cloth:fold):coat);
       niveaux.pop(); // Ces côtes ne déplacent pas les attaches des sacs.
     }
   }
@@ -103,10 +106,62 @@ export function veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,l
       g.panel(trim,point(4,a,.01),point(4,b,.01),point(4,b,.01,-.032),point(4,a,.01,-.032));
     }
   }
+  if(g.detail){
+    // Patte de boutonnage, empiècement dorsal et couture de milieu dos.
+    // Chaque détail reste raccordé à la surface déformée de la veste.
+    const veste=ouverte||capuche||cut==='bomber'||cut==='puffer';
+    if(!veste||skirt){
+      for(let i=0;i<16;i++){
+        if(!veste)g.panel(fold,point(7,i),point(7,i+1),point(8,i+1),point(8,i));
+        g.panel(skirt?materials.seam:fold,point(0,i),point(0,i+1),
+          point(0,i+1,.005,.013),point(0,i,.005,.013));
+      }
+      if(skirt){
+        for(let i=0;i<16;i+=2){
+          const bord=point(0,i),sommet=point(1,i);
+          g.panel(materials.seam,bord,point(0,i+.16),sommet);
+          g.panel(materials.boots,bord,point(0,i-.42,.015),sommet);
+        }
+      }
+    }
+    if(veste){
+      for(let i=5;i<11;i++){
+        g.panel(fold,point(4,i),point(4,i+1),point(4,i+1,.007,.012),point(4,i,.007,.012));
+      }
+      for(let i=skirt?1:0;i<4;i++){
+        g.panel(fold,point(i,7.94),point(i,8.06),point(i+1,8.06),point(i+1,7.94));
+        if(ouverte){
+          const button=point(i,cut==='blazer'?.44:.27,.012,.014);
+          g.oval(materials.leather,...button,.011,.007,.011,7);
+        }else{
+          g.panel(collar,point(i,-.07),point(i,.07),point(i+1,.07),point(i+1,-.07));
+        }
+      }
+    }
+    if(capuche){
+      // Le bourrelet suit la nuque. Le fond de la capuche se replie sur
+      // le dos et les deux cordons partent des extrémités du même col.
+      let prev;
+      for(let i=0;i<=12;i++){
+        const n=(i-6)/6,t=8+4.4*n,centre=point(6,t);
+        const row=[[.004,.012],[.056,.022],[.112,-.018],[.129,-.061],[.066,-.124],[-.016,-.148]]
+          .map(([r,z])=>{
+            const x=Math.sin(t*Math.PI/8-torse),y=Math.cos(t*Math.PI/8-torse);
+            const v=1-.81*n*n;
+            return g.point(centre[0]+x*r*v,centre[1]+y*r*v,centre[2]+z*v);
+          });
+        if(prev)for(let j=0;j<row.length-1;j++)g.face(j===1?trim:j===2?fold:coat,
+          prev[j],row[j],row[j+1],prev[j+1]);
+        prev=row;
+      }
+      for(const s of [-1,1])g.rod(collar,point(7,s*1.46),point(4,s*1.19,.018,-.029*s),.004);
+    }
+  }
   if(ouverte){
     for(let i=skirt?1:0;i<4;i++){
       const gap=look?.layer ? (cut==='trench'||cut==='wool'?.11:cut==='blazer'?.3:.52) : .14;
-      g.panel(look?.layer?materials.lining:fold,point(i,-gap),point(i,gap),point(i+1,gap),point(i+1,-gap));
+      for(const s of [-1,1])g.panel(look?.layer?materials.lining:fold,point(i,0),point(i,s*gap),
+        point(i+1,s*gap),point(i+1,0));
       const bord=look?.layer?gap:0;
       g.panel(trim,point(i,bord-.06,.007),point(i,bord+.06,.007),
         point(i+1,bord+.06,.007),point(i+1,bord-.06,.007));
@@ -141,7 +196,7 @@ export function port(a,pas,{rock,lean,shoulder,yaw,bend,listen}){
   const {move,t,shift,roll}=pas;
   const trait=n=>tirage(a.person,3510+n)-.5;
   bend+=sol(a,pas);
-  const pitch=clamp(.064+.19*trait(0)+6.52*bend-.092*pas.charge+.023*move*Math.sin(2*t-.43),-.58,.98);
+  const pitch=clamp(.064+.19*trait(0)+6.52*bend-.092*pas.charge+.023*move*Math.sin(2*t-.43)+(a.gaze??0),-.58,.98);
   const bank=clamp(.088*trait(1)-1.12*roll+.098*listen*(a.look??0),-.19,.19);
   const turn=clamp(yaw,-1.62,1.62);
   const dx=Math.sin(turn),dy=Math.cos(turn),c=Math.cos(pitch),s=Math.sin(pitch);

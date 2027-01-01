@@ -39,7 +39,7 @@ function flare(c,pos,colour,size,strength){
 function mask(c,buffer){
   c.globalCompositeOperation='destination-in';
   c.globalAlpha=1;
-  c.drawImage(buffer.canvas,left,top);
+  c.drawImage(buffer.canvas,left,top,w,h);
   c.globalCompositeOperation='source-over';
 }
 
@@ -75,14 +75,22 @@ export function asphalt(){
     film.putImageData(puddles,0,0);
   }
   function save(){
-    fixed.clearRect(0,0,w,h);
+    fixed.clearRect(0,0,fixed.canvas.width,fixed.canvas.height);
     fixed.drawImage(road.canvas,0,0);
   }
-  function begin(l,light,fine,bake){
+  function begin(l,light,fine,bake,sample=2){
     view=l;p=light;detail=fine;
     night=lightsOn(l);wet=l.road;
+    const density=sample>=4?3:1;
+    if(road.canvas.width!==w*density){
+      for(const c of [road,fixed]){
+        c.canvas.width=w*density;
+        c.canvas.height=h*density;
+      }
+      road.setTransform(density,0,0,density,-left*density,-top*density);
+    }
     road.clearRect(left,top,w,h);
-    if(!bake)road.drawImage(fixed.canvas,left,top);
+    if(!bake)road.drawImage(fixed.canvas,left,top,w,h);
     if(wet>.005)water.clearRect(left,top,w,h);
     sources=[];
   }
@@ -90,8 +98,56 @@ export function asphalt(){
   // Fondre seulement la partie étroite de la pénombre et du reflet.
   // Le foyer, le pied de l'ombre et le film d'eau ne se déplacent pas.
   const softness=v=>(1-detail)*smooth(325,405,v);
-  function shadow(a,shape,sun,alpha){
+  // Les deux empreintes et l'ombre portée se déduisent de la pose déjà
+  // calculée. Un changement d'appui, de pente ou de taille suit la semelle.
+  function silhouette(a,model,scale,pos,alpha,direct){
+    const c=Math.cos(a.angle),s=Math.sin(a.angle);
+    const [x,y,z]=p.sun,hauteur=Math.max(.16,z);
+    const ombre='#0b101a';
+    function point([dx,dy,h],soleil){
+      const u=a.u+scale*(dx*c+dy*s),v=a.v+scale*(dy*c-dx*s);
+      const solLocal=sol(u,v);
+      const d=soleil?Math.max(0,a.z+h*scale-solLocal)/hauteur:0;
+      const q=project(u-x*d,v-y*d,solLocal);
+      q.lift=a.z+h*scale-solLocal;
+      return q;
+    }
+    pool(road,pos.x,pos.y,pos.k*.433*scale,pos.k*.11*scale,ombre,alpha*.346);
+    for(const {foot} of model.legs){
+      for(const sole of [foot.heel,foot.toe]){
+        const q=point(sole,false);
+        pool(road,q.x,q.y,q.k*.149*scale,q.k*.038*scale,ombre,alpha*.71*(1-smooth(.012,.13,q.lift)));
+      }
+    }
+    if(direct<.03)return;
+    // Un seul remplissage pour ne pas additionner l'opacité aux articulations.
+    road.save();
+    road.fillStyle=ombre;road.globalAlpha=clamp(.39*alpha*direct);
+    road.beginPath();
+    function segment(start,end,r){
+      const a=point(start,true),b=point(end,true);
+      const n=Math.max(2,Math.ceil(Math.hypot(a.x-b.x,(a.y-b.y)*5)/(r*scale*pos.k)));
+      const rx=r*scale*pos.k,ry=rx*.154;
+      for(let j=0;j<=n;j++){
+        const u=a.x+(b.x-a.x)*j/n,v=a.y+(b.y-a.y)*j/n;
+        road.moveTo(u+rx,v);
+        road.ellipse(u,v,rx,ry,0,0,2*Math.PI);
+      }
+    }
+    for(const {foot,knee,root} of model.legs){
+      segment(foot.ankle,knee,.078);
+      segment(knee,root,.097);
+    }
+    const {rock,lean,shoulder,hip}=model;
+    segment([0,0,hip],[rock,lean,shoulder],.218);
+    segment([rock,lean,shoulder],[rock,lean,shoulder+.22],.113);
+    if(a.ouverture>.05)segment([rock,lean,shoulder+.61],[rock,lean,shoulder+.78],.57*a.ouverture);
+    road.fill();road.restore();
+  }
+  function shadow(a,shape,sun,alpha,model,scale){
     const {u,v,z,type}=a,pos=project(u,v,z);
+    const direct=sun*(p.sunlit??view.sunlit);
+    if(model?.legs)return silhouette(a,model,scale,pos,alpha,direct);
     const r=shape?1.31:type==='walk'?(a.width??.42)*.85:.536;
     const depth=shape?shape.half*.17:.086;
     const k=pos.k,height=shape?shape.roof:a.height??1.67;
@@ -112,7 +168,6 @@ export function asphalt(){
     }
     if(soft<1)pool(road,pos.x,pos.y,width*k,depth*k,colour,alpha*.88*(1-soft));
     pool(road,pos.x,pos.y,width*k*(1.29-.11*soft),depth*k*(1.85-.37*soft),colour,alpha*(.43+.51*soft));
-    const direct=sun*(p.sunlit??view.sunlit);
     if(direct<.03)return;
     const [x,y,h]=p.sun,d=height/Math.max(.16,h);
     const q=project(u-x*d,v-y*d,z);
@@ -138,13 +193,13 @@ export function asphalt(){
     pool(water,pos.x,pos.y,(.308-.044*soft)*k,spread*k,colour,(.52+.42*soft)*strength);
     if(soft<1)pool(water,pos.x,pos.y,.138*k,spread*k*.81,colour,.81*(1-soft)*strength);
   }
-  function actor(a,material){
+  function actor(a,material,model,scale=1){
     const {type,u,v,z,angle}=a;
     const kick=type==='kick';
     const car=type!=='bike'&&!kick&&type!=='scooter'&&type!=='walk';
     const shape=car?bodywork(type):null;
     const {sun,alpha,tailPower,turn}=material;
-    shadow(a,shape,sun,alpha);
+    shadow(a,shape,sun,alpha,model,scale);
     if(a.kind==='dog'&&Number.isFinite(a.dogX)){
       const x=section(a.dogX).centre-a.dogY;
       const q=project(x,a.dogX,sol(x,a.dogX));

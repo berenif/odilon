@@ -2,27 +2,18 @@ import {tirage} from './odilon-hasard.js';
 import {clamp,smooth,mix} from './odilon-stage.js';
 import {section} from './odilon-voie.js';
 import {lieux} from './odilon-adresses.js';
+import {weightShift} from './shared/npc/social.js';
 
 // Le poids vient se poser sur une jambe, y demeure, puis change d'appui.
 // La durée de la halte ne dépend jamais du nombre de gestes disponibles.
 export function appuis(p,t,dt){
-  const file=p.state==='walk'&&p.v<.07&&!p.turn&&!p.rejoin&&!p.entering&&p.blocked>.65;
+  const file=p.state==='walk'&&p.v<.07&&!p.turn&&!p.rejoin&&!p.entering&&(p.feu||p.blocked>.65);
   if(file)p.immobile??=t;
   else if(p.immobile!=null)p.immobile=undefined;
   const pose=(file||p.state!=='walk'&&p.state!=='cross')&&p.v<.07&&!p.courier&&!p.receiver;
   const date=file?p.immobile:p.state==='threshold'?p.start:p.waitingSince;
   let cible=0;
-  if(pose&&date!=null){
-    const duree=2.8+2.7*tirage(p.person,681);
-    const u=(t-date)/duree,i=Math.floor(u);
-    const appui=n=>{
-      const cote=(n%2===0?1:-1)*(tirage(p.person,682)>.5?1:-1);
-      return cote*(.46+.49*tirage(p.id,689+n));
-    };
-    const libre=file?1:smooth(0,.82,(p.end??Infinity)-t);
-    const passage=.18+.19*tirage(p.id,697+i);
-    cible=mix(i?appui(i-1):0,appui(i),smooth(0,passage,u-i))*libre;
-  }
+  if(pose&&date!=null)cible=weightShift(p.person,p.id,t-date,file?Infinity:(p.end??Infinity)-t);
   const poids=p.balance??0;
   p.balance=poids+clamp(cible-poids,-dt*1.95,dt*1.95);
   p.idlePhase=0;
@@ -72,21 +63,23 @@ function choisir(p,i,rain){
 // Une occasion par plage de temps, avec de longs intervalles de repos.
 // On garde la montre au début d'un rendez-vous, puis les manies de chacun.
 export function attendre(p,t,rain){
-  if(p.courier||p.receiver||p.episode||p.holding||p.waitingSince==null||
+  const debut=p.immobile??p.waitingSince;
+  const file=p.immobile!=null||p.state==='intent';
+  if(p.courier||p.receiver||p.episode||p.holding||debut==null||
     p.cargo==='frame'||p.cargo==='parcels'||p.cargo==='crate'||p.cargo==='luggage')return;
-  if(p.state!=='wait'&&p.state!=='shop'&&p.state!=='shelter')return;
+  if(!file&&p.state!=='wait'&&p.state!=='shop'&&p.state!=='shelter')return;
   const periode=6.9+2.82*tirage(p.person,685);
-  const delai=p.state==='wait'?2.51:p.state==='shelter'?.72:.1;
-  const age=t-p.waitingSince-delai;
+  const delai=file||p.state==='wait'?2.51:p.state==='shelter'?.72:.1;
+  const age=t-debut-delai;
   if(age<0)return;
   const i=Math.floor(age/periode);
-  if(p.habitude?.plage!==i||p.habitude.debut!==p.waitingSince){
-    p.habitude={...choisir(p,i,rain),plage:i,debut:p.waitingSince};
+  if(p.habitude?.plage!==i||p.habitude.debut!==debut){
+    p.habitude={...choisir(p,i,rain),plage:i,debut};
   }
   const {geste,main,appui,duree,decalage}=p.habitude;
   if(!geste)return;
   const ecoule=age-i*periode-decalage;
-  const dureeReelle=Math.min(duree,(p.end??Infinity)-t+ecoule-.23);
+  const dureeReelle=file?duree:Math.min(duree,(p.end??Infinity)-t+ecoule-.23);
   if(ecoule<0||ecoule>=dureeReelle||dureeReelle<1.47)return;
   // Une conversation ou une alerte a pu interrompre le geste. Éviter
   // de revenir à une pose à demi ouverte après avoir tourné la tête.
@@ -142,7 +135,7 @@ export function ajuster(p,gens,t,dt,move){
 // Déplacements dans le repère du corps, normalisés pour 1,76 m.
 export function repos(a){
   const g=a.gesture,k=a.expression??0,u=a.idlePhase??0,s=a.idleHand??1;
-  const fixe=a.speed<.07&&a.time!=null&&a.state!=='walk';
+  const fixe=a.speed<.07&&a.time!=null&&(a.state!=='walk'||a.immobile!=null);
   const souffle=fixe?Math.sin((a.time+tirage(a.person,695)*6)*(.92+tirage(a.person,694)*.92)):0;
   const appui=a.balance??.48*souffle;
   const sac=g==='bag'?smooth(.27,.49,u)*smooth(.91,.58,u):0;

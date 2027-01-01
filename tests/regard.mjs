@@ -72,7 +72,7 @@ async function vendredi(disk){
   await photo(page,disk?'attente':'familier');
   await page.keyboard.press('r');
   const close=await state(page);
-  assert(close.view&&close.street.sample===4);
+  assert(close.view&&close.street.sample===6);
   assert.equal(close.street.time,before.street.time);
   assert(Math.abs((person.x-close.view.x)/close.view.w-.64)<.05);
   await photo(page,disk?'seul':'pluie');

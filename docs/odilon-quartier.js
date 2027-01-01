@@ -11,6 +11,7 @@ import {section,signals} from './odilon-voie.js';
 import {activity,lengths,passing,phaseAt,signalAt,vehicle} from './odilon-trafic.js';
 import {departs} from './odilon-departs.js';
 import {pieton,avancerPietons} from './odilon-trottoir.js';
+import {familles} from './odilon-duos.js';
 import {vehicule,avancerTrafic,passageLibre} from './odilon-file.js';
 import {transversale,traverser} from './odilon-conduite.js';
 import {livraisons} from './odilon-livraisons.js';
@@ -140,7 +141,7 @@ function evolve(state,seed,report,agenda,since){
   if(minute!==state.minute){
     state.minute=minute;
     state.flow=meteo(t,report);
-    pending.push(...agenda(seed,minute,since,state.history,settings??state.expanded));
+    pending.push(...agenda(seed,minute,since,state.history,settings??state.expanded,state.flow));
     if(agenda===departs){
       state.plan=programme(seed,t,since,state.history,settings).plan;
       pending.sort((a,b)=>a.at-b.at||a.id-b.id);
@@ -229,9 +230,10 @@ function poses(state){
 // Deux bornes du pas, jamais d'extrapolation. Même appui et même
 // clignotant à l'instant demandé, quelle que soit la cadence du dessin.
 const dims=['u','v','z','x','y','step','dogX','dogY','dogPhase','dogYaw','distance','speed','pedal','alpha','time',
+  'curvature','yawTravel','frontLeft','frontRight',
   'expression','look','hunch','twist','fruitX','fruitY','fruitZ','idlePhase','balance',
   'load','cadence','lengthStep','gait','drive','rise','grasp','reach',
-  'headTurn','chestTurn','speechHand'];
+  'headTurn','chestTurn','speechHand','gaze','readPhone'];
 function interpolate(a,b,k){
   const out={...a};
   if(!b)return out;
@@ -304,7 +306,7 @@ export function quartier(seed,agenda=departs,since,history,profile){
     const actors=begin.map(a=>{
       const b=interpolate(a,end.get(a.id),(time-at)*8);
       if(b.type==='walk'){
-        const libre=carryingHands(b.cargo,true).handle&&b.kind!=='run'&&b.kind!=='dog'&&
+        const libre=carryingHands(b.cargo,true).handle&&b.kind!=='run'&&b.kind!=='dog'&&b.kind!=='phone'&&
           !b.abandoned&&!['threshold','lock','unlock','phone'].includes(b.state);
         const range=b.state==='threshold'||b.state==='shelter'||b.reprise||b.sansParapluie||b.commerce?.tache==='balai';
         const seuil=b.recovered==='parapluie'?0:tirage(b.person,507);
@@ -323,6 +325,7 @@ export function quartier(seed,agenda=departs,since,history,profile){
       }
       return b;
     });
+    familles(actors);
     return {actors,events,stationnes,facades:book?immeubles(book,time,actors,weather,events,state.comptoir):[],
       signals:signals.map(s=>signalAt(time,s)),time};
   };

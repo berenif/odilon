@@ -6,6 +6,10 @@ import {ik,point} from '../docs/le-quartier/app/pose.js';
 import {allure,foulee,jambes,sol} from '../docs/odilon-appuis.js';
 import {section} from '../docs/odilon-voie.js';
 import {armReach} from '../docs/shared/npc/limbs.js';
+import {canopyArch,canopyRunner} from '../docs/shared/npc/umbrella.js';
+import {outfit} from '../docs/le-quartier/app/livery.js';
+import {pigments} from '../docs/odilon-phares.js';
+import {materials} from '../docs/odilon-vehicules.js';
 
 const rig=catalog.meshes.find(m=>m.key==='ines').rig;
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
@@ -52,6 +56,48 @@ test('Rue Laffitte checks heel and toe against the raised pavement during swing'
       rightFoot:foot,leftFoot:foot});
     assert.ok(!droite.contact);
     for(const [x,y,h] of [droite.heel,droite.toe])assert.ok(z+h-sol(u+y,v-x)>.01);
+  }
+});
+
+test('Both rigs match rotation, toe roll and lift with and without a load',()=>{
+  const yaw=m=>Math.atan2(m[4],m[0]);
+  for(const seed of [51,52,71129])for(const load of [false,true]){
+    for(let i=0;i<32;i++){
+      const phase=i/32;
+      const rue=foulee({person:seed,height:1.76,gait:phase,stride:strideOf(rig),drive:1,
+        cargo:load?'crate':null});
+      const {pose,contacts}=pedestrian(rig,{trip:{seed},speed:1.2,x:0,y:0,z:0,yaw:0,local:0,
+        phase:{action:'walk'}},{cycle:phase-.5,cargo:load?'box':null});
+      near(yaw(pose.Hips),rue.pelvis);
+      near(yaw(pose.Chest),rue.shoulders);
+      for(const [name,foot,index] of [['Foot.L',rue.gauche,0],['Foot.R',rue.droite,1]]){
+        near(contacts[index].yaw,-foot.yaw);
+        near(Math.asin(pose[name][8]),foot.pitch);
+        const bottom=Math.min(...rig.sole.map(([x,z])=>point(pose[name],[x,rig.pivots[name][1],z])[2]));
+        near(bottom-.00055,foot.air);
+      }
+    }
+  }
+});
+
+test('A weight transfer at a stop moves the body and keeps the soles planted',()=>{
+  const shift=balance=>pedestrian(rig,{trip:{seed:327},speed:0,x:0,y:0,z:0,yaw:0,local:0,
+    phase:{action:'wait'}},{balance,cycle:.3});
+  const left=shift(.75),right=shift(-.75);
+  assert.ok(left.hip[1]>right.hip[1]);
+  assert.notDeepEqual(left.hands,right.hands);
+  for(const tag of ['Foot.L','Foot.R'])assert.deepEqual(left.pose[tag],right.pose[tag]);
+});
+
+test('The umbrella in Rue Laffitte follows Le Quartier’s exported rig and fabric',()=>{
+  const canopy=catalog.meshes.find(m=>m.key==='canopy').rig;
+  assert.deepEqual(canopyArch,canopy.spine);
+  assert.equal(canopyRunner,canopy.runner);
+  for(let person=0;person<9;person++){
+    const palette=outfit(person+1,0,'umbrella');
+    const colours=pigments({type:'walk',person,id:41});
+    for(const [slot,mat] of [[8,materials.canopy],[9,materials.gore]])
+      for(let i=0;i<3;i++)near(palette[slot][i]**2,colours[mat][i]);
   }
 });
 

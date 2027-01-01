@@ -20,8 +20,8 @@ test('Both entry points and the offline builds use the shared NPC modules',async
   const docs=new URL('../docs/',import.meta.url);
   const rue=modules(docs,'presence.js').imports;
   const quartier=await collect('main.js');
-  for(const name of readdirSync(new URL('shared/npc/',docs)).filter(f=>f.endsWith('.js'))){
-    const path='shared/npc/'+name;
+  const npc=readdirSync(new URL('shared/npc/',docs)).filter(f=>f.endsWith('.js'));
+  for(const path of [...npc.map(name=>'shared/npc/'+name),'shared/driving.js','shared/vehicle.js']){
     assert.ok(rue['odilon/'+path],path+' missing on Rue Laffitte');
     assert.equal(quartier.filter(m=>m.rel===path).length,1,path+' missing in Le Quartier');
   }

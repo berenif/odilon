@@ -9,6 +9,8 @@ import {activity} from './acting.js'
 import {seatedDriver,interval,CAB_TIME} from './boarding.js'
 import {loadedParcel} from './cargo.js'
 import {outfit} from './livery.js'
+import {runningLights} from '../../shared/vehicle.js'
+import {rainIntensity} from '../../shared/weather.js'
 
 function swing(origin,target,base,tip){
   const u=unit(minus(tip,base)),v=unit(minus(target,origin))
@@ -69,7 +71,9 @@ export class Ensemble {
   frame(state,world,options={}){
     const records=[],contacts=[],r=this.rigs,visible=options.visible||(()=>true)
     const stats={walkers:0,drivers:0,bikes:0,residents:0,dogs:0,pushchairs:0}
-    const contact=(p,a,x,y,density,lamp=0)=>contacts.push([p,a,x,y,density,lamp])
+    const contact=(p,a,x,y,density,lamp=0,tail=0,amber=0)=>contacts.push([p,a,x,y,density,lamp,tail,amber])
+    const {rain=0,fog=0,wet=0}=state.weather||{}
+    const lamp=state.sun?runningLights(state.sun.altitude,rainIntensity(rain),0,state.u?.uAir?.[2]??fog):state.lamp||0
     // This small index joins a driver's street appointment to their car
     // irrespective of the stable trip order received from the planner.
     const cabins=new Map()
@@ -91,7 +95,6 @@ export class Ensemble {
       if(vehicle){
         const body=r[key],motor=t.type==='car',wheelbase=body.wheelbase
         const colour=outfit(t.colour,motor?0:3,'vehicle')
-        const lamp=state.lamp
         let occupied=true
         if(motor){
           const car=autoPose(body,q,{palette:colour,lamp})
@@ -103,6 +106,15 @@ export class Ensemble {
           const seat=t.driverAway
           occupied=!seat||q.local<seat[0]||q.local>seat[1]
           stats.drivers+=+occupied
+          // Project each lens separately. Braking and signalling can overlap
+          // without one erasing the other or lighting an empty parked car.
+          const [head,stop,left,right]=car.vehicle
+          const tail=(.046*head+.164*stop)*(.3+.7*wet)
+          if(occupied)for(const s of sides){
+            const amber=(s>0?left:right)*(.048+.133*wet)
+            if(tail||amber)contact(localOffset(q,body.rear-.31,s*body.track),yaw,
+              .74+wet*.71,.386,0,0,tail,amber)
+          }
           if(t.operator&&cabins.has(t.appointment)){
             const seat=t.operator
             const out=world.all.find(k=>k.trip.id===seat.id)

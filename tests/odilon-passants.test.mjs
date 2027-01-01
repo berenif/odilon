@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {pieton} from '../docs/odilon-trottoir.js';
 import {section} from '../docs/odilon-voie.js';
 import {traveller} from '../docs/odilon-passants.js';
+import {tenue} from '../docs/odilon-vestiaire.js';
 import {automobile,materials} from '../docs/odilon-vehicules.js';
 import {pigments,shadeFor} from '../docs/odilon-phares.js';
 import {exposure} from '../docs/odilon-eclairement.js';
@@ -78,10 +79,10 @@ test('Parapluie · le manche reste en main et la toile s’ouvre au-dessus de la
   for(const kind of ['walk','groceries'])for(const person of [4,6,1,7]){
     const a=walk(kind,person),side=kind==='walk'?1:-1;
     const signature=['hat','bun','cap','pack'][person%4];
-    for(const k of [0,2,3,6])for(const ouverture of [0,.15,.25,.35,.6,1]){
+    for(const detail of [false,true])for(const k of [0,2,3,6])for(const ouverture of [0,.15,.25,.35,.6,1]){
       const {faces,vertices}=traveller({...a,signature,umbrella:1,ouverture,hunch:person%4/3,
-        distance:a.stride*k/8,look:Math.sin(k*Math.PI/4),chestTurn:.73*Math.cos(k*Math.PI/4)});
-      // La coiffe et le parapluie utilisent les mêmes étoffes, de part et d'autre du manche.
+        distance:a.stride*k/8,look:Math.sin(k*Math.PI/4),chestTurn:.73*Math.cos(k*Math.PI/4)},0,detail);
+      // La coiffe précède la tige. La toile dispose des mêmes pigments que dans Le Quartier.
       const debut=faces.findIndex((v,i)=>i%4===3&&v===materials.steel)-3;
       assert(debut>0);
       const corps={vertices,faces:faces.subarray(0,debut)};
@@ -96,10 +97,30 @@ test('Parapluie · le manche reste en main et la toile s’ouvre au-dessus de la
       assert(side*x-rayon>bord);
       assert(points(corps,materials.face).some(([u,v,h])=>
         h>=z&&h<=z+.1&&Math.hypot(u-x,v-y)<=rayon));
-      const toile=[...points(abri,materials.cloth),...points(abri,materials.lining)];
+      const toile=[...points(abri,materials.canopy),...points(abri,materials.gore)];
+      assert(toile.length>0);
       if(toile.some(p=>side*p[0]<=bord))
         assert(Math.min(...toile.map(p=>p[2]))>Math.max(...tete.map(p=>p[2])));
     }
+  }
+});
+
+test('Passants · le gros plan conserve les appuis et les matières des achats',()=>{
+  for(const cargo of ['flowers','shopping','bread','luggage']){
+    const a={...walk('walk',41),speed:1.28,time:4,gait:.52,cargo,umbrella:1};
+    a.lookbook=tenue(a,{day:20517},{temperature:14,rain:0});
+    const base=traveller(a),zoom=traveller(a,0,true),palette=pigments(a);
+    assert.deepEqual(zoom.legs,base.legs);
+    assert.ok(points(zoom,materials.face).length>points(base,materials.face).length);
+    assert.ok(zoom.vertices.every(Number.isFinite));
+    assert.ok(zoom.vertexNormals.every(Number.isFinite));
+    for(let i=0;i<zoom.faces.length;i+=4){
+      for(let j=0;j<3;j++)assert.ok(zoom.faces[i+j]*3<zoom.vertices.length);
+      assert.ok(palette[zoom.faces[i+3]]);
+    }
+    assert.deepEqual(zoom.faces,traveller({...a,gait:.98},0,true).faces);
+    if(cargo==='flowers'||cargo==='shopping')assert.ok(points(zoom,materials.leaf).length);
+    if(cargo==='bread')assert.ok(points(zoom,materials.fur).length>points(base,materials.fur).length);
   }
 });
 

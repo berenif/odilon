@@ -3,6 +3,8 @@
 import {mix,smooth} from './odilon-stage.js';
 import {hash} from './odilon-vent.js';
 import {umbrellaNeed} from './shared/npc/umbrella.js';
+import {ny} from './odilon-ville.js';
+import {braking,driverProfile,followingSpeed,streetActivity,roadGrip} from './shared/driving.js';
 import {section,signals} from './odilon-voie.js';
 import {allure,virage,transversale,traverser} from './odilon-conduite.js';
 
@@ -15,11 +17,8 @@ export const pedalage=({distance,id})=>distance/4.7+hash(id);
 
 export function activity({h,sunrise,rain,snow}){
   const day=new Date(sunrise).getUTCDay(),weekend=day===6||day===0;
-  const pulse=(a,b,c,d)=>smooth(a,b,h)*(1-smooth(c,d,h));
-  const rush=weekend?.21*pulse(10,12,17,20):.29*(pulse(6,8,9,11)+pulse(15,17,19,21));
-  const open=pulse(weekend?7:5,weekend?10:8,20,23.95);
-  return {cars:.15+.54*open+rush,people:(.087+.68*open+rush)*(.99-.31*rain-.26*snow),
-    slow:1-.137*rain-.22*snow};
+  const {cars,open,rush}=streetActivity(h,weekend,ny?0:rain);
+  return {cars,people:(.087+.68*open+rush)*(.99-.31*rain-.26*snow),slow:roadGrip(rain,snow)};
 }
 
 export function vehicle(id,flow){
@@ -74,22 +73,22 @@ function advance(queue,t,flow){
   const slot=Math.floor(t/4),id=slot*91+317;
   if(t===4*slot&&hash(id)<.59*flow.cars&&(!queue.length||queue.at(-1).v>254)){
     const type=vehicle(id,flow);
+    // Garder les vitesses d'entrée des prises de lumière sans carnet.
     const cruise=type==='bike'?4.4+1.24*hash(id+18):6.44+1.85*hash(id+18);
     queue.push({type,id,v:238,speed:cruise*flow.slow,cruise,brake:0,half:lengths[type]*.5,
-      accel:type==='bike'?1.16:1.75+.48*hash(id+12),decel:2.33+.52*hash(id+17),
-      finalOffset:decalage(type,id),reaction:.3+.47*hash(id+11)});
+      ...driverProfile(id,type),finalOffset:decalage(type,id)});
   }
   let lead;
   for(const car of queue){
     const {v,speed,half}=car,front=v+half;
-    const braking=2.65*flow.slow;
+    const decel=braking(car.type,car.decel,flow.slow);
     let target=car.cruise*flow.slow,limit=Infinity,stop=Infinity;
     for(const s of signals){
       const gap=s.line-front;
       if(gap<0||gap>48||car.committed===s)continue;
       const state=signalAt(t,s);
       if(state==='vert')continue;
-      if(state==='orange'&&phaseAt(t,s)<36+step&&gap<speed*speed/(2*braking)+speed*.39){
+      if(state==='orange'&&phaseAt(t,s)<36+step&&gap<speed*speed/(2*2.65*flow.slow)+speed*.39){
         car.committed=s;
         continue;
       }
@@ -97,9 +96,9 @@ function advance(queue,t,flow){
       stop=Math.min(stop,gap);
     }
     if(lead){
-      const gap=Math.max(0,lead.v-lead.half-front-1.52);
+      const gap=Math.max(0,lead.v-lead.half-front-Math.max(car.gap,1.52));
       limit=Math.min(limit,gap);
-      target=Math.min(target,Math.sqrt(lead.speed**2+2*braking*gap),gap*.83+.24*lead.speed);
+      target=Math.min(target,followingSpeed(car.headway,decel,gap,lead.speed));
     }
     let next=allure(car,step,flow.slow,target,stop);
     if(next<.025&&speed<.04){car.untilGo=t+car.reaction;next=0;}

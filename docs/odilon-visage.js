@@ -4,6 +4,7 @@ import {Volume} from './odilon-volumes.js';
 import {materials} from './odilon-vehicules.js';
 import {tirage} from './odilon-hasard.js';
 import {smooth} from './odilon-stage.js';
+import {points,triangles} from './odilon-anatomie.js';
 
 const {face,hair,cloth,lining,neck,brow,lips,socket,beard,iris,lid,lock,glass,paint}=materials;
 // Davantage de sommets à la naissance du nez et aux deux coins de l'œil.
@@ -15,7 +16,45 @@ const tours=Array.from({length:2*(demi.length-1)},(_,i)=>{
 const zones=f=>tours.map((_,i)=>f(Math.min(i,tours.length-1-i)));
 const portraits=new Map();
 
-function portrait(person,signature,look){
+// Même étude anatomique que le portrait du Quartier. Le repère de la
+// rue tourne autour des oreilles et non autour du sol du modèle Blender.
+function etude(g,{largeur,menton,joue,nez,bas,ombre,arcade}){
+  const debut=g.faces.length;
+  for(let i=0;i<points.length;i+=3){
+    const x=-points[i]*.0001,y=-points[i+1]*.0001,z=points[i+2]*.0001;
+    const jaw=smooth(.282,.17,z),cheek=smooth(.237,.278,z)*smooth(.311,.278,z);
+    const tip=smooth(.021,0,Math.abs(x))*smooth(0,.14,y)*cheek;
+    const u=x*.907*largeur*(1+(menton-1)*jaw*.74+(joue-1)*cheek);
+    const v=y*.921-.0214+(nez-.021)*tip;
+    const blend=smooth(.191,.132,z)*smooth(.107,.027,y);
+    const fit=1-blend*Math.max(0,1-.79/Math.hypot((v+.003)/.065,u/.06));
+    g.point(u*fit,(v+.003)*fit-.003,(z-.31)*.911+bas*jaw);
+  }
+  for(let i=0;i<triangles.length;i+=3){
+    const a=triangles[i],b=triangles[i+1],c=triangles[i+2];
+    const centre=k=>(points[a*3+k]+points[b*3+k]+points[c*3+k])/30000;
+    const x=Math.abs(centre(0)),y=-centre(1),z=centre(2);
+    const bouche=y>.125&&x<.029&&Math.abs(z-.225+.006*(x/.032)**2)<.008;
+    const yeux=y>.098&&Math.abs(x-.036)<.019&&Math.abs(z-.306)<.011;
+    const barbe=z<.213+.043*smooth(.018,.074,x)&&y>.061;
+    const mat=bouche?lips:yeux?socket:barbe?ombre:z<.178||x>.074&&y<.045?neck:face;
+    g.faces.push(a,b,c,mat);
+  }
+  g.surfaces=[[debut,g.faces.length]];
+  for(const s of [-1,1]){
+    const x=s*.0325*largeur;
+    g.oval(materials.lens,x,.085,0,.0122,.0123,.0114,10);
+    g.oval(iris,x,.097,-.0006,.0054,.0014,.0056,8);
+    g.oval(materials.lens,x+.0014,.0985,.0011,.001,.0008,.001,4);
+    const pic=[s*.035*largeur,.104,arcade+.003];
+    g.rod(brow,[s*.012*largeur,.108,arcade-.002],pic,.0016,.0032);
+    g.rod(brow,pic,[s*.056*largeur,.09,arcade-.004],.0032,.0007);
+    g.rod(lid,[x-s*.01,.096,.001],[x,.098,.004],.001,.0016);
+    g.rod(lid,[x,.098,.004],[x+s*.011,.095,.001],.0016,.001);
+  }
+}
+
+function portrait(person,signature,look,detail){
   const p=look?.p;
   const g=new Volume(true),r=n=>tirage(person,3600+n);
   const largeur=.91+.16*r(0),joue=.92+.15*r(1),menton=.79+.35*r(2);
@@ -42,32 +81,35 @@ function portrait(person,signature,look){
         z-pente*b+(pli?.[k]??0)];
     });
   }
-  rang(neck,(a,b)=>[.032*a,.046+.032*b,-.089-.008*b]);
-  peau(ombre,-.07+bas,.057*menton,.097,.038,0,.015);
-  peau(ombre,-.054+.37*bas,.065*menton,.102,.064,.001,.008);
-  peau(ombre,-.047,.067*menton,.1,.073,.004,.006);
-  peau(zones(k=>k<3?lips:ombre),-.042,.068*menton,.102,.077,.005,.005,
-    [0,.001,-.001,-.004+joues]);
-  peau(zones(k=>k<3?face:ombre),-.031,.071,.101,.082,.003,.003);
-  peau(face,-.021,.075*joue,.102,.085,nez,0,[-.001,0,-.006]);
-  peau(face,-.006,.078*joue,.101+joues,.092,nez*.71);
-  // La paupière et l'arcade sont des bandes du visage même. Elles ne
-  // peuvent ni passer derrière la peau ni scintiller au même niveau.
-  const creux=zones(k=>k>=2&&k<=4?socket:face);
-  const paupiere=zones(k=>k===3?iris:k===2||k===4?lid:face);
-  const pente=.007*(r(10)-.5),arc=.009*(r(16)-.5);
-  peau(creux,0,.077,.097,.094,.014,0,[0,0,.003,0,0,.003+pente]);
-  peau(paupiere,.007,.077,.099,.095,.011,0,[0,0,-.003,.002,.001,-.003+pente]);
-  peau(creux,arcade-.004,.078,.101,.097,.007,0,[0,0,-arc,.001,.002,arc]);
-  peau(zones(k=>k>=2&&k<=5?brow:face),arcade,.078,.104,.099,.003,0,
-    [0,0,.001-arc,.002,.003,.001+arc,-.006]);
-  peau(face,.055,.078*tempe,.101,.098);
-  peau(face,.09,.064,.079,.077);
-  prev=null;
-  for(const s of [-1,1]){
-    const p=(x,y,z)=>[s*x*largeur,y,z];
-    g.oval(neck,...p(.078,.004,-.009),.012,.017,oreille+.003,6);
-    g.oval(face,...p(.083,.005,-.009),.009,.013,oreille,5);
+  if(detail)etude(g,{largeur,menton,joue,nez,bas,ombre,arcade});
+  else{
+    rang(neck,(a,b)=>[.032*a,.046+.032*b,-.089-.008*b]);
+    peau(ombre,-.07+bas,.057*menton,.097,.038,0,.015);
+    peau(ombre,-.054+.37*bas,.065*menton,.102,.064,.001,.008);
+    peau(ombre,-.047,.067*menton,.1,.073,.004,.006);
+    peau(zones(k=>k<3?lips:ombre),-.042,.068*menton,.102,.077,.005,.005,
+      [0,.001,-.001,-.004+joues]);
+    peau(zones(k=>k<3?face:ombre),-.031,.071,.101,.082,.003,.003);
+    peau(face,-.021,.075*joue,.102,.085,nez,0,[-.001,0,-.006]);
+    peau(face,-.006,.078*joue,.101+joues,.092,nez*.71);
+    // La paupière et l'arcade sont des bandes du visage même. Elles ne
+    // peuvent ni passer derrière la peau ni scintiller au même niveau.
+    const creux=zones(k=>k>=2&&k<=4?socket:face);
+    const paupiere=zones(k=>k===3?iris:k===2||k===4?lid:face);
+    const pente=.007*(r(10)-.5),arc=.009*(r(16)-.5);
+    peau(creux,0,.077,.097,.094,.014,0,[0,0,.003,0,0,.003+pente]);
+    peau(paupiere,.007,.077,.099,.095,.011,0,[0,0,-.003,.002,.001,-.003+pente]);
+    peau(creux,arcade-.004,.078,.101,.097,.007,0,[0,0,-arc,.001,.002,arc]);
+    peau(zones(k=>k>=2&&k<=5?brow:face),arcade,.078,.104,.099,.003,0,
+      [0,0,.001-arc,.002,.003,.001+arc,-.006]);
+    peau(face,.055,.078*tempe,.101,.098);
+    peau(face,.09,.064,.079,.077);
+    prev=null;
+    for(const s of [-1,1]){
+      const p=(x,y,z)=>[s*x*largeur,y,z];
+      g.oval(neck,...p(.078,.004,-.009),.012,.017,oreille+.003,6);
+      g.oval(face,...p(.083,.005,-.009),.009,.013,oreille,5);
+    }
   }
 
   const casque=signature==='helmet'||signature==='visor';
@@ -80,17 +122,43 @@ function portrait(person,signature,look){
   const reflets=tours.map(([a,b])=>Math.cos(11*a+3*b+meche)>.23?lock:hair);
   // Les tempes s'arrêtent devant les oreilles. Plus de matière du côté
   // opposé à la raie et dans la nuque quand les cheveux sont longs.
-  rang(hair,(a,b)=>[.073*a*largeur,-.018+.099*b,limite(a,b)-(long?.069:0)*smooth(.32,-.35,b)]);
-  rang(hair,(a,b)=>[rayon*a*largeur,-.007+.115*b,limite(a,b)+.004]);
-  rang(reflets,(a,b)=>[(rayon+.003)*a*largeur,-.009+.117*b,.056+.026*b+.012*raie*a]);
-  rang(reflets,(a,b)=>[.074*a*largeur+.009*raie,-.009+.097*b,.098+.012*volume+.009*raie*a]);
-  rang(hair,(a,b)=>[.044*a+.018*raie,-.012+.063*b,.121+.012*volume+.008*raie*a]);
-  rang(hair,(a,b)=>[.019*a+.023*raie,-.012+.026*b,.128+.012*volume]);
+  const crâne=[
+    (a,b)=>[.073*a*largeur,-.018+.099*b,limite(a,b)-(long?.069:0)*smooth(.32,-.35,b)],
+    (a,b)=>[rayon*a*largeur,-.007+.115*b,limite(a,b)+.004],
+    (a,b)=>[(rayon+.003)*a*largeur,-.009+.117*b,.056+.026*b+.012*raie*a],
+    (a,b)=>[.074*a*largeur+.009*raie,-.009+.097*b,.098+.012*volume+.009*raie*a],
+    (a,b)=>[.044*a+.018*raie,-.012+.063*b,.121+.012*volume+.008*raie*a],
+    (a,b)=>[.019*a+.023*raie,-.012+.026*b,.128+.012*volume]
+  ];
+  crâne.forEach((section,i)=>rang(i===2||i===3?reflets:hair,section));
   fermer();
+  // Les mèches suivent les mêmes anneaux que le cuir chevelu. La raie
+  // se décale du sommet aux tempes et les pointes perdent de l'épaisseur.
+  if(detail&&!casque&&!['beanie','hat','cap'].includes(signature)){
+    const n=long?48:38;
+    for(let i=0;i<n;i++){
+      const theta=(i+.41*r(35+i))*2*Math.PI/n;
+      const mat=i%3?hair:lock;
+      let prev;
+      for(let j=5;j>=1;j--){
+        const f=(j-1)/4,t=theta+.56*f*Math.sin(theta-meche);
+        const u=Math.sin(t),v=Math.cos(t),centre=crâne[j](u,v);
+        const w=.009*(.44+Math.sin(Math.PI*f));
+        const lift=.004+.005*volume*r(90+i);
+        const end=j===1?(long?.073:.014)*smooth(.64,-.26,v)*r(150+i):0;
+        const row=[-1,0,1].map(s=>{
+          const d=s?.001:lift;
+          return g.point(centre[0]+u*d+s*w*v,centre[1]+v*d-s*w*u,centre[2]+f*d-end);
+        });
+        if(prev)for(let k=0;k<2;k++)g.face(mat,prev[k],prev[k+1],row[k+1],row[k]);
+        prev=row;
+      }
+    }
+  }
   if(p){
-    if(p.beard==='full')g.oval(hair,0,.053,-.062,.071,.061,.048,8);
+    if(p.beard==='full')g.oval(hair,0,.053,detail?-.089:-.062,.071,.061,.048,8);
     if(p.beard==='moustache')for(const s of [-1,1])
-      g.oval(hair,s*.019,.106,-.032,.024,.01,.009,5);
+      g.rod(hair,[0,detail?.118:.106,detail?-.065:-.032],[s*.036,detail?.101:.099,detail?-.073:-.032],.007,.004,6);
     if(p.glasses&&signature!=='visor'){
       for(const s of [-1,1]){
         const x=s*.039;
@@ -105,10 +173,10 @@ function portrait(person,signature,look){
     if(!casque&&signature==='none'){
       if(p.cut==='tail')g.oval(hair,0,-.131,-.029,.041,.045,.116,7);
       if(p.cut==='bob')for(const s of [-1,1])g.oval(hair,s*.078,-.032,-.018,.032,.091,.099,6);
-      if(p.cut==='coils'||p.cut==='waves')for(let i=0;i<9;i++){
+      if(p.cut==='coils'||!detail&&p.cut==='waves')for(let i=0;i<9;i++){
         const a=i*2*Math.PI/9,r=.036+.013*p.texture;
         g.oval(i%3?hair:lock,.078*Math.sin(a),.089*Math.cos(a),
-          (p.cut==='coils'?.106:.046)+.049*Math.cos(a),r,r,p.cut==='coils'?r:.079,5);
+          (p.cut==='coils'?.079:.046)+.024*Math.cos(a),r,r,p.cut==='coils'?r:.079,8);
       }
     }
     if(look.phones){
@@ -163,11 +231,11 @@ function portrait(person,signature,look){
 
 export function visage(g,person,signature,head,rock,lean,shoulder,look){
   g.rod(neck,[rock,lean+.008,shoulder+.038],head.point(0,-.013,.003),.071,.054,10);
-  const key=[person,signature,look?.p.cut,look?.p.beard,look?.p.glasses,look?.phones].join('/');
+  const key=[person,signature,look?.p.cut,look?.p.beard,look?.p.glasses,look?.phones,g.detail].join('/');
   let modele=portraits.get(key);
   if(!modele){
     if(portraits.size>=128)portraits.delete(portraits.keys().next().value);
-    portraits.set(key,modele=portrait(person,signature,look));
+    portraits.set(key,modele=portrait(person,signature,look,g.detail));
   }
   const {vertices:v,faces:f,bandes}=modele;
   const depart=g.vertices.length/3,base=g.faces.length;
@@ -180,5 +248,6 @@ export function visage(g,person,signature,head,rock,lean,shoulder,look){
   }
   for(let i=0;i<f.length;i+=4)g.faces.push(depart+f[i],depart+f[i+1],depart+f[i+2],f[i+3]);
   if(g.bandes)for(let i=0;i<bandes.length;i+=2)g.bandes.push(base+bandes[i],bandes[i+1]);
+  if(modele.surfaces)g.surfaces=modele.surfaces.map(([a,b])=>[base+a,base+b]);
   return {left,right,top};
 }

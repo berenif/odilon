@@ -4,31 +4,21 @@
 import {tirage} from './odilon-hasard.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {rencontre} from './odilon-regards.js';
+import {familyWalk,speakingTurn,walkingSpeech} from './shared/npc/social.js';
 
 const libre=p=>!p.done&&p.kind==='walk'&&p.state==='walk'&&!p.turn&&!p.rejoin&&
   !p.entering&&!p.episode&&!p.holding&&p.group!=null;
 const encombre=p=>['crate','frame','parcels'].includes(p.cargo);
+const petit=p=>p.profile?.height<1.49&&(p.figure==='family'||p.age<11||p.neighbor!=null);
 const enveloppe=(u,d)=>smooth(0,.27,u)*(1-smooth(d-.35,d,u));
 const dispo=p=>p.mood?.openness??p.character?.sociability??.54;
 const allure=p=>p.speed*p.effort*p.pace*p.approach;
 
-// L'interlocuteur regarde avec un léger retard. Le buste suit le regard
-// puis se replace dans l'axe du trajet avant la fin de la phrase.
 function parole(p,q,t,u,d,voix,entente){
-  const v=voix?u:u-.17-.27*tirage(p.person,1231);
-  const amplitude=enveloppe(v,d)*entente;
-  if(!amplitude||p.gesture)return;
-  const vers=Math.sign(p.dir*(p.y-q.y));
-  // Dans une phrase longue, reprendre brièvement le contact après avoir
-  // regardé le chemin. Chacun a son propre délai de réponse.
-  const reprise=d>2.65&&tirage(p.person,1261)>.32;
-  const premier=enveloppe(v,reprise?1.32:voix?d*.66:d*.78);
-  const second=reprise?enveloppe(v-d+.96,.93):0;
-  const regard=(premier+.81*second)*entente;
-  p.gesture=voix?'talk':'listen';
-  p.look=vers*(voix?.82:.97)*regard;
-  p.twist=p.look*(voix?.36:.24)*smooth(.12,.48,v);
-  p.expression=amplitude*(voix?smooth(.09,.42,v)*(.74+.12*Math.cos(v*5.2)):.5-.18*Math.cos(v*4.6));
+  if(p.gesture)return;
+  const phrase=walkingSpeech(p.person,u,d,voix,Math.sign(p.dir*(p.y-q.y)),entente);
+  if(!phrase)return;
+  Object.assign(p,phrase);
   if(!p.duoSpoken&&p.resident&&q.resident){
     p.duoSpoken=true;
     rencontre(p,q,t,'talk');
@@ -44,8 +34,7 @@ function conversation(a,b,t,dt,rain,ensemble){
   }
   a.duoWarm=Math.min(1,a.duoWarm+dt*1.7);
   const tour=a.duoTurn,qui=tour%2===0;
-  const d=1.84+tirage(a.group,1294+tour*2)*1.91;
-  const pause=(.7+tirage(a.group,1295+tour*2)*4.5)*(1.47-.47*(dispo(a)+dispo(b))+.61*rain);
+  const {duration:d,pause}=speakingTurn(a.group,tour,1.47-.47*(dispo(a)+dispo(b))+.61*rain);
   const u=a.duoClock;
   if(u>=d+pause){a.duoTurn++;a.duoClock=0;return}
   if(a.duoWarm===1)a.duoClock+=dt;
@@ -99,18 +88,21 @@ function marcher(a,b,gens,t,dt,rain,large){
   if(a.duoPartner!==b.id||b.duoPartner!==a.id)unir(a,b);
   const dir=a.dir,lag=(a.x-b.x)*dir,centre=(a.x+b.x)*.5;
   const curb=a.side*dir>0;
+  const famille=petit(a)&&b.height>=1.5||petit(b)&&a.height>=1.5;
+  // Garder l'enfant du côté des maisons et préserver la main libre.
+  if(famille)a.duoWall=a.height<b.height;
   const fin=Math.min(a.exitX==null?Infinity:(a.exitX-a.x)*dir,b.exitX==null?Infinity:(b.exitX-b.x)*dir);
   const terrain=large(a.x,a.side)&&large(b.x,a.side)&&large(centre+dir*3.6,a.side)&&fin>3;
   const {proche,tiers,diviser}=circulation(a,b,gens,centre);
   const rattraper=Math.abs(lag)>2.25;
-  const mode=rattraper?'catch':!terrain?'file':diviser?'split':tiers?'file':'side';
+  const mode=rattraper?'catch':!terrain?'file':diviser&&!famille?'split':tiers?'file':'side';
   const obstacle=mode==='split'||mode==='file'&&tiers;
   if((mode==='file'||rattraper)&&Math.abs(lag)>.19)a.duoFront=lag>0;
   const charge=encombre(a)||encombre(b);
   const file=1.01+(charge?.14:0)+.064*Math.sin(.82*a.duoElapsed);
   // Ne jamais engager un changement de côté sans une dizaine de mètres
   // libres. D'abord s'échelonner, puis décrire deux arcs à distance sûre.
-  if(mode==='side'&&!proche&&!charge&&rain<.29&&a.duoElapsed>=a.duoChange&&
+  if(mode==='side'&&!proche&&!charge&&!famille&&rain<.29&&a.duoElapsed>=a.duoChange&&
       fin>10&&large(centre+dir*10,a.side)){
     a.duoSwap=t;
     a.duoFront=lag>0;
@@ -132,7 +124,7 @@ function marcher(a,b,gens,t,dt,rain,large){
   if(mode==='side'&&!exchange){
     // Quand la personne qui parle passe devant, l'autre accélère à son
     // tour. Côté bordure la paire reste un peu décalée, prête à se ranger.
-    const delta=curb?ordre*.76:.17*Math.sin(a.duoElapsed*periode)+(a.duoTurn%2===0?.08:-.08);
+    const delta=curb&&!famille?ordre*.76:.17*Math.sin(a.duoElapsed*periode)+(a.duoTurn%2===0?.08:-.08);
     avance=mix(avance,delta,smooth(.33,.56,ecart));
   }else if(exchange){
     avance=ordre*1.25;
@@ -202,4 +194,34 @@ export function accompagner(p,q,own,speed){
     return {target:own,speed:attente};
   }
   return {target:p.duoOffset??own,speed:clamp(p.duoSpeed,.41,speed*1.12)};
+}
+
+// Après interpolation, calculer une seule cible dans la rue, puis la
+// convertir dans les deux repères. Lâcher la main dès qu'on se met en file.
+export function familles(actors){
+  for(const enfant of actors){
+    if(enfant.duoPartner==null||!petit(enfant)||enfant.cargo||enfant.umbrella>.35)continue;
+    const adulte=actors.find(a=>a.id===enfant.duoPartner&&a.duoPartner===enfant.id);
+    if(!adulte||adulte.height<1.5||adulte.cargo||adulte.umbrella>.35||adulte.infant)continue;
+    const du=enfant.u-adulte.u,dv=enfant.v-adulte.v;
+    const k=smooth(.41,.59,Math.abs(du))*smooth(.91,.70,Math.abs(du))*smooth(.67,.29,Math.abs(dv));
+    if(!k)continue;
+    const moment=familyWalk(enfant.time-(enfant.start??0),adulte.height,enfant.height);
+    const u=adulte.u+.54*du,v=adulte.v+.54*dv+adulte.dir*moment.forward;
+    const z=(adulte.z+enfant.z)*.5+moment.height;
+    function joindre(a,regard,sens){
+      const c=Math.cos(a.angle),s=Math.sin(a.angle),taille=a.height/1.76;
+      const x=(u-a.u)*c-(v-a.v)*s,y=(v-a.v)*c+(u-a.u)*s;
+      const main=Math.sign(x);
+      a.liaison={main,k,cible:[(x-main*.021)/taille,y/taille,(z-a.z)/taille]};
+      if(!a.gesture||a.gesture==='talk'||a.gesture==='listen'){
+        const contact=k*regard;
+        a.gaze=(a.gaze??0)+sens*.41*contact;
+        a.headTurn=mix(a.headTurn??0,main*.83,contact);
+        a.chestTurn=mix(a.chestTurn??0,main*.14,contact);
+      }
+    }
+    joindre(adulte,moment.adult,1);
+    joindre(enfant,moment.child,-1);
+  }
 }

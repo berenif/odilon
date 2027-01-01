@@ -6,8 +6,9 @@ import {bandes,section,signals} from './odilon-voie.js';
 import {lane,lengths,parked,passing,phaseAt,signalAt} from './odilon-trafic.js';
 import {bodywork} from './odilon-vehicules.js';
 import {allure,allureVirage,freinage} from './odilon-conduite.js';
+import {crossingDelay,crossingSetback as retrait,driverProfile,followingSpeed} from './shared/driving.js';
+import {indicatorPulse,frontArc} from './shared/vehicle.js';
 
-const retrait=1.35; // pare-chocs à l'arrêt devant un passant
 const ecart=(a,b)=>b.v-b.half-a.v-a.half;
 const depasse=a=>a.maneuver==='pass'||a.maneuver==='return';
 const visible=p=>p.state==='intent'||p.state==='cross';
@@ -47,7 +48,8 @@ function braquage(a,u,v,angle){
 
 export function vehicule({id,type,speed,stopV=null,v=238,colour,delivery,journey,vehicleId,owner,bay}){
   const r=n=>tirage(id,80+n),rider=type==='bike'||type==='kick'||type==='scooter';
-  const half=lengths[type]/2,w=largeur(type);
+  const body=rider?null:bodywork(type);
+  const half=lengths[type]/2,w=body?.w??largeur(type);
   // Ni débouché, ni bandes, ni place déjà occupée. Vérifier également
   // les mètres nécessaires pour rentrer puis ressortir du stationnement.
   const arceau=journey&&type==='bike'&&stopV===344.6;
@@ -55,10 +57,10 @@ export function vehicule({id,type,speed,stopV=null,v=238,colour,delivery,journey
   else if(!arceau&&(rider||stopV==null||stopV<390||stopV>525||Math.abs(stopV-455)<19||
     bandes.some(x=>Math.abs(x-stopV)<10)||places.some(b=>Math.abs(b.v-stopV)<b.half+7)))stopV=null;
   const a={id,type,v,cruise:speed,speed,half,w,rider,stopV,distance:v,angle:0,pedal:0,
+    wheelbase:body?body.front-body.rear:0,track:body?.track,curvature:0,yawTravel:0,frontLeft:0,frontRight:0,
     brake:0,signal:0,blink:false,maneuver:'cruise',target:null,
-    headway:.98+.69*r(1),reaction:.27+.65*r(2),accel:rider?1.06+.55*r(3):1.81+.9*r(3),
-    decel:r(4)<.052?4.4+r(5):2.15+1.23*r(5),notice:r(6)<.08?.17:.6+.64*r(7),
-    dwell:4+6*r(8),gap:1.04+.76*r(9),until:0,offset:(rider?.78:0)+.16*(r(10)-.5),
+    ...driverProfile(id,type),
+    dwell:4+6*r(8),until:0,offset:(rider?.78:0)+.16*(r(10)-.5),
     finalOffset:passing({type,id,speed,v:238},0).u-lane(238)};
   if(colour!=null)a.colour=colour;
   if(bay){
@@ -127,7 +129,7 @@ function disponible(a,b,cars,crossings,slow,preavis){
 
 function clignotant(a,signal,t){
   if(a.signal!==signal){a.signal=signal;a.since=t;}
-  a.blink=!!signal&&(t-a.since)%.78<.39;
+  a.blink=!!signal&&indicatorPulse(t-a.since);
 }
 
 function stationnement(a,cars){
@@ -254,7 +256,7 @@ function obstacle(a,crossings,t,slow){
     if(p.state==='intent'&&(d+.01<speed*speed/12||depasse(a)&&a.endV>=p.x))continue;
     // Au passage, prendre le temps de vérifier les deux côtés avant de
     // relâcher le frein. Un second marcheur peut suivre le premier.
-    if(d<.6&&speed<.05)a.untilGo=t+a.reaction+.32+.41*(1-slow);
+    if(d<.6&&speed<.05)a.untilGo=t+crossingDelay(a.reaction,slow);
     stop=Math.min(stop,d);
   }
   for(const s of signals){
@@ -297,14 +299,13 @@ function avancer(a,lead,second,crossings,t,dt,slow){
   }
   // Solution de v*temps + v²/(2b) <= place + v_devant²/(2b).
   if(lead){
-    const h=b*a.headway;
     // Garder le dégagement arrière du fourgon. La queue se propage à
     // partir de cet espace et se résorbe au rythme propre à chaque conducteur.
     const loading=lead.delivery&&a.maneuver!=='bypass'&&lead.stopV!=null&&
       lead.stopV-lead.v<19&&lead.maneuver!=='merge';
     const marge=loading?4.1+.9*a.patience:a.gap;
     const libre=Math.max(0,gap-marge);
-    const suivi=Math.sqrt(h*h+lead.speed**2+2*b*libre)-h;
+    const suivi=followingSpeed(a.headway,b,libre,lead.speed);
     // Rester derrière le cycliste tant que le déport latéral ne suffit
     // pas. En préparant le dépassement, se caler sur son allure.
     cible=Math.min(cible,double?Math.max(suivi,lead.speed):suivi);
@@ -397,7 +398,7 @@ export function avancerTrafic(all,crossings,t,dt,slow=1){
   }
   let tri=false,precedent=Infinity;
   for(const a of cars){
-    const dx=a.nextV-a.v,u=trajectoire(a,a.nextV);
+    const dx=a.nextV-a.v,u=trajectoire(a,a.nextV),capAvant=a.angle;
     if(dx>.00001){
       let cap=Math.atan2(u-a.u,dx);
       if(a.maneuver==='pull-over'||a.maneuver==='merge'){
@@ -414,6 +415,19 @@ export function avancerTrafic(all,crossings,t,dt,slow=1){
     if(a.v>=554){
       const turn=passing(a,0);
       a.u=turn.u;a.angle=turn.angle;
+    }
+    // L'essieu avant parcourt un arc plus long. À l'arrêt, figer le
+    // braquage et les deux compteurs, même si le dessin continue.
+    if(dx>.00001&&a.wheelbase){
+      const rotation=a.angle-capAvant;
+      a.yawTravel+=rotation;
+      // Angle limite de la roue intérieure, y compris au dernier
+      // centimètre d'un créneau où la tangente peut changer très vite.
+      const limite=.75/(a.wheelbase+.75*a.w);
+      a.curvature=clamp(rotation/dx,-limite,limite);
+      const shift=rotation*a.track,across=rotation*a.wheelbase;
+      a.frontLeft+=frontArc(dx+shift,across);
+      a.frontRight+=frontArc(dx-shift,across);
     }
     if(a.type==='bike'&&!a.brake&&a.speed>.3&&
       (a.speed<a.cruise*.9||Math.sin(a.distance*.23+a.id%20)>-.3))a.pedal+=dx/4.15;

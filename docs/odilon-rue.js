@@ -8,7 +8,8 @@ import {project,sensor,streetBox} from './odilon-voie.js';
 import {traffic,parked} from './odilon-trafic.js';
 import {quartier} from './odilon-quartier.js';
 import {traveller} from './odilon-passants.js';
-import {automobile} from './odilon-vehicules.js';
+import {automobile,occupants} from './odilon-vehicules.js';
+import {driverGlance} from './shared/vehicle.js';
 import {shadeFor} from './odilon-phares.js';
 import {asphalt} from './odilon-asphalte.js';
 import {relief} from './odilon-relief.js';
@@ -27,7 +28,7 @@ function compose(c,f,{road,water,paper,halos},close){
     c.scale(k,k);
   }
   c.imageSmoothingQuality='medium';
-  c.drawImage(road,left,top);
+  c.drawImage(road,left,top,w,h);
   if(water){
     c.globalCompositeOperation='lighter';
     c.drawImage(water,left,top);
@@ -77,24 +78,28 @@ function renderer(live=false){
       dirty=true;
     }
     if(dirty)buffer.develop(map);
-    paving.begin(weather,p,detail,dirty);
+    paving.begin(weather,p,detail,dirty,sample);
     let culled=0,cars=0,walking=0,riding=0;
     const candidates=[];
     function draw(a){
       const walk=a.type==='walk',bike=a.type==='bike'||a.type==='scooter'||a.type==='kick';
+      const parked=a.parked,count=walk||bike?null:occupants(a);
+      if(count===0&&!parked)a={...a,parked:true};
       const material=shadeFor(a,map,p,weather,frame.time);
       if(material.alpha<.002)return;
-      paving.actor(a,material);
-      const model=walk||bike?traveller(a):automobile(a.type,a.signal!=null,a.delivery?.cargo);
+      const model=walk||bike?traveller(a,undefined,sample>=4):
+        automobile(a.type,a.signal!=null,a.delivery?.cargo,sample>=4?count:undefined);
       const scale=a.height?a.height/1.76:walk?.911+.144*hash(a.id+24):1;
-      if(buffer.draw(model,a,scale,material.shade,cull)===false)culled++;
+      paving.actor(a,material,sample>=4?model:null,scale);
+      const glance=model.driver?driverGlance(frame.time+a.id%61,a.curvature??0,a.wheelbase??0):0;
+      if(buffer.draw(model,a,scale,material.shade,cull,glance)===false)culled++;
       if(walk){
         walking++;
         if(live&&material.alpha>.6&&a.alpha>.75&&(a.resident||a.neighbor||a.figure&&a.i!=null))
           candidates.push(a);
       }
-      else if(bike&&!a.parked)riding++;
-      else if(!a.parked)cars++;
+      else if(bike&&!parked)riding++;
+      else if(!parked)cars++;
     }
     // Les voitures garées conservent leurs couleurs, leurs ombres et leur
     // profondeur entre deux lectures de la lumière. Une roue peut en cacher
@@ -203,7 +208,10 @@ export function streetView(animate=false){
     // Garder les poses au même instant quand le grossissement change
     // ou que Paris reçoit une nouvelle lumière en mouvement réduit.
     const study=!animate&&!managed&&seed!=null&&c.getTransform().a*f.seam>2*sensor.height;
-    const sample=study||close&&!cull&&detail>0?4:2;
+    // Au grand écran, la hauteur du gros plan n'est que de 135 pixels
+    // sur le capteur. Garder les cheveux et les coutures à la résolution
+    // de l'écran jusqu'à 810 lignes, sans alourdir la vue du balcon.
+    const sample=close&&!cull&&detail>0?(c.getTransform().a>4?6:4):study?4:2;
     const request={revision,weather,time,detail,seed,report,since,cull,sample};
     if(frozen!=null&&shown&&compatible(shown,request)){
       compose(c,f,shown,close);

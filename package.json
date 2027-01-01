@@ -48,6 +48,7 @@
     "test:quartier": "npm --prefix le-quartier test && npm run test:cast && node le-quartier/tests/pages.mjs",
     "test:cast": "node le-quartier/tests/footfalls.mjs && node le-quartier/tests/canopies.mjs --check && node le-quartier/tests/cabins.mjs --approach=true && node le-quartier/tests/delivery.mjs && node le-quartier/tests/orders.mjs --mode=both --count=5 --span=2450",
     "test:paris-pages": "npm run build && node tests/paris-pages.mjs",
+    "test:paris-zoom": "node tests/paris-zoom.mjs",
     "test:browser": "node scripts/offline.mjs && node tests/browser.mjs",
     "test:regard": "node scripts/offline.mjs && node tests/regard.mjs",
     "offline": "node scripts/offline.mjs"

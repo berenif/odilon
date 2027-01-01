@@ -443,7 +443,7 @@ void main(){
   vec4 hit=readSurface(tc);
   if(abs(uintBitsToFloat(data.x)-metres(hit.rg))>.213)discard;
   float opacity=float(data.y)/65535.;
-  mask=vec4(opacity*occlusion(tc)*min(1.,uKey.g*1.1),0.,0.,1.);
+  mask=vec4(opacity*occlusion(tc)*min(1.,uKey.g*1.1),0.,0.,0.);
 }`
 
 export const CAST_VERTEX=HEAD+SURFACE+CAMERA+RIG+`
@@ -471,28 +471,29 @@ void main(){
   if(abs(vTc.z-metres(hit.rg))>.213)discard;
   float shade=occlusion(vTc.xy);
   float a=opacity*shade*(.368-.061*min(above,2.))*min(1.,uKey.g*1.1);
-  mask=vec4(a,0.,0.,1.);
+  mask=vec4(a,0.,0.,0.);
 }`
 export const CONTACT_VERTEX=HEAD+SURFACE+CAMERA+`
 layout(location=0) in vec4 xyzr;
 layout(location=1) in vec4 ellipse; // X radius, Y radius, strength, headlight
+layout(location=2) in vec2 rear; // rear lights and indicators
 out vec2 uv;
 out vec3 vTc;
-flat out vec2 density;
+flat out vec4 density;
 void main(){
   vec2 a=vec2(float((gl_VertexID&1)),float((gl_VertexID>>1)&1))*2.-1.;
   vec2 off=a*ellipse.xy;
   float c=cos(xyzr.w),s=sin(xyzr.w);
   vec3 p=xyzr.xyz+vec3(c*off.x-s*off.y,s*off.x+c*off.y,0.);
   vTc=uvDepth(p);
-  density=ellipse.zw;
+  density=vec4(ellipse.zw,rear);
   uv=a;
   gl_Position=crop(vTc);
 }`
 export const CONTACT_FRAG=HEAD+SURFACE+`
 in vec2 uv;
 in vec3 vTc;
-flat in vec2 density;
+flat in vec4 density;
 out vec4 mask;
 void main(){
   float d=dot(uv,uv);
@@ -500,7 +501,7 @@ void main(){
   vec4 hit=readSurface(vTc.xy);
   if(abs(vTc.z-metres(hit.rg))>.179)discard;
   float fill=1.-smoothstep(.006,1.,d);
-  mask=vec4(density*fill,0.,1.);
+  mask=density*fill;
 }`
 export const SHADOW_FRAG=HEAD+`
 uniform sampler2D maskTex;
@@ -509,8 +510,9 @@ in vec2 uv;
 out vec4 color;
 void main(){
   vec2 d=softness/vec2(textureSize(maskTex,0));
-  vec2 light=.376*texture(maskTex,uv).rg;
-  light+=.156*(texture(maskTex,uv+d).rg+texture(maskTex,uv-d).rg+
-     texture(maskTex,uv+vec2(d.x,-d.y)).rg+texture(maskTex,uv+vec2(-d.x,d.y)).rg);
-  color=vec4(light.g*vec3(.986,.869,.647),light.r+light.g*.33);
+  vec4 light=.376*texture(maskTex,uv);
+  light+=.156*(texture(maskTex,uv+d)+texture(maskTex,uv-d)+
+     texture(maskTex,uv+vec2(d.x,-d.y))+texture(maskTex,uv+vec2(-d.x,d.y)));
+  vec3 rear=light.b*vec3(1.,.068,.018)+light.a*vec3(1.,.49,.045);
+  color=vec4(light.g*vec3(.986,.869,.647)+rear,light.r+light.g*.33);
 }`

@@ -81,7 +81,15 @@ export function relief(sample=2,camera=paris){
     z.set(fixed);
   }
 
-  function triangle(i,j,k,shade,mat,normals,n,surface,cible,local){
+  // Les vitres teintent le siège et les occupants situés derrière elles.
+  // Le tampon temporaire est propre à une seule voiture, même en file.
+  function vitrage(dessous,dessus,part){
+    const k=Math.round(part*256);
+    const rb=((dessous&0xff00ff)*k+(dessus&0xff00ff)*(256-k))>>>8;
+    const ga=(((dessous>>>8)&0xff00ff)*k+((dessus>>>8)&0xff00ff)*(256-k));
+    return (rb&0xff00ff)|(ga&0xff00ff00);
+  }
+  function triangle(i,j,k,shade,mat,normals,n,surface,cible,local,transmission){
     const {width,height,z,colour}=cible;
     const p=coordinates;
     const ax=p[i],ay=p[i+1],bx=p[j],by=p[j+1],cx=p[k],cy=p[k+1];
@@ -111,16 +119,18 @@ export function relief(sample=2,camera=paris){
           const l=nx*nx+ny*ny+nz*nz;
           if(l>.12&&Math.abs(nx*normals[n]+ny*normals[n+1]+nz*normals[n+2])>.25){
             const r=1/Math.sqrt(l);
-            colour[pos]=local?shade(mat,nx*r,ny*r,nz*r,
+            const light=local?shade(mat,nx*r,ny*r,nz*r,
               a*local[i]+b*local[j]+c*local[k],
               a*local[i+1]+b*local[j+1]+c*local[k+1],
               a*local[i+2]+b*local[j+2]+c*local[k+2]):
               shade(mat,nx*r,ny*r,nz*r);
+            colour[pos]=transmission&&z[pos]<Infinity?vitrage(colour[pos],light,transmission):light;
             z[pos]=d;
             continue;
           }
         }
-        colour[pos]=pixel??=shade(mat,normals[n],normals[n+1],normals[n+2]);
+        pixel??=shade(mat,normals[n],normals[n+1],normals[n+2]);
+        colour[pos]=transmission&&z[pos]<Infinity?vitrage(colour[pos],pixel,transmission):pixel;
         z[pos]=d;
       }
     }
@@ -216,8 +226,15 @@ export function relief(sample=2,camera=paris){
     return loupe;
   }
 
-  function reduire(x0,y0,x1,y1){
+  // Le Quartier embarque l'occlusion ambiante dans ses modèles. Pour
+  // une pose assemblée à la volée, estimer le ciel masqué par les plis,
+  // le menton et les bras dans la profondeur de cette seule silhouette.
+  function masque(ecart){
+    return ecart>.009&&ecart<.24?min(1,(ecart-.009)*26,(.24-ecart)*7):0;
+  }
+  function reduire(x0,y0,x1,y1,echelle){
     const {width:ligne,z:profondeur,rgba:source}=loupe,dest=picture.data;
+    const rayon=Math.round(echelle*.044),haut=rayon*ligne;
     for(let y=y0;y<y1;y++){
       let p=(y-y0)*2*ligne;
       for(let pos=y*width+x0,end=y*width+x1;pos<end;pos++,p+=2){
@@ -234,8 +251,16 @@ export function relief(sample=2,camera=paris){
           a+=opacite;r+=v[k]*opacite;g+=v[k+1]*opacite;b+=v[k+2]*opacite;
         }
         if(!a)continue;
+        let gain=1;
+        if(rayon&&couvert===4&&p>=haut*2){
+          const x=p%ligne;
+          const gauche=x>=rayon?masque(pres-profondeur[p-rayon])+masque(pres-profondeur[p-haut-rayon]):0;
+          const droite=x+rayon<ligne?masque(pres-profondeur[p+rayon])+masque(pres-profondeur[p-haut+rayon]):0;
+          const dessus=masque(pres-profondeur[p-haut])+masque(pres-profondeur[p-2*haut]);
+          gain-=.047*(gauche+droite)+.073*dessus;
+        }
         const k=4*pos;
-        dest[k]=r/a;dest[k+1]=g/a;dest[k+2]=b/a;dest[k+3]=a*.25;
+        dest[k]=gain*r/a;dest[k+1]=gain*g/a;dest[k+2]=gain*b/a;dest[k+3]=a*.25;
         if(couvert>=2)z[pos]=pres;
       }
     }
@@ -260,15 +285,18 @@ export function relief(sample=2,camera=paris){
     // partagent le même tampon. Préserver les égalités de profondeur.
     x0=max(0,ceil(x0));x1=min(width-1,floor(x1));
     y0=max(0,ceil(y0));y1=min(height-1,floor(y1));
-    for(let y=y0;y<=y1;y++){
-      for(let i=y*width+x0,end=y*width+x1;i<=end;i++){
+    return covered(x0,y0,x1+1,y1+1,nearest);
+  }
+  function covered(x0,y0,x1,y1,nearest){
+    for(let y=y0;y<y1;y++){
+      for(let i=y*width+x0,end=y*width+x1;i<end;i++){
         if(z[i]>=nearest-.0001)return false;
       }
     }
     return true;
   }
 
-  function draw(mesh,actor,scale,shade,cull=false){
+  function draw(mesh,actor,scale,shade,cull=false,glance=0){
     const {vertices,faces}=mesh;
     if(vertices.length>coordinates.length)coordinates=new Float32Array(vertices.length);
     if(mesh.rotations&&vertices.length>roues.length)roues=new Float32Array(vertices.length);
@@ -276,14 +304,14 @@ export function relief(sample=2,camera=paris){
     // pédalier, y compris quand il est en roue libre.
     const distance=actor.distance??0;
     const regard=mesh.casque ? .98*Math.max(0,Math.sin(.21*distance+actor.id)-.61)*
-      Math.cos(.105*distance+.5*actor.id-.78) : 0;
-    // Les branches des jantes de voiture sont planes et perpendiculaires
-    // à l'essieu. Seuls les deux-roues ont des normales à entraîner.
-    const mobile=mesh.rotations&&!mesh.carrosserie&&(distance||regard);
+      Math.cos(.105*distance+.5*actor.id-.78) : glance;
+    // Les jantes planes conservent leur normale pendant le roulement,
+    // mais toute la roue avant tourne avec le braquage.
+    const mobile=mesh.rotations&&(mesh.carrosserie?actor.curvature||glance:distance||regard);
     if(mobile)for(const cle of ['normals','vertexNormals']){
       if(mesh[cle].length>eclairage[cle].length)eclairage[cle]=new Float32Array(mesh[cle].length);
     }
-    const v=rouler(mesh,distance,roues,regard,mobile?eclairage:null);
+    const v=rouler(mesh,distance,roues,regard,mobile?eclairage:null,actor);
     const {normals,vertexNormals}=mobile?eclairage:mesh;
     const out=coordinates;
     const {u,angle}=actor;
@@ -294,7 +322,7 @@ export function relief(sample=2,camera=paris){
     const base=ortho?1:d,zoom=ortho??focal;
     const x=(center.x-sensor.width/2)*base,y=(center.y-sensor.height/2)*base;
     const fin=sample>=4&&vertexNormals;
-    let x0=width,y0=height,x1=0,y1=0;
+    let x0=width,y0=height,x1=0,y1=0,nearest=Infinity;
     // En projection orthographique, seule l’occultation dépend de la
     // profondeur. En perspective elle détermine aussi la taille apparente.
     for(let i=0;i<v.length;i+=3){
@@ -305,6 +333,7 @@ export function relief(sample=2,camera=paris){
       out[i+1]=((y+zoom*(down[0]*U+down[1]*V+down[2]*Z))/divisor+sensor.height/2-top)*sample-.5;
       out[i+2]=depth;
       if(fin){
+        nearest=min(nearest,out[i+2]);
         x0=min(x0,out[i]);y0=min(y0,out[i+1]);
         x1=max(x1,out[i]);y1=max(y1,out[i+1]);
       }
@@ -318,13 +347,16 @@ export function relief(sample=2,camera=paris){
     if(fin){
       x0=max(0,floor(x0));y0=max(0,floor(y0));
       x1=min(width,ceil(x1)+1);y1=min(height,ceil(y1)+1);
-      if(x0>=x1||y0>=y1)return;
+      // Conserver la marge des sous-pixels avant d'écarter une silhouette
+      // entièrement cachée par le décor, même au grossissement maximal.
+      if(x0>=x1||y0>=y1||covered(x0,y0,x1,y1,nearest))return;
       cible=agrandir(v,x0,y0,x1,y1);
     }
+    const local=mesh.carrosserie||fin&&actor.type==='walk'?v:null;
     for(let i=0,n=0;i<faces.length;i+=4,n+=3)
       triangle(3*faces[i],3*faces[i+1],3*faces[i+2],shade,faces[i+3],normals,n,vertexNormals,cible,
-        mesh.carrosserie?v:null);
-    if(fin)reduire(x0,y0,x1,y1);
+        local,fin&&mesh.glazing?.[faces[i+3]]);
+    if(fin)reduire(x0,y0,x1,y1,actor.type==='walk'?2*sample*(ortho??center.k):0);
   }
 
   // Visibilité du disque lumineux. De profil, le bord du capot passe

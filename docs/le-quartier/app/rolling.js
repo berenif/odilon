@@ -3,6 +3,7 @@
 // front also moves laterally by wheelbase·dθ. Tabulate the differences to
 // the common centreline once per path. Seeking never integrates from time 0.
 import {clamp,lerpAngle} from './math.js'
+import {frontArc} from '../../shared/vehicle.js'
 const paths=new WeakMap(),trips=new WeakMap()
 const zero=[0,0,0,0]
 const flat=()=>zero
@@ -21,8 +22,8 @@ function table(path,rig){
     const dtheta=lerpAngle(angle,a,1)-angle
     const l=track*dtheta,dy=rig.wheelbase*dtheta
     const j=i*4
-    difference[j+4]=difference[j]  +sign*Math.hypot(ds-l,dy)-ds
-    difference[j+5]=difference[j+1]+sign*Math.hypot(ds+l,dy)-ds
+    difference[j+4]=difference[j]  +frontArc(ds-l,dy,sign)-l
+    difference[j+5]=difference[j+1]+frontArc(ds+l,dy,sign)+l
     difference[j+6]=difference[j+2]-l
     difference[j+7]=difference[j+3]+l
     angle=a

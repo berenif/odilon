@@ -1,5 +1,5 @@
-import {coupes} from './odilon-vestiaire.js';
-import {Volume} from './odilon-volumes.js';
+import {coupes,patronDuCarnet} from './odilon-vestiaire.js';
+import {Volume,baguette} from './odilon-volumes.js';
 import {deuxRoues,jambesConducteur} from './odilon-cycles.js';
 import {pedalage} from './odilon-trafic.js';
 import {materials} from './odilon-vehicules.js';
@@ -13,7 +13,8 @@ import {visage} from './odilon-visage.js';
 import {main} from './odilon-mains.js';
 import {bras,pantalon,humerus,avantBras} from './odilon-manches.js';
 import {armReach,solveJoint} from './shared/npc/limbs.js';
-import {carryingHands,foldRibs} from './shared/npc/umbrella.js';
+import {armMotion} from './shared/npc/gait.js';
+import {carryingHands,foldRibs,canopyArch,canopyRunner} from './shared/npc/umbrella.js';
 import {port,veste} from './odilon-silhouette.js';
 import {cibleGant} from './odilon-gant.js';
 
@@ -22,31 +23,45 @@ const turn=Math.PI*2;
 
 // La poignée et le poignet ont un seul repère. La main relève le bord
 // de la toile avant qu'il ne passe au-dessus de la coiffure.
-const baleine=[[0,.97],[.12,.961],[.28,.92],[.39,.86],[.53,.76],[.589,.688]];
 function parapluie(tete,side,lean,shoulder,hunch,ouvert=1,levee=1){
   const bord=side>0?tete.right:tete.left;
   const marge=.057+.119*(1-ouvert);
-  const {after}=foldRibs(baleine,.696,ouvert);
-  const [ourlet,base]=after.at(-1),dx=.065*ouvert,dy=-.119*hunch*ouvert;
-  const bas=base-Math.hypot(dx,dy);
+  const {after,runner}=foldRibs(canopyArch,canopyRunner,ouvert);
+  const [ourlet,bas]=after.at(-1);
   const repos=shoulder-.19-.16*(1-levee);
   const lever=smooth(.03,marge,ourlet);
   const z=mix(repos,Math.max(repos,tete.top+.035-bas),lever);
-  const prise=[bord+side*marge,lean+.237+.067*(1-ouvert),z];
-  return {prise,after,ourlet,ouvert,dx,dy};
+  const prise=[bord+side*marge,lean+.237+.067*(1-ouvert)+.033*hunch,z];
+  return {prise,after,runner,ourlet,ouvert};
 }
 
-function umbrella(g,{prise:[x,y,z],after,ourlet,ouvert,dx,dy}){
-  g.rod(steel,[x,y,z-.016],[x,y,z+.962],.014);
+function umbrella(g,{prise:[x,y,z],after,runner,ourlet,ouvert}){
+  g.rod(steel,[x,y,z-.016],[x,y,z+.927],.014);
+  if(g.detail){
+    g.rod(materials.leather,[x,y,z-.103],[x,y,z+.07],.018,.016);
+    const hook=[[0,-.103],[.014,-.134],[.049,-.142],[.069,-.121],[.068,-.091]];
+    const grip=([d,h])=>[x,y+d,z+h];
+    for(let i=1;i<hook.length;i++)g.rod(materials.leather,grip(hook[i-1]),grip(hook[i]),.013);
+    g.oval(rubber,x,y,z+.931,.022,.022,.02,8);
+    g.rod(rubber,[x,y,z+runner-.04],[x,y,z+runner+.015],.019,.026);
+    const [r,h]=after[2];
+    for(let i=0;i<8;i++){
+      const a=i*turn/8,c=Math.cos(a),s=Math.sin(a);
+      g.rod(materials.leather,[x,y,z+runner],[x+r*c,y+r*s,z+h],.005,.004,4);
+    }
+  }
   const tip=g.point(x,y,z+after[0][1]);
+  const n=g.detail?48:16;
   let prev;
   for(const [r,h] of after.slice(1)){
-    const row=Array.from({length:16},(_,i)=>{
-      const a=turn*i/16,c=Math.cos(a),s=Math.sin(a);
-      return g.point(x+r*c,y+r*s,z+h+r/ourlet*(dx*c+dy*s+.05*ouvert*(i%2)));
+    const row=Array.from({length:n},(_,i)=>{
+      const a=turn*i/n,c=Math.cos(a),s=Math.sin(a);
+      const courbe=Math.abs(Math.sin(4*a)),pli=(r/ourlet)**3*ouvert;
+      const rayon=r-.048*courbe*courbe*pli;
+      return g.point(x+rayon*c,y+rayon*s,z+h+.026*pli*courbe);
     });
-    for(let i=0;i<16;i++){
-      const j=(i+1)%16,colour=i%4<2?cloth:lining;
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n,colour=i%(n/4)<n/8?materials.canopy:materials.gore;
       if(prev)g.face(colour,prev[i],row[i],row[j],prev[j]);
       else g.face(colour,tip,row[i],row[j]);
     }
@@ -55,9 +70,9 @@ function umbrella(g,{prise:[x,y,z],after,ourlet,ouvert,dx,dy}){
 }
 
 // Un vélo impose la position des pieds par le pédalier, indépendamment des bras.
-function conducteur(type,phase,pack,arret,equipe,look){
+function conducteur(type,phase,pack,arret,equipe,look,detail){
   const w=look?clamp(look.p.build/2,.178,.249):.211;
-  const g=new Volume(true),bike=type==='bike',motor=type==='scooter';
+  const g=new Volume(true,detail),bike=type==='bike',motor=type==='scooter';
   const kick=type==='kick';
   // En haut du cercle, la pédale avance en même temps que la roue.
   if(bike)phase=-phase;
@@ -77,7 +92,7 @@ function conducteur(type,phase,pack,arret,equipe,look){
     const pole=bike?[rock+s*.274,base+lean+.083,shoulder-.314]:null;
     // La poignée reste fixe même lorsque les deux segments du bras sont tendus.
     const [elbow,hand]=atteindre(root,cible,s,pole,bike?.17:1,'main');
-    bras(g,root,elbow,hand,look?.layer==='puffer',look&&!look.layer);
+    bras(g,root,elbow,hand,look?.layer==='puffer',look&&!look.layer,look?.cut);
     main(g,{},s,elbow,hand,{guidon:true});
   }
   const buste={rock,lean:base+lean,shoulder,hip,legs,person,w,look,hem:hip-.038,
@@ -103,6 +118,8 @@ function bottine(g,{heel,toe,yaw,pitch},shoes){
   const [width,height,sole]=chaussures[shoes]??[1,1,.024];
   const c=Math.cos(yaw),s=Math.sin(yaw);
   const a=Math.sin(pitch),b=Math.cos(pitch);
+  const baskets=shoes==='trainers'||shoes==='running';
+  const mat=shoes==='sandals'?materials.face:baskets?materials.canvas:materials.leather;
   let prev;
   for(const [t,radius,top] of [[0,.034,.098],[.09,.049,.12],[.39,.053,.131],
     [.68,.059,.081],[.91,.052,.066],[1,.029,.052]]){
@@ -112,14 +129,23 @@ function bottine(g,{heel,toe,yaw,pitch},shoes){
     const row=[point(-r,0),point(r,0),point(r,sole),point(.75*r,h*.89),
       point(0,h),point(-.75*r,h*.89),point(-r,sole)];
     if(prev){
-      const mat=shoes==='sandals'&&t>.68?materials.face:
+      const dessus=g.detail?mat:shoes==='sandals'&&t>.68?materials.face:
         shoes==='running'||shoes==='trainers'?materials.lining:shoes==='workboots'?bag:rubber;
-      g.join(prev,row,shoes?[rubber,rubber,mat,mat,mat,mat,rubber]:rubber);
+      const bord=g.detail&&baskets?materials.canvas:rubber;
+      g.join(prev,row,shoes||g.detail?[rubber,bord,dessus,dessus,dessus,dessus,bord]:rubber);
     }
-    else g.face(rubber,...row);
+    else g.face(g.detail?mat:rubber,...row);
     prev=row;
   }
-  g.face(rubber,...prev);
+  g.face(g.detail?mat:rubber,...prev);
+  if(g.detail&&(baskets||shoes==='workboots')){
+    for(let i=0;i<3;i++){
+      const t=.47+.073*i,h=(.131*height*(.68-t)+.081*(t-.39))/.29;
+      const x=mix(heel[0],toe[0],t)-s*a*h,y=mix(heel[1],toe[1],t)-c*a*h;
+      const z=mix(heel[2],toe[2],t)+b*h;
+      g.rod(baskets?bag:materials.canvas,[x-.032*c,y+.032*s,z-.004],[x+.032*c,y-.032*s,z-.004],.004);
+    }
+  }
 }
 
 function chien(g,a,hand,reach,scale){
@@ -181,6 +207,72 @@ function chien(g,a,hand,reach,scale){
 // Une main reste disponible pour la laisse ou le parapluie. Les fleurs
 // s'ouvrent au-dessus du poignet, le cabas pend à ses deux anses.
 const bagages={luggage:[.213,.485,.391],shopping:[.194,.315,.312]};
+
+// Le papier se resserre dans la paume et se retourne au bord du sachet.
+function sachet(g,x,y,z,fleurs){
+  const {canvas,leaf}=materials;
+  const bord=fleurs?.224:.185,r=fleurs?.154:.112;
+  if(!fleurs)y+=.057;
+  let prev;
+  for(const [h,w] of [[-.212,fleurs?.024:.083],[0,fleurs?.037:.09],[bord-.034,r-.009],
+      [bord,r],[bord-.024,r+.008]]){
+    const row=Array.from({length:12},(_,i)=>{
+      const a=i*turn/12,ry=w*Math.sin(a)*(fleurs?1:.64);
+      return g.point(x+w*Math.cos(a),y+.51*h+ry,z+h-.51*ry+(i%2?.006:0));
+    });
+    if(prev)g.join(prev,row,h===bord-.024?canvas:fleurs?leaf:bag,false);
+    else g.face(fleurs?leaf:bag,...row);
+    prev=row;
+  }
+  if(!fleurs){
+    for(const s of [-1,1])baguette(g,[x+.041*s,y-.11,z-.197],
+      [x+.059*s,y+.232,z+.479+.056*s],.041,fur,canvas);
+    return;
+  }
+  for(let i=0;i<8;i++){
+    const a=turn*i/7,r=i===7?0:.112,h=i===7?.378:.293+.018*Math.sin(3*a);
+    const u=x+r*Math.cos(a),v=y+.51*h+r*Math.sin(a),w=z+h-.51*r*Math.sin(a);
+    g.rod(leaf,[x,y+.067,z+.13],[u,v,w],.009,.013,4);
+    for(let j=0;j<5;j++){
+      const petal=(d,t,l)=>{
+        const b=a+turn*j/5+d,dy=t*Math.sin(b);
+        return [u+t*Math.cos(b),v+dy+.51*l,w+l-.51*dy];
+      };
+      const tone=i%3===0?canvas:fur;
+      const left=petal(-.59,.045,.009),right=petal(.59,.045,.009);
+      g.panel(tone,[u,v,w-.036],left,petal(0,.061,.031),right);
+      g.panel(tone,[u,v,w-.036],petal(-.54,.032,.029),petal(0,.036,.047),petal(.54,.032,.029));
+    }
+    g.oval(materials.fruit,u,v+.012,w+.021,.018,.018,.017,5);
+  }
+}
+
+function cabas(g,x,y,z){
+  const {canvas,leather,leaf,fruit}=materials;
+  const contour=(h,w,d,pli)=>[[-w,-d],[0,-d+pli],[w,-d],[w,d],[0,d-pli],[-w,d]]
+    .map(([u,v])=>g.point(x+u,y+v,z+h));
+  const fond=contour(-.447,.097,.157,0),bord=contour(-.139,.085,.157,.028);
+  g.face(bag,...fond);
+  g.join(fond,bord,bag,false);
+  g.join(bord,contour(-.16,.09,.16,.026),canvas,false);
+  g.face(leather,...contour(-.182,.086,.156,.024));
+  for(const s of [-1,1]){
+    let prev;
+    for(let i=0;i<=8;i++){
+      const a=i*Math.PI/8,t=Math.sin(a);
+      const p=[x+s*(.09-.084*t),y+.09*Math.cos(a),z-.17+.17*t];
+      if(prev)g.rod(bag,prev,p,.008,.008,4);
+      prev=p;
+    }
+    g.oval(fruit,x+s*.036,y+.026,z-.157,.036,.039,.037,8);
+    for(let i=0;i<3;i++){
+      const u=x+s*(.081-.02*i),v=y+.14-.043*i;
+      g.panel(leaf,[x,y+.095,z-.20],[u,v-.023,z-.10],[u,v,z-.07],[u,v+.023,z-.098]);
+    }
+  }
+  baguette(g,[x-.008,y-.041,z-.337],[x+.026,y-.179,z+.174],.039,fur,canvas);
+}
+
 function provisions(g,cargo,[x,y,z]){
   if(cargo==='luggage'){
     for(const d of [-1,1]){
@@ -191,6 +283,9 @@ function provisions(g,cargo,[x,y,z]){
     g.box(bag,x,y,z-.292,...bagages.luggage);
     g.box(cloth,x+.109,y,z-.29,.028,.384,.247);
     g.box(lining,x+.13,y-.045,z-.24,.018,.013,.124);
+  }else if(g.detail){
+    if(cargo==='flowers'||cargo==='bread')sachet(g,x,y,z,cargo==='flowers');
+    else cabas(g,x,y,z);
   }else if(cargo==='flowers'){
     g.rod(bag,[x,y-.068,z-.198],[x+.052,y+.136,z+.282],.023,.113,5);
     g.rod(lining,[x,y,z],[x+.045,y+.113,z+.241],.032,.142,5);
@@ -343,9 +438,21 @@ function accessoire(g,signature,body){
         g.box(cloth,rock,lean-.295,shoulder-.19,.43,.344,.463);
         g.box(lining,rock,lean-.295,shoulder-.026,.45,.36,.065);
         g.box(materials.trim,rock,lean-.469,shoulder-.278,.37,.012,.028);
+      }else if(g.detail){
+        const x=rock,y=lean-.181,z=shoulder-.202;
+        g.hull(cloth,[[z-.212,.122,y-.077,y+.084,.038],[z-.182,.161,y-.104,y+.112,.051],
+          [z+.095,.158,y-.106,y+.104,.049],[z+.189,.131,y-.081,y+.091,.046],
+          [z+.212,.088,y-.053,y+.06,.032]],x);
+        g.hull(reverse,[[z-.176,.108,y-.13,y-.062,.022],[z-.162,.132,y-.157,y-.075,.026],
+          [z-.041,.132,y-.157,y-.075,.026],[z-.021,.113,y-.121,y-.073,.023]],x);
+        g.box(bag,x,y-.16,z-.054,.221,.009,.012);
+        g.box(materials.canvas,x+.066,y-.17,z-.066,.013,.008,.036);
+        g.box(lining,x,y-.159,z-.118,.065,.006,.034);
+        for(const s of [-1,1])g.rod(bag,[x+s*.052,y,z+.189],[x+s*.035,y,z+.252],.009);
+        g.rod(bag,[x-.037,y,z+.25],[x+.037,y,z+.25],.01);
       }else{
-      g.oval(cloth,rock,lean-.17,shoulder-.19,.173,.125,.233,6);
-      g.box(lining,rock,lean-.256,shoulder-.218,.241,.077,.139);
+        g.oval(cloth,rock,lean-.17,shoulder-.19,.173,.125,.233,6);
+        g.box(lining,rock,lean-.256,shoulder-.218,.241,.077,.139);
       }
       for(const s of [-1,1]){
         const dos=[-1,1].map(i=>[rock+s*.123+i*.024,lean-.164,shoulder-.12]);
@@ -356,7 +463,12 @@ function accessoire(g,signature,body){
       break;
     case 'tote':{
       const x=-w-.045,y=bagY-.035,z=hip+bagZ;
-      g.box(cloth,x,y,z,.114,.302,.327);
+      if(g.detail){
+        g.hull(cloth,[[z-.164,.044,y-.125,y+.124,.022],[z-.14,.066,y-.149,y+.154,.032],
+          [z+.147,.061,y-.146,y+.146,.028],[z+.165,.05,y-.151,y+.153,.027]],x);
+        g.box(reverse,x,y,z+.142,.123,.27,.016);
+        g.box(lining,x-.064,y,z+.037,.006,.145,.096);
+      }else g.box(cloth,x,y,z,.114,.302,.327);
       for(const s of [-1,1])g.rod(bag,tissu(5,-4,.016),[x,y+s*.12,z+.161],.012);
       break;
     }
@@ -381,9 +493,10 @@ function accessoire(g,signature,body){
 
 // Le gabarit d'un habitué est exprimé à l'échelle de sa taille. Le moteur
 // applique une seule fois le facteur taille/1,76 à tout le maillage.
-function passant(a){
-  const {person,kind,state}=a,scale=a.height/1.76,g=new Volume(true);
-  const run=kind==='run',dog=kind==='dog',phone=state==='phone';
+function passant(a,detail){
+  const {person,kind,state}=a,scale=a.height/1.76,g=new Volume(true,detail);
+  const run=kind==='run',dog=kind==='dog',phone=state==='phone'||kind==='phone'&&a.readPhone!=null;
+  const lire=phone?a.readPhone??1:0;
   const cargo=a.cargo??(kind==='groceries'&&!a.courier?'shopping':null);
   const lock=state==='lock'||state==='unlock';
   const balai=a.commerce?.tache==='balai';
@@ -393,6 +506,7 @@ function passant(a){
     a.umbrella>.35&&!phone&&!run&&!dog&&!lock&&!apple&&!balai&&!gant&&state!=='shelter');
   const cover=handle!==0;
   const look=a.lookbook,shape=coupes[look?.cut];
+  const patron=detail&&a.garment?patronDuCarnet(a.garment):null;
   const winter=look?['puffer','wool'].includes(look.layer):a.outfit==='winter';
   const summer=look?!look.layer&&['running','stripe','tee'].includes(look.cut):a.outfit==='summer';
   const signature=a.signature??(tirage(person,679)<.14?'satchel':tirage(person,127)<.167?'cap':
@@ -422,7 +536,7 @@ function passant(a){
   const reposDebout=1-move;
   const centre=mix(pas.gauche.ankle[1],pas.droite.ankle[1],.5+.29*(a.balance??0));
   const recul=-.04*charge-.124*squat+reposDebout*(clamp(centre,-.08,.08)-
-    .012-.026*watch-.018*listen-.016*talk-.023*phone-.44*r.lean);
+    .012-.026*watch-.018*listen-.016*talk-.023*lire-.44*r.lean);
   const {legs,hip}=jambes(pas,w,pas.hip+r.hip-.068*flinch-.531*squat,lateral,recul);
   // Le bassin accompagne la jambe. La ceinture scapulaire lui répond un
   // peu plus tard. La main chargée reste près du corps pour amortir le sac.
@@ -432,7 +546,7 @@ function passant(a){
   const age=look?.p.age??40;
   const posture=!a.resident&&age>60?.0015*(age-60):0;
   const portBuste=run?a.lean:(a.lean+posture)*(.32+.46*move);
-  const lean=mix(portBuste+recul+(phone?.054:0)+.091*hunch+.05*watch+.048*listen+
+  const lean=mix(portBuste+recul+.054*lire+.091*hunch+.05*watch+.048*listen+
     .044*talk-.081*flinch+.051*pull+.047*sniff-.032*charge-.063*shield+r.lean+.075*frotte,.394,squat);
   const souffle=(.005+.004*(1-move))*Math.sin(tempo*1.78);
   const shoulder=hip+.478+(look?.p.torso??0)-(lean-recul)**2-.057*hunch-.05*squat+souffle-
@@ -444,7 +558,7 @@ function passant(a){
   const loadZ=hip+.134-.051*charge-.013*move*Math.sin(t*2-.66);
   const cible=a.headTurn??(1.02*regard+twist+.22*act('look')+.63*act('avert'));
   const yaw=clamp(cible-.16*pas.shoulders,-torse-1.23,-torse+1.23);
-  const bend=(phone?.066:0)+.065*hunch+.083*watch+.085*act('nod')+
+  const bend=(phone&&a.gaze==null?.066:.018*lire)+.065*hunch+.083*watch+.085*act('nod')+
     .062*flinch+.049*pull+.069*sniff+.026*listen+.015*talk*Math.sin(tempo*3.47)+
     .078*squat+.05*shield+.05*act('avert')+.069*frotte+r.bend;
   const head=port(a,pas,{rock,lean,shoulder,yaw,bend,listen});
@@ -453,9 +567,13 @@ function passant(a){
   const roll=pas.roll*.72+.008*(tirage(person,3515)-.5);
   const debutVeste=g.vertices.length,bagage=bagages[cargo];
   const tissu=veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,legs,
-    pelvis:pas.pelvis,person,summer,winter,look});
+    pelvis:pas.pelvis,person,summer,winter,look:patron??look});
   const bord=bagage?bordDroit(g,debutVeste):0;
-  if(a.garment){
+  if(patron?.cut==='tee'){
+    const poche=(t,z)=>tissu(4,t,.009,z);
+    g.panel(cloth,poche(.62,0),poche(1.81,0),poche(1.81,-.079),poche(1.22,-.094),poche(.62,-.079));
+    g.panel(reverse,poche(.62,0),poche(1.81,0),poche(1.81,.011),poche(.62,.011));
+  }else if(a.garment&&!patron){
     const detail=a.garment.detail;
     if(detail==='capuche')g.oval(lining,rock,lean-.112,shoulder+.025,.154,.096,.092,8);
     if(detail==='col'||detail==='revers'){
@@ -496,14 +614,11 @@ function passant(a){
     pantalon(g,leg,w,look?.bottom,hem);
     const raised=cover&&s===handle,load=s===parcel;
     const leash=dog&&s===1,mobile=phone&&s===1;
-    const portBras=tirage(person,3520+s);
-    const drive=-a.arm*s*move*Math.cos(t-.16-.19*portBras)*(load||leash?.19:1)*(1-.32*charge)*
-      (.88+.24*portBras+s*pas.style.dominant*.084);
+    const mouvement=armMotion(person,pas.style,s,t,move,charge,a.arm,load||leash,run,hunch);
+    const {port:portBras,drive}=mouvement;
     const root=epaule(s);
     if(load)root[2]-=.044;
-    let up=run?2.36*drive-.37:1.69*drive-.074-.103*portBras;
-    let low=up+(run?1.57:.236+.32*portBras+.42*hunch+.19*Math.max(0,drive)),
-      out=.202+.093*portBras+.26*Math.abs(drive),side=-.044-.06*portBras;
+    let {up,low,out,inward:side}=mouvement;
     // Au mur, la manche libre longe le flanc incliné. À l'arrêt, un
     // avant-bras peut rester plié devant le corps pendant toute la halte.
     if(!load&&!mobile&&!raised&&!leash&&!heavy&&!lock&&!balai&&!gant){
@@ -516,7 +631,11 @@ function passant(a){
       up=.072+.79*pull+drive;low=1.135+.134*pull+drive;out=.33;
     }else if(mobile){
       if(a.episode?.kind==='directions'){up=.66;low=1.97;side=-.48}
-      else{up=.32;low=2.21;side=-.84}
+      else{
+        // Le même téléphone reste dans la paume entre deux consultations.
+        up=mix(.08+.27*drive,.32,lire);low=mix(.46+.22*drive,2.21,lire);
+        out=mix(.37,.23,lire);side=mix(.02,-.84,lire);
+      }
     }else if(load){
       up+=.135;low+=bagage?0:.786;out=.341;
       up=mix(up,1.35,squat);low=mix(low,2.38,squat);
@@ -578,6 +697,10 @@ function passant(a){
       !load&&!leash&&!mobile&&!lock?viser(a,s,{rock,lean,w,shoulder,hip,head},hand):null;
     if(but)[elbow,hand]=atteindre(root,but,s,heavy||raised||balai&&s>0?null:elbow,
       smooth(0,.67,strength),gesture==='wall'?'epaule':null);
+    if(a.liaison?.main===s){
+      const {k,cible}=a.liaison;
+      [elbow,hand]=atteindre(root,hand.map((v,i)=>mix(v,cible[i],k)),s,elbow,k,'main');
+    }
     if(lock&&!load||apple&&s===free){
       const u=clock-a.episode?.at;
       const amount=lock?(a.grasp??1):smooth(gesture==='collect'?.48:1.84,
@@ -585,9 +708,9 @@ function passant(a){
       const goal=lock?[s*.082,.5/scale,hip+.05]:[apple[0],apple[1],apple[2]+.025];
       if(amount>0)[elbow,hand]=atteindre(root,hand.map((v,i)=>mix(v,goal[i],amount)),s);
     }
-    bras(g,root,elbow,hand,winter,summer);
+    bras(g,root,elbow,hand,winter,summer,patron?.cut??look?.cut);
     const wrist=f=>hand.map((q,i)=>mix(q,elbow[i],f));
-    if(state==='wait'&&s===free&&!heavy&&!raised){
+    if((state==='wait'||state==='intent'&&a.id!=null||a.immobile!=null)&&s===free&&!heavy&&!raised){
       g.rod(steel,wrist(.16),wrist(.25),.046,.048,8);
     }
     main(g,a,s,elbow,hand,{free,raised,heavy,load,leash,mobile,lock,balai,gant,apple});
@@ -609,7 +732,7 @@ function passant(a){
   accessoire(g,look?.bag??signature,{rock,lean,w,shoulder,hip,flow:swing,tissu,
     bagY:r.bagY,bagZ:r.bagZ});
   if(cover)umbrella(g,abri);
-  return g.finish();
+  return {...g.finish(),legs,shoulder,rock,lean,hip};
 }
 
 // La banque discrétise le mouvement des articulations, jamais le déplacement
@@ -618,8 +741,8 @@ const bank=new Map();
 export const poseIndex=a=>a.type==='bike'&&a.pedal!=null?Math.round(a.pedal*24)%24:
   a.speed<.1||a.type==='scooter'||a.type==='kick'?6:
   Math.round(24*(a.type==='walk'?a.distance/1.39+hash(a.id):pedalage(a)))%24;
-export function traveller(a,angle){
-  if(a.type==='walk'&&a.person!=null)return passant(a);
+export function traveller(a,angle,detail=false){
+  if(a.type==='walk'&&a.person!=null)return passant(a,detail);
   const equipe=(a.type==='bike'||a.type==='scooter')&&hash((a.person??a.id)+372)<(a.type==='bike'?.46:.31);
   if(a.parked){
     const key=a.type+'/stationnement/'+equipe;
@@ -637,8 +760,8 @@ export function traveller(a,angle){
   const stop=walk?a.speed<.1:clamp(1-(a.speed??0)/1.25);
   // Réserver la banque aux poses stables. La mise au sol continue dépend
   // de la vitesse instantanée, sans mémoriser une pose par image.
-  if(!walk&&stop>0&&stop<1)return conducteur(a.type,angle*turn/24,pack,stop,equipe,look);
-  const key=[a.type,cover,pack,angle,stop,equipe,look?.p.person,look?.cut,look?.bottom,look?.shoes,look?.bag].join('/');
+  if(!walk&&stop>0&&stop<1)return conducteur(a.type,angle*turn/24,pack,stop,equipe,look,detail);
+  const key=[a.type,cover,pack,angle,stop,equipe,detail,look?.p.person,look?.cut,look?.bottom,look?.shoes,look?.bag].join('/');
   // Les prises de lumière sans carnet conservent leurs 24 poses en cache.
   // Même squelette et même topologie à chaque phase pour l'export Blender.
   if(!bank.has(key)&&bank.size>=144)bank.delete(bank.keys().next().value);
@@ -646,6 +769,6 @@ export function traveller(a,angle){
     person:pack?1:2,kind:'walk',state:stop?'intent':'walk',speed:stop?0:1.39,
     gait:angle/24,height:1.76,width:.421,stride:1.39,arm:.223,lean:.058,
     umbrella:cover?1:0,signature:pack?'pack':'none',balance:stop?.67:0
-  }):conducteur(a.type,angle*turn/24,pack,stop,equipe,look));
+  },detail):conducteur(a.type,angle*turn/24,pack,stop,equipe,look,detail));
   return bank.get(key);
 }

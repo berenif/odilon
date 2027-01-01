@@ -52,14 +52,14 @@ export class MeshPass{
     this.memory=0
     this.bones=new Float32Array(CAP*STRIDE)
     this.poses=texture(gl,COLS,CAP,{format:gl.RGBA32F,type:gl.FLOAT,smooth:false})
-    this.ellipses=new Float32Array(CONTACTS*8)
+    this.ellipses=new Float32Array(CONTACTS*10)
     this.splat=gl.createVertexArray();gl.bindVertexArray(this.splat)
     this.vbo=gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo)
     gl.bufferData(gl.ARRAY_BUFFER,this.ellipses.byteLength,gl.DYNAMIC_DRAW)
-    for(let i=0;i<2;i++){
+    for(let i=0;i<3;i++){
       gl.enableVertexAttribArray(i)
-      gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16)
+      gl.vertexAttribPointer(i,i===2?2:4,gl.FLOAT,false,40,i*16)
       gl.vertexAttribDivisor(i,1)
     }
     gl.bindVertexArray(null)
@@ -120,11 +120,12 @@ export class MeshPass{
     m.queue.push(part)
     if(++this.count>CAP)throw Error('Instance limit '+CAP)
   }
-  ellipse(p,yaw,x,y,density,lamp=0){
+  ellipse(p,yaw,x,y,density,lamp=0,tail=0,amber=0){
     if(this.contactCount>=CONTACTS)return
-    const a=this.ellipses,i=this.contactCount++*8
+    const a=this.ellipses,i=this.contactCount++*10
     a[i]=p[0];a[i+1]=p[1];a[i+2]=p[2]+.006;a[i+3]=yaw
     a[i+4]=x;a[i+5]=y;a[i+6]=density;a[i+7]=lamp
+    a[i+8]=tail;a[i+9]=amber
   }
   architecture({doors={},openings={},display={},cafe=[],roof=true}={}){
     const roomLights=this.lights.uRooms,shopLights=this.lights.uShop
@@ -289,7 +290,7 @@ export class MeshPass{
     const h=Math.max(1,Math.round(gl.drawingBufferHeight*factor))
     if(!this.fbo||this.fbo.width!==w||this.fbo.height!==h){
       this.fbo?.free()
-      this.mask=texture(gl,w,h,{format:gl.RG8,channels:gl.RG})
+      this.mask=texture(gl,w,h,{format:gl.RGBA8,channels:gl.RGBA})
       this.fbo=framebuffer(gl,w,h,[this.mask])
     }
     this.fbo.bind()
@@ -300,7 +301,7 @@ export class MeshPass{
       this.programs(this.contact)
       gl.bindVertexArray(this.splat)
       gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo)
-      gl.bufferSubData(gl.ARRAY_BUFFER,0,this.ellipses,0,this.contactCount*8)
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,this.ellipses,0,this.contactCount*10)
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,this.contactCount)
       gl.bindVertexArray(null)
     }

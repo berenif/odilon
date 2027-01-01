@@ -90,20 +90,24 @@ export function tenue(a,plan,weather){
 // Les coupes, les parements et la palette sont communs au dessin de la
 // rue et aux planches du carnet. Les indices restent stables à l'export.
 export const coupesCarnet=[
-  // Nom, saison, longueur sous la hanche, aisance aux épaules, détail
-  ['Blouson de toile','mid',.045,0,'bord'],
-  ['Veste de travail','mid',.13,.008,'poche'],
-  ['Vareuse du dimanche','mid',.09,.016,'col'],
-  ['Veste de cérémonie','mid',.16,-.004,'revers'],
-  ['Chemise en lin','summer',.036,-.012,'col'],
-  ['Tunique légère','summer',.15,-.008,'poche'],
-  ['Marinière','summer',.044,-.009,'rayures'],
-  ['Pardessus','winter',.34,.021,'revers'],
-  ['Caban','winter',.19,.027,'col'],
-  ['Doudoune','winter',.10,.038,'bord'],
-  ['Imperméable','mid',.29,.018,'capuche'],
-  ['Parka doublée','winter',.24,.033,'capuche']
+  // Nom, saison, longueur sous la hanche, aisance aux épaules, détail, coupe
+  ['Blouson de toile','mid',.045,0,'bord','bomber'],
+  ['Veste de travail','mid',.13,.008,'poche','work'],
+  ['Vareuse du dimanche','mid',.09,.016,'col','denim'],
+  ['Veste de cérémonie','mid',.16,-.004,'revers','blazer'],
+  ['Chemise en lin','summer',.036,-.012,'col','shirt'],
+  ['Tunique légère','summer',.15,-.008,'poche','tee'],
+  ['Marinière','summer',.044,-.009,'rayures','stripe'],
+  ['Pardessus','winter',.34,.021,'revers','wool'],
+  ['Caban','winter',.19,.027,'col','wool'],
+  ['Doudoune','winter',.10,.038,'bord','puffer'],
+  ['Imperméable','mid',.29,.018,'capuche','shell'],
+  ['Parka doublée','winter',.24,.033,'capuche','shell']
 ];
+export function patronDuCarnet({code,outfit}){
+  const cut=coupesCarnet[Math.floor(code/4)]?.[5];
+  return cut?{cut,layer:outfit==='summer'?null:cut}:null;
+}
 export function vestiaire(p){
   return coupesCarnet.flatMap(([label,outfit,hem,ease,detail],cut)=>
     p.wardrobe.map((coat,tone)=>({code:cut*4+tone,label,coat,accent:p.accent,outfit,hem,ease,detail})));

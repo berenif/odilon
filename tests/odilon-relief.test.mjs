@@ -7,7 +7,7 @@ import {Volume} from '../docs/odilon-volumes.js';
 import {mobilier} from '../docs/odilon-mobilier.js';
 import {project,section,streetBox} from '../docs/odilon-voie.js';
 
-test('Relief · les reprises du trottoir restent derrière les potelets aux deux grossissements',async()=>{
+test('Relief · les reprises du trottoir restent derrière les potelets à chaque grossissement',async()=>{
   const {x,y,w,h}=streetBox,previous=globalThis.OffscreenCanvas;
   const file=fileURLToPath(new URL('../docs/lumiere/relief.webp',import.meta.url));
   const map=await sharp(file).extract({left:x,top:y,width:w,height:h}).ensureAlpha().raw().toBuffer();
@@ -19,7 +19,7 @@ test('Relief · les reprises du trottoir restent derrière les potelets aux deux
         return {createImageData:(w,h)=>({data:pixels=new Uint8ClampedArray(4*w*h)})};
       }
     };
-    for(const sample of [2,4]){
+    for(const sample of [2,4,6]){
       const b=relief(sample);
       b.develop(map);
       for(const v of [315.737,334.685]){
@@ -45,7 +45,7 @@ test('Relief · les reprises du trottoir restent derrière les potelets aux deux
   }
 });
 
-test('Relief · la même façade occulte la moitié du feu aux deux grossissements',()=>{
+test('Relief · la même façade occulte la moitié du feu à chaque grossissement',()=>{
   const {x,y,w,h}=streetBox;
   const map=new Uint8ClampedArray(4*w*h);
   for(let i=0;i<w*h;i++)map[4*i]=i%w<w/2?80:120;
@@ -56,8 +56,8 @@ test('Relief · la même façade occulte la moitié du feu aux deux grossissemen
         return {createImageData:(w,h)=>({data:new Uint8ClampedArray(4*w*h)})};
       }
     };
-    for(const sample of [2,4]){
-      const buffer=sample===2?relief():relief(4);
+    for(const sample of [2,4,6]){
+      const buffer=sample===2?relief():relief(sample);
       assert.equal(buffer.paper.width,w*sample);
       assert.equal(buffer.paper.height,h*sample);
       buffer.develop(map);
@@ -87,7 +87,8 @@ test('Relief · la loupe adoucit les contours sans traverser un obstacle ou sali
     const b=relief(4),g=new Volume(true);
     g.panel(0,[-.11,0,0],[.16,0,1.3],[.03,0,1.41]);
     const mesh=g.finish(),acteur={u:8,v:322,z:35,angle:0};
-    const draw=()=>b.draw(mesh,acteur,1,()=>rgba(128,75,31));
+    let lit=0;
+    const draw=()=>b.draw(mesh,acteur,1,()=>{lit++;return rgba(128,75,31)});
     map.fill(120);b.develop(map);draw();
     let bords=0,centre=0;
     for(let i=0;i<pixels.length;i+=4){
@@ -97,7 +98,10 @@ test('Relief · la loupe adoucit les contours sans traverser un obstacle ou sali
       else centre++;
     }
     assert(centre>100&&bords>30);
+    assert(lit>0);
+    lit=0;
     map.fill(70);b.develop(map);draw();
+    assert.equal(lit,0);
     assert(pixels.every(x=>x===0));
   }finally{
     if(previous)globalThis.OffscreenCanvas=previous;
