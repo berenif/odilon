@@ -38,8 +38,19 @@ function joint(v,side){
 const portee=(course,stride)=>stride*(course?.161:.235);
 function poser(p,s,u,v,yaw,phase,lead){
   const style=p.style,k=p.height/1.76;
-  const lateral=s*k*(footSpread(style,s,p.load)+.008*Math.sin(phase*7.71+style.decalage));
-  const axe=yaw+toeAngle(style,s);
+  // Orienter le pied de réception avant le dernier appui dans la rue.
+  // Le pied extérieur avance plus loin, le pied à la corde pivote moins.
+  const sortie=p.state==='cross'?smooth(.86,-.11,p.side*(section(v).centre-u)+section(v).half):0;
+  const pivot=.294*sortie*angle((p.dir<0?Math.PI:0)-yaw);
+  lead+=.105*sortie;
+  const coin=p.kind==='cross'&&p.visited?smooth(.91,.17,Math.abs(v-p.goalX)):0;
+  if(coin)yaw+=.386*coin*angle((p.dir<0?Math.PI:0)-yaw);
+  // Réduire la largeur de la dernière enjambée lorsque les deux
+  // chaussures se retrouvent enfin dans le sens du trottoir.
+  const rejoint=coin*smooth(.52,.96,Math.abs(Math.cos(yaw)));
+  const lateral=s*k*(footSpread(style,s,p.load)+.008*Math.sin(phase*7.71+style.decalage)+.027*coin-.049*rejoint+.047*sortie);
+  lead*=1-.113*rejoint;
+  const axe=yaw+toeAngle(style,s)+pivot;
   const sin=Math.sin(yaw),cos=Math.cos(yaw);
   const a=u+lateral*cos+lead*sin,b=v-lateral*sin+lead*cos;
   return {u:a,v:b,z:sol(a,b),yaw:axe,phase};
@@ -62,7 +73,8 @@ export function avancerAppuis(p,dt){
     if(p.corner)souhait+=.89*p.corner*Math.abs(p.corner);
   }
   const depart=first?souhait:p.heading;
-  const delta=clamp(angle(souhait-depart),-dt*4.8,dt*4.8);
+  const vitesse=p.kind==='cross'&&(p.across||p.visited&&Math.abs(v-p.goalX)<.817)?2.84:4.8;
+  const delta=clamp(angle(souhait-depart),-dt*vitesse,dt*vitesse);
   p.heading=depart+delta;
   p.load+=clamp(poids(p.cargo??(p.kind==='groceries'?'shopping':null))-p.load,-dt*1.94,dt*1.68);
   const stride=p.stride;
@@ -77,11 +89,18 @@ export function avancerAppuis(p,dt){
   p.cadence=1+modulation+.086*relief+.106*p.load;
   const tourner=clamp(Math.abs(delta)*2);
   const taille=clamp(.53+.47*allure,.48,1.07)*(seuil?.78:1)*(1-.32*tourner);
-  p.lengthStep=stride*taille/p.cadence;
+  // Sur le bord abaissé, finir sur l'autre appui. Il devient la jambe
+  // porteuse et laisse repartir le pied resté en arrière.
+  const marche=p.state==='cross'?smooth(-.89,.22,p.offset):0;
+  // Au retour, le dernier pas depuis la chaussée porte déjà le corps
+  // dans le sens du trottoir. Garder la portée quand le cap change.
+  const sortie=p.kind==='cross'&&p.visited&&p.rejoin?1:0;
+  p.lengthStep=stride*taille*(1-.23*marche)/p.cadence;
   p.rise=relief;
-  const target=actif?Math.min(1,allure)*(seuil?.74:1):0;
+  const target=actif?Math.min(1,allure*(sortie?1.273:seuil?.74:1)):0;
   p.drive=first?target:p.drive+clamp(target-p.drive,-3.36*dt,2.77*dt);
-  p.reach=actif?(backwards?-.62:1)*(1-.56*tourner):0;
+  p.reach=actif?(backwards?-.62:1)*(1-(sortie?.22:.56)*tourner)*(1-.231*marche):0;
+  if(p.state==='intent')p.reach*=.36+.64*smooth(.39,.73,p.offset);
   const phase=first?(p.fromDoor?.04:tirage(p.person,129)):p.gait;
   if(first){
     for(const s of [-1,1]){
@@ -121,8 +140,8 @@ export function avancerAppuis(p,dt){
     if(at<=phase)continue;
     const k=clamp((at-phase)/(next-phase));
     const yaw=depart+k*delta;
-    const lead=actif?portee(run,p.lengthStep)*p.reach:
-      s*style.dominant*style.repos*p.height/1.76;
+    const lead=actif?portee(run,p.lengthStep)*p.reach+.091*sortie:
+      p.state==='intent'?-.088:s*style.dominant*style.repos*p.height/1.76;
     p[s===1?'rightFoot':'leftFoot']=poser(p,s,mix(p.lastU,u,k),mix(p.lastV,v,k),yaw,at,lead);
   }
   p.gait=next;p.lastU=u;p.lastV=v;
@@ -155,14 +174,29 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
       let tx=lateral,ty=avance*(portee(run,stride)+(1-u)*stride)+
         (1-Math.abs(avance))*signe*style.repos;
       let tz=0,ta=toeAngle(style,s);
+      // Lever le pied vers la hauteur de la prochaine empreinte dès
+      // le début de la montée. Attendre la dernière borne de simulation
+      // ferait heurter la lèvre, puis remonter brusquement la chaussure.
+      const seuil=a.kind==='cross'&&(a.across||a.rejoin);
+      if(seuil&&a.z!=null){
+        const au=a.u+scale*(tx*c+ty*si),av=a.v+scale*(ty*c-tx*si);
+        tz=(sol(au,av)-a.z)/scale;
+      }
       if(next&&next.phase>phase){
         const dx=(next.u-a.u)/scale,dy=(next.v-a.v)/scale;
-        const k=smooth(a.previousGait,next.phase,phase);
-        tx=mix(tx,dx*c-dy*si,k);ty=mix(ty,dx*si+dy*c,k);
-        tz=a.z==null?0:k*(next.z-a.z)/scale;ta+=k*angle(next.yaw-a.angle-ta);
+        tx=dx*c-dy*si;ty=dx*si+dy*c;
+        tz=a.z==null?0:(next.z-a.z)/scale;
+        ta=angle(next.yaw-a.angle);
       }
-      x=mix(x,tx,swing);y=mix(y,ty,swing);z=mix(z,tz,swing);
-      yaw+=angle(ta-yaw)*swing;
+      const sortie=a.kind==='cross'&&a.visited?smooth(1.43,.04,Math.abs(a.v-a.goalX)):0;
+      const retour=swing+sortie*swing*(1-swing)*(.589-.723*vol);
+      // En tournant, décrire un petit arc autour de la jambe porteuse.
+      // Laisser les deux extrémités de l'arc fixes.
+      const coude=smooth(.23,1.31,Math.abs(angle(ta-yaw)));
+      x=mix(x,tx,retour)+s*.165*sortie*coude*Math.sin(Math.PI*retour)**2;
+      y=mix(y,ty,retour);
+      z=mix(z,tz,seuil&&tz>z?smooth(.09,.79,vol):retour);
+      yaw+=angle(ta-yaw)*retour;
     }
   }else{
     y+=stride*swing*move+signe*style.repos*(1-move);
@@ -201,7 +235,8 @@ export function foulee(a){
     clamp((gauche.ankle[0]+droite.ankle[0])*.5,-.05,.05)*(1-move)+
     clamp((droite.ankle[0]-gauche.ankle[0])*.42,0,.097)*repos;
   const hip=mix(.973,run?.889:.931,move)+move*bounce-.032*charge;
-  return {style,gauche,droite,hip,pelvis,shoulders,roll,shift,swing,t,move,charge};
+  const appuiBord=a.state==='cross'?smooth(-1.04,-.29,a.offset):0;
+  return {style,gauche,droite,hip,pelvis,shoulders,roll,shift,swing,t,move,charge,appuiBord};
 }
 
 // Les deux fémurs partent d'un seul bassin tourné et incliné. Déduire sa
@@ -215,7 +250,8 @@ export function jambes(pas,largeur,hauteur,deport,recul){
     const signe=i?1:-1;
     const x=deport+signe*demi*c,y=recul+signe*demi*s,z=signe*pas.roll;
     const [u,v,h]=foot.ankle;
-    const max=h-z+Math.sqrt(Math.max(0,(cuisse+tibia-.002)**2-(x-u)**2-(y-v)**2));
+    const flexion=.002+.006*(pas.appuiBord??0);
+    const max=h-z+Math.sqrt(Math.max(0,(cuisse+tibia-flexion)**2-(x-u)**2-(y-v)**2));
     maximum=Math.min(maximum,max);
     return {signe,foot,root:[x,y,z]};
   });

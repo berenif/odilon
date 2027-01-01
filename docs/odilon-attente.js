@@ -1,13 +1,19 @@
 import {tirage} from './odilon-hasard.js';
 import {clamp,smooth,mix} from './odilon-stage.js';
 import {section} from './odilon-voie.js';
-import {lieux} from './odilon-adresses.js';
-import {weightShift} from './shared/npc/social.js';
+import {lieux,fileAttente} from './odilon-adresses.js';
+import {queueResponse,weightShift} from './shared/npc/social.js';
 
 // Le poids vient se poser sur une jambe, y demeure, puis change d'appui.
 // La durée de la halte ne dépend jamais du nombre de gestes disponibles.
 export function appuis(p,t,dt){
   const file=p.state==='walk'&&p.v<.07&&!p.turn&&!p.rejoin&&!p.entering&&(p.feu||p.blocked>.65);
+  // La file redémarre parfois au milieu d'un geste. L'avant-bras
+  // redescend pendant les premiers appuis, avant le retour du regard.
+  if(!file&&p.immobile!=null&&p.idlePhase&&p.expression>.025&&
+    ['bag','cheek','sleeve','pocket'].includes(p.gesture)){
+    p.finGeste={t,g:p.gesture,k:p.expression,u:p.idlePhase,look:p.look,twist:p.twist};
+  }
   if(file)p.immobile??=t;
   else if(p.immobile!=null)p.immobile=undefined;
   const pose=(file||p.state!=='walk'&&p.state!=='cross')&&p.v<.07&&!p.courier&&!p.receiver;
@@ -15,8 +21,14 @@ export function appuis(p,t,dt){
   let cible=0;
   if(pose&&date!=null)cible=weightShift(p.person,p.id,t-date,file?Infinity:(p.end??Infinity)-t);
   const poids=p.balance??0;
+  if(p.commerce?.nom==='pain'&&p.state==='shop'){
+    // Le premier appui de la file peut durer tout le temps de l'attente.
+    const avant=p.voisinFile==null&&!p.avanceFile;
+    const ancre=avant&&pose?smooth(.09,.71,t-date)*smooth(.21,.89,p.end-t):0;
+    cible=clamp(mix(1.261*cible,.763*p.style.dominant,ancre),-.91,.91);
+  }
   p.balance=poids+clamp(cible-poids,-dt*1.95,dt*1.95);
-  p.idlePhase=0;
+  p.idlePhase=0;p.releaseHand=1;
 }
 
 // Le pan de façade au droit de la porte verte est assez proche pour
@@ -63,6 +75,7 @@ function choisir(p,i,rain){
 // Une occasion par plage de temps, avec de longs intervalles de repos.
 // On garde la montre au début d'un rendez-vous, puis les manies de chacun.
 export function attendre(p,t,rain){
+  if(p.avanceFile&&(!p.avanceFile.late||t>=p.avanceFile.start))return;
   const debut=p.immobile??p.waitingSince;
   const file=p.immobile!=null||p.state==='intent';
   if(p.courier||p.receiver||p.episode||p.holding||debut==null||
@@ -87,13 +100,14 @@ export function attendre(p,t,rain){
   p.dernierRepos=t;
   const u=ecoule/dureeReelle;
   const k=smooth(0,.29,u)*smooth(1,.72,u);
+  const suit=smooth(.03,.31,u)*smooth(1,.79,u);
   p.gesture=geste;p.expression=k;p.idleHand=main;p.idlePhase=u;
   if(geste==='wall'){
     p.wallReach=appui;
     p.look=-p.dir*.49*k;
   }else if(geste==='upstairs'){
     const cote=p.state==='wait'?-p.side*p.dir:main;
-    p.look=k*cote*(p.state==='wait'?.88:.26);
+    p.look=k*cote*(p.state==='wait'?.88:p.commerce?.nom==='pain'?.673:.26);
     p.twist=k*cote*(p.state==='wait'?.59:.16);
   }else if(geste==='backstep'){
     // Vérifier d'abord l'espace derrière soi puis lever à nouveau la tête.
@@ -101,7 +115,7 @@ export function attendre(p,t,rain){
     p.twist=main*.58*verifie;
     p.look=main*(.79*verifie-.16*smooth(.48,.65,u)*k);
   }else{
-    p.look=main*k*(geste==='sleeve'?-.2:geste==='cheek'?-.26:.46);
+    p.look=main*suit*(geste==='sleeve'?-.2:geste==='cheek'?-.26:.46);
     p.twist=main*k*(geste==='bag'?.39:geste==='pocket'?.28:.12);
   }
   return true;
@@ -110,6 +124,84 @@ export function attendre(p,t,rain){
 // Le recul est un vrai pas perpendiculaire au trottoir. Un passant ou un
 // chien qui arrive par le côté suffit à y faire renoncer. Le même contrôle
 // de collision que pendant la marche s'applique à tout le déplacement.
+// Seul le départ réel de la personne qui occupait la marque ouvre un
+// intervalle. Conserver les horaires, le seuil et le billet d'origine.
+export function avancerFile(p,gens,t,dt,move){
+  const c=p.commerce;
+  if(c?.nom!=='pain'||!c.fin||p.retour||p.decision==='renonce'||p.courier||p.end-t<.26)return false;
+  const marques=fileAttente(c.nom,p.dir);
+  const rang=marques.findIndex(d=>Math.abs(p.goalX-(c.v-d*p.dir))<.035);
+  if(rang<=0)return false;
+  const place=c.v-p.dir*marques[rang-1];
+  if(!p.avanceFile){
+    const avant=gens.find(q=>q!==p&&!q.done&&q.commerce?.nom===c.nom&&
+      q.dir===p.dir&&q.side===p.side&&q.state==='shop'&&Math.abs(q.x-place)<.36);
+    if(avant){p.voisinFile=avant.id;return false}
+    if(p.voisinFile==null||p.end-t<3.12)return false;
+    const geste=p.idlePhase>0&&p.gesture!=='backstep';
+    const {delay,late}=queueResponse(p.person,p.voisinFile,false,geste);
+    p.avanceFile={at:t,start:t+delay,late,from:p.x,place,who:p.voisinFile};
+    p.voisinFile=null;
+  }
+  const a=p.avanceFile;
+  const face=p.side*p.dir;
+  // Finir la manche ou le regard déjà levé, sans enchaîner un autre tic.
+  if(p.idlePhase>0&&a.late&&t<a.start&&p.end-t>2.31){
+    p.avanceFile={...a,start:Math.max(t+.39,a.start)};
+    return true;
+  }
+  const avis=smooth(a.start-.54,a.start-.134,t);
+  const aFaire=(place-p.x)*p.dir;
+  const libre=gens.every(q=>q===p||q.done||q.side!==p.side||
+    Math.abs(q.x-place)>.78&&Math.abs(q.x-p.x)>.71||
+    q.offset<p.offset-p.radius-q.radius-.09&&q.kind!=='dog');
+  const regard=avis*smooth(0,.61,aFaire);
+  p.gesture='look';p.expression=regard;
+  p.look=face*1.135*regard;p.twist=face*.336*regard;
+  if(t<a.start||!libre){
+    p.v=0;
+    if(p.end-t<1.6){p.avanceFile=null;p.faceX=0;p.faceY=p.side;}
+    return true;
+  }
+  const entree=smooth(0,.35,t-a.start+.11),sortie=smooth(0,.35,aFaire);
+  p.faceX=p.dir*entree*sortie;
+  p.faceY=p.side*(1-entree*sortie);
+  p.look*=1-.825*entree;
+  const vitesse=Math.min(p.speed*.83,(p.v||0)+dt*2.52,Math.sqrt(Math.max(.01,3.27*aFaire)));
+  move(p,gens,p.dir*Math.min(aFaire,vitesse*dt),0,dt);
+  if(Math.abs(place-p.x)<.005){
+    p.goalX=place;p.avanceFile=null;p.faceX=0;p.faceY=p.side;
+    p.dernierPas=t;
+  }
+  return true;
+}
+
+export function reprendreFile(p,t){
+  if(p.finGeste?.reprise)return t<p.finGeste.reprise;
+  if(p.immobile==null||p.v>.069||!p.idlePhase||p.expression<.18||
+      !['bag','cheek','sleeve','pocket'].includes(p.gesture))return false;
+  p.finGeste={t,g:p.gesture,k:p.expression,u:p.idlePhase,look:p.look,twist:p.twist,
+    reprise:t+.304};
+  p.immobile=undefined;
+  p.gesture=undefined;
+  p.blocked=0;
+  return true;
+}
+
+export function achever(p,t){
+  const a=p.finGeste;
+  if(!a)return;
+  const age=t-a.t;
+  if(age>=.55||p.gesture||p.episode||p.holding||p.state!=='walk'||p.turn||
+      p.rejoin||p.courier||p.receiver){p.finGeste=null;return}
+  p.gesture=a.g;
+  p.expression=a.k*smooth(.37,-.087,age);
+  p.idlePhase=a.u;
+  p.releaseHand=smooth(.37,-.087,age);
+  p.twist=a.twist*smooth(.46,.064,age);
+  p.look=a.look*smooth(.55,.18,age);
+}
+
 export function ajuster(p,gens,t,dt,move){
   if(p.backward){p.v=0;p.backward=false}
   if(p.gesture!=='backstep'||p.state!=='shop'||p.courier)return;
@@ -173,6 +265,7 @@ export function viser(a,s,{rock,lean,w,shoulder,hip,head},hand){
       poids=smooth(0,.21,u)*smooth(1,.81,u);
     }
   }
+  if(g==='sleeve')poids*=a.releaseHand??1;
   if(g==='pocket')cible=[rock+s*(w+.016+.017*tremble),lean*.32+.093,hip+.018+.013*tremble];
   if(g==='bag'){
     const {bagY,bagZ}=repos(a);

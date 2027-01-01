@@ -117,6 +117,15 @@ export function reagir(p,walkers,t,dt,rain,cars){
     Object.assign(p,crossingLook(progression,p.side));
     return;
   }
+  if(p.state==='intent'&&p.ready!=null&&p.ready-t<.93&&!p.checkBike){
+    // Même si personne ne vient, tourner la tête sur l'appui chargé
+    // avant de descendre. Un conducteur réellement vu reste prioritaire.
+    const voit=smooth(.93,.39,p.ready-t)*smooth(-.36,.065,p.ready-t);
+    p.look=p.side*.867*voit;
+    p.twist=.204*p.look*smooth(.74,.258,p.ready-t);
+    p.expression=voit;p.gesture='glance';
+    return;
+  }
   if(p.state==='intent'||p.immobile!=null){
     if(!p.cargo&&!p.courier&&!p.receiver&&p.kind!=='dog'&&p.kind!=='phone'&&
        p.kind!=='groceries'&&!attendre(p,t,rain))patienter(p,t,true);

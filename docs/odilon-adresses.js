@@ -12,6 +12,11 @@ export const lieux={
   table:  {v:510.572,u:16.912,nom:'La table du passage',color:0x4e704b}
 };
 export const points=Object.keys(lieux);
+// Le présentoir et la file sont exprimés dans le même repère le long
+// de la façade. La file côté étal commence au-delà du dernier montant.
+export const fournil={centre:1.332,bord:.797,demi:.402};
+const amont=[1.73,2.84,3.98],aval=amont.map(x=>x+.527);
+export const fileAttente=(nom,dir)=>nom==='pain'&&dir<0?aval:amont;
 // Travées proposées dans les emprises Est de quartier.py. Le décalage
 // longitudinal garde les oriels hors des potences et du panneau du four.
 // Appui du premier plancher, entre-deux et saillie en mètres.

@@ -230,10 +230,10 @@ function poses(state){
 // Deux bornes du pas, jamais d'extrapolation. Même appui et même
 // clignotant à l'instant demandé, quelle que soit la cadence du dessin.
 const dims=['u','v','z','x','y','step','dogX','dogY','dogPhase','dogYaw','distance','speed','pedal','alpha','time',
-  'curvature','yawTravel','frontLeft','frontRight',
-  'expression','look','hunch','twist','fruitX','fruitY','fruitZ','idlePhase','balance',
+  'curvature','yawTravel','frontLeft','frontRight','plant','brace','push','checkLead','heel','toeOffset',
+  'expression','look','hunch','twist','fruitX','fruitY','fruitZ','idlePhase','releaseHand','balance',
   'load','cadence','lengthStep','gait','drive','rise','grasp','reach',
-  'headTurn','chestTurn','speechHand','gaze','readPhone'];
+  'headTurn','chestTurn','speechHand','gaze','readPhone','ranger'];
 function interpolate(a,b,k){
   const out={...a};
   if(!b)return out;
@@ -265,7 +265,11 @@ function interpolate(a,b,k){
 
 export function quartier(seed,agenda=departs,since,history,profile){
   const settings=profile&&typeof profile==='object'?Object.freeze({...profile}):undefined;
-  let state,tick,begin,end,bulletin,book,events,stationnes;
+  let state,tick,begin,end,bulletin,book,events,stationnes,comptoir;
+  // Conserver cinq huitièmes de seconde, soit le vol d'une chaussure.
+  // Une même simulation, une seule évolution par pas. Le rendu peut
+  // joindre deux vraies empreintes, même après un changement de cap.
+  const bornes=[];
   function initial(anchor){
     return {anchor,next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],
       history,settings,expanded:profile===true,events:new Map(),last:new Map()};
@@ -279,7 +283,7 @@ export function quartier(seed,agenda=departs,since,history,profile){
     if(!state||at<tick||at-tick>60&&anchor!==state.anchor){
       state=initial(anchor);
       bulletin=report?.at;
-      begin=null;
+      begin=null;bornes.length=0;
     }else{
       if(anchor!==state.anchor){
         state.anchor=anchor;
@@ -297,15 +301,28 @@ export function quartier(seed,agenda=departs,since,history,profile){
       while(state.next<at)evolve(state,seed,report,agenda,since);
       tick=at;
       if(agenda===departs)book=programme(seed,at,since,history,settings);
-      events=[...state.events.values()];
-      stationnes=state.cars.stationnes;
-      begin=poses(state);
-      evolve(state,seed,report,agenda,since);
-      end=new Map(poses(state).map(a=>[a.id,a]));
+      while(bornes.length&&bornes[0].at<at)bornes.shift();
+      while(state.next<=at+.625){
+        const pose=poses(state);
+        bornes.push({at:state.next,pose,parId:new Map(pose.map(p=>[p.id,p])),
+          events:[...state.events.values()],stationnes:state.cars.stationnes,comptoir:state.comptoir});
+        evolve(state,seed,report,agenda,since);
+      }
+      ({pose:begin,events,stationnes,comptoir}=bornes[0]);
+      end=bornes[1].parId;
     }
     const actors=begin.map(a=>{
       const b=interpolate(a,end.get(a.id),(time-at)*8);
       if(b.type==='walk'){
+        // Les bornes ultérieures ne décident ni du regard ni du passage
+        // au feu. Seule la destination du pied déjà levé nous intéresse.
+        if(b.gait!=null)for(let i=2;i<bornes.length;i++){
+          const pose=bornes[i].parId.get(b.id);
+          if(!pose)break;
+          if(!b.nextRight&&pose.rightFoot?.phase>b.gait)b.nextRight=pose.rightFoot;
+          if(!b.nextLeft&&pose.leftFoot?.phase>b.gait)b.nextLeft=pose.leftFoot;
+          if(b.nextLeft&&b.nextRight)break;
+        }
         const libre=carryingHands(b.cargo,true).handle&&b.kind!=='run'&&b.kind!=='dog'&&b.kind!=='phone'&&
           !b.abandoned&&!['threshold','lock','unlock','phone'].includes(b.state);
         const range=b.state==='threshold'||b.state==='shelter'||b.reprise||b.sansParapluie||b.commerce?.tache==='balai';
@@ -326,7 +343,7 @@ export function quartier(seed,agenda=departs,since,history,profile){
       return b;
     });
     familles(actors);
-    return {actors,events,stationnes,facades:book?immeubles(book,time,actors,weather,events,state.comptoir):[],
+    return {actors,events,stationnes,facades:book?immeubles(book,time,actors,weather,events,comptoir):[],
       signals:signals.map(s=>signalAt(time,s)),time};
   };
 }

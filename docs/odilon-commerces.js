@@ -2,7 +2,7 @@
 // d'observation. Le registre journalier est partagé en lecture seule. La
 // simulation garde à part les heures de passage réellement observées.
 import {cle,tirage} from './odilon-hasard.js';
-import {jourLocal,lieux,ouvert} from './odilon-adresses.js';
+import {jourLocal,lieux,ouvert,fileAttente} from './odilon-adresses.js';
 import {clamp,smooth} from './odilon-stage.js';
 import {familiers,figures} from './odilon-figures.js';
 
@@ -312,7 +312,7 @@ function regarder(p,state,t){
   }else if(attente<2.1)return;
   // Attendre contre la façade en laissant le battant et la file de
   // marche libres. Chercher une place plus loin si on a déjà un voisin.
-  for(const distance of [1.73,2.84,3.98]){
+  for(const distance of fileAttente(c.nom,p.dir)){
     const x=c.v-p.dir*distance;
     if(d<distance+.17||voisins.some(q=>Math.abs(q.x-x)<.96))continue;
     p.goalX=x;p.visited=false;p.kind='shop';
@@ -398,10 +398,18 @@ export function comptoir(book,nom,t,actors,livre,cours){
     for(const [a] of book.plan.ranges.galerie)if(t>=a-860&&t<a)changement=true;
     return {service,file,vendu,changement};
   }
-  let quantite=0,fournee=0,stock;
+  let quantite=0,fournee=0,stock,plateau;
   if(nom==='pain'){
     for(const lot of reg.fournees){
-      if(lot.at<=t)quantite+=lot.quantite;
+      if(lot.at<=t){
+        // La vente est comptée à l'heure exacte. Le plateau qui arrive
+        // du four met encore un peu de temps à sortir du passe-plat.
+        if(t-lot.at<2.11){
+          const avant=Math.round(6*clamp((quantite-vendus)/52));
+          plateau={avant,course:Math.round(48*smooth(.06,2.1,t-lot.at))};
+        }
+        quantite+=lot.quantite;
+      }
       else if(lot.at-t<860)fournee+=lot.quantite;
     }
     quantite=Math.max(0,quantite-vendus);
@@ -412,6 +420,6 @@ export function comptoir(book,nom,t,actors,livre,cours){
     quantite=Math.max(0,Math.floor(provisions.quantite*rempli)-vendus);
     stock=quantite/provisions.quantite;
   }
-  return {stock,quantite,fournee,file,service,complet:ouvertIci&&
+  return {stock,quantite,fournee,plateau,file,service,complet:ouvertIci&&
     (!quantite||nom==='table'&&service>=17||nom==='pain'&&file>=3)};
 }

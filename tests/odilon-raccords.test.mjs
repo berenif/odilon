@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {quartier} from '../docs/odilon-quartier.js';
+import {timeOutside} from '../docs/odilon-paris.js';
+import {jambesConducteur} from '../docs/odilon-cycles.js';
+
+const seed=71129,at=Date.parse('2026-06-17T10:42:00Z')*.001;
+const sec={rain:0,snow:0,speed:0};
+function traversée(mode){
+  const libre=mode==='seul',loin=mode==='élan',suivi=mode==='file';
+  const date=at;
+  const entrees=[
+    ...libre?[]:[{at:date,id:9,type:'bike',v:loin?392:412,speed:4}],
+    ...suivi?[{at:date,id:27,type:'saloon',v:400,speed:4},{at:date,id:74,type:'taxi',v:387,speed:4}]:[],
+    ...mode==='peloton'?[{at:date,id:204,type:'bike',v:404,speed:4.1},
+      {at:date,id:210,type:'bike',v:396,speed:4.05}]:[],
+    {at:date,id:101,kind:'cross',x:427.8,side:-1,dir:1,goalX:430,speed:1.35},
+    ...suivi||mode==='peloton'?[{at:date+4.65,id:152,kind:'cross',x:433.4,side:-1,dir:-1,goalX:431.2,speed:1.29}]:[]
+  ];
+  const rue=quartier(seed,(_,m)=>entrees.filter(p=>Math.floor(p.at/60)===m));
+  return t=>rue(at+t,sec).actors;
+}
+const trouver=(rows,id)=>rows.find(p=>p.id===id);
+
+test('Laffitte · les deux regards pendant l’arrêt visent les vrais passants',()=>{
+  const rue=traversée('file'),simple=traversée('arrêt');
+  const regard=new Set(),freinages=new Map();
+  let avant,sortie,reprise,unique,position;
+  for(let i=1;i<=360;i++){
+    const t=i/20,rows=rue(t),a=trouver(rows,9),b=trouver(simple(t),9);
+    if(!a)continue;
+    for(const voiture of rows.filter(p=>p.brake))if(!freinages.has(voiture.id))freinages.set(voiture.id,t);
+    if(t>8&&b.speed>.21)unique??=t;
+    if(avant&&a.speed>.21)reprise??=t;
+    if(trouver(rows,152)?.state==='cross')sortie=t;
+    if(a.speed===0){
+      avant??=t;position??=a.v;
+      assert.equal(a.v,position);
+      const marcheur=trouver(rows,a.focusId);
+      if(marcheur&&Math.abs(marcheur.u-a.u)>1.24&&Math.abs(a.headTurn)>.36&&
+        Math.sign(marcheur.u-a.u)===Math.sign(a.headTurn))regard.add(marcheur.id);
+      if(a.plant===1){
+        const {legs}=jambesConducteur('bike',-a.pedal*2*Math.PI,a.plant,a);
+        assert.equal(legs[1].foot.toe[2],0);
+      }
+    }
+  }
+  assert.deepEqual([...regard],[101,152]);
+  assert.ok(reprise>sortie&&reprise>unique+1);
+  assert.ok(freinages.get(9)<freinages.get(27)&&freinages.get(27)<freinages.get(74));
+});
+
+test('Laffitte · rouler en roue libre et repartir sans piétiner',()=>{
+  const rue=traversée('élan');
+  const a=trouver(rue(3.5),9),b=trouver(rue(8.125),9),pris=trouver(rue(10),9),c=trouver(rue(13),9);
+  assert.ok(a.coasting&&b.coasting&&!c.coasting);
+  assert.equal(a.pedal,b.pedal);
+  assert.ok(pris.coasting&&pris.pedal>b.pedal&&pris.pedal-b.pedal<.31&&pris.speed<=b.speed+.002);
+  assert.ok(b.distance-a.distance>10&&c.pedal>b.pedal);
+  for(let i=4;i<=16;i+=.125){
+    const rows=rue(i),p=trouver(rows,101),bike=trouver(rows,9);
+    assert.ok(bike.speed>1.45&&bike.plant===0&&!bike.brake);
+    if(p.state==='cross')assert.ok(bike.v+bike.half<p.v-1.3);
+  }
+});
+
+test('Laffitte · le premier appui et l’arrêt en file se rejouent à toute cadence',()=>{
+  const rue=traversée('peloton'),seul=traversée('seul');
+  const p=trouver(rue(1.7),101);
+  assert.equal(p.checkBike.id,9);
+  assert.ok(p.v<trouver(seul(1.7),101).v-.18);
+  const lecture=(rue,t)=>rue(t).map(p=>[p.id,p.v,p.u,p.leftFoot,p.rightFoot,p.focusId,p.headTurn,
+    p.chestTurn,p.pedal,p.plant,p.speed,p.gait,p.coasting]);
+  const temps=[1.25,3.8,5.25,6.45,7.7,8.35,11.28,13.4,15.85,18.43];
+  const avant=temps.map(t=>lecture(rue,t));
+  for(const fps of [12,25,60]){
+    const relu=traversée('peloton');
+    for(let i=temps.length-1;i>=0;i--){
+      for(let j=7;j;j--)relu(temps[i]-j/fps);
+      assert.deepEqual(lecture(relu,temps[i]),avant[i]);
+    }
+  }
+  const file=rue(11).filter(q=>q.type==='bike');
+  assert.equal(file.length,3);
+  assert.ok(file.every(q=>q.speed===0&&q.plant===1));
+  assert.ok(file[0].u-file[1].u>.2);
+  assert.equal(file[1].focusId,file[0].id);
+});
+
+test('Laffitte · la file du boulanger avance devant une place libérée sans changer la commande',()=>{
+  const passages=[];
+  for(const [date,id] of [['2026-06-02T06:08:20Z',3788048984],['2026-06-30T16:25:55Z',1053601280]]){
+    const rue=quartier(seed),start=Date.parse(date)*.001,meteo=timeOutside(1000*start);
+    const voir=t=>trouver(rue(start+t,meteo).actors,id);
+    const debut=voir(0);
+    let arrive;
+    for(let i=1;i<112;i++){
+      const p=voir(i/8);
+      assert.equal(p.blocked,0);
+      assert.equal(p.exitX,debut.exitX);
+      assert.equal(p.end,debut.end);
+      if(Math.abs(p.v-debut.v)>.14)arrive??=i/8;
+    }
+    const fin=voir(14);
+    assert.ok(Math.abs((fin.v-debut.v)*debut.dir-1.11)<.01);
+    assert.equal(fin.speed,0);
+    assert.deepEqual(fin.commerce,debut.commerce);
+    passages.push(arrive);
+  }
+  assert.ok(passages[1]>passages[0]+.5);
+});

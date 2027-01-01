@@ -86,13 +86,15 @@ function unir(a,b){
 
 function marcher(a,b,gens,t,dt,rain,large){
   if(a.duoPartner!==b.id||b.duoPartner!==a.id)unir(a,b);
+  if(a.vitrine&&b.vitrine){a.duoWarm=0;return}
   const dir=a.dir,lag=(a.x-b.x)*dir,centre=(a.x+b.x)*.5;
   const curb=a.side*dir>0;
   const famille=petit(a)&&b.height>=1.5||petit(b)&&a.height>=1.5;
   // Garder l'enfant du côté des maisons et préserver la main libre.
   if(famille)a.duoWall=a.height<b.height;
   const fin=Math.min(a.exitX==null?Infinity:(a.exitX-a.x)*dir,b.exitX==null?Infinity:(b.exitX-b.x)*dir);
-  const terrain=large(a.x,a.side)&&large(b.x,a.side)&&large(centre+dir*3.6,a.side)&&fin>3;
+  const duo=x=>large(x,a.side,famille&&curb);
+  const terrain=duo(a.x)&&duo(b.x)&&duo(centre+dir*3.6)&&fin>3;
   const {proche,tiers,diviser}=circulation(a,b,gens,centre);
   const rattraper=Math.abs(lag)>2.25;
   const mode=rattraper?'catch':!terrain?'file':diviser&&!famille?'split':tiers?'file':'side';
@@ -170,7 +172,12 @@ function marcher(a,b,gens,t,dt,rain,large){
 }
 
 function ajuster(p,offset,v,dt,rattraper){
-  const pas=offset==null?0:clamp((offset-p.offset)*4.3,-.74,.74);
+  let pas=offset==null?0:clamp((offset-p.offset)*4.3,-.74,.74);
+  if(petit(p)){
+    // Prendre d'abord appui sur la jambe opposée au pas de côté.
+    pas=clamp(pas,(p.ecartLateral||0)-2.36*dt,(p.ecartLateral||0)+2.36*dt);
+    p.ecartLateral=pas;
+  }
   p.duoOffset=offset==null?undefined:p.offset+pas*dt;
   const avance=clamp(v,0,1.12*allure(p));
   const vise=Math.sqrt(Math.max(0,avance*avance-.68*pas*pas));
@@ -204,21 +211,28 @@ export function familles(actors){
     const adulte=actors.find(a=>a.id===enfant.duoPartner&&a.duoPartner===enfant.id);
     if(!adulte||adulte.height<1.5||adulte.cargo||adulte.umbrella>.35||adulte.infant)continue;
     const du=enfant.u-adulte.u,dv=enfant.v-adulte.v;
-    const k=smooth(.41,.59,Math.abs(du))*smooth(.91,.70,Math.abs(du))*smooth(.67,.29,Math.abs(dv));
+    const file=enfant.duoMode==='file'&&dv*enfant.dir>.17;
+    const sortie=file?smooth(.27,.82,Math.abs(dv)):0;
+    const cote=smooth(.41,.59,Math.abs(du))*smooth(.91,.70,Math.abs(du));
+    const k=cote*(file?smooth(.893,.646,Math.abs(dv)):smooth(.69,.31,Math.abs(dv)));
     if(!k)continue;
-    const moment=familyWalk(enfant.time-(enfant.start??0),adulte.height,enfant.height);
-    const u=adulte.u+.54*du,v=adulte.v+.54*dv+adulte.dir*moment.forward;
-    const z=(adulte.z+enfant.z)*.5+moment.height;
+    const moment=familyWalk(enfant.time-(enfant.start??0),adulte.height,enfant.height,enfant.group,adulte.gait);
+    const u=adulte.u+.54*du,v=adulte.v+.54*dv+adulte.dir*moment.forward*(1-sortie);
+    const z=(adulte.z+enfant.z)*.5+moment.height+.082*sortie;
     function joindre(a,regard,sens){
       const c=Math.cos(a.angle),s=Math.sin(a.angle),taille=a.height/1.76;
       const x=(u-a.u)*c-(v-a.v)*s,y=(v-a.v)*c+(u-a.u)*s;
       const main=Math.sign(x);
-      a.liaison={main,k,cible:[(x-main*.021)/taille,y/taille,(z-a.z)/taille]};
+      const appui=file&&sens>0?cote*smooth(.951,.686,Math.abs(dv)):k;
+      a.liaison={main,k:appui,cible:[(x-main*.021)/taille,y/taille,(z-a.z)/taille]};
       if(!a.gesture||a.gesture==='talk'||a.gesture==='listen'){
-        const contact=k*regard;
-        a.gaze=(a.gaze??0)+sens*.41*contact;
-        a.headTurn=mix(a.headTurn??0,main*.83,contact);
-        a.chestTurn=mix(a.chestTurn??0,main*.14,contact);
+        // Une seule intention conduit la tête. Une réplique peut
+        // continuer de la main libre sans rappeler le visage à elle.
+        const contact=k*regard*(file?sens>0?smooth(.686,.285,Math.abs(dv)):smooth(.855,.52,Math.abs(dv)):1);
+        const parole=1-.79*k;
+        a.gaze=(a.gaze??0)+sens*.511*contact;
+        a.headTurn=mix((a.headTurn??0)*parole,main*.934,contact);
+        a.chestTurn=mix((a.chestTurn??0)*parole,main*.142,contact);
       }
     }
     joindre(adulte,moment.adult,1);
