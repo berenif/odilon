@@ -1,0 +1,180 @@
+{
+  "yvette": {
+    "samples": 1249,
+    "legTriangles": 824,
+    "clothTriangles": 1446,
+    "affected": 0,
+    "edgeHits": 0,
+    "mostHits": {
+      "time": -6,
+      "cycle": 0.63985,
+      "hemPx": 168.1,
+      "fabricRatio": 1.562,
+      "hits": 0,
+      "segment_mm": 0.0
+    },
+    "widest": {
+      "time": 8.20833,
+      "cycle": 0.89602,
+      "hemPx": 202.2,
+      "fabricRatio": 2.217,
+      "hits": 0,
+      "segment_mm": 0.0
+    },
+    "greatestStretch": {
+      "time": 8.72917,
+      "cycle": 0.38195,
+      "hemPx": 84.4,
+      "fabricRatio": 2.329,
+      "hits": 0,
+      "segment_mm": 0.0
+    },
+    "keyframes": [
+      {
+        "time": 0,
+        "cycle": 0.23776,
+        "hemPx": 112.2,
+        "fabricRatio": 1.303,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 1.33333,
+        "cycle": 0.48175,
+        "hemPx": 77.0,
+        "fabricRatio": 1.786,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 1.79167,
+        "cycle": 0.90936,
+        "hemPx": 191.2,
+        "fabricRatio": 1.98,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 2.22917,
+        "cycle": 0.31755,
+        "hemPx": 77.3,
+        "fabricRatio": 1.852,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 3.47917,
+        "cycle": 0.48378,
+        "hemPx": 77.1,
+        "fabricRatio": 1.782,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 4.125,
+        "cycle": 0.08633,
+        "hemPx": 177.0,
+        "fabricRatio": 1.656,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 4.54167,
+        "cycle": 0.47508,
+        "hemPx": 77.0,
+        "fabricRatio": 1.797,
+        "hits": 0,
+        "segment_mm": 0.0
+      }
+    ]
+  },
+  "yvette~": {
+    "samples": 1249,
+    "legTriangles": 66,
+    "clothTriangles": 227,
+    "affected": 13,
+    "edgeHits": 53,
+    "mostHits": {
+      "time": 9.33333,
+      "cycle": 0.94563,
+      "hemPx": 158.2,
+      "fabricRatio": 1.989,
+      "hits": 8,
+      "segment_mm": 108.881
+    },
+    "widest": {
+      "time": 8.20833,
+      "cycle": 0.89602,
+      "hemPx": 202.1,
+      "fabricRatio": 2.218,
+      "hits": 0,
+      "segment_mm": 0.0
+    },
+    "greatestStretch": {
+      "time": 7.64583,
+      "cycle": 0.37122,
+      "hemPx": 77.6,
+      "fabricRatio": 3.019,
+      "hits": 0,
+      "segment_mm": 0.0
+    },
+    "keyframes": [
+      {
+        "time": 0,
+        "cycle": 0.23776,
+        "hemPx": 111.8,
+        "fabricRatio": 1.759,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 1.33333,
+        "cycle": 0.48175,
+        "hemPx": 76.6,
+        "fabricRatio": 2.352,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 1.79167,
+        "cycle": 0.90936,
+        "hemPx": 191.1,
+        "fabricRatio": 1.98,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 2.22917,
+        "cycle": 0.31755,
+        "hemPx": 75.2,
+        "fabricRatio": 2.737,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 3.47917,
+        "cycle": 0.48378,
+        "hemPx": 76.8,
+        "fabricRatio": 2.349,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 4.125,
+        "cycle": 0.08633,
+        "hemPx": 176.8,
+        "fabricRatio": 1.648,
+        "hits": 0,
+        "segment_mm": 0.0
+      },
+      {
+        "time": 4.54167,
+        "cycle": 0.47508,
+        "hemPx": 76.5,
+        "fabricRatio": 2.358,
+        "hits": 0,
+        "segment_mm": 0.0
+      }
+    ]
+  }
+}

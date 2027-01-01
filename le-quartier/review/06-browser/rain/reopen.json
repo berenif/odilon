@@ -1,0 +1,318 @@
+{
+  "blender": "4.3.2",
+  "sha256": "20be15233519ed735e6240ea285f6b780ac167e5519becd51c0c88994148c6a5",
+  "collections": 278,
+  "routes": 242,
+  "external": [],
+  "packedFonts": 3,
+  "packedImages": 19,
+  "cameraMarks": [
+    [
+      575.9996795654297,
+      439.00017499923706
+    ],
+    [
+      601.9996643066406,
+      150.30940532684326
+    ]
+  ],
+  "checks": [
+    {
+      "frame": 1,
+      "tracks": 45,
+      "bones": 460,
+      "architecture": 97,
+      "maxPose": [
+        1.3012989995786484e-05,
+        "avenue/7423326/25 · rider · marcel",
+        "Foot.R"
+      ],
+      "maxPlacement": [
+        1.2731802628268215e-07,
+        "Menuiserie · L4DEntry"
+      ],
+      "air": {
+        "fixtures": {
+          "compared": 104,
+          "maxDimmerError": 1.4420478589016739e-08
+        },
+        "shower": {
+          "inAir": 7677,
+          "intercepted": 2428,
+          "travelErrorM": 6.616115570068359e-06
+        },
+        "sunError": 2.1017911588927518e-07,
+        "solarFluxError": 1.2016981854046094e-10,
+        "skyError": 5.328852292763031e-08,
+        "treeErrorM": 1.5485299216108465e-05,
+        "hemErrorM": 5.048690718961746e-09,
+        "treeTravelMM": 40.6501,
+        "hemTravelMM": 29.4398
+      }
+    },
+    {
+      "frame": 55,
+      "tracks": 43,
+      "bones": 437,
+      "architecture": 97,
+      "maxPose": [
+        5.385938256208256e-05,
+        "walk/7423326/florist0 · customer · adrien",
+        "Hand.R"
+      ],
+      "maxPlacement": [
+        2.07626952589135e-07,
+        "L3A · W1 · store"
+      ],
+      "air": {
+        "fixtures": {
+          "compared": 104,
+          "maxDimmerError": 1.4420478589016739e-08
+        },
+        "shower": {
+          "inAir": 7617,
+          "intercepted": 2488,
+          "travelErrorM": 8.399598300457e-06
+        },
+        "sunError": 2.888007533119463e-07,
+        "solarFluxError": 1.876864441641146e-09,
+        "skyError": 5.859435070476593e-08,
+        "treeErrorM": 2.716338563013565e-05,
+        "hemErrorM": 7.5619214882916e-09,
+        "treeTravelMM": 33.057,
+        "hemTravelMM": 26.6906
+      }
+    },
+    {
+      "frame": 109,
+      "tracks": 43,
+      "bones": 437,
+      "architecture": 97,
+      "maxPose": [
+        1.536355513565013e-05,
+        "walk/7423326/pass3 · walker · gabriel",
+        "Foot.R"
+      ],
+      "maxPlacement": [
+        4.1757615830417816e-07,
+        "L3A · W1 · store"
+      ],
+      "air": {
+        "fixtures": {
+          "compared": 104,
+          "maxDimmerError": 1.4420478589016739e-08
+        },
+        "shower": {
+          "inAir": 7580,
+          "intercepted": 2525,
+          "travelErrorM": 7.102265954017639e-06
+        },
+        "sunError": 8.465474576890841e-08,
+        "solarFluxError": 4.3866543730786134e-10,
+        "skyError": 4.801879716076485e-08,
+        "treeErrorM": 3.431774462607897e-05,
+        "hemErrorM": 5.046813083761648e-09,
+        "treeTravelMM": 52.7634,
+        "hemTravelMM": 20.6028
+      }
+    },
+    {
+      "frame": 163,
+      "tracks": 42,
+      "bones": 421,
+      "architecture": 97,
+      "maxPose": [
+        2.7155527262401336e-05,
+        "walk/7423326/florist0 · customer · adrien",
+        "Hand.R"
+      ],
+      "maxPlacement": [
+        6.273191824057722e-07,
+        "L3A · W1 · store"
+      ],
+      "air": {
+        "fixtures": {
+          "compared": 104,
+          "maxDimmerError": 1.4420478589016739e-08
+        },
+        "shower": {
+          "inAir": 7536,
+          "intercepted": 2569,
+          "travelErrorM": 1.0580988600850105e-05
+        },
+        "sunError": 3.794119995959022e-08,
+        "solarFluxError": 6.231582194704544e-10,
+        "skyError": 6.857485912448169e-08,
+        "treeErrorM": 2.338434796015504e-05,
+        "hemErrorM": 3.806855643218032e-09,
+        "treeTravelMM": 59.2152,
+        "hemTravelMM": 27.7426
+      }
+    },
+    {
+      "frame": 217,
+      "tracks": 42,
+      "bones": 421,
+      "architecture": 97,
+      "maxPose": [
+        4.058349114866022e-05,
+        "walk/7423326/florist0 · customer · adrien",
+        "Hand.R"
+      ],
+      "maxPlacement": [
+        8.368559741706028e-07,
+        "L3A · W1 · store"
+      ],
+      "air": {
+        "fixtures": {
+          "compared": 104,
+          "maxDimmerError": 1.4420478589016739e-08
+        },
+        "shower": {
+          "inAir": 7562,
+          "intercepted": 2543,
+          "travelErrorM": 1.0333023965358734e-05
+        },
+        "sunError": 4.19775745275075e-08,
+        "solarFluxError": 2.3892471334718834e-09,
+        "skyError": 6.10008650259175e-08,
+        "treeErrorM": 2.388792996222723e-05,
+        "hemErrorM": 5.964268003089135e-09,
+        "treeTravelMM": 39.2964,
+        "hemTravelMM": 18.6408
+      }
+    },
+    {
+      "frame": 271,
+      "tracks": 42,
+      "bones": 413,
+      "architecture": 97,
+      "maxPose": [
+        9.552744593577245e-06,
+        "walk/7423326/pass16 · walker · david",
+        "Hand.L"
+      ],
+      "maxPlacement": [
+        1.0461864829308665e-06,
+        "L3A · W1 · store"
+      ],
+      "air": {
+        "fixtures": {
+          "compared": 104,
+          "maxDimmerError": 1.4420478589016739e-08
+        },
+        "shower": {
+          "inAir": 7527,
+          "intercepted": 2578,
+          "travelErrorM": 1.081812381897862e-05
+        },
+        "sunError": 4.055667446323241e-08,
+        "solarFluxError": 2.026302153845805e-09,
+        "skyError": 5.959019522272513e-08,
+        "treeErrorM": 1.0879229896617465e-05,
+        "hemErrorM": 3.4437581779289683e-09,
+        "treeTravelMM": 35.2877,
+        "hemTravelMM": 23.4181
+      }
+    },
+    {
+      "frame": 325,
+      "tracks": 43,
+      "bones": 429,
+      "architecture": 97,
+      "maxPose": [
+        5.192493061656478e-05,
+        "walk/7423326/florist0 · customer · adrien",
+        "Hand.R"
+      ],
+      "maxPlacement": [
+        1.2553106580326379e-06,
+        "L3A · W1 · store"
+      ],
+      "air": {
+        "fixtures": {
+          "compared": 104,
+          "maxDimmerError": 1.4420478589016739e-08
+        },
+        "shower": {
+          "inAir": 7541,
+          "intercepted": 2564,
+          "travelErrorM": 1.0371327398672747e-05
+        },
+        "sunError": 9.948551904503944e-08,
+        "solarFluxError": 1.7109924727032322e-09,
+        "skyError": 6.434491672813181e-08,
+        "treeErrorM": 3.4238158550053965e-05,
+        "hemErrorM": 4.2902940512843e-09,
+        "treeTravelMM": 54.6275,
+        "hemTravelMM": 28.3492
+      }
+    },
+    {
+      "frame": 379,
+      "tracks": 43,
+      "bones": 422,
+      "architecture": 97,
+      "maxPose": [
+        1.5678763226389947e-05,
+        "walk/7423326/pass13 · walker · leon",
+        "Hand.R"
+      ],
+      "maxPlacement": [
+        1.4642284488358692e-06,
+        "L3A · W1 · store"
+      ],
+      "air": {
+        "fixtures": {
+          "compared": 104,
+          "maxDimmerError": 1.4420478589016739e-08
+        },
+        "shower": {
+          "inAir": 7571,
+          "intercepted": 2534,
+          "travelErrorM": 1.1451423169717145e-05
+        },
+        "sunError": 1.2711603469828248e-07,
+        "solarFluxError": 1.371056143617544e-09,
+        "skyError": 7.5267096999454e-08,
+        "treeErrorM": 2.0434354405574062e-05,
+        "hemErrorM": 3.3399380626637776e-09,
+        "treeTravelMM": 69.6083,
+        "hemTravelMM": 29.7169
+      }
+    },
+    {
+      "frame": 433,
+      "tracks": 43,
+      "bones": 422,
+      "architecture": 97,
+      "maxPose": [
+        1.91015209405343e-05,
+        "walk/7423326/florist0 · customer · adrien",
+        "Hand.R"
+      ],
+      "maxPlacement": [
+        1.6729398047699018e-06,
+        "L3A · W1 · store"
+      ],
+      "air": {
+        "fixtures": {
+          "compared": 104,
+          "maxDimmerError": 1.4420478589016739e-08
+        },
+        "shower": {
+          "inAir": 7502,
+          "intercepted": 2603,
+          "travelErrorM": 1.5191853044882464e-05
+        },
+        "sunError": 1.0467019312399017e-07,
+        "solarFluxError": 3.0471105499918494e-09,
+        "skyError": 5.711967332455714e-08,
+        "treeErrorM": 1.2642409987339317e-05,
+        "hemErrorM": 4.02996782212367e-09,
+        "treeTravelMM": 43.4165,
+        "hemTravelMM": 27.4799
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "master": "Le-Quartier-lighting.exr",
+  "dataWindow": [
+    3840,
+    2160
+  ],
+  "sha256": "acb2e0c47fbc4423deae322a484d7b2b465aa96fe6cf0bcbbcae830ec5d321c3",
+  "solar": {
+    "direction": [
+      0.1519257887436459,
+      -0.45908294617125917,
+      0.875306462474337
+    ],
+    "altitude": 61.081266130496196,
+    "azimuth": 145.68890588996874,
+    "declination": 23.366983598132215,
+    "hourAngle": -17.273570223098886
+  },
+  "referenceUTC": "2026-06-17T10:42:00Z",
+  "receiver": {
+    "width": 4800,
+    "height": 2700,
+    "triangles": 7294775,
+    "depth": [
+      70.3631820678711,
+      143.176513671875
+    ],
+    "glassPixels": 931143,
+    "trees": 862211,
+    "coveredFraction": 1.0,
+    "seconds": 170.438,
+    "samplesCoverage": 4
+  },
+  "alignmentMetres": {
+    "origin": "upper left",
+    "comparisonPixels": 11565295,
+    "median": 3.0517578125e-05,
+    "p95": 7.62939453125e-05,
+    "p99": 0.000457763671875
+  },
+  "linearLightGroupResidual": {
+    "mean": 5.176755803404376e-05,
+    "max": 0.0035858154296875
+  }
+}

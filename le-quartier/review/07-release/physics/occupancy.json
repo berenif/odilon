@@ -1,0 +1,2185 @@
+{
+  "method": "Street figures within the locked crop with two of six sample rays open through the fixed receiver map. Excludes interiors. Contains visible seated terrace guests. Excludes mutual occlusion and changing shutters from the estimate.",
+  "seed": 173618,
+  "clear": {
+    "mode": "clear",
+    "date": "2026-06-17",
+    "step": 10,
+    "main": {
+      "n": 3960,
+      "group": {
+        "min": 2,
+        "p10": 7,
+        "median": 11,
+        "p90": 15,
+        "max": 24,
+        "mean": 10.721
+      },
+      "inTarget": 0.858,
+      "moving": {
+        "min": 0,
+        "p10": 6,
+        "median": 9,
+        "p90": 13,
+        "max": 20,
+        "mean": 9.419
+      },
+      "vehicles": {
+        "min": 0,
+        "p10": 1,
+        "median": 2,
+        "p90": 3,
+        "max": 6,
+        "mean": 1.822
+      },
+      "prepared": {
+        "min": 0,
+        "p10": 0,
+        "median": 0,
+        "p90": 0,
+        "max": 0,
+        "mean": 0
+      }
+    },
+    "night": {
+      "n": 1440,
+      "group": {
+        "min": 0,
+        "p10": 0,
+        "median": 0,
+        "p90": 1,
+        "max": 5,
+        "mean": 0.452
+      },
+      "inTarget": 0,
+      "moving": {
+        "min": 0,
+        "p10": 0,
+        "median": 0,
+        "p90": 1,
+        "max": 5,
+        "mean": 0.442
+      },
+      "vehicles": {
+        "min": 0,
+        "p10": 0,
+        "median": 0,
+        "p90": 1,
+        "max": 2,
+        "mean": 0.192
+      },
+      "prepared": {
+        "min": 0,
+        "p10": 0,
+        "median": 0,
+        "p90": 0,
+        "max": 0,
+        "mean": 0
+      }
+    },
+    "reference": {
+      "ms": 1781692920000,
+      "people": 16,
+      "passers": 11,
+      "seated": 3,
+      "cars": 3,
+      "cycling": 1,
+      "crossing": 3,
+      "yielding": 0,
+      "gear": 0,
+      "turns": 0
+    },
+    "busiest": [],
+    "hourly": [
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.2
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.2
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.331
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 4,
+          "mean": 0.469
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 4,
+          "mean": 0.453
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.217
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.325
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.325
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.203
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.236
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.236
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.122
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 5,
+          "mean": 0.778
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 5,
+          "mean": 0.753
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.225
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 8,
+          "mean": 1.719
+        },
+        "inTarget": 0.003,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 8,
+          "mean": 1.692
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 2,
+          "max": 3,
+          "mean": 0.636
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 1,
+          "p10": 3,
+          "median": 6,
+          "p90": 10,
+          "max": 13,
+          "mean": 5.928
+        },
+        "inTarget": 0.256,
+        "moving": {
+          "min": 1,
+          "p10": 3,
+          "median": 6,
+          "p90": 9,
+          "max": 13,
+          "mean": 5.722
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.431
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 4,
+          "p10": 7,
+          "median": 10,
+          "p90": 15,
+          "max": 21,
+          "mean": 10.678
+        },
+        "inTarget": 0.853,
+        "moving": {
+          "min": 4,
+          "p10": 6,
+          "median": 9,
+          "p90": 13,
+          "max": 19,
+          "mean": 9.389
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.911
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 4,
+          "p10": 9,
+          "median": 12,
+          "p90": 16,
+          "max": 24,
+          "mean": 12.292
+        },
+        "inTarget": 0.958,
+        "moving": {
+          "min": 3,
+          "p10": 7,
+          "median": 11,
+          "p90": 14,
+          "max": 18,
+          "mean": 10.547
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.992
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 2,
+          "p10": 8,
+          "median": 12,
+          "p90": 16,
+          "max": 19,
+          "mean": 11.742
+        },
+        "inTarget": 0.942,
+        "moving": {
+          "min": 2,
+          "p10": 7,
+          "median": 10,
+          "p90": 13,
+          "max": 18,
+          "mean": 9.95
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.794
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 3,
+          "p10": 6,
+          "median": 10,
+          "p90": 13,
+          "max": 18,
+          "mean": 9.7
+        },
+        "inTarget": 0.786,
+        "moving": {
+          "min": 2,
+          "p10": 6,
+          "median": 9,
+          "p90": 12,
+          "max": 17,
+          "mean": 8.786
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.797
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 3,
+          "p10": 7,
+          "median": 11,
+          "p90": 14,
+          "max": 19,
+          "mean": 10.825
+        },
+        "inTarget": 0.897,
+        "moving": {
+          "min": 3,
+          "p10": 7,
+          "median": 10,
+          "p90": 13,
+          "max": 17,
+          "mean": 9.697
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.786
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 4,
+          "p10": 9,
+          "median": 13,
+          "p90": 16,
+          "max": 20,
+          "mean": 12.508
+        },
+        "inTarget": 0.975,
+        "moving": {
+          "min": 4,
+          "p10": 8,
+          "median": 11,
+          "p90": 14,
+          "max": 18,
+          "mean": 10.867
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.808
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 3,
+          "p10": 8,
+          "median": 12,
+          "p90": 15,
+          "max": 22,
+          "mean": 11.5
+        },
+        "inTarget": 0.9,
+        "moving": {
+          "min": 1,
+          "p10": 7,
+          "median": 10,
+          "p90": 13,
+          "max": 20,
+          "mean": 10.003
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 3,
+          "max": 6,
+          "mean": 1.8
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 2,
+          "p10": 6,
+          "median": 9,
+          "p90": 13,
+          "max": 16,
+          "mean": 9.356
+        },
+        "inTarget": 0.747,
+        "moving": {
+          "min": 0,
+          "p10": 5,
+          "median": 8,
+          "p90": 11,
+          "max": 16,
+          "mean": 8.081
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.678
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 4,
+          "p10": 6,
+          "median": 9,
+          "p90": 12,
+          "max": 16,
+          "mean": 9.097
+        },
+        "inTarget": 0.753,
+        "moving": {
+          "min": 2,
+          "p10": 5,
+          "median": 8,
+          "p90": 11,
+          "max": 15,
+          "mean": 8.086
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.589
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 2,
+          "p10": 6,
+          "median": 9,
+          "p90": 12,
+          "max": 19,
+          "mean": 9.164
+        },
+        "inTarget": 0.717,
+        "moving": {
+          "min": 2,
+          "p10": 5,
+          "median": 8,
+          "p90": 11,
+          "max": 17,
+          "mean": 8.275
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.758
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 3,
+          "p10": 7,
+          "median": 11,
+          "p90": 14,
+          "max": 21,
+          "mean": 10.519
+        },
+        "inTarget": 0.867,
+        "moving": {
+          "min": 3,
+          "p10": 6,
+          "median": 9,
+          "p90": 12,
+          "max": 18,
+          "mean": 9.369
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 2.019
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 4,
+          "p10": 7,
+          "median": 11,
+          "p90": 15,
+          "max": 21,
+          "mean": 11.233
+        },
+        "inTarget": 0.892,
+        "moving": {
+          "min": 3,
+          "p10": 6,
+          "median": 10,
+          "p90": 13,
+          "max": 18,
+          "mean": 9.95
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 2.022
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 2,
+          "p10": 5,
+          "median": 9,
+          "p90": 13,
+          "max": 17,
+          "mean": 9.094
+        },
+        "inTarget": 0.675,
+        "moving": {
+          "min": 1,
+          "p10": 5,
+          "median": 8,
+          "p90": 12,
+          "max": 16,
+          "mean": 8.033
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.833
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 2,
+          "p10": 4,
+          "median": 6,
+          "p90": 10,
+          "max": 14,
+          "mean": 6.731
+        },
+        "inTarget": 0.353,
+        "moving": {
+          "min": 2,
+          "p10": 3,
+          "median": 6,
+          "p90": 9,
+          "max": 13,
+          "mean": 5.967
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.333
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 1,
+          "p10": 3,
+          "median": 5,
+          "p90": 8,
+          "max": 14,
+          "mean": 5.494
+        },
+        "inTarget": 0.186,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 5,
+          "p90": 7,
+          "max": 12,
+          "mean": 4.836
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 1.217
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 10,
+          "mean": 3.664
+        },
+        "inTarget": 0.014,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 10,
+          "mean": 3.644
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 0.772
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 7,
+          "mean": 2.292
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 7,
+          "mean": 2.275
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 4,
+          "mean": 0.542
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0,
+          "mean": 0
+        }
+      }
+    ]
+  },
+  "rain": {
+    "mode": "rain",
+    "date": "2026-06-16",
+    "step": 10,
+    "main": {
+      "n": 3960,
+      "group": {
+        "min": 0,
+        "p10": 2,
+        "median": 4,
+        "p90": 7,
+        "max": 12,
+        "mean": 4.129
+      },
+      "inTarget": 0.049,
+      "moving": {
+        "min": 0,
+        "p10": 2,
+        "median": 4,
+        "p90": 6,
+        "max": 12,
+        "mean": 4.013
+      },
+      "vehicles": {
+        "min": 0,
+        "p10": 0,
+        "median": 1,
+        "p90": 3,
+        "max": 5,
+        "mean": 1.441
+      },
+      "prepared": {
+        "min": 0,
+        "p10": 1,
+        "median": 2,
+        "p90": 4,
+        "max": 8,
+        "mean": 2.21
+      }
+    },
+    "night": {
+      "n": 1440,
+      "group": {
+        "min": 0,
+        "p10": 0,
+        "median": 0,
+        "p90": 1,
+        "max": 3,
+        "mean": 0.268
+      },
+      "inTarget": 0,
+      "moving": {
+        "min": 0,
+        "p10": 0,
+        "median": 0,
+        "p90": 1,
+        "max": 3,
+        "mean": 0.268
+      },
+      "vehicles": {
+        "min": 0,
+        "p10": 0,
+        "median": 0,
+        "p90": 1,
+        "max": 3,
+        "mean": 0.151
+      },
+      "prepared": {
+        "min": 0,
+        "p10": 0,
+        "median": 0,
+        "p90": 1,
+        "max": 3,
+        "mean": 0.193
+      }
+    },
+    "reference": {
+      "ms": 1781606520000,
+      "people": 3,
+      "passers": 3,
+      "seated": 0,
+      "cars": 1,
+      "cycling": 0,
+      "crossing": 0,
+      "yielding": 0,
+      "gear": 2,
+      "turns": 1
+    },
+    "busiest": [
+      {
+        "ms": 1781592990000,
+        "people": 11,
+        "passers": 11,
+        "seated": 0,
+        "cars": 3,
+        "cycling": 0,
+        "crossing": 1,
+        "yielding": 2,
+        "gear": 8,
+        "turns": 0,
+        "hour": 8,
+        "value": 33.29,
+        "raised": [
+          "walk/7423303/pass80",
+          "walk/7423303/pass95",
+          "walk/7423303/pass97",
+          "walk/7423303/pass98",
+          "walk/7423304/pass0",
+          "walk/7423304/pass1",
+          "walk/7423304/pass3",
+          "walk/7423304/pass4"
+        ],
+        "utc": "2026-06-16T06:56:30.000Z"
+      },
+      {
+        "ms": 1781598330000,
+        "people": 9,
+        "passers": 9,
+        "seated": 0,
+        "cars": 3,
+        "cycling": 1,
+        "crossing": 3,
+        "yielding": 2,
+        "gear": 6,
+        "turns": 0,
+        "hour": 10,
+        "value": 30.23,
+        "raised": [
+          "walk/7423326/pass8",
+          "walk/7423326/pass16",
+          "walk/7423326/pass20",
+          "walk/7423326/pass23",
+          "walk/7423326/pass25",
+          "walk/7423326/pass24"
+        ],
+        "utc": "2026-06-16T08:25:30.000Z"
+      },
+      {
+        "ms": 1781603960000,
+        "people": 9,
+        "passers": 9,
+        "seated": 0,
+        "cars": 2,
+        "cycling": 0,
+        "crossing": 4,
+        "yielding": 2,
+        "gear": 6,
+        "turns": 0,
+        "hour": 11,
+        "value": 30.22,
+        "raised": [
+          "walk/7423349/bakery1",
+          "walk/7423349/pass52",
+          "walk/7423349/pass64",
+          "walk/7423349/pass66",
+          "walk/7423349/pass72",
+          "walk/7423349/cafe2"
+        ],
+        "utc": "2026-06-16T09:59:20.000Z"
+      },
+      {
+        "ms": 1781590240000,
+        "people": 10,
+        "passers": 10,
+        "seated": 0,
+        "cars": 3,
+        "cycling": 0,
+        "crossing": 2,
+        "yielding": 2,
+        "gear": 5,
+        "turns": 1,
+        "hour": 8,
+        "value": 29.099999999999998,
+        "raised": [
+          "walk/7423292/pass45",
+          "walk/7423292/pass47",
+          "walk/7423292/pass52",
+          "walk/7423292/cafe2",
+          "walk/7423292/pass53"
+        ],
+        "utc": "2026-06-16T06:10:40.000Z"
+      },
+      {
+        "ms": 1781593820000,
+        "people": 10,
+        "passers": 10,
+        "seated": 0,
+        "cars": 2,
+        "cycling": 0,
+        "crossing": 2,
+        "yielding": 2,
+        "gear": 6,
+        "turns": 0,
+        "hour": 9,
+        "value": 28.88,
+        "raised": [
+          "walk/7423307/pass24",
+          "walk/7423307/pass33",
+          "walk/7423307/cafe1",
+          "walk/7423307/pass40",
+          "walk/7423307/pass43",
+          "walk/7423307/pass48"
+        ],
+        "utc": "2026-06-16T07:10:20.000Z"
+      },
+      {
+        "ms": 1781625310000,
+        "people": 9,
+        "passers": 9,
+        "seated": 0,
+        "cars": 3,
+        "cycling": 1,
+        "crossing": 3,
+        "yielding": 2,
+        "gear": 5,
+        "turns": 0,
+        "hour": 17,
+        "value": 28.529999999999998,
+        "raised": [
+          "walk/7423438/pass53",
+          "walk/7423438/florist2",
+          "walk/7423438/pass61",
+          "walk/7423438/pass64",
+          "walk/7423438/pass68"
+        ],
+        "utc": "2026-06-16T15:55:10.000Z"
+      },
+      {
+        "ms": 1781626490000,
+        "people": 9,
+        "passers": 9,
+        "seated": 0,
+        "cars": 3,
+        "cycling": 0,
+        "crossing": 2,
+        "yielding": 2,
+        "gear": 5,
+        "turns": 1,
+        "hour": 18,
+        "value": 28.099999999999998,
+        "raised": [
+          "walk/7423443/cafe1",
+          "walk/7423443/pass41",
+          "walk/7423443/market2",
+          "walk/7423443/pass54",
+          "walk/7423443/pass61"
+        ],
+        "utc": "2026-06-16T16:14:50.000Z"
+      },
+      {
+        "ms": 1781589280000,
+        "people": 8,
+        "passers": 8,
+        "seated": 0,
+        "cars": 4,
+        "cycling": 0,
+        "crossing": 2,
+        "yielding": 2,
+        "gear": 4,
+        "turns": 2,
+        "hour": 7,
+        "value": 27.32,
+        "raised": [
+          "walk/7423288/pass36",
+          "walk/7423288/pass53",
+          "walk/7423288/pass57",
+          "walk/7423288/pass58"
+        ],
+        "utc": "2026-06-16T05:54:40.000Z"
+      },
+      {
+        "ms": 1781589700000,
+        "people": 10,
+        "passers": 8,
+        "seated": 0,
+        "cars": 3,
+        "cycling": 0,
+        "crossing": 1,
+        "yielding": 3,
+        "gear": 5,
+        "turns": 0,
+        "hour": 8,
+        "value": 27.19,
+        "raised": [
+          "walk/7423290/pass16",
+          "walk/7423290/pass25",
+          "walk/7423290/pass31",
+          "walk/7423290/market1"
+        ],
+        "utc": "2026-06-16T06:01:40.000Z"
+      },
+      {
+        "ms": 1781626160000,
+        "people": 7,
+        "passers": 7,
+        "seated": 0,
+        "cars": 3,
+        "cycling": 0,
+        "crossing": 2,
+        "yielding": 3,
+        "gear": 6,
+        "turns": 0,
+        "hour": 18,
+        "value": 27.06,
+        "raised": [
+          "walk/7423442/pass7",
+          "walk/7423442/pass11",
+          "walk/7423442/pass14",
+          "walk/7423442/pass15",
+          "walk/7423442/pass18",
+          "walk/7423442/pass20",
+          "walk/7423442/pass23"
+        ],
+        "utc": "2026-06-16T16:09:20.000Z"
+      },
+      {
+        "ms": 1781625780000,
+        "people": 8,
+        "passers": 8,
+        "seated": 0,
+        "cars": 2,
+        "cycling": 1,
+        "crossing": 3,
+        "yielding": 2,
+        "gear": 5,
+        "turns": 0,
+        "hour": 18,
+        "value": 26.349999999999998,
+        "raised": [
+          "walk/7423440/florist2",
+          "walk/7423440/pass59",
+          "walk/7423440/cafe2",
+          "walk/7423440/pass67"
+        ],
+        "utc": "2026-06-16T16:03:00.000Z"
+      },
+      {
+        "ms": 1781602120000,
+        "people": 9,
+        "passers": 9,
+        "seated": 0,
+        "cars": 3,
+        "cycling": 0,
+        "crossing": 1,
+        "yielding": 2,
+        "gear": 5,
+        "turns": 0,
+        "hour": 11,
+        "value": 26.19,
+        "raised": [
+          "walk/7423341/florist3",
+          "walk/7423341/pass99",
+          "walk/7423342/pass0",
+          "walk/7423342/pass6"
+        ],
+        "utc": "2026-06-16T09:28:40.000Z"
+      }
+    ],
+    "hourly": [
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 2,
+          "max": 4,
+          "mean": 0.664
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 2,
+          "max": 4,
+          "mean": 0.664
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.294
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.472
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.317
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.317
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.2
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.203
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.244
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.244
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.119
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.189
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 2,
+          "mean": 0.092
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 2,
+          "mean": 0.092
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 1,
+          "mean": 0.075
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 2,
+          "mean": 0.061
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.419
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.419
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.208
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 2,
+          "mean": 0.319
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.039
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.031
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.506
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 0.758
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 5,
+          "max": 8,
+          "mean": 2.581
+        },
+        "inTarget": 0.003,
+        "moving": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 5,
+          "max": 8,
+          "mean": 2.506
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 5,
+          "mean": 1.086
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.581
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 3,
+          "median": 5,
+          "p90": 8,
+          "max": 13,
+          "mean": 5.028
+        },
+        "inTarget": 0.103,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 7,
+          "max": 13,
+          "mean": 4.528
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.625
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 4,
+          "max": 6,
+          "mean": 2.047
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 1,
+          "p10": 3,
+          "median": 5,
+          "p90": 8,
+          "max": 12,
+          "mean": 5.289
+        },
+        "inTarget": 0.153,
+        "moving": {
+          "min": 1,
+          "p10": 2,
+          "median": 5,
+          "p90": 7,
+          "max": 12,
+          "mean": 4.828
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.606
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 8,
+          "mean": 2.347
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 1,
+          "p10": 3,
+          "median": 5,
+          "p90": 8,
+          "max": 10,
+          "mean": 5.139
+        },
+        "inTarget": 0.142,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 5,
+          "p90": 8,
+          "max": 10,
+          "mean": 4.794
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.531
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 6,
+          "mean": 2.186
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 10,
+          "mean": 4.05
+        },
+        "inTarget": 0.025,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 10,
+          "mean": 3.958
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.436
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 6,
+          "mean": 2.197
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 9,
+          "mean": 3.981
+        },
+        "inTarget": 0.036,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 9,
+          "mean": 3.919
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.417
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 6,
+          "mean": 2.331
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 10,
+          "mean": 4.189
+        },
+        "inTarget": 0.019,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 10,
+          "mean": 4.136
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.367
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 6,
+          "mean": 2.328
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 11,
+          "mean": 3.925
+        },
+        "inTarget": 0.033,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 11,
+          "mean": 3.875
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 1.283
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 6,
+          "mean": 2.211
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 1,
+          "median": 3,
+          "p90": 6,
+          "max": 9,
+          "mean": 3.367
+        },
+        "inTarget": 0.014,
+        "moving": {
+          "min": 0,
+          "p10": 1,
+          "median": 3,
+          "p90": 6,
+          "max": 9,
+          "mean": 3.339
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 1.217
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 5,
+          "mean": 1.922
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 1,
+          "median": 3,
+          "p90": 6,
+          "max": 8,
+          "mean": 3.342
+        },
+        "inTarget": 0.014,
+        "moving": {
+          "min": 0,
+          "p10": 1,
+          "median": 3,
+          "p90": 6,
+          "max": 8,
+          "mean": 3.308
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 1.147
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 4,
+          "max": 5,
+          "mean": 2.006
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 8,
+          "mean": 3.711
+        },
+        "inTarget": 0.008,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 8,
+          "mean": 3.678
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.361
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 6,
+          "mean": 2.217
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 9,
+          "mean": 4.219
+        },
+        "inTarget": 0.033,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 6,
+          "max": 9,
+          "mean": 4.15
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.686
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 6,
+          "mean": 2.242
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 7,
+          "max": 10,
+          "mean": 4.206
+        },
+        "inTarget": 0.058,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 4,
+          "p90": 7,
+          "max": 10,
+          "mean": 4.158
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.8
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 4,
+          "max": 6,
+          "mean": 2.322
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 2,
+          "median": 3,
+          "p90": 6,
+          "max": 10,
+          "mean": 3.561
+        },
+        "inTarget": 0.028,
+        "moving": {
+          "min": 0,
+          "p10": 2,
+          "median": 3,
+          "p90": 6,
+          "max": 10,
+          "mean": 3.522
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.367
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 4,
+          "max": 7,
+          "mean": 2.025
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 1,
+          "median": 3,
+          "p90": 5,
+          "max": 7,
+          "mean": 2.881
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 1,
+          "median": 3,
+          "p90": 5,
+          "max": 7,
+          "mean": 2.858
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 3,
+          "mean": 1.133
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.725
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 7,
+          "mean": 2.189
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 1,
+          "median": 2,
+          "p90": 4,
+          "max": 7,
+          "mean": 2.158
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 0.933
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.508
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.653
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 2,
+          "p90": 3,
+          "max": 5,
+          "mean": 1.653
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 2,
+          "max": 4,
+          "mean": 0.639
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 4,
+          "mean": 1.125
+        }
+      },
+      {
+        "n": 360,
+        "group": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 1.058
+        },
+        "inTarget": 0,
+        "moving": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 1.058
+        },
+        "vehicles": {
+          "min": 0,
+          "p10": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 3,
+          "mean": 0.375
+        },
+        "prepared": {
+          "min": 0,
+          "p10": 0,
+          "median": 1,
+          "p90": 2,
+          "max": 4,
+          "mean": 0.744
+        }
+      }
+    ]
+  }
+}

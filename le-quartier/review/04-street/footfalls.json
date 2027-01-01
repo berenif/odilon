@@ -1,0 +1,310 @@
+{
+  "seed": 173618,
+  "day": 1781692920000,
+  "fps": 48,
+  "walks": [
+    {
+      "asset": "adrien",
+      "steps": 192,
+      "stride": 1.4120979005594303,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "alban",
+      "steps": 192,
+      "stride": 1.457315498501789,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "alice",
+      "steps": 192,
+      "stride": 1.2161186484842885,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "server",
+      "steps": 192,
+      "stride": 1.2335942170084717,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "baker",
+      "steps": 192,
+      "stride": 1.4268945919190656,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "blanche",
+      "steps": 192,
+      "stride": 1.0413525356232638,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "claire",
+      "steps": 192,
+      "stride": 1.320088602575871,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "david",
+      "steps": 192,
+      "stride": 1.4715016106692222,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "gabriel",
+      "steps": 192,
+      "stride": 1.4130692275641235,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "ines",
+      "steps": 192,
+      "stride": 1.2821848090046584,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "iris",
+      "steps": 192,
+      "stride": 0.9003051662062633,
+      "slipM": 1.6653345369377348e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "judith",
+      "steps": 192,
+      "stride": 1.1907542836470804,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "jules",
+      "steps": 192,
+      "stride": 1.4526548525783742,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "jun",
+      "steps": 192,
+      "stride": 1.3057586650996231,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "karim",
+      "steps": 192,
+      "stride": 1.3622911024274726,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "lise",
+      "steps": 192,
+      "stride": 1.0808137021494282,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "lou",
+      "steps": 192,
+      "stride": 1.2749321824249662,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "louise",
+      "steps": 192,
+      "stride": 1.2331565605134935,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "luc",
+      "steps": 192,
+      "stride": 1.3822889173183353,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "lucie",
+      "steps": 192,
+      "stride": 1.2687433969648176,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "lea",
+      "steps": 192,
+      "stride": 1.2057814934212898,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "leon",
+      "steps": 192,
+      "stride": 1.0868408572622335,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "malik",
+      "steps": 192,
+      "stride": 1.3362219605213883,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "grocer",
+      "steps": 192,
+      "stride": 1.3722516997922563,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "marcel",
+      "steps": 192,
+      "stride": 1.4441773532344377,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "mariam",
+      "steps": 192,
+      "stride": 1.1574354883640112,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "marie",
+      "steps": 192,
+      "stride": 1.3311117447887038,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "nino",
+      "steps": 192,
+      "stride": 0.8979295511201395,
+      "slipM": 1.1102230246251565e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "nora",
+      "steps": 192,
+      "stride": 1.2960646956492934,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "oscar",
+      "steps": 192,
+      "stride": 1.4289006180483979,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "paul",
+      "steps": 192,
+      "stride": 1.4712439854871435,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "rachel",
+      "steps": 192,
+      "stride": 1.2774965713842106,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "rose",
+      "steps": 192,
+      "stride": 1.1615936110326017,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "florist",
+      "steps": 192,
+      "stride": 1.2605739064590809,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "solange",
+      "steps": 192,
+      "stride": 1.2918502708266018,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "driver",
+      "steps": 192,
+      "stride": 1.4541100112407217,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "thomas",
+      "steps": 192,
+      "stride": 1.4374754572710442,
+      "slipM": 2.220446049250313e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "yvette",
+      "steps": 192,
+      "stride": 1.1029104795933034,
+      "slipM": 1.6653345369377348e-16,
+      "overextension": 0
+    },
+    {
+      "asset": "emile",
+      "steps": 192,
+      "stride": 1.1130377271262535,
+      "slipM": 1.1102230246251565e-16,
+      "overextension": 0
+    }
+  ],
+  "pedalling": [
+    {
+      "key": "thomas",
+      "n": 1440,
+      "radial": 9.04082224356802e-16,
+      "palm": 1.2412670766236366e-16,
+      "leg": 0,
+      "arm": 0,
+      "pedal": 8.881784197001252e-16
+    },
+    {
+      "key": "marie",
+      "n": 1440,
+      "radial": 9.04082224356802e-16,
+      "palm": 1.2412670766236366e-16,
+      "leg": 0,
+      "arm": 0,
+      "pedal": 8.903441835098303e-16
+    },
+    {
+      "key": "marcel",
+      "n": 1440,
+      "radial": 0,
+      "palm": 1.2412670766236366e-16,
+      "leg": 0,
+      "arm": 0,
+      "pedal": 0
+    }
+  ],
+  "samples": 1249
+}

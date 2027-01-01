@@ -1,0 +1,9736 @@
+{
+  "paths": 360,
+  "samples": 1061471,
+  "method": "2.7 cm or finer centre steps with orientation of the production route. Circles for walking bodies and a chain of four circles for a stroller. Solid obstacles between z=0.134 and z=1.852 m at 2 cm raster resolution. Table and cart envelopes checked separately. Seated companions, opening doors, carry props and animated limbs excluded.",
+  "fields": [
+    "clearanceAfterBodyRadius",
+    "x",
+    "y",
+    "radius",
+    "part (0 person, 1 stroller, 2 child, 3 dog)"
+  ],
+  "perPath": [
+    {
+      "label": "northF/westF/0/",
+      "id": 0,
+      "turnRatePerMetre": 75.14,
+      "turn": [
+        "zebraRue",
+        -2.914,
+        0.302
+      ],
+      "extra": null,
+      "steps": 3714,
+      "samples": 1631,
+      "solid": [
+        0.738,
+        -2.619,
+        21.7372,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.794,
+        -12.5783,
+        -0.4272,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westF/0.26/",
+      "id": 1,
+      "turnRatePerMetre": 97.22,
+      "turn": [
+        "sideByShops",
+        -3.046,
+        0.56
+      ],
+      "extra": null,
+      "steps": 3701,
+      "samples": 1616,
+      "solid": [
+        0.858,
+        -2.879,
+        20.6066,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.5341,
+        -12.7953,
+        -0.2828,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westF/0.298/",
+      "id": 2,
+      "turnRatePerMetre": 103.09,
+      "turn": [
+        "zebraRue",
+        -3.153,
+        0.513
+      ],
+      "extra": null,
+      "steps": 3699,
+      "samples": 1614,
+      "solid": [
+        0.818,
+        -2.917,
+        20.612,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4961,
+        -12.8243,
+        -0.2582,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westF/0.335/",
+      "id": 3,
+      "turnRatePerMetre": 107.66,
+      "turn": [
+        "zebraRue",
+        -3.13,
+        0.585
+      ],
+      "extra": null,
+      "steps": 3698,
+      "samples": 1611,
+      "solid": [
+        0.778,
+        -2.954,
+        20.6255,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4591,
+        -12.8427,
+        -0.2217,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westF/0.366/",
+      "id": 4,
+      "turnRatePerMetre": 108.07,
+      "turn": [
+        "sideByShops",
+        -3.145,
+        0.617
+      ],
+      "extra": null,
+      "steps": 3697,
+      "samples": 1610,
+      "solid": [
+        0.758,
+        -2.985,
+        20.6088,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4281,
+        -12.8739,
+        -0.2112,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westF/0/dog",
+      "id": 5,
+      "turnRatePerMetre": 75.14,
+      "turn": [
+        "zebraRue",
+        -2.914,
+        0.302
+      ],
+      "extra": "dog",
+      "steps": 3714,
+      "samples": 3263,
+      "solid": [
+        0.458,
+        -2.346,
+        21.7242,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.6128,
+        -12.8086,
+        -0.2344,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "northF/westF/0/child",
+      "id": 6,
+      "turnRatePerMetre": 75.14,
+      "turn": [
+        "zebraRue",
+        -2.914,
+        0.302
+      ],
+      "extra": "child",
+      "steps": 3714,
+      "samples": 3262,
+      "solid": [
+        0.419,
+        -2.299,
+        21.7372,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.5396,
+        -12.8249,
+        -0.2239,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "northF/westF/0/stroller",
+      "id": 7,
+      "turnRatePerMetre": 75.14,
+      "turn": [
+        "zebraRue",
+        -2.914,
+        0.302
+      ],
+      "extra": "stroller",
+      "steps": 3714,
+      "samples": 8156,
+      "solid": [
+        0.6467,
+        -2.4242,
+        1.1308,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.5336,
+        -12.7214,
+        -0.2761,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "northF/eastS/0/",
+      "id": 8,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.624,
+        -3.67
+      ],
+      "extra": null,
+      "steps": 4409,
+      "samples": 2437,
+      "solid": [
+        0.6382,
+        21.3035,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.619,
+        24.3811,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastS/0.26/",
+      "id": 9,
+      "turnRatePerMetre": 97.22,
+      "turn": [
+        "zebraAvenue",
+        1.425,
+        -3.86
+      ],
+      "extra": null,
+      "steps": 4426,
+      "samples": 2452,
+      "solid": [
+        0.3783,
+        21.3043,
+        -16.231,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.879,
+        24.3822,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastS/0.298/",
+      "id": 10,
+      "turnRatePerMetre": 106.88,
+      "turn": [
+        "zebraAvenue",
+        1.37,
+        -3.858
+      ],
+      "extra": null,
+      "steps": 4429,
+      "samples": 2455,
+      "solid": [
+        0.358,
+        21.3142,
+        -16.269,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.917,
+        24.3921,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastS/0.335/",
+      "id": 11,
+      "turnRatePerMetre": 107.61,
+      "turn": [
+        "offCorner",
+        1.333,
+        -3.878
+      ],
+      "extra": null,
+      "steps": 4432,
+      "samples": 2456,
+      "solid": [
+        0.318,
+        21.3251,
+        -16.306,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.954,
+        24.3758,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastS/0.366/",
+      "id": 12,
+      "turnRatePerMetre": 108.09,
+      "turn": [
+        "zebraAvenue",
+        1.321,
+        -3.911
+      ],
+      "extra": null,
+      "steps": 4435,
+      "samples": 2459,
+      "solid": [
+        0.278,
+        21.3108,
+        -16.337,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.985,
+        24.3882,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastS/0/dog",
+      "id": 13,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.624,
+        -3.67
+      ],
+      "extra": "dog",
+      "steps": 4409,
+      "samples": 4875,
+      "solid": [
+        0.458,
+        -2.346,
+        21.7494,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.346,
+        24.3951,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastS/0/child",
+      "id": 14,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.624,
+        -3.67
+      ],
+      "extra": "child",
+      "steps": 4409,
+      "samples": 4874,
+      "solid": [
+        0.403,
+        21.3275,
+        -16.29,
+        0.177,
+        2.0
+      ],
+      "stock": [
+        4.759,
+        -2.299,
+        24.3811,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastS/0/stroller",
+      "id": 15,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.624,
+        -3.67
+      ],
+      "extra": "stroller",
+      "steps": 4409,
+      "samples": 12188,
+      "solid": [
+        0.583,
+        21.3185,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        4.703,
+        -2.619,
+        24.393,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "northF/westS/0/",
+      "id": 16,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.626,
+        -3.672
+      ],
+      "extra": null,
+      "steps": 4573,
+      "samples": 2490,
+      "solid": [
+        0.638,
+        -20.1951,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.619,
+        24.3798,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westS/0.26/",
+      "id": 17,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "zebraAvenue",
+        1.42,
+        -15.495
+      ],
+      "extra": null,
+      "steps": 4559,
+      "samples": 2474,
+      "solid": [
+        0.498,
+        -6.547,
+        -17.09,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.879,
+        24.383,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westS/0.298/",
+      "id": 18,
+      "turnRatePerMetre": 102.89,
+      "turn": [
+        "zebraAvenue",
+        1.417,
+        -3.913
+      ],
+      "extra": null,
+      "steps": 4558,
+      "samples": 2473,
+      "solid": [
+        0.478,
+        -6.5358,
+        -17.052,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.917,
+        24.3963,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westS/0.335/",
+      "id": 19,
+      "turnRatePerMetre": 107.63,
+      "turn": [
+        "mailW",
+        1.335,
+        -15.469
+      ],
+      "extra": null,
+      "steps": 4556,
+      "samples": 2469,
+      "solid": [
+        0.438,
+        -6.5413,
+        -17.015,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.954,
+        24.3769,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westS/0.366/",
+      "id": 20,
+      "turnRatePerMetre": 108.09,
+      "turn": [
+        "zebraAvenue",
+        1.322,
+        -15.437
+      ],
+      "extra": null,
+      "steps": 4555,
+      "samples": 2468,
+      "solid": [
+        0.398,
+        -6.5527,
+        -16.984,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.985,
+        24.3876,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westS/0/dog",
+      "id": 21,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.626,
+        -3.672
+      ],
+      "extra": "dog",
+      "steps": 4573,
+      "samples": 4981,
+      "solid": [
+        0.378,
+        -20.2081,
+        -16.244,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.346,
+        24.3938,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westS/0/child",
+      "id": 22,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.626,
+        -3.672
+      ],
+      "extra": "child",
+      "steps": 4573,
+      "samples": 4980,
+      "solid": [
+        0.319,
+        -20.1951,
+        -16.291,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        4.759,
+        -2.299,
+        24.3798,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/westS/0/stroller",
+      "id": 23,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.626,
+        -3.672
+      ],
+      "extra": "stroller",
+      "steps": 4573,
+      "samples": 12452,
+      "solid": [
+        0.583,
+        -20.2101,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        4.703,
+        -2.619,
+        24.3917,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "northF/eastF/0/",
+      "id": 24,
+      "turnRatePerMetre": 45,
+      "turn": [
+        "corner",
+        -2.182,
+        -2.729
+      ],
+      "extra": null,
+      "steps": 3971,
+      "samples": 1999,
+      "solid": [
+        0.738,
+        -2.619,
+        21.7352,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.61,
+        16.3089,
+        -3.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastF/0.26/",
+      "id": 25,
+      "turnRatePerMetre": 44.85,
+      "turn": [
+        "corner",
+        -2.375,
+        -2.903
+      ],
+      "extra": null,
+      "steps": 3988,
+      "samples": 2014,
+      "solid": [
+        0.658,
+        10.5311,
+        -3.638,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.87,
+        16.309,
+        -3.638,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastF/0.298/",
+      "id": 26,
+      "turnRatePerMetre": 44.83,
+      "turn": [
+        "corner",
+        -2.393,
+        -2.94
+      ],
+      "extra": null,
+      "steps": 3991,
+      "samples": 2017,
+      "solid": [
+        0.618,
+        10.5145,
+        -3.676,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.908,
+        16.3192,
+        -3.676,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastF/0.335/",
+      "id": 27,
+      "turnRatePerMetre": 33.89,
+      "turn": [
+        "corner",
+        -2.428,
+        -2.956
+      ],
+      "extra": null,
+      "steps": 3994,
+      "samples": 2018,
+      "solid": [
+        0.578,
+        10.5256,
+        -3.713,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.945,
+        16.3032,
+        -3.713,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastF/0.366/",
+      "id": 28,
+      "turnRatePerMetre": 34,
+      "turn": [
+        "sideByShops",
+        -2.985,
+        49.899
+      ],
+      "extra": null,
+      "steps": 3997,
+      "samples": 2021,
+      "solid": [
+        0.558,
+        10.5131,
+        -3.744,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.976,
+        16.317,
+        -3.744,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastF/0/dog",
+      "id": 29,
+      "turnRatePerMetre": 45,
+      "turn": [
+        "corner",
+        -2.182,
+        -2.729
+      ],
+      "extra": "dog",
+      "steps": 3971,
+      "samples": 3999,
+      "solid": [
+        0.458,
+        -2.346,
+        21.7493,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.337,
+        16.3218,
+        -3.105,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastF/0/child",
+      "id": 30,
+      "turnRatePerMetre": 45,
+      "turn": [
+        "corner",
+        -2.182,
+        -2.729
+      ],
+      "extra": "child",
+      "steps": 3971,
+      "samples": 3998,
+      "solid": [
+        0.419,
+        -2.299,
+        21.7352,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        0.291,
+        16.3089,
+        -3.058,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/eastF/0/stroller",
+      "id": 31,
+      "turnRatePerMetre": 45,
+      "turn": [
+        "corner",
+        -2.182,
+        -2.729
+      ],
+      "extra": "stroller",
+      "steps": 3971,
+      "samples": 9998,
+      "solid": [
+        0.683,
+        -2.619,
+        21.7472,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        0.555,
+        16.3239,
+        -3.378,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "northF/northC/0/",
+      "id": 32,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.91,
+        0.302
+      ],
+      "extra": null,
+      "steps": 4100,
+      "samples": 2128,
+      "solid": [
+        0.518,
+        -12.206,
+        3.1354,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.458,
+        -12.206,
+        1.6518,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/northC/0.26/",
+      "id": 33,
+      "turnRatePerMetre": 97.23,
+      "turn": [
+        "sideByShops",
+        -3.047,
+        0.558
+      ],
+      "extra": null,
+      "steps": 4071,
+      "samples": 2097,
+      "solid": [
+        0.318,
+        -11.946,
+        2.4644,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.718,
+        -11.946,
+        1.6553,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/northC/0.298/",
+      "id": 34,
+      "turnRatePerMetre": 101.33,
+      "turn": [
+        "sideByCafe",
+        -11.771,
+        0.611
+      ],
+      "extra": null,
+      "steps": 4067,
+      "samples": 2093,
+      "solid": [
+        0.278,
+        -11.908,
+        2.4723,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.756,
+        -11.908,
+        1.6631,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/northC/0.335/",
+      "id": 35,
+      "turnRatePerMetre": 107.64,
+      "turn": [
+        "zebraRue",
+        -11.691,
+        0.582
+      ],
+      "extra": null,
+      "steps": 4063,
+      "samples": 2087,
+      "solid": [
+        0.258,
+        -11.871,
+        2.4518,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.793,
+        -11.871,
+        1.6426,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/northC/0.366/",
+      "id": 36,
+      "turnRatePerMetre": 108.09,
+      "turn": [
+        "sideByCafe",
+        -11.677,
+        0.613
+      ],
+      "extra": null,
+      "steps": 4060,
+      "samples": 2084,
+      "solid": [
+        0.218,
+        -11.84,
+        2.4615,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.824,
+        -11.84,
+        1.6523,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/northC/0/dog",
+      "id": 37,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.91,
+        0.302
+      ],
+      "extra": "dog",
+      "steps": 4100,
+      "samples": 4257,
+      "solid": [
+        0.238,
+        -12.479,
+        3.1483,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.185,
+        -12.479,
+        1.6377,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/northC/0/child",
+      "id": 38,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.91,
+        0.302
+      ],
+      "extra": "child",
+      "steps": 4100,
+      "samples": 4256,
+      "solid": [
+        0.199,
+        -12.526,
+        3.1354,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.139,
+        -12.526,
+        1.6518,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/northC/0/stroller",
+      "id": 39,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.91,
+        0.302
+      ],
+      "extra": "stroller",
+      "steps": 4100,
+      "samples": 10643,
+      "solid": [
+        0.463,
+        -12.206,
+        3.151,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.2073,
+        -12.4504,
+        1.1237,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "northF/bakeryCounter/0.317/",
+      "id": 40,
+      "turnRatePerMetre": 96.54,
+      "turn": [
+        "corner",
+        -2.74,
+        -2.415
+      ],
+      "extra": null,
+      "steps": 2198,
+      "samples": 1210,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.936,
+        24.3807,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "bakeryCounter/northF/0.351/",
+      "id": 41,
+      "turnRatePerMetre": 200.92,
+      "turn": [
+        "corner",
+        -1.801,
+        -2.586
+      ],
+      "extra": null,
+      "steps": 2172,
+      "samples": 1184,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/cafeCounter/0.317/",
+      "id": 42,
+      "turnRatePerMetre": 107.42,
+      "turn": [
+        "zebraRue",
+        -3.114,
+        0.573
+      ],
+      "extra": null,
+      "steps": 2434,
+      "samples": 1447,
+      "solid": [
+        0.2249,
+        -13.9322,
+        1.8576,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9564,
+        1.9629,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "cafeCounter/northF/0.351/",
+      "id": 43,
+      "turnRatePerMetre": 94.49,
+      "turn": [
+        "porchCafe",
+        -13.092,
+        0.218
+      ],
+      "extra": null,
+      "steps": 2475,
+      "samples": 1487,
+      "solid": [
+        0.2249,
+        -13.9504,
+        1.9366,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9565,
+        1.9629,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/marketCounter/0.317/",
+      "id": 44,
+      "turnRatePerMetre": 68.62,
+      "turn": [
+        "marketWalk",
+        20.573,
+        -3.573
+      ],
+      "extra": null,
+      "steps": 3019,
+      "samples": 2032,
+      "solid": [
+        0.418,
+        21.18,
+        -1.5643,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7575,
+        21.1788,
+        -2.5629,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "marketCounter/northF/0.351/",
+      "id": 45,
+      "turnRatePerMetre": 140.29,
+      "turn": [
+        "enterMarket",
+        21.023,
+        -3.038
+      ],
+      "extra": null,
+      "steps": 2971,
+      "samples": 1983,
+      "solid": [
+        0.378,
+        -2.268,
+        9.5382,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.259,
+        20.0628,
+        -3.027,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/floristCounter/0.317/",
+      "id": 46,
+      "turnRatePerMetre": 68.68,
+      "turn": [
+        "flowerWalk",
+        11.129,
+        -3.574
+      ],
+      "extra": null,
+      "steps": 2672,
+      "samples": 1685,
+      "solid": [
+        0.358,
+        11.74,
+        -1.3519,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -2.1883,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "floristCounter/northF/0.351/",
+      "id": 47,
+      "turnRatePerMetre": 139.85,
+      "turn": [
+        "enterFlorist",
+        11.581,
+        -3.04
+      ],
+      "extra": null,
+      "steps": 2624,
+      "samples": 1636,
+      "solid": [
+        0.358,
+        11.74,
+        -1.2167,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -1.5944,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/homeCounter/0.317/",
+      "id": 48,
+      "turnRatePerMetre": 68.19,
+      "turn": [
+        "timber",
+        7.522,
+        -3.584
+      ],
+      "extra": null,
+      "steps": 2522,
+      "samples": 1534,
+      "solid": [
+        0.658,
+        8.15,
+        -0.05,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -2.1817,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/northF/0.351/",
+      "id": 49,
+      "turnRatePerMetre": 141.89,
+      "turn": [
+        "timber",
+        7.931,
+        -3.084
+      ],
+      "extra": null,
+      "steps": 2473,
+      "samples": 1485,
+      "solid": [
+        0.378,
+        -2.268,
+        9.5315,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -1.6156,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northF/homeCounter/0.319/",
+      "id": 50,
+      "turnRatePerMetre": 68.65,
+      "turn": [
+        "timber",
+        7.523,
+        -3.585
+      ],
+      "extra": null,
+      "steps": 2522,
+      "samples": 1534,
+      "solid": [
+        0.658,
+        8.15,
+        -0.05,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -2.1818,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/northF/0.306/",
+      "id": 51,
+      "turnRatePerMetre": 129.9,
+      "turn": [
+        "enterHome",
+        7.96,
+        -3.074
+      ],
+      "extra": null,
+      "steps": 2476,
+      "samples": 1488,
+      "solid": [
+        0.438,
+        -2.313,
+        9.5555,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -1.6152,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northF/0/",
+      "id": 52,
+      "turnRatePerMetre": 75.14,
+      "turn": [
+        "zebraRue",
+        -2.914,
+        0.302
+      ],
+      "extra": null,
+      "steps": 3714,
+      "samples": 1631,
+      "solid": [
+        0.738,
+        -2.619,
+        9.5353,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.794,
+        -12.5783,
+        -0.4272,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northF/0.26/",
+      "id": 53,
+      "turnRatePerMetre": 63.57,
+      "turn": [
+        "sideByShops",
+        -2.677,
+        0.145
+      ],
+      "extra": null,
+      "steps": 3732,
+      "samples": 1647,
+      "solid": [
+        0.478,
+        -2.359,
+        9.5424,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.0539,
+        -12.3871,
+        -0.6047,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northF/0.298/",
+      "id": 54,
+      "turnRatePerMetre": 63.51,
+      "turn": [
+        "sideByShops",
+        -2.649,
+        0.117
+      ],
+      "extra": null,
+      "steps": 3734,
+      "samples": 1649,
+      "solid": [
+        0.438,
+        -2.321,
+        9.5409,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.0919,
+        -12.3446,
+        -0.6119,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northF/0.335/",
+      "id": 55,
+      "turnRatePerMetre": 64.11,
+      "turn": [
+        "zebraRue",
+        -11.955,
+        -0.342
+      ],
+      "extra": null,
+      "steps": 3737,
+      "samples": 1650,
+      "solid": [
+        0.398,
+        -2.284,
+        9.5513,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.1289,
+        -12.3261,
+        -0.6483,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northF/0.366/",
+      "id": 56,
+      "turnRatePerMetre": 68.95,
+      "turn": [
+        "cafeBend",
+        -12.147,
+        -0.502
+      ],
+      "extra": null,
+      "steps": 3740,
+      "samples": 1653,
+      "solid": [
+        0.378,
+        -2.253,
+        9.5384,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.1598,
+        -12.2946,
+        -0.6584,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northF/0/dog",
+      "id": 57,
+      "turnRatePerMetre": 75.14,
+      "turn": [
+        "zebraRue",
+        -2.914,
+        0.302
+      ],
+      "extra": "dog",
+      "steps": 3714,
+      "samples": 3262,
+      "solid": [
+        0.577,
+        -2.334,
+        9.5373,
+        0.123,
+        3.0
+      ],
+      "stock": [
+        2.5165,
+        -12.7938,
+        -0.2521,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northF/0/child",
+      "id": 58,
+      "turnRatePerMetre": 75.14,
+      "turn": [
+        "zebraRue",
+        -2.914,
+        0.302
+      ],
+      "extra": "child",
+      "steps": 3714,
+      "samples": 3262,
+      "solid": [
+        0.483,
+        -2.3,
+        9.5323,
+        0.177,
+        2.0
+      ],
+      "stock": [
+        2.475,
+        -12.8304,
+        -0.23,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northF/0/stroller",
+      "id": 59,
+      "turnRatePerMetre": 75.14,
+      "turn": [
+        "zebraRue",
+        -2.914,
+        0.302
+      ],
+      "extra": "stroller",
+      "steps": 3714,
+      "samples": 8157,
+      "solid": [
+        0.547,
+        -2.3815,
+        1.16,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.6257,
+        -12.6921,
+        -0.2973,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastS/0/",
+      "id": 60,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.62,
+        -3.664
+      ],
+      "extra": null,
+      "steps": 4349,
+      "samples": 2266,
+      "solid": [
+        0.638,
+        21.3271,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.794,
+        -12.5907,
+        -0.4431,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastS/0.26/",
+      "id": 61,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "corner",
+        -3.051,
+        -0.394
+      ],
+      "extra": null,
+      "steps": 4351,
+      "samples": 2266,
+      "solid": [
+        0.3783,
+        21.3066,
+        -16.231,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.0539,
+        -12.3833,
+        -0.5998,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastS/0.298/",
+      "id": 62,
+      "turnRatePerMetre": 103.15,
+      "turn": [
+        "offCorner",
+        1.316,
+        -3.811
+      ],
+      "extra": null,
+      "steps": 4352,
+      "samples": 2267,
+      "solid": [
+        0.358,
+        21.3186,
+        -16.269,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.0919,
+        -12.3493,
+        -0.618,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastS/0.335/",
+      "id": 63,
+      "turnRatePerMetre": 107.66,
+      "turn": [
+        "zebraRue",
+        -3.131,
+        -0.424
+      ],
+      "extra": null,
+      "steps": 4352,
+      "samples": 2265,
+      "solid": [
+        0.318,
+        21.3241,
+        -16.306,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.1289,
+        -12.3268,
+        -0.6493,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastS/0.366/",
+      "id": 64,
+      "turnRatePerMetre": 108.09,
+      "turn": [
+        "offCorner",
+        1.318,
+        -3.908
+      ],
+      "extra": null,
+      "steps": 4353,
+      "samples": 2266,
+      "solid": [
+        0.2784,
+        21.3089,
+        -16.337,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.1598,
+        -12.2945,
+        -0.6583,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastS/0/dog",
+      "id": 65,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.62,
+        -3.664
+      ],
+      "extra": "dog",
+      "steps": 4349,
+      "samples": 4533,
+      "solid": [
+        0.477,
+        21.3291,
+        -16.256,
+        0.123,
+        3.0
+      ],
+      "stock": [
+        2.5164,
+        -12.7888,
+        -0.2456,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastS/0/child",
+      "id": 66,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.62,
+        -3.664
+      ],
+      "extra": "child",
+      "steps": 4349,
+      "samples": 4532,
+      "solid": [
+        0.403,
+        21.3241,
+        -16.29,
+        0.177,
+        2.0
+      ],
+      "stock": [
+        2.475,
+        -12.8448,
+        -0.2486,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastS/0/stroller",
+      "id": 67,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.62,
+        -3.664
+      ],
+      "extra": "stroller",
+      "steps": 4349,
+      "samples": 11333,
+      "solid": [
+        0.583,
+        21.3151,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.6258,
+        -12.6873,
+        -0.291,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/westS/0/",
+      "id": 68,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.557,
+        -15.747
+      ],
+      "extra": null,
+      "steps": 4514,
+      "samples": 2320,
+      "solid": [
+        0.638,
+        -20.1985,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.794,
+        -12.5784,
+        -0.4273,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/westS/0.26/",
+      "id": 69,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "zebraAvenue",
+        1.417,
+        -15.498
+      ],
+      "extra": null,
+      "steps": 4484,
+      "samples": 2288,
+      "solid": [
+        0.498,
+        -6.5505,
+        -17.09,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.0539,
+        -12.384,
+        -0.6008,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/westS/0.298/",
+      "id": 70,
+      "turnRatePerMetre": 104.13,
+      "turn": [
+        "zebraRue",
+        -3.102,
+        -0.398
+      ],
+      "extra": null,
+      "steps": 4480,
+      "samples": 2284,
+      "solid": [
+        0.478,
+        -6.5322,
+        -17.052,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.0919,
+        -12.3477,
+        -0.6159,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/westS/0.335/",
+      "id": 71,
+      "turnRatePerMetre": 107.65,
+      "turn": [
+        "zebraRue",
+        -3.133,
+        -0.422
+      ],
+      "extra": null,
+      "steps": 4476,
+      "samples": 2278,
+      "solid": [
+        0.438,
+        -6.5398,
+        -17.015,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.1289,
+        -12.3278,
+        -0.6506,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/westS/0.366/",
+      "id": 72,
+      "turnRatePerMetre": 108.09,
+      "turn": [
+        "offCorner",
+        1.319,
+        -3.909
+      ],
+      "extra": null,
+      "steps": 4473,
+      "samples": 2275,
+      "solid": [
+        0.398,
+        -6.5499,
+        -16.984,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.1598,
+        -12.294,
+        -0.6576,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/westS/0/dog",
+      "id": 73,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.557,
+        -15.747
+      ],
+      "extra": "dog",
+      "steps": 4514,
+      "samples": 4640,
+      "solid": [
+        0.378,
+        -20.2115,
+        -16.244,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.5165,
+        -12.7939,
+        -0.2523,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/westS/0/child",
+      "id": 74,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.557,
+        -15.747
+      ],
+      "extra": "child",
+      "steps": 4514,
+      "samples": 4640,
+      "solid": [
+        0.319,
+        -20.1985,
+        -16.291,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.475,
+        -12.8305,
+        -0.2302,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/westS/0/stroller",
+      "id": 75,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.557,
+        -15.747
+      ],
+      "extra": "stroller",
+      "steps": 4514,
+      "samples": 11600,
+      "solid": [
+        0.583,
+        -20.2137,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.6257,
+        -12.6922,
+        -0.2974,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastF/0/",
+      "id": 76,
+      "turnRatePerMetre": 75.13,
+      "turn": [
+        "zebraRue",
+        -2.917,
+        -0.14
+      ],
+      "extra": null,
+      "steps": 3912,
+      "samples": 1829,
+      "solid": [
+        0.918,
+        10.5368,
+        -3.378,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.61,
+        16.3134,
+        -3.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastF/0.26/",
+      "id": 77,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "corner",
+        -3.051,
+        -0.394
+      ],
+      "extra": null,
+      "steps": 3913,
+      "samples": 1828,
+      "solid": [
+        0.658,
+        10.5347,
+        -3.638,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.87,
+        16.3121,
+        -3.638,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastF/0.298/",
+      "id": 78,
+      "turnRatePerMetre": 102.39,
+      "turn": [
+        "corner",
+        -3.051,
+        -0.456
+      ],
+      "extra": null,
+      "steps": 3914,
+      "samples": 1829,
+      "solid": [
+        0.618,
+        10.521,
+        -3.676,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.908,
+        16.3248,
+        -3.676,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastF/0.335/",
+      "id": 79,
+      "turnRatePerMetre": 107.66,
+      "turn": [
+        "zebraRue",
+        -3.131,
+        -0.424
+      ],
+      "extra": null,
+      "steps": 3914,
+      "samples": 1827,
+      "solid": [
+        0.578,
+        10.5241,
+        -3.713,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.945,
+        16.3289,
+        -3.713,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastF/0.366/",
+      "id": 80,
+      "turnRatePerMetre": 108.08,
+      "turn": [
+        "corner",
+        -3.147,
+        -0.455
+      ],
+      "extra": null,
+      "steps": 3915,
+      "samples": 1828,
+      "solid": [
+        0.558,
+        10.5101,
+        -3.744,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.976,
+        16.3145,
+        -3.744,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastF/0/dog",
+      "id": 81,
+      "turnRatePerMetre": 75.13,
+      "turn": [
+        "zebraRue",
+        -2.917,
+        -0.14
+      ],
+      "extra": "dog",
+      "steps": 3912,
+      "samples": 3658,
+      "solid": [
+        0.757,
+        10.5118,
+        -3.663,
+        0.123,
+        3.0
+      ],
+      "stock": [
+        0.337,
+        16.3264,
+        -3.105,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastF/0/child",
+      "id": 82,
+      "turnRatePerMetre": 75.13,
+      "turn": [
+        "zebraRue",
+        -2.917,
+        -0.14
+      ],
+      "extra": "child",
+      "steps": 3912,
+      "samples": 3658,
+      "solid": [
+        0.663,
+        10.5338,
+        -3.697,
+        0.177,
+        2.0
+      ],
+      "stock": [
+        0.291,
+        16.3134,
+        -3.058,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/eastF/0/stroller",
+      "id": 83,
+      "turnRatePerMetre": 75.13,
+      "turn": [
+        "zebraRue",
+        -2.917,
+        -0.14
+      ],
+      "extra": "stroller",
+      "steps": 3912,
+      "samples": 9146,
+      "solid": [
+        0.863,
+        10.525,
+        -3.378,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        0.555,
+        16.3286,
+        -3.378,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "westF/northC/0/",
+      "id": 84,
+      "turnRatePerMetre": 62.3,
+      "turn": [
+        "cafeWalk",
+        -15.772,
+        -3.238
+      ],
+      "extra": null,
+      "steps": 3375,
+      "samples": 1292,
+      "solid": [
+        0.518,
+        -12.206,
+        3.138,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.458,
+        -12.206,
+        1.6545,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northC/0.26/",
+      "id": 85,
+      "turnRatePerMetre": 60.19,
+      "turn": [
+        "cafeWalk",
+        -15.773,
+        -3.5
+      ],
+      "extra": null,
+      "steps": 3392,
+      "samples": 1307,
+      "solid": [
+        0.318,
+        -11.946,
+        2.464,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.718,
+        -11.946,
+        1.6548,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northC/0.298/",
+      "id": 86,
+      "turnRatePerMetre": 59.9,
+      "turn": [
+        "cafeWalk",
+        -15.758,
+        -3.532
+      ],
+      "extra": null,
+      "steps": 3395,
+      "samples": 1310,
+      "solid": [
+        0.278,
+        -11.908,
+        2.4746,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.756,
+        -11.908,
+        1.6385,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northC/0.335/",
+      "id": 87,
+      "turnRatePerMetre": 59.64,
+      "turn": [
+        "cafeWalk",
+        -15.767,
+        -3.575
+      ],
+      "extra": null,
+      "steps": 3398,
+      "samples": 1311,
+      "solid": [
+        0.258,
+        -11.871,
+        2.459,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.793,
+        -11.871,
+        1.6499,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northC/0.366/",
+      "id": 88,
+      "turnRatePerMetre": 59.41,
+      "turn": [
+        "cafeWalk",
+        -15.771,
+        -3.606
+      ],
+      "extra": null,
+      "steps": 3400,
+      "samples": 1313,
+      "solid": [
+        0.218,
+        -11.84,
+        2.4609,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.824,
+        -11.84,
+        1.6517,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northC/0/dog",
+      "id": 89,
+      "turnRatePerMetre": 62.3,
+      "turn": [
+        "cafeWalk",
+        -15.772,
+        -3.238
+      ],
+      "extra": "dog",
+      "steps": 3375,
+      "samples": 2584,
+      "solid": [
+        0.238,
+        -12.479,
+        3.151,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.185,
+        -12.479,
+        1.6404,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northC/0/child",
+      "id": 90,
+      "turnRatePerMetre": 62.3,
+      "turn": [
+        "cafeWalk",
+        -15.772,
+        -3.238
+      ],
+      "extra": "child",
+      "steps": 3375,
+      "samples": 2584,
+      "solid": [
+        0.199,
+        -12.526,
+        3.138,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.139,
+        -12.526,
+        1.6545,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/northC/0/stroller",
+      "id": 91,
+      "turnRatePerMetre": 62.3,
+      "turn": [
+        "cafeWalk",
+        -15.772,
+        -3.238
+      ],
+      "extra": "stroller",
+      "steps": 3375,
+      "samples": 6461,
+      "solid": [
+        0.463,
+        -12.206,
+        3.1537,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.403,
+        -12.206,
+        1.6517,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "westF/bakeryCounter/0.317/",
+      "id": 92,
+      "turnRatePerMetre": 107.42,
+      "turn": [
+        "zebraRue",
+        -3.116,
+        -0.411
+      ],
+      "extra": null,
+      "steps": 2119,
+      "samples": 1020,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.1109,
+        -12.3355,
+        -0.6311,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "bakeryCounter/westF/0.351/",
+      "id": 93,
+      "turnRatePerMetre": 200.91,
+      "turn": [
+        "corner",
+        -1.802,
+        -2.586
+      ],
+      "extra": null,
+      "steps": 2134,
+      "samples": 1035,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4431,
+        -12.8671,
+        -0.2269,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/cafeCounter/0.317/",
+      "id": 94,
+      "turnRatePerMetre": 57.59,
+      "turn": [
+        "cafeWalk",
+        -15.767,
+        -3.557
+      ],
+      "extra": null,
+      "steps": 1661,
+      "samples": 562,
+      "solid": [
+        0.2249,
+        -13.9324,
+        1.8585,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9566,
+        1.9637,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "cafeCounter/westF/0.351/",
+      "id": 95,
+      "turnRatePerMetre": 69.95,
+      "turn": [
+        "cafeWalk",
+        -15.798,
+        -2.889
+      ],
+      "extra": null,
+      "steps": 1643,
+      "samples": 544,
+      "solid": [
+        0.2249,
+        -13.9505,
+        1.9369,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9565,
+        1.9632,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/marketCounter/0.317/",
+      "id": 96,
+      "turnRatePerMetre": 106.24,
+      "turn": [
+        "zebraRue",
+        -3.167,
+        -0.368
+      ],
+      "extra": null,
+      "steps": 2940,
+      "samples": 1841,
+      "solid": [
+        0.418,
+        21.18,
+        -1.5645,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7575,
+        21.1788,
+        -2.5631,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "marketCounter/westF/0.351/",
+      "id": 97,
+      "turnRatePerMetre": 140.32,
+      "turn": [
+        "enterMarket",
+        21.023,
+        -3.038
+      ],
+      "extra": null,
+      "steps": 2933,
+      "samples": 1834,
+      "solid": [
+        0.418,
+        21.18,
+        -1.2136,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.259,
+        20.0626,
+        -3.027,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/floristCounter/0.317/",
+      "id": 98,
+      "turnRatePerMetre": 107.42,
+      "turn": [
+        "zebraRue",
+        -3.117,
+        -0.411
+      ],
+      "extra": null,
+      "steps": 2594,
+      "samples": 1495,
+      "solid": [
+        0.358,
+        11.74,
+        -1.3513,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -2.1875,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "floristCounter/westF/0.351/",
+      "id": 99,
+      "turnRatePerMetre": 139.66,
+      "turn": [
+        "enterFlorist",
+        11.581,
+        -3.04
+      ],
+      "extra": null,
+      "steps": 2586,
+      "samples": 1487,
+      "solid": [
+        0.358,
+        11.74,
+        -1.2168,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -1.5945,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/homeCounter/0.317/",
+      "id": 100,
+      "turnRatePerMetre": 107.42,
+      "turn": [
+        "zebraRue",
+        -3.114,
+        -0.414
+      ],
+      "extra": null,
+      "steps": 2443,
+      "samples": 1344,
+      "solid": [
+        0.658,
+        8.15,
+        -0.05,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.1109,
+        -12.3337,
+        -0.6289,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/westF/0.351/",
+      "id": 101,
+      "turnRatePerMetre": 141.87,
+      "turn": [
+        "timber",
+        7.93,
+        -3.085
+      ],
+      "extra": null,
+      "steps": 2435,
+      "samples": 1336,
+      "solid": [
+        0.658,
+        8.15,
+        -0.05,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4431,
+        -12.8629,
+        -0.2216,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/homeCounter/0.319/",
+      "id": 102,
+      "turnRatePerMetre": 107.45,
+      "turn": [
+        "corner",
+        -3.114,
+        -0.417
+      ],
+      "extra": null,
+      "steps": 2443,
+      "samples": 1344,
+      "solid": [
+        0.658,
+        8.15,
+        -0.05,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        3.1129,
+        -12.333,
+        -0.6312,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/westF/0.306/",
+      "id": 103,
+      "turnRatePerMetre": 129.9,
+      "turn": [
+        "enterHome",
+        7.96,
+        -3.074
+      ],
+      "extra": null,
+      "steps": 2435,
+      "samples": 1336,
+      "solid": [
+        0.658,
+        8.15,
+        -0.05,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4881,
+        -12.8305,
+        -0.2532,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northF/0/",
+      "id": 104,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.079,
+        -15.683
+      ],
+      "extra": null,
+      "steps": 4409,
+      "samples": 2437,
+      "solid": [
+        0.6382,
+        21.3305,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3811,
+        -15.971,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northF/0.26/",
+      "id": 105,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "zebraAvenue",
+        2.278,
+        -15.493
+      ],
+      "extra": null,
+      "steps": 4396,
+      "samples": 2422,
+      "solid": [
+        0.478,
+        -2.359,
+        9.5349,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3836,
+        -15.711,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northF/0.298/",
+      "id": 106,
+      "turnRatePerMetre": 104.06,
+      "turn": [
+        "mailE",
+        2.333,
+        -15.493
+      ],
+      "extra": null,
+      "steps": 4395,
+      "samples": 2421,
+      "solid": [
+        0.438,
+        -2.321,
+        9.5492,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3961,
+        -15.673,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northF/0.335/",
+      "id": 107,
+      "turnRatePerMetre": 107.66,
+      "turn": [
+        "mailE",
+        2.361,
+        -15.466
+      ],
+      "extra": null,
+      "steps": 4393,
+      "samples": 2417,
+      "solid": [
+        0.398,
+        -2.284,
+        9.5536,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3757,
+        -15.636,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northF/0.366/",
+      "id": 108,
+      "turnRatePerMetre": 108.06,
+      "turn": [
+        "zebraAvenue",
+        2.374,
+        -15.432
+      ],
+      "extra": null,
+      "steps": 4392,
+      "samples": 2416,
+      "solid": [
+        0.378,
+        -2.253,
+        9.537,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3857,
+        -15.605,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northF/0/dog",
+      "id": 109,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.079,
+        -15.683
+      ],
+      "extra": "dog",
+      "steps": 4409,
+      "samples": 4875,
+      "solid": [
+        0.378,
+        21.3175,
+        -16.244,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3951,
+        -16.244,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northF/0/child",
+      "id": 110,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.079,
+        -15.683
+      ],
+      "extra": "child",
+      "steps": 4409,
+      "samples": 4874,
+      "solid": [
+        0.3194,
+        21.3305,
+        -16.291,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        4.759,
+        24.3811,
+        -16.291,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northF/0/stroller",
+      "id": 111,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.079,
+        -15.683
+      ],
+      "extra": "stroller",
+      "steps": 4409,
+      "samples": 12188,
+      "solid": [
+        0.583,
+        21.3154,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        4.703,
+        24.393,
+        -15.971,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "eastS/westF/0/",
+      "id": 112,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.62,
+        -3.664
+      ],
+      "extra": null,
+      "steps": 4349,
+      "samples": 2266,
+      "solid": [
+        0.638,
+        21.3271,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.794,
+        -12.5907,
+        -0.4431,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westF/0.26/",
+      "id": 113,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "zebraAvenue",
+        2.282,
+        -15.497
+      ],
+      "extra": null,
+      "steps": 4353,
+      "samples": 2268,
+      "solid": [
+        0.558,
+        4.168,
+        -15.711,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.5341,
+        -12.7959,
+        -0.2836,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westF/0.298/",
+      "id": 114,
+      "turnRatePerMetre": 101.47,
+      "turn": [
+        "zebraAvenue",
+        2.326,
+        -15.486
+      ],
+      "extra": null,
+      "steps": 4353,
+      "samples": 2268,
+      "solid": [
+        0.518,
+        4.1684,
+        -15.673,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4961,
+        -12.8234,
+        -0.2571,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westF/0.335/",
+      "id": 115,
+      "turnRatePerMetre": 107.67,
+      "turn": [
+        "mailE",
+        2.359,
+        -15.465
+      ],
+      "extra": null,
+      "steps": 4354,
+      "samples": 2267,
+      "solid": [
+        0.478,
+        4.1527,
+        -15.636,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4591,
+        -12.8564,
+        -0.2392,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westF/0.366/",
+      "id": 116,
+      "turnRatePerMetre": 108.05,
+      "turn": [
+        "zebraAvenue",
+        2.373,
+        -15.431
+      ],
+      "extra": null,
+      "steps": 4355,
+      "samples": 2268,
+      "solid": [
+        0.438,
+        4.164,
+        -15.605,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4281,
+        -12.8712,
+        -0.2078,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westF/0/dog",
+      "id": 117,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.62,
+        -3.664
+      ],
+      "extra": "dog",
+      "steps": 4349,
+      "samples": 4533,
+      "solid": [
+        0.378,
+        21.3141,
+        -16.244,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.6127,
+        -12.8036,
+        -0.2275,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "eastS/westF/0/child",
+      "id": 118,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.62,
+        -3.664
+      ],
+      "extra": "child",
+      "steps": 4349,
+      "samples": 4532,
+      "solid": [
+        0.319,
+        21.3271,
+        -16.291,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.5396,
+        -12.82,
+        -0.2175,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "eastS/westF/0/stroller",
+      "id": 119,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        1.62,
+        -3.664
+      ],
+      "extra": "stroller",
+      "steps": 4349,
+      "samples": 11333,
+      "solid": [
+        0.583,
+        21.3121,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.5336,
+        -12.7165,
+        -0.2697,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "eastS/westS/0/",
+      "id": 120,
+      "turnRatePerMetre": 60.47,
+      "turn": [
+        "mailW",
+        -5.07,
+        -17.35
+      ],
+      "extra": null,
+      "steps": 3807,
+      "samples": 1724,
+      "solid": [
+        0.638,
+        -20.2011,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.385,
+        -15.971,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westS/0.26/",
+      "id": 121,
+      "turnRatePerMetre": 62.77,
+      "turn": [
+        "mailW",
+        -5.123,
+        -17.098
+      ],
+      "extra": null,
+      "steps": 3809,
+      "samples": 1724,
+      "solid": [
+        0.498,
+        -6.5541,
+        -17.09,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3872,
+        -15.711,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westS/0.298/",
+      "id": 122,
+      "turnRatePerMetre": 63.13,
+      "turn": [
+        "mailW",
+        -5.126,
+        -17.056
+      ],
+      "extra": null,
+      "steps": 3809,
+      "samples": 1724,
+      "solid": [
+        0.478,
+        -6.5551,
+        -17.052,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3917,
+        -15.673,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westS/0.335/",
+      "id": 123,
+      "turnRatePerMetre": 63.49,
+      "turn": [
+        "mailW",
+        -5.138,
+        -17.023
+      ],
+      "extra": null,
+      "steps": 3810,
+      "samples": 1723,
+      "solid": [
+        0.438,
+        -6.541,
+        -17.015,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3767,
+        -15.636,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westS/0.366/",
+      "id": 124,
+      "turnRatePerMetre": 63.81,
+      "turn": [
+        "mailW",
+        -5.15,
+        -16.995
+      ],
+      "extra": null,
+      "steps": 3811,
+      "samples": 1724,
+      "solid": [
+        0.398,
+        -6.5539,
+        -16.984,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3883,
+        -15.605,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westS/0/dog",
+      "id": 125,
+      "turnRatePerMetre": 60.47,
+      "turn": [
+        "mailW",
+        -5.07,
+        -17.35
+      ],
+      "extra": "dog",
+      "steps": 3807,
+      "samples": 3448,
+      "solid": [
+        0.378,
+        21.3218,
+        -16.244,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.399,
+        -16.244,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westS/0/child",
+      "id": 126,
+      "turnRatePerMetre": 60.47,
+      "turn": [
+        "mailW",
+        -5.07,
+        -17.35
+      ],
+      "extra": "child",
+      "steps": 3807,
+      "samples": 3448,
+      "solid": [
+        0.319,
+        -20.2011,
+        -16.291,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        4.759,
+        24.385,
+        -16.291,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/westS/0/stroller",
+      "id": 127,
+      "turnRatePerMetre": 60.47,
+      "turn": [
+        "mailW",
+        -5.07,
+        -17.35
+      ],
+      "extra": "stroller",
+      "steps": 3807,
+      "samples": 8620,
+      "solid": [
+        0.583,
+        21.3196,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        4.703,
+        24.3968,
+        -15.971,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "eastS/eastF/0/",
+      "id": 128,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.078,
+        -15.682
+      ],
+      "extra": null,
+      "steps": 4080,
+      "samples": 2108,
+      "solid": [
+        0.638,
+        21.3294,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.61,
+        16.3078,
+        -3.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/eastF/0.26/",
+      "id": 129,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "zebraAvenue",
+        2.278,
+        -15.493
+      ],
+      "extra": null,
+      "steps": 4051,
+      "samples": 2077,
+      "solid": [
+        0.558,
+        4.1626,
+        -15.711,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.87,
+        16.3112,
+        -3.638,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/eastF/0.298/",
+      "id": 130,
+      "turnRatePerMetre": 103.52,
+      "turn": [
+        "zebraAvenue",
+        2.327,
+        -15.488
+      ],
+      "extra": null,
+      "steps": 4047,
+      "samples": 2073,
+      "solid": [
+        0.518,
+        4.1434,
+        -15.673,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.908,
+        16.3195,
+        -3.676,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/eastF/0.335/",
+      "id": 131,
+      "turnRatePerMetre": 107.62,
+      "turn": [
+        "timber",
+        2.366,
+        -3.879
+      ],
+      "extra": null,
+      "steps": 4044,
+      "samples": 2068,
+      "solid": [
+        0.478,
+        4.1616,
+        -15.636,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.945,
+        16.3086,
+        -3.713,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/eastF/0.366/",
+      "id": 132,
+      "turnRatePerMetre": 108.09,
+      "turn": [
+        "zebraAvenue",
+        2.378,
+        -15.437
+      ],
+      "extra": null,
+      "steps": 4041,
+      "samples": 2065,
+      "solid": [
+        0.438,
+        4.1443,
+        -15.605,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.976,
+        16.3182,
+        -3.744,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/eastF/0/dog",
+      "id": 133,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.078,
+        -15.682
+      ],
+      "extra": "dog",
+      "steps": 4080,
+      "samples": 4217,
+      "solid": [
+        0.378,
+        21.3164,
+        -16.244,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.337,
+        16.3208,
+        -3.105,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/eastF/0/child",
+      "id": 134,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.078,
+        -15.682
+      ],
+      "extra": "child",
+      "steps": 4080,
+      "samples": 4216,
+      "solid": [
+        0.319,
+        21.3294,
+        -16.291,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        0.291,
+        16.3078,
+        -3.058,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/eastF/0/stroller",
+      "id": 135,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.078,
+        -15.682
+      ],
+      "extra": "stroller",
+      "steps": 4080,
+      "samples": 10543,
+      "solid": [
+        0.583,
+        21.3144,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        0.555,
+        16.3229,
+        -3.378,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "eastS/northC/0/",
+      "id": 136,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailE",
+        2.138,
+        -15.743
+      ],
+      "extra": null,
+      "steps": 4736,
+      "samples": 2764,
+      "solid": [
+        0.518,
+        -12.206,
+        3.1382,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.458,
+        -12.206,
+        1.6548,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northC/0.26/",
+      "id": 137,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "zebraAvenue",
+        2.281,
+        -15.496
+      ],
+      "extra": null,
+      "steps": 4723,
+      "samples": 2749,
+      "solid": [
+        0.318,
+        -11.946,
+        2.4659,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.718,
+        -11.946,
+        1.6568,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northC/0.298/",
+      "id": 138,
+      "turnRatePerMetre": 104.04,
+      "turn": [
+        "zebraAvenue",
+        2.328,
+        -15.488
+      ],
+      "extra": null,
+      "steps": 4721,
+      "samples": 2747,
+      "solid": [
+        0.278,
+        -11.908,
+        2.4702,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.756,
+        -11.908,
+        1.661,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northC/0.335/",
+      "id": 139,
+      "turnRatePerMetre": 107.66,
+      "turn": [
+        "zebraRue",
+        -11.696,
+        0.585
+      ],
+      "extra": null,
+      "steps": 4720,
+      "samples": 2744,
+      "solid": [
+        0.258,
+        -11.871,
+        2.4575,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.793,
+        -11.871,
+        1.6484,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northC/0.366/",
+      "id": 140,
+      "turnRatePerMetre": 108.08,
+      "turn": [
+        "zebraAvenue",
+        2.376,
+        -15.435
+      ],
+      "extra": null,
+      "steps": 4719,
+      "samples": 2743,
+      "solid": [
+        0.218,
+        -11.84,
+        2.4679,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.824,
+        -11.84,
+        1.6588,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northC/0/dog",
+      "id": 141,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailE",
+        2.138,
+        -15.743
+      ],
+      "extra": "dog",
+      "steps": 4736,
+      "samples": 5529,
+      "solid": [
+        0.238,
+        -12.479,
+        3.1512,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.185,
+        -12.479,
+        1.6406,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northC/0/child",
+      "id": 142,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailE",
+        2.138,
+        -15.743
+      ],
+      "extra": "child",
+      "steps": 4736,
+      "samples": 5528,
+      "solid": [
+        0.199,
+        -12.526,
+        3.1382,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.139,
+        -12.526,
+        1.6548,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/northC/0/stroller",
+      "id": 143,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailE",
+        2.138,
+        -15.743
+      ],
+      "extra": "stroller",
+      "steps": 4736,
+      "samples": 13821,
+      "solid": [
+        0.463,
+        -12.206,
+        3.1539,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.2072,
+        -12.4498,
+        1.1276,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "eastS/bakeryCounter/0.317/",
+      "id": 144,
+      "turnRatePerMetre": 151.14,
+      "turn": [
+        "offCorner",
+        -1.456,
+        -2.82
+      ],
+      "extra": null,
+      "steps": 2566,
+      "samples": 1578,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3742,
+        -15.654,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "bakeryCounter/eastS/0.351/",
+      "id": 145,
+      "turnRatePerMetre": 107.86,
+      "turn": [
+        "offCorner",
+        1.324,
+        -3.892
+      ],
+      "extra": null,
+      "steps": 2585,
+      "samples": 1597,
+      "solid": [
+        0.2984,
+        21.309,
+        -16.322,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/cafeCounter/0.317/",
+      "id": 146,
+      "turnRatePerMetre": 107.42,
+      "turn": [
+        "zebraAvenue",
+        2.341,
+        -15.473
+      ],
+      "extra": null,
+      "steps": 3090,
+      "samples": 2102,
+      "solid": [
+        0.2249,
+        -13.9323,
+        1.8583,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9566,
+        1.9635,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "cafeCounter/eastS/0.351/",
+      "id": 147,
+      "turnRatePerMetre": 107.87,
+      "turn": [
+        "zebraAvenue",
+        1.335,
+        -3.903
+      ],
+      "extra": null,
+      "steps": 3089,
+      "samples": 2101,
+      "solid": [
+        0.2249,
+        -13.9504,
+        1.9367,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9565,
+        1.963,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/marketCounter/0.317/",
+      "id": 148,
+      "turnRatePerMetre": 107.42,
+      "turn": [
+        "zebraAvenue",
+        2.342,
+        -15.474
+      ],
+      "extra": null,
+      "steps": 3072,
+      "samples": 2084,
+      "solid": [
+        0.418,
+        21.18,
+        -1.5641,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7575,
+        21.1789,
+        -2.5625,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "marketCounter/eastS/0.351/",
+      "id": 149,
+      "turnRatePerMetre": 140.25,
+      "turn": [
+        "enterMarket",
+        21.024,
+        -3.037
+      ],
+      "extra": null,
+      "steps": 3143,
+      "samples": 2155,
+      "solid": [
+        0.2984,
+        21.3097,
+        -16.322,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.259,
+        20.0631,
+        -3.027,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/floristCounter/0.317/",
+      "id": 150,
+      "turnRatePerMetre": 107.42,
+      "turn": [
+        "zebraAvenue",
+        2.344,
+        -3.873
+      ],
+      "extra": null,
+      "steps": 2725,
+      "samples": 1737,
+      "solid": [
+        0.358,
+        11.74,
+        -1.3516,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -2.1879,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "floristCounter/eastS/0.351/",
+      "id": 151,
+      "turnRatePerMetre": 140.14,
+      "turn": [
+        "enterFlorist",
+        11.581,
+        -3.04
+      ],
+      "extra": null,
+      "steps": 2796,
+      "samples": 1808,
+      "solid": [
+        0.2984,
+        21.3081,
+        -16.322,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -1.5943,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/homeCounter/0.317/",
+      "id": 152,
+      "turnRatePerMetre": 107.41,
+      "turn": [
+        "timber",
+        2.347,
+        -3.869
+      ],
+      "extra": null,
+      "steps": 2574,
+      "samples": 1587,
+      "solid": [
+        0.498,
+        4.1524,
+        -15.654,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -2.1822,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/eastS/0.351/",
+      "id": 153,
+      "turnRatePerMetre": 141.93,
+      "turn": [
+        "timber",
+        7.931,
+        -3.084
+      ],
+      "extra": null,
+      "steps": 2645,
+      "samples": 1657,
+      "solid": [
+        0.2984,
+        21.3056,
+        -16.322,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -1.6154,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/homeCounter/0.319/",
+      "id": 154,
+      "turnRatePerMetre": 107.44,
+      "turn": [
+        "timber",
+        2.349,
+        -3.871
+      ],
+      "extra": null,
+      "steps": 2574,
+      "samples": 1586,
+      "solid": [
+        0.498,
+        4.1561,
+        -15.652,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -2.182,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/eastS/0.306/",
+      "id": 155,
+      "turnRatePerMetre": 129.9,
+      "turn": [
+        "enterHome",
+        7.959,
+        -3.075
+      ],
+      "extra": null,
+      "steps": 2639,
+      "samples": 1652,
+      "solid": [
+        0.338,
+        21.3154,
+        -16.277,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -1.6156,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northF/0/",
+      "id": 156,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailW",
+        1.562,
+        -15.743
+      ],
+      "extra": null,
+      "steps": 4573,
+      "samples": 2490,
+      "solid": [
+        0.638,
+        -20.2221,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.383,
+        -15.971,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northF/0.26/",
+      "id": 157,
+      "turnRatePerMetre": 63.57,
+      "turn": [
+        "zebraAvenue",
+        1.791,
+        -15.906
+      ],
+      "extra": null,
+      "steps": 4592,
+      "samples": 2507,
+      "solid": [
+        0.378,
+        -20.2286,
+        -16.231,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.3894,
+        -16.231,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northF/0.298/",
+      "id": 158,
+      "turnRatePerMetre": 63.51,
+      "turn": [
+        "mailW",
+        1.81,
+        -15.944
+      ],
+      "extra": null,
+      "steps": 4595,
+      "samples": 2510,
+      "solid": [
+        0.358,
+        -20.2104,
+        -16.269,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.3983,
+        -16.269,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northF/0.335/",
+      "id": 159,
+      "turnRatePerMetre": 63.46,
+      "turn": [
+        "zebraAvenue",
+        1.848,
+        -15.962
+      ],
+      "extra": null,
+      "steps": 4598,
+      "samples": 2511,
+      "solid": [
+        0.318,
+        -20.2201,
+        -16.306,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.381,
+        -16.306,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northF/0.366/",
+      "id": 160,
+      "turnRatePerMetre": 63.41,
+      "turn": [
+        "mailW",
+        1.863,
+        -15.994
+      ],
+      "extra": null,
+      "steps": 4601,
+      "samples": 2514,
+      "solid": [
+        0.278,
+        -20.2049,
+        -16.337,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.3927,
+        -16.337,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northF/0/dog",
+      "id": 161,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailW",
+        1.562,
+        -15.743
+      ],
+      "extra": "dog",
+      "steps": 4573,
+      "samples": 4981,
+      "solid": [
+        0.477,
+        -20.2201,
+        -16.256,
+        0.123,
+        3.0
+      ],
+      "stock": [
+        4.758,
+        -21.397,
+        -15.698,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northF/0/child",
+      "id": 162,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailW",
+        1.562,
+        -15.743
+      ],
+      "extra": "child",
+      "steps": 4573,
+      "samples": 4980,
+      "solid": [
+        0.403,
+        -20.2251,
+        -16.29,
+        0.177,
+        2.0
+      ],
+      "stock": [
+        4.759,
+        -21.383,
+        -15.651,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northF/0/stroller",
+      "id": 163,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailW",
+        1.562,
+        -15.743
+      ],
+      "extra": "stroller",
+      "steps": 4573,
+      "samples": 12453,
+      "solid": [
+        0.583,
+        -20.207,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        4.703,
+        -21.3949,
+        -15.971,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "westS/westF/0/",
+      "id": 164,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.557,
+        -15.747
+      ],
+      "extra": null,
+      "steps": 4514,
+      "samples": 2320,
+      "solid": [
+        0.638,
+        -20.2255,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.794,
+        -12.5784,
+        -0.4273,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/westF/0.26/",
+      "id": 165,
+      "turnRatePerMetre": 64.73,
+      "turn": [
+        "cafeWalk",
+        -15.773,
+        -2.973
+      ],
+      "extra": null,
+      "steps": 4548,
+      "samples": 2352,
+      "solid": [
+        0.378,
+        -20.2252,
+        -16.231,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.534,
+        -12.7925,
+        -0.2793,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/westF/0.298/",
+      "id": 166,
+      "turnRatePerMetre": 65.13,
+      "turn": [
+        "cafeWalk",
+        -15.784,
+        -2.942
+      ],
+      "extra": null,
+      "steps": 4554,
+      "samples": 2358,
+      "solid": [
+        0.358,
+        -20.2114,
+        -16.269,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4961,
+        -12.8277,
+        -0.2626,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/westF/0.335/",
+      "id": 167,
+      "turnRatePerMetre": 65.51,
+      "turn": [
+        "cafeWalk",
+        -15.792,
+        -2.905
+      ],
+      "extra": null,
+      "steps": 4559,
+      "samples": 2361,
+      "solid": [
+        0.318,
+        -20.2191,
+        -16.306,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4591,
+        -12.8416,
+        -0.2202,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/westF/0.366/",
+      "id": 168,
+      "turnRatePerMetre": 65.84,
+      "turn": [
+        "cafeWalk",
+        -15.779,
+        -2.869
+      ],
+      "extra": null,
+      "steps": 4564,
+      "samples": 2366,
+      "solid": [
+        0.278,
+        -20.2045,
+        -16.337,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.4281,
+        -12.8743,
+        -0.2118,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/westF/0/dog",
+      "id": 169,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.557,
+        -15.747
+      ],
+      "extra": "dog",
+      "steps": 4514,
+      "samples": 4640,
+      "solid": [
+        0.477,
+        -20.2235,
+        -16.256,
+        0.123,
+        3.0
+      ],
+      "stock": [
+        2.6129,
+        -12.8088,
+        -0.2345,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "westS/westF/0/child",
+      "id": 170,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.557,
+        -15.747
+      ],
+      "extra": "child",
+      "steps": 4514,
+      "samples": 4640,
+      "solid": [
+        0.403,
+        -20.2285,
+        -16.29,
+        0.177,
+        2.0
+      ],
+      "stock": [
+        2.5396,
+        -12.825,
+        -0.2241,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "westS/westF/0/stroller",
+      "id": 171,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.557,
+        -15.747
+      ],
+      "extra": "stroller",
+      "steps": 4514,
+      "samples": 11600,
+      "solid": [
+        0.583,
+        -20.2104,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.5336,
+        -12.7215,
+        -0.2763,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "westS/eastS/0/",
+      "id": 172,
+      "turnRatePerMetre": 60.47,
+      "turn": [
+        "mailW",
+        -2.875,
+        -15.977
+      ],
+      "extra": null,
+      "steps": 3807,
+      "samples": 1724,
+      "solid": [
+        0.638,
+        -20.2281,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.3888,
+        -15.971,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastS/0.26/",
+      "id": 173,
+      "turnRatePerMetre": 62.22,
+      "turn": [
+        "mailW",
+        -2.77,
+        -16.216
+      ],
+      "extra": null,
+      "steps": 3809,
+      "samples": 1724,
+      "solid": [
+        0.378,
+        -20.2284,
+        -16.231,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.3892,
+        -16.231,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastS/0.298/",
+      "id": 174,
+      "turnRatePerMetre": 62.49,
+      "turn": [
+        "mailW",
+        -2.757,
+        -16.252
+      ],
+      "extra": null,
+      "steps": 3810,
+      "samples": 1724,
+      "solid": [
+        0.358,
+        -20.2131,
+        -16.269,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.3738,
+        -16.269,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastS/0.335/",
+      "id": 175,
+      "turnRatePerMetre": 62.76,
+      "turn": [
+        "mailW",
+        -2.757,
+        -16.289
+      ],
+      "extra": null,
+      "steps": 3810,
+      "samples": 1723,
+      "solid": [
+        0.318,
+        -20.217,
+        -16.306,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.3779,
+        -16.306,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastS/0.366/",
+      "id": 176,
+      "turnRatePerMetre": 62.99,
+      "turn": [
+        "mailW",
+        -2.744,
+        -16.316
+      ],
+      "extra": null,
+      "steps": 3811,
+      "samples": 1724,
+      "solid": [
+        0.278,
+        -20.2287,
+        -16.337,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.3896,
+        -16.337,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastS/0/dog",
+      "id": 177,
+      "turnRatePerMetre": 60.47,
+      "turn": [
+        "mailW",
+        -2.875,
+        -15.977
+      ],
+      "extra": "dog",
+      "steps": 3807,
+      "samples": 3448,
+      "solid": [
+        0.477,
+        -20.226,
+        -16.256,
+        0.123,
+        3.0
+      ],
+      "stock": [
+        4.758,
+        -21.3758,
+        -15.698,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastS/0/child",
+      "id": 178,
+      "turnRatePerMetre": 60.47,
+      "turn": [
+        "mailW",
+        -2.875,
+        -15.977
+      ],
+      "extra": "child",
+      "steps": 3807,
+      "samples": 3448,
+      "solid": [
+        0.403,
+        -20.2041,
+        -16.29,
+        0.177,
+        2.0
+      ],
+      "stock": [
+        4.759,
+        -21.3888,
+        -15.651,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastS/0/stroller",
+      "id": 179,
+      "turnRatePerMetre": 60.47,
+      "turn": [
+        "mailW",
+        -2.875,
+        -15.977
+      ],
+      "extra": "stroller",
+      "steps": 3807,
+      "samples": 8619,
+      "solid": [
+        0.583,
+        -20.2129,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        4.703,
+        -21.3736,
+        -15.971,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "westS/eastF/0/",
+      "id": 180,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailW",
+        1.563,
+        -15.741
+      ],
+      "extra": null,
+      "steps": 4244,
+      "samples": 2161,
+      "solid": [
+        0.638,
+        -20.2209,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.61,
+        16.306,
+        -3.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastF/0.26/",
+      "id": 181,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "zebraAvenue",
+        2.281,
+        -3.853
+      ],
+      "extra": null,
+      "steps": 4247,
+      "samples": 2162,
+      "solid": [
+        0.378,
+        -20.2287,
+        -16.231,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.87,
+        16.3144,
+        -3.638,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastF/0.298/",
+      "id": 182,
+      "turnRatePerMetre": 102.42,
+      "turn": [
+        "timber",
+        2.386,
+        -3.81
+      ],
+      "extra": null,
+      "steps": 4247,
+      "samples": 2162,
+      "solid": [
+        0.358,
+        -20.2058,
+        -16.269,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.908,
+        16.3179,
+        -3.676,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastF/0.335/",
+      "id": 183,
+      "turnRatePerMetre": 107.66,
+      "turn": [
+        "timber",
+        2.36,
+        -3.884
+      ],
+      "extra": null,
+      "steps": 4248,
+      "samples": 2161,
+      "solid": [
+        0.318,
+        -20.2176,
+        -16.306,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.945,
+        16.3028,
+        -3.713,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastF/0.366/",
+      "id": 184,
+      "turnRatePerMetre": 108.06,
+      "turn": [
+        "zebraAvenue",
+        2.375,
+        -3.916
+      ],
+      "extra": null,
+      "steps": 4249,
+      "samples": 2162,
+      "solid": [
+        0.278,
+        -20.229,
+        -16.337,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.976,
+        16.3145,
+        -3.744,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastF/0/dog",
+      "id": 185,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailW",
+        1.563,
+        -15.741
+      ],
+      "extra": "dog",
+      "steps": 4244,
+      "samples": 4323,
+      "solid": [
+        0.477,
+        -20.2189,
+        -16.256,
+        0.123,
+        3.0
+      ],
+      "stock": [
+        0.337,
+        16.319,
+        -3.105,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastF/0/child",
+      "id": 186,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailW",
+        1.563,
+        -15.741
+      ],
+      "extra": "child",
+      "steps": 4244,
+      "samples": 4322,
+      "solid": [
+        0.403,
+        -20.2239,
+        -16.29,
+        0.177,
+        2.0
+      ],
+      "stock": [
+        0.291,
+        16.306,
+        -3.058,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/eastF/0/stroller",
+      "id": 187,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailW",
+        1.563,
+        -15.741
+      ],
+      "extra": "stroller",
+      "steps": 4244,
+      "samples": 10808,
+      "solid": [
+        0.583,
+        -20.2059,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        0.555,
+        16.3211,
+        -3.378,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "westS/northC/0/",
+      "id": 188,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.559,
+        -15.745
+      ],
+      "extra": null,
+      "steps": 4900,
+      "samples": 2817,
+      "solid": [
+        0.518,
+        -12.206,
+        3.1359,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.458,
+        -12.206,
+        1.6524,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northC/0.26/",
+      "id": 189,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "sideByCafe",
+        -11.776,
+        0.556
+      ],
+      "extra": null,
+      "steps": 4918,
+      "samples": 2833,
+      "solid": [
+        0.318,
+        -11.946,
+        2.4597,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.718,
+        -11.946,
+        1.6505,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northC/0.298/",
+      "id": 190,
+      "turnRatePerMetre": 103.15,
+      "turn": [
+        "zebraRue",
+        -11.672,
+        0.514
+      ],
+      "extra": null,
+      "steps": 4921,
+      "samples": 2836,
+      "solid": [
+        0.278,
+        -11.908,
+        2.4683,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.756,
+        -11.908,
+        1.659,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northC/0.335/",
+      "id": 191,
+      "turnRatePerMetre": 107.63,
+      "turn": [
+        "zebraRue",
+        -11.69,
+        0.581
+      ],
+      "extra": null,
+      "steps": 4924,
+      "samples": 2837,
+      "solid": [
+        0.258,
+        -11.871,
+        2.4507,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.793,
+        -11.871,
+        1.6415,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northC/0.366/",
+      "id": 192,
+      "turnRatePerMetre": 108.08,
+      "turn": [
+        "sideByCafe",
+        -11.678,
+        0.614
+      ],
+      "extra": null,
+      "steps": 4927,
+      "samples": 2840,
+      "solid": [
+        0.218,
+        -11.84,
+        2.4636,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.824,
+        -11.84,
+        1.6544,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northC/0/dog",
+      "id": 193,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.559,
+        -15.745
+      ],
+      "extra": "dog",
+      "steps": 4900,
+      "samples": 5635,
+      "solid": [
+        0.238,
+        -12.479,
+        3.1489,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.185,
+        -12.479,
+        1.6383,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northC/0/child",
+      "id": 194,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.559,
+        -15.745
+      ],
+      "extra": "child",
+      "steps": 4900,
+      "samples": 5634,
+      "solid": [
+        0.199,
+        -12.526,
+        3.1359,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.139,
+        -12.526,
+        1.6524,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/northC/0/stroller",
+      "id": 195,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.559,
+        -15.745
+      ],
+      "extra": "stroller",
+      "steps": 4900,
+      "samples": 14087,
+      "solid": [
+        0.463,
+        -12.206,
+        3.1516,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.2072,
+        -12.4503,
+        1.1244,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "westS/bakeryCounter/0.317/",
+      "id": 196,
+      "turnRatePerMetre": 151.14,
+      "turn": [
+        "offCorner",
+        -1.456,
+        -2.821
+      ],
+      "extra": null,
+      "steps": 2768,
+      "samples": 1670,
+      "solid": [
+        0.338,
+        -20.2112,
+        -16.288,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.3992,
+        -16.288,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "bakeryCounter/westS/0.351/",
+      "id": 197,
+      "turnRatePerMetre": 107.86,
+      "turn": [
+        "offCorner",
+        1.324,
+        -3.892
+      ],
+      "extra": null,
+      "steps": 2707,
+      "samples": 1608,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/cafeCounter/0.317/",
+      "id": 198,
+      "turnRatePerMetre": 94.5,
+      "turn": [
+        "porchCafe",
+        -13.092,
+        0.218
+      ],
+      "extra": null,
+      "steps": 3292,
+      "samples": 2193,
+      "solid": [
+        0.2249,
+        -13.9322,
+        1.8578,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9565,
+        1.963,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "cafeCounter/westS/0.351/",
+      "id": 199,
+      "turnRatePerMetre": 107.89,
+      "turn": [
+        "mailW",
+        1.329,
+        -15.452
+      ],
+      "extra": null,
+      "steps": 3211,
+      "samples": 2112,
+      "solid": [
+        0.2249,
+        -13.9504,
+        1.9368,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9565,
+        1.9631,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/marketCounter/0.317/",
+      "id": 200,
+      "turnRatePerMetre": 106.54,
+      "turn": [
+        "zebraAvenue",
+        2.339,
+        -3.878
+      ],
+      "extra": null,
+      "steps": 3274,
+      "samples": 2175,
+      "solid": [
+        0.338,
+        -20.2143,
+        -16.288,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7575,
+        21.1788,
+        -2.563,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "marketCounter/westS/0.351/",
+      "id": 201,
+      "turnRatePerMetre": 140.43,
+      "turn": [
+        "enterMarket",
+        21.023,
+        -3.038
+      ],
+      "extra": null,
+      "steps": 3264,
+      "samples": 2165,
+      "solid": [
+        0.418,
+        21.18,
+        -1.2138,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.259,
+        20.0619,
+        -3.027,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/floristCounter/0.317/",
+      "id": 202,
+      "turnRatePerMetre": 107.42,
+      "turn": [
+        "zebraAvenue",
+        2.342,
+        -3.875
+      ],
+      "extra": null,
+      "steps": 2927,
+      "samples": 1828,
+      "solid": [
+        0.338,
+        -20.2121,
+        -16.288,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -2.1884,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "floristCounter/westS/0.351/",
+      "id": 203,
+      "turnRatePerMetre": 140.24,
+      "turn": [
+        "enterFlorist",
+        11.581,
+        -3.04
+      ],
+      "extra": null,
+      "steps": 2918,
+      "samples": 1819,
+      "solid": [
+        0.358,
+        11.74,
+        -1.2165,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -1.5942,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/homeCounter/0.317/",
+      "id": 204,
+      "turnRatePerMetre": 107.41,
+      "turn": [
+        "timber",
+        2.349,
+        -3.868
+      ],
+      "extra": null,
+      "steps": 2777,
+      "samples": 1678,
+      "solid": [
+        0.338,
+        -20.2203,
+        -16.288,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -2.1818,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/westS/0.351/",
+      "id": 205,
+      "turnRatePerMetre": 141.94,
+      "turn": [
+        "timber",
+        7.931,
+        -3.084
+      ],
+      "extra": null,
+      "steps": 2767,
+      "samples": 1668,
+      "solid": [
+        0.418,
+        -6.5499,
+        -16.999,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -1.6154,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/homeCounter/0.319/",
+      "id": 206,
+      "turnRatePerMetre": 107.44,
+      "turn": [
+        "timber",
+        2.35,
+        -3.87
+      ],
+      "extra": null,
+      "steps": 2777,
+      "samples": 1678,
+      "solid": [
+        0.338,
+        -20.2201,
+        -16.29,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -2.1818,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/westS/0.306/",
+      "id": 207,
+      "turnRatePerMetre": 129.9,
+      "turn": [
+        "enterHome",
+        7.96,
+        -3.074
+      ],
+      "extra": null,
+      "steps": 2767,
+      "samples": 1668,
+      "solid": [
+        0.458,
+        -6.5405,
+        -17.044,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.377,
+        8.15,
+        -1.6153,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northF/0/",
+      "id": 208,
+      "turnRatePerMetre": 45,
+      "turn": [
+        "corner",
+        -2.182,
+        -2.729
+      ],
+      "extra": null,
+      "steps": 3971,
+      "samples": 1999,
+      "solid": [
+        0.738,
+        -2.619,
+        9.5326,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.61,
+        20.1694,
+        -3.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northF/0.26/",
+      "id": 209,
+      "turnRatePerMetre": 45.53,
+      "turn": [
+        "corner",
+        -2.039,
+        -2.492
+      ],
+      "extra": null,
+      "steps": 3958,
+      "samples": 1984,
+      "solid": [
+        0.478,
+        -2.359,
+        9.5346,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.35,
+        20.1717,
+        -3.118,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northF/0.298/",
+      "id": 210,
+      "turnRatePerMetre": 47.88,
+      "turn": [
+        "corner",
+        -1.894,
+        -2.594
+      ],
+      "extra": null,
+      "steps": 3957,
+      "samples": 1983,
+      "solid": [
+        0.438,
+        -2.321,
+        9.5494,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.312,
+        20.1581,
+        -3.08,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northF/0.335/",
+      "id": 211,
+      "turnRatePerMetre": 59.35,
+      "turn": [
+        "corner",
+        -1.978,
+        -2.449
+      ],
+      "extra": null,
+      "steps": 3955,
+      "samples": 1979,
+      "solid": [
+        0.398,
+        -2.284,
+        9.5532,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.275,
+        20.1636,
+        -3.043,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northF/0.366/",
+      "id": 212,
+      "turnRatePerMetre": 59.4,
+      "turn": [
+        "corner",
+        -1.964,
+        -2.416
+      ],
+      "extra": null,
+      "steps": 3954,
+      "samples": 1978,
+      "solid": [
+        0.378,
+        -2.253,
+        9.5367,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.244,
+        20.1739,
+        -3.012,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northF/0/dog",
+      "id": 213,
+      "turnRatePerMetre": 45,
+      "turn": [
+        "corner",
+        -2.182,
+        -2.729
+      ],
+      "extra": "dog",
+      "steps": 3971,
+      "samples": 3999,
+      "solid": [
+        0.577,
+        -2.334,
+        9.5346,
+        0.123,
+        3.0
+      ],
+      "stock": [
+        0.444,
+        20.1674,
+        -3.093,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "eastF/northF/0/child",
+      "id": 214,
+      "turnRatePerMetre": 45,
+      "turn": [
+        "corner",
+        -2.182,
+        -2.729
+      ],
+      "extra": "child",
+      "steps": 3971,
+      "samples": 3998,
+      "solid": [
+        0.483,
+        -2.3,
+        9.5566,
+        0.177,
+        2.0
+      ],
+      "stock": [
+        0.356,
+        20.1724,
+        -3.059,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "eastF/northF/0/stroller",
+      "id": 215,
+      "turnRatePerMetre": 45,
+      "turn": [
+        "corner",
+        -2.182,
+        -2.729
+      ],
+      "extra": "stroller",
+      "steps": 3971,
+      "samples": 9998,
+      "solid": [
+        0.683,
+        -2.619,
+        9.5477,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        0.555,
+        20.1543,
+        -3.378,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "eastF/westF/0/",
+      "id": 216,
+      "turnRatePerMetre": 75.13,
+      "turn": [
+        "zebraRue",
+        -2.917,
+        -0.14
+      ],
+      "extra": null,
+      "steps": 3912,
+      "samples": 1829,
+      "solid": [
+        0.918,
+        12.3723,
+        -3.378,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.61,
+        20.1735,
+        -3.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/westF/0.26/",
+      "id": 217,
+      "turnRatePerMetre": 64.73,
+      "turn": [
+        "cafeWalk",
+        -15.777,
+        -2.976
+      ],
+      "extra": null,
+      "steps": 3915,
+      "samples": 1830,
+      "solid": [
+        0.858,
+        10.8085,
+        -3.118,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.35,
+        20.1756,
+        -3.118,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/westF/0.298/",
+      "id": 218,
+      "turnRatePerMetre": 65.13,
+      "turn": [
+        "cafeWalk",
+        -15.786,
+        -2.942
+      ],
+      "extra": null,
+      "steps": 3916,
+      "samples": 1830,
+      "solid": [
+        0.818,
+        10.7926,
+        -3.08,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.312,
+        20.1593,
+        -3.08,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/westF/0.335/",
+      "id": 219,
+      "turnRatePerMetre": 65.51,
+      "turn": [
+        "cafeWalk",
+        -15.788,
+        -2.905
+      ],
+      "extra": null,
+      "steps": 3916,
+      "samples": 1829,
+      "solid": [
+        0.778,
+        10.7936,
+        -3.043,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.275,
+        20.1624,
+        -3.043,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/westF/0.366/",
+      "id": 220,
+      "turnRatePerMetre": 65.83,
+      "turn": [
+        "cafeWalk",
+        -15.775,
+        -2.867
+      ],
+      "extra": null,
+      "steps": 3917,
+      "samples": 1830,
+      "solid": [
+        0.758,
+        10.8048,
+        -3.012,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.244,
+        20.1733,
+        -3.012,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/westF/0/dog",
+      "id": 221,
+      "turnRatePerMetre": 75.13,
+      "turn": [
+        "zebraRue",
+        -2.917,
+        -0.14
+      ],
+      "extra": "dog",
+      "steps": 3912,
+      "samples": 3658,
+      "solid": [
+        0.638,
+        12.3864,
+        -3.651,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.444,
+        20.1714,
+        -3.093,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "eastF/westF/0/child",
+      "id": 222,
+      "turnRatePerMetre": 75.13,
+      "turn": [
+        "zebraRue",
+        -2.917,
+        -0.14
+      ],
+      "extra": "child",
+      "steps": 3912,
+      "samples": 3658,
+      "solid": [
+        0.599,
+        12.3723,
+        -3.698,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        0.356,
+        20.1765,
+        -3.059,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "eastF/westF/0/stroller",
+      "id": 223,
+      "turnRatePerMetre": 75.13,
+      "turn": [
+        "zebraRue",
+        -2.917,
+        -0.14
+      ],
+      "extra": "stroller",
+      "steps": 3912,
+      "samples": 9145,
+      "solid": [
+        0.863,
+        12.3842,
+        -3.378,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        0.555,
+        20.1583,
+        -3.378,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "eastF/eastS/0/",
+      "id": 224,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.077,
+        -3.668
+      ],
+      "extra": null,
+      "steps": 4080,
+      "samples": 2108,
+      "solid": [
+        0.638,
+        21.3294,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.61,
+        20.1685,
+        -3.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/eastS/0.26/",
+      "id": 225,
+      "turnRatePerMetre": 63.56,
+      "turn": [
+        "zebraAvenue",
+        1.903,
+        -15.9
+      ],
+      "extra": null,
+      "steps": 4114,
+      "samples": 2140,
+      "solid": [
+        0.3783,
+        21.3092,
+        -16.231,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.35,
+        20.1755,
+        -3.118,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/eastS/0.298/",
+      "id": 226,
+      "turnRatePerMetre": 63.51,
+      "turn": [
+        "zebraAvenue",
+        1.881,
+        -15.936
+      ],
+      "extra": null,
+      "steps": 4119,
+      "samples": 2145,
+      "solid": [
+        0.358,
+        21.3167,
+        -16.269,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.312,
+        20.1558,
+        -3.08,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/eastS/0.335/",
+      "id": 227,
+      "turnRatePerMetre": 63.45,
+      "turn": [
+        "mailE",
+        1.862,
+        -15.971
+      ],
+      "extra": null,
+      "steps": 4124,
+      "samples": 2148,
+      "solid": [
+        0.318,
+        21.3254,
+        -16.306,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.275,
+        20.1645,
+        -3.043,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/eastS/0.366/",
+      "id": 228,
+      "turnRatePerMetre": 63.41,
+      "turn": [
+        "zebraAvenue",
+        1.829,
+        -15.986
+      ],
+      "extra": null,
+      "steps": 4129,
+      "samples": 2153,
+      "solid": [
+        0.278,
+        21.3119,
+        -16.337,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.244,
+        20.1782,
+        -3.012,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/eastS/0/dog",
+      "id": 229,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.077,
+        -3.668
+      ],
+      "extra": "dog",
+      "steps": 4080,
+      "samples": 4217,
+      "solid": [
+        0.4773,
+        21.3044,
+        -16.256,
+        0.123,
+        3.0
+      ],
+      "stock": [
+        0.444,
+        20.1665,
+        -3.093,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "eastF/eastS/0/child",
+      "id": 230,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.077,
+        -3.668
+      ],
+      "extra": "child",
+      "steps": 4080,
+      "samples": 4216,
+      "solid": [
+        0.403,
+        21.3264,
+        -16.29,
+        0.177,
+        2.0
+      ],
+      "stock": [
+        0.356,
+        20.1715,
+        -3.059,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "eastF/eastS/0/stroller",
+      "id": 231,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.077,
+        -3.668
+      ],
+      "extra": "stroller",
+      "steps": 4080,
+      "samples": 10543,
+      "solid": [
+        0.583,
+        21.3175,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        0.555,
+        20.1535,
+        -3.378,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "eastF/westS/0/",
+      "id": 232,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.075,
+        -3.67
+      ],
+      "extra": null,
+      "steps": 4244,
+      "samples": 2161,
+      "solid": [
+        0.638,
+        -20.1939,
+        -15.971,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.61,
+        20.1669,
+        -3.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/westS/0.26/",
+      "id": 233,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "mailW",
+        1.376,
+        -15.539
+      ],
+      "extra": null,
+      "steps": 4247,
+      "samples": 2162,
+      "solid": [
+        0.498,
+        -6.5544,
+        -17.09,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.35,
+        20.1763,
+        -3.118,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/westS/0.298/",
+      "id": 234,
+      "turnRatePerMetre": 107.16,
+      "turn": [
+        "zebraAvenue",
+        1.37,
+        -15.491
+      ],
+      "extra": null,
+      "steps": 4247,
+      "samples": 2162,
+      "solid": [
+        0.478,
+        -6.5563,
+        -17.052,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.312,
+        20.1537,
+        -3.08,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/westS/0.335/",
+      "id": 235,
+      "turnRatePerMetre": 107.63,
+      "turn": [
+        "mailW",
+        1.335,
+        -15.47
+      ],
+      "extra": null,
+      "steps": 4248,
+      "samples": 2161,
+      "solid": [
+        0.438,
+        -6.5419,
+        -17.015,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.275,
+        20.1658,
+        -3.043,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/westS/0.366/",
+      "id": 236,
+      "turnRatePerMetre": 108.09,
+      "turn": [
+        "zebraAvenue",
+        1.32,
+        -15.439
+      ],
+      "extra": null,
+      "steps": 4249,
+      "samples": 2162,
+      "solid": [
+        0.398,
+        -6.5543,
+        -16.984,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.244,
+        20.1774,
+        -3.012,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/westS/0/dog",
+      "id": 237,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.075,
+        -3.67
+      ],
+      "extra": "dog",
+      "steps": 4244,
+      "samples": 4323,
+      "solid": [
+        0.378,
+        -20.2069,
+        -16.244,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.444,
+        20.1649,
+        -3.093,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "eastF/westS/0/child",
+      "id": 238,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.075,
+        -3.67
+      ],
+      "extra": "child",
+      "steps": 4244,
+      "samples": 4322,
+      "solid": [
+        0.319,
+        -20.1939,
+        -16.291,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        0.356,
+        20.1699,
+        -3.059,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "eastF/westS/0/stroller",
+      "id": 239,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "zebraAvenue",
+        2.075,
+        -3.67
+      ],
+      "extra": "stroller",
+      "steps": 4244,
+      "samples": 10808,
+      "solid": [
+        0.583,
+        -20.2089,
+        -15.971,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        0.555,
+        20.1789,
+        -3.378,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "eastF/northC/0/",
+      "id": 240,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.913,
+        0.304
+      ],
+      "extra": null,
+      "steps": 4298,
+      "samples": 2326,
+      "solid": [
+        0.518,
+        -12.206,
+        3.1383,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.61,
+        20.172,
+        -3.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northC/0.26/",
+      "id": 241,
+      "turnRatePerMetre": 97.22,
+      "turn": [
+        "sideByCafe",
+        -11.78,
+        0.561
+      ],
+      "extra": null,
+      "steps": 4285,
+      "samples": 2311,
+      "solid": [
+        0.318,
+        -11.946,
+        2.4659,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.35,
+        20.1744,
+        -3.118,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northC/0.298/",
+      "id": 242,
+      "turnRatePerMetre": 102.19,
+      "turn": [
+        "zebraRue",
+        -11.674,
+        0.515
+      ],
+      "extra": null,
+      "steps": 4283,
+      "samples": 2309,
+      "solid": [
+        0.278,
+        -11.908,
+        2.4697,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.312,
+        20.1533,
+        -3.08,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northC/0.335/",
+      "id": 243,
+      "turnRatePerMetre": 107.66,
+      "turn": [
+        "zebraRue",
+        -11.696,
+        0.585
+      ],
+      "extra": null,
+      "steps": 4282,
+      "samples": 2306,
+      "solid": [
+        0.258,
+        -11.871,
+        2.4574,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.275,
+        20.1663,
+        -3.043,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northC/0.366/",
+      "id": 244,
+      "turnRatePerMetre": 108.06,
+      "turn": [
+        "sideByCafe",
+        -11.681,
+        0.618
+      ],
+      "extra": null,
+      "steps": 4281,
+      "samples": 2305,
+      "solid": [
+        0.218,
+        -11.84,
+        2.468,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.244,
+        20.1765,
+        -3.012,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/northC/0/dog",
+      "id": 245,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.913,
+        0.304
+      ],
+      "extra": "dog",
+      "steps": 4298,
+      "samples": 4653,
+      "solid": [
+        0.238,
+        -12.479,
+        3.1513,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.444,
+        20.17,
+        -3.093,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "eastF/northC/0/child",
+      "id": 246,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.913,
+        0.304
+      ],
+      "extra": "child",
+      "steps": 4298,
+      "samples": 4652,
+      "solid": [
+        0.199,
+        -12.526,
+        3.1383,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        0.356,
+        20.175,
+        -3.059,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "eastF/northC/0/stroller",
+      "id": 247,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.913,
+        0.304
+      ],
+      "extra": "stroller",
+      "steps": 4298,
+      "samples": 11631,
+      "solid": [
+        0.463,
+        -12.206,
+        3.154,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        0.555,
+        20.1569,
+        -3.378,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "eastF/bakeryCounter/0.317/",
+      "id": 248,
+      "turnRatePerMetre": 151.14,
+      "turn": [
+        "offCorner",
+        -1.456,
+        -2.82
+      ],
+      "extra": null,
+      "steps": 2128,
+      "samples": 1140,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.293,
+        20.1633,
+        -3.061,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "bakeryCounter/eastF/0.351/",
+      "id": 249,
+      "turnRatePerMetre": 83.92,
+      "turn": [
+        "offCorner",
+        -1.064,
+        -3.599
+      ],
+      "extra": null,
+      "steps": 2147,
+      "samples": 1159,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.961,
+        16.3165,
+        -3.729,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/cafeCounter/0.317/",
+      "id": 250,
+      "turnRatePerMetre": 94.53,
+      "turn": [
+        "porchCafe",
+        -13.093,
+        0.219
+      ],
+      "extra": null,
+      "steps": 2652,
+      "samples": 1664,
+      "solid": [
+        0.2249,
+        -13.9323,
+        1.8583,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.293,
+        20.165,
+        -3.061,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "cafeCounter/eastF/0.351/",
+      "id": 251,
+      "turnRatePerMetre": 107.83,
+      "turn": [
+        "zebraRue",
+        -3.148,
+        -0.431
+      ],
+      "extra": null,
+      "steps": 2651,
+      "samples": 1663,
+      "solid": [
+        0.2249,
+        -13.9504,
+        1.9367,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9565,
+        1.963,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/marketCounter/0.317/",
+      "id": 252,
+      "turnRatePerMetre": 131.19,
+      "turn": [
+        "enterMarket",
+        21.374,
+        -3.075
+      ],
+      "extra": null,
+      "steps": 1230,
+      "samples": 243,
+      "solid": [
+        0.418,
+        21.18,
+        -1.5644,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.758,
+        21.18,
+        -2.5091,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "marketCounter/eastF/0.351/",
+      "id": 253,
+      "turnRatePerMetre": 70.1,
+      "turn": [
+        "eastWalk",
+        21.795,
+        -3.601
+      ],
+      "extra": null,
+      "steps": 1241,
+      "samples": 253,
+      "solid": [
+        0.418,
+        21.18,
+        -1.2134,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.758,
+        21.18,
+        -1.6449,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/floristCounter/0.317/",
+      "id": 254,
+      "turnRatePerMetre": 131.17,
+      "turn": [
+        "enterFlorist",
+        11.936,
+        -3.076
+      ],
+      "extra": null,
+      "steps": 1583,
+      "samples": 595,
+      "solid": [
+        0.358,
+        11.74,
+        -1.3513,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.293,
+        20.1685,
+        -3.061,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "floristCounter/eastF/0.351/",
+      "id": 255,
+      "turnRatePerMetre": 70.14,
+      "turn": [
+        "marketWalk",
+        12.357,
+        -3.602
+      ],
+      "extra": null,
+      "steps": 1594,
+      "samples": 606,
+      "solid": [
+        0.358,
+        11.74,
+        -1.2161,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -1.6206,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/homeCounter/0.317/",
+      "id": 256,
+      "turnRatePerMetre": 131.21,
+      "turn": [
+        "enterHome",
+        8.342,
+        -3.073
+      ],
+      "extra": null,
+      "steps": 1698,
+      "samples": 710,
+      "solid": [
+        0.658,
+        8.15,
+        -0.05,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.293,
+        20.1643,
+        -3.061,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/eastF/0.351/",
+      "id": 257,
+      "turnRatePerMetre": 70.04,
+      "turn": [
+        "flowerWalk",
+        8.763,
+        -3.599
+      ],
+      "extra": null,
+      "steps": 1709,
+      "samples": 721,
+      "solid": [
+        0.578,
+        10.5172,
+        -3.729,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.961,
+        16.3199,
+        -3.729,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastF/homeCounter/0.319/",
+      "id": 258,
+      "turnRatePerMetre": 131.92,
+      "turn": [
+        "flowerWalk",
+        8.363,
+        -3.089
+      ],
+      "extra": null,
+      "steps": 1698,
+      "samples": 710,
+      "solid": [
+        0.658,
+        8.15,
+        -0.05,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.291,
+        20.1647,
+        -3.059,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/eastF/0.306/",
+      "id": 259,
+      "turnRatePerMetre": 68.22,
+      "turn": [
+        "flowerWalk",
+        8.76,
+        -3.567
+      ],
+      "extra": null,
+      "steps": 1707,
+      "samples": 720,
+      "solid": [
+        0.618,
+        10.5195,
+        -3.684,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.916,
+        16.3238,
+        -3.684,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/northF/0/",
+      "id": 260,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.91,
+        0.302
+      ],
+      "extra": null,
+      "steps": 4100,
+      "samples": 2128,
+      "solid": [
+        0.518,
+        -12.206,
+        10.4244,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.458,
+        -12.206,
+        1.6518,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/northF/0.26/",
+      "id": 261,
+      "turnRatePerMetre": 63.57,
+      "turn": [
+        "zebraRue",
+        -12.14,
+        0.137
+      ],
+      "extra": null,
+      "steps": 4133,
+      "samples": 2159,
+      "solid": [
+        0.258,
+        -12.466,
+        10.4496,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.198,
+        -12.466,
+        1.649,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/northF/0.298/",
+      "id": 262,
+      "turnRatePerMetre": 63.51,
+      "turn": [
+        "zebraRue",
+        -12.165,
+        0.106
+      ],
+      "extra": null,
+      "steps": 4139,
+      "samples": 2165,
+      "solid": [
+        0.218,
+        -12.504,
+        10.4392,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.16,
+        -12.504,
+        1.6401,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/northF/0.335/",
+      "id": 263,
+      "turnRatePerMetre": 63.46,
+      "turn": [
+        "zebraRue",
+        -12.201,
+        0.085
+      ],
+      "extra": null,
+      "steps": 4144,
+      "samples": 2168,
+      "solid": [
+        0.178,
+        -12.541,
+        10.4474,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.123,
+        -12.541,
+        1.6479,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/northF/0.366/",
+      "id": 264,
+      "turnRatePerMetre": 63.41,
+      "turn": [
+        "sideByShops",
+        -2.601,
+        0.062
+      ],
+      "extra": null,
+      "steps": 4148,
+      "samples": 2172,
+      "solid": [
+        0.138,
+        -12.572,
+        10.4256,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.092,
+        -12.572,
+        1.6522,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/northF/0/dog",
+      "id": 265,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.91,
+        0.302
+      ],
+      "extra": "dog",
+      "steps": 4100,
+      "samples": 4257,
+      "solid": [
+        0.318,
+        -11.933,
+        2.529,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.292,
+        -12.491,
+        1.6496,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "northC/northF/0/child",
+      "id": 266,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.91,
+        0.302
+      ],
+      "extra": "child",
+      "steps": 4100,
+      "samples": 4256,
+      "solid": [
+        0.259,
+        -11.886,
+        2.5149,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.204,
+        -12.525,
+        1.6548,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "northC/northF/0/stroller",
+      "id": 267,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.91,
+        0.302
+      ],
+      "extra": "stroller",
+      "steps": 4100,
+      "samples": 10643,
+      "solid": [
+        0.463,
+        -12.206,
+        10.4363,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.3105,
+        -12.4078,
+        1.0953,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westF/0/",
+      "id": 268,
+      "turnRatePerMetre": 62.3,
+      "turn": [
+        "cafeWalk",
+        -15.772,
+        -3.238
+      ],
+      "extra": null,
+      "steps": 3375,
+      "samples": 1292,
+      "solid": [
+        0.518,
+        -12.206,
+        10.4266,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.458,
+        -12.206,
+        1.6545,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westF/0.26/",
+      "id": 269,
+      "turnRatePerMetre": 64.72,
+      "turn": [
+        "cafeWalk",
+        -15.772,
+        -2.973
+      ],
+      "extra": null,
+      "steps": 3362,
+      "samples": 1277,
+      "solid": [
+        0.258,
+        -12.466,
+        10.4243,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.198,
+        -12.466,
+        1.6509,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westF/0.298/",
+      "id": 270,
+      "turnRatePerMetre": 65.13,
+      "turn": [
+        "cafeWalk",
+        -15.784,
+        -2.942
+      ],
+      "extra": null,
+      "steps": 3361,
+      "samples": 1276,
+      "solid": [
+        0.218,
+        -12.504,
+        10.4391,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.16,
+        -12.504,
+        1.64,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westF/0.335/",
+      "id": 271,
+      "turnRatePerMetre": 65.5,
+      "turn": [
+        "cafeWalk",
+        -15.773,
+        -2.897
+      ],
+      "extra": null,
+      "steps": 3360,
+      "samples": 1273,
+      "solid": [
+        0.178,
+        -12.541,
+        10.4263,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.123,
+        -12.541,
+        1.6551,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westF/0.366/",
+      "id": 272,
+      "turnRatePerMetre": 65.84,
+      "turn": [
+        "cafeWalk",
+        -15.782,
+        -2.871
+      ],
+      "extra": null,
+      "steps": 3359,
+      "samples": 1272,
+      "solid": [
+        0.138,
+        -12.572,
+        10.4363,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.092,
+        -12.572,
+        1.6382,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westF/0/dog",
+      "id": 273,
+      "turnRatePerMetre": 62.3,
+      "turn": [
+        "cafeWalk",
+        -15.772,
+        -3.238
+      ],
+      "extra": "dog",
+      "steps": 3375,
+      "samples": 2585,
+      "solid": [
+        0.318,
+        -11.933,
+        2.5047,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.292,
+        -12.491,
+        1.6523,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "northC/westF/0/child",
+      "id": 274,
+      "turnRatePerMetre": 62.3,
+      "turn": [
+        "cafeWalk",
+        -15.772,
+        -3.238
+      ],
+      "extra": "child",
+      "steps": 3375,
+      "samples": 2584,
+      "solid": [
+        0.259,
+        -11.886,
+        2.5176,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.204,
+        -12.525,
+        1.6575,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "northC/westF/0/stroller",
+      "id": 275,
+      "turnRatePerMetre": 62.3,
+      "turn": [
+        "cafeWalk",
+        -15.772,
+        -3.238
+      ],
+      "extra": "stroller",
+      "steps": 3375,
+      "samples": 6461,
+      "solid": [
+        0.463,
+        -12.206,
+        10.4385,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.403,
+        -12.206,
+        1.6569,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "northC/eastS/0/",
+      "id": 276,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailE",
+        2.138,
+        -15.743
+      ],
+      "extra": null,
+      "steps": 4736,
+      "samples": 2764,
+      "solid": [
+        0.518,
+        -12.206,
+        10.4268,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.458,
+        -12.206,
+        1.6548,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastS/0.26/",
+      "id": 277,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "corner",
+        -3.051,
+        -0.394
+      ],
+      "extra": null,
+      "steps": 4753,
+      "samples": 2779,
+      "solid": [
+        0.258,
+        -12.466,
+        10.4268,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.198,
+        -12.466,
+        1.654,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastS/0.298/",
+      "id": 278,
+      "turnRatePerMetre": 102.42,
+      "turn": [
+        "corner",
+        -3.054,
+        -0.452
+      ],
+      "extra": null,
+      "steps": 4756,
+      "samples": 2782,
+      "solid": [
+        0.218,
+        -12.504,
+        10.4369,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.16,
+        -12.504,
+        1.6373,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastS/0.335/",
+      "id": 279,
+      "turnRatePerMetre": 107.67,
+      "turn": [
+        "corner",
+        -3.126,
+        -0.429
+      ],
+      "extra": null,
+      "steps": 4759,
+      "samples": 2783,
+      "solid": [
+        0.178,
+        -12.541,
+        10.4478,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.123,
+        -12.541,
+        1.6484,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastS/0.366/",
+      "id": 280,
+      "turnRatePerMetre": 108.1,
+      "turn": [
+        "zebraRue",
+        -3.15,
+        -0.451
+      ],
+      "extra": null,
+      "steps": 4761,
+      "samples": 2785,
+      "solid": [
+        0.138,
+        -12.572,
+        10.4259,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.092,
+        -12.572,
+        1.6526,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastS/0/dog",
+      "id": 281,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailE",
+        2.138,
+        -15.743
+      ],
+      "extra": "dog",
+      "steps": 4736,
+      "samples": 5529,
+      "solid": [
+        0.318,
+        -11.933,
+        2.505,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.292,
+        -12.491,
+        1.6525,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "northC/eastS/0/child",
+      "id": 282,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailE",
+        2.138,
+        -15.743
+      ],
+      "extra": "child",
+      "steps": 4736,
+      "samples": 5528,
+      "solid": [
+        0.259,
+        -11.886,
+        2.5178,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.204,
+        -12.525,
+        1.6577,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "northC/eastS/0/stroller",
+      "id": 283,
+      "turnRatePerMetre": 75.17,
+      "turn": [
+        "mailE",
+        2.138,
+        -15.743
+      ],
+      "extra": "stroller",
+      "steps": 4736,
+      "samples": 13821,
+      "solid": [
+        0.463,
+        -12.206,
+        10.4387,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.3105,
+        -12.407,
+        1.0992,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westS/0/",
+      "id": 284,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.559,
+        -15.745
+      ],
+      "extra": null,
+      "steps": 4900,
+      "samples": 2817,
+      "solid": [
+        0.518,
+        -12.206,
+        10.4248,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.458,
+        -12.206,
+        1.6524,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westS/0.26/",
+      "id": 285,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "zebraAvenue",
+        1.417,
+        -15.498
+      ],
+      "extra": null,
+      "steps": 4886,
+      "samples": 2801,
+      "solid": [
+        0.258,
+        -12.466,
+        10.4279,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.198,
+        -12.466,
+        1.6553,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westS/0.298/",
+      "id": 286,
+      "turnRatePerMetre": 107.16,
+      "turn": [
+        "mailW",
+        1.37,
+        -15.491
+      ],
+      "extra": null,
+      "steps": 4884,
+      "samples": 2799,
+      "solid": [
+        0.218,
+        -12.504,
+        10.4345,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.16,
+        -12.504,
+        1.6614,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westS/0.335/",
+      "id": 287,
+      "turnRatePerMetre": 107.67,
+      "turn": [
+        "zebraRue",
+        -3.128,
+        -0.427
+      ],
+      "extra": null,
+      "steps": 4883,
+      "samples": 2796,
+      "solid": [
+        0.178,
+        -12.541,
+        10.4492,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.123,
+        -12.541,
+        1.6501,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westS/0.366/",
+      "id": 288,
+      "turnRatePerMetre": 108.09,
+      "turn": [
+        "corner",
+        -3.149,
+        -0.452
+      ],
+      "extra": null,
+      "steps": 4881,
+      "samples": 2794,
+      "solid": [
+        0.138,
+        -12.572,
+        10.4252,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.092,
+        -12.572,
+        1.6517,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/westS/0/dog",
+      "id": 289,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.559,
+        -15.745
+      ],
+      "extra": "dog",
+      "steps": 4900,
+      "samples": 5635,
+      "solid": [
+        0.318,
+        -11.933,
+        2.5296,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.292,
+        -12.491,
+        1.6501,
+        0.123,
+        3.0
+      ]
+    },
+    {
+      "label": "northC/westS/0/child",
+      "id": 290,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.559,
+        -15.745
+      ],
+      "extra": "child",
+      "steps": 4900,
+      "samples": 5634,
+      "solid": [
+        0.259,
+        -11.886,
+        2.5154,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        2.204,
+        -12.525,
+        1.6553,
+        0.177,
+        2.0
+      ]
+    },
+    {
+      "label": "northC/westS/0/stroller",
+      "id": 291,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "mailW",
+        1.559,
+        -15.745
+      ],
+      "extra": "stroller",
+      "steps": 4900,
+      "samples": 14086,
+      "solid": [
+        0.463,
+        -12.206,
+        10.4367,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        2.3105,
+        -12.4076,
+        1.096,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastF/0/",
+      "id": 292,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.913,
+        0.304
+      ],
+      "extra": null,
+      "steps": 4298,
+      "samples": 2326,
+      "solid": [
+        0.518,
+        -12.206,
+        10.4269,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.61,
+        16.3118,
+        -3.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastF/0.26/",
+      "id": 293,
+      "turnRatePerMetre": 97.24,
+      "turn": [
+        "corner",
+        -3.051,
+        -0.394
+      ],
+      "extra": null,
+      "steps": 4315,
+      "samples": 2341,
+      "solid": [
+        0.258,
+        -12.466,
+        10.4266,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.87,
+        16.312,
+        -3.638,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastF/0.298/",
+      "id": 294,
+      "turnRatePerMetre": 102.45,
+      "turn": [
+        "corner",
+        -3.054,
+        -0.452
+      ],
+      "extra": null,
+      "steps": 4318,
+      "samples": 2344,
+      "solid": [
+        0.218,
+        -12.504,
+        10.4369,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.908,
+        16.3221,
+        -3.676,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastF/0.335/",
+      "id": 295,
+      "turnRatePerMetre": 107.67,
+      "turn": [
+        "corner",
+        -3.126,
+        -0.428
+      ],
+      "extra": null,
+      "steps": 4321,
+      "samples": 2345,
+      "solid": [
+        0.178,
+        -12.541,
+        10.4479,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.945,
+        16.306,
+        -3.713,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastF/0.366/",
+      "id": 296,
+      "turnRatePerMetre": 108.1,
+      "turn": [
+        "corner",
+        -3.15,
+        -0.451
+      ],
+      "extra": null,
+      "steps": 4323,
+      "samples": 2347,
+      "solid": [
+        0.138,
+        -12.572,
+        10.4256,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.976,
+        16.3114,
+        -3.744,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastF/0/dog",
+      "id": 297,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.913,
+        0.304
+      ],
+      "extra": "dog",
+      "steps": 4298,
+      "samples": 4653,
+      "solid": [
+        0.318,
+        -11.933,
+        2.5051,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.337,
+        16.3247,
+        -3.105,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastF/0/child",
+      "id": 298,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.913,
+        0.304
+      ],
+      "extra": "child",
+      "steps": 4298,
+      "samples": 4652,
+      "solid": [
+        0.259,
+        -11.886,
+        2.5179,
+        0.241,
+        0.0
+      ],
+      "stock": [
+        0.291,
+        16.3118,
+        -3.058,
+        0.241,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/eastF/0/stroller",
+      "id": 299,
+      "turnRatePerMetre": 75.16,
+      "turn": [
+        "zebraRue",
+        -11.913,
+        0.304
+      ],
+      "extra": "stroller",
+      "steps": 4298,
+      "samples": 11631,
+      "solid": [
+        0.463,
+        -12.206,
+        10.4388,
+        0.297,
+        1.0
+      ],
+      "stock": [
+        0.555,
+        16.3269,
+        -3.378,
+        0.297,
+        1.0
+      ]
+    },
+    {
+      "label": "northC/bakeryCounter/0.317/",
+      "id": 300,
+      "turnRatePerMetre": 107.41,
+      "turn": [
+        "zebraRue",
+        -3.118,
+        -0.41
+      ],
+      "extra": null,
+      "steps": 2524,
+      "samples": 1537,
+      "solid": [
+        0.198,
+        -12.523,
+        10.4426,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.141,
+        -12.523,
+        1.6431,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "bakeryCounter/northC/0.351/",
+      "id": 301,
+      "turnRatePerMetre": 200.95,
+      "turn": [
+        "corner",
+        -1.827,
+        -2.582
+      ],
+      "extra": null,
+      "steps": 2499,
+      "samples": 1511,
+      "solid": [
+        0.238,
+        -11.855,
+        2.4732,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.809,
+        -11.855,
+        1.6373,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/cafeCounter/0.317/",
+      "id": 302,
+      "turnRatePerMetre": 147.1,
+      "turn": [
+        "porchCafe",
+        -12.552,
+        0.336
+      ],
+      "extra": null,
+      "steps": 2090,
+      "samples": 1102,
+      "solid": [
+        0.198,
+        -12.523,
+        10.4473,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9566,
+        1.9635,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "cafeCounter/northC/0.351/",
+      "id": 303,
+      "turnRatePerMetre": 111.66,
+      "turn": [
+        "porchCafe",
+        -13.09,
+        0.234
+      ],
+      "extra": null,
+      "steps": 2102,
+      "samples": 1114,
+      "solid": [
+        0.2249,
+        -13.9506,
+        1.9376,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9567,
+        1.9639,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/marketCounter/0.317/",
+      "id": 304,
+      "turnRatePerMetre": 106.29,
+      "turn": [
+        "zebraRue",
+        -3.163,
+        -0.371
+      ],
+      "extra": null,
+      "steps": 3346,
+      "samples": 2358,
+      "solid": [
+        0.198,
+        -12.523,
+        10.4467,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7575,
+        21.1789,
+        -2.5626,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "marketCounter/northC/0.351/",
+      "id": 305,
+      "turnRatePerMetre": 140.42,
+      "turn": [
+        "enterMarket",
+        21.023,
+        -3.038
+      ],
+      "extra": null,
+      "steps": 3297,
+      "samples": 2309,
+      "solid": [
+        0.238,
+        -11.855,
+        2.4563,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.259,
+        20.0619,
+        -3.027,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/floristCounter/0.317/",
+      "id": 306,
+      "turnRatePerMetre": 106.2,
+      "turn": [
+        "corner",
+        -3.066,
+        -0.469
+      ],
+      "extra": null,
+      "steps": 2999,
+      "samples": 2011,
+      "solid": [
+        0.198,
+        -12.523,
+        10.4444,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -2.188,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "floristCounter/northC/0.351/",
+      "id": 307,
+      "turnRatePerMetre": 140.24,
+      "turn": [
+        "enterFlorist",
+        11.581,
+        -3.04
+      ],
+      "extra": null,
+      "steps": 2951,
+      "samples": 1963,
+      "solid": [
+        0.238,
+        -11.855,
+        2.4688,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -1.5942,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/homeCounter/0.317/",
+      "id": 308,
+      "turnRatePerMetre": 107.42,
+      "turn": [
+        "zebraRue",
+        -3.116,
+        -0.412
+      ],
+      "extra": null,
+      "steps": 2848,
+      "samples": 1861,
+      "solid": [
+        0.198,
+        -12.523,
+        10.4411,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.141,
+        -12.523,
+        1.6413,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/northC/0.351/",
+      "id": 309,
+      "turnRatePerMetre": 141.94,
+      "turn": [
+        "timber",
+        7.931,
+        -3.084
+      ],
+      "extra": null,
+      "steps": 2800,
+      "samples": 1812,
+      "solid": [
+        0.238,
+        -11.855,
+        2.465,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.809,
+        -11.855,
+        1.6559,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "northC/homeCounter/0.319/",
+      "id": 310,
+      "turnRatePerMetre": 107.45,
+      "turn": [
+        "zebraRue",
+        -3.116,
+        -0.414
+      ],
+      "extra": null,
+      "steps": 2848,
+      "samples": 1861,
+      "solid": [
+        0.198,
+        -12.525,
+        10.439,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.139,
+        -12.525,
+        1.6387,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "homeCounter/northC/0.306/",
+      "id": 311,
+      "turnRatePerMetre": 129.9,
+      "turn": [
+        "enterHome",
+        7.959,
+        -3.074
+      ],
+      "extra": null,
+      "steps": 2802,
+      "samples": 1815,
+      "solid": [
+        0.278,
+        -11.9,
+        2.472,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        2.764,
+        -11.9,
+        1.6628,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "deliveryRamp/bakeryCounter/0.32/",
+      "id": 312,
+      "turnRatePerMetre": 120.53,
+      "turn": [
+        "deliveryFoot",
+        -2.97,
+        14.374
+      ],
+      "extra": null,
+      "steps": 973,
+      "samples": 973,
+      "solid": [
+        0.297,
+        1.1271,
+        1.1271,
+        0.283,
+        0.0
+      ],
+      "stock": [
+        4.717,
+        -6.449,
+        14.553,
+        0.283,
+        0.0
+      ]
+    },
+    {
+      "label": "bakeryCounter/deliveryRamp/0.338/",
+      "id": 313,
+      "turnRatePerMetre": 201.15,
+      "turn": [
+        "corner",
+        -1.824,
+        -2.585
+      ],
+      "extra": null,
+      "steps": 958,
+      "samples": 958,
+      "solid": [
+        0.297,
+        1.1271,
+        1.1271,
+        0.283,
+        0.0
+      ],
+      "stock": [
+        4.717,
+        1.1271,
+        1.1271,
+        0.283,
+        0.0
+      ]
+    },
+    {
+      "label": "parkingRamp/bakeryCounter/0.327/",
+      "id": 314,
+      "turnRatePerMetre": 108.67,
+      "turn": [
+        "sideByShops",
+        -2.944,
+        19.405
+      ],
+      "extra": null,
+      "steps": 1148,
+      "samples": 1148,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -6.048,
+        19.813,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "bakeryCounter/parkingRamp/0.304/",
+      "id": 315,
+      "turnRatePerMetre": 190.1,
+      "turn": [
+        "enterBakery",
+        -1.799,
+        -2.592
+      ],
+      "extra": null,
+      "steps": 1133,
+      "samples": 1133,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "deliveryRamp/cafeCounter/0.32/",
+      "id": 316,
+      "turnRatePerMetre": 122.28,
+      "turn": [
+        "deliveryFoot",
+        -2.969,
+        14.372
+      ],
+      "extra": null,
+      "steps": 1209,
+      "samples": 1209,
+      "solid": [
+        0.1839,
+        -13.9323,
+        1.8582,
+        0.283,
+        0.0
+      ],
+      "stock": [
+        0.7033,
+        -13.9566,
+        1.9634,
+        0.283,
+        0.0
+      ]
+    },
+    {
+      "label": "cafeCounter/deliveryRamp/0.338/",
+      "id": 317,
+      "turnRatePerMetre": 94.61,
+      "turn": [
+        "porchCafe",
+        -13.095,
+        0.219
+      ],
+      "extra": null,
+      "steps": 1260,
+      "samples": 1260,
+      "solid": [
+        0.1839,
+        -13.9508,
+        1.9386,
+        0.283,
+        0.0
+      ],
+      "stock": [
+        0.7033,
+        -13.9569,
+        1.9649,
+        0.283,
+        0.0
+      ]
+    },
+    {
+      "label": "deliveryRamp/marketCounter/0.32/",
+      "id": 318,
+      "turnRatePerMetre": 122.3,
+      "turn": [
+        "deliveryFoot",
+        -2.969,
+        14.372
+      ],
+      "extra": null,
+      "steps": 1794,
+      "samples": 1794,
+      "solid": [
+        0.377,
+        21.18,
+        -1.5644,
+        0.283,
+        0.0
+      ],
+      "stock": [
+        0.7165,
+        21.1788,
+        -2.5629,
+        0.283,
+        0.0
+      ]
+    },
+    {
+      "label": "marketCounter/deliveryRamp/0.338/",
+      "id": 319,
+      "turnRatePerMetre": 137.68,
+      "turn": [
+        "marketWalk",
+        20.961,
+        -3.087
+      ],
+      "extra": null,
+      "steps": 1757,
+      "samples": 1757,
+      "solid": [
+        0.357,
+        -2.281,
+        9.5375,
+        0.283,
+        0.0
+      ],
+      "stock": [
+        0.231,
+        20.0654,
+        -3.04,
+        0.283,
+        0.0
+      ]
+    },
+    {
+      "label": "parkingRamp/marketCounter/0.327/",
+      "id": 320,
+      "turnRatePerMetre": 108.67,
+      "turn": [
+        "sideByShops",
+        -2.944,
+        19.404
+      ],
+      "extra": null,
+      "steps": 1970,
+      "samples": 1970,
+      "solid": [
+        0.418,
+        21.18,
+        -1.5639,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7575,
+        21.1789,
+        -2.5623,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "marketCounter/parkingRamp/0.304/",
+      "id": 321,
+      "turnRatePerMetre": 129.65,
+      "turn": [
+        "enterMarket",
+        20.988,
+        -3.076
+      ],
+      "extra": null,
+      "steps": 1933,
+      "samples": 1933,
+      "solid": [
+        0.418,
+        21.18,
+        -1.2135,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.306,
+        20.0707,
+        -3.074,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "deliveryRamp/floristCounter/0.32/",
+      "id": 322,
+      "turnRatePerMetre": 121.55,
+      "turn": [
+        "deliveryFoot",
+        -2.97,
+        14.373
+      ],
+      "extra": null,
+      "steps": 1448,
+      "samples": 1448,
+      "solid": [
+        0.317,
+        11.74,
+        -1.3508,
+        0.283,
+        0.0
+      ],
+      "stock": [
+        0.746,
+        11.74,
+        -2.1868,
+        0.283,
+        0.0
+      ]
+    },
+    {
+      "label": "floristCounter/deliveryRamp/0.338/",
+      "id": 323,
+      "turnRatePerMetre": 135.79,
+      "turn": [
+        "enterFlorist",
+        11.583,
+        -3.041
+      ],
+      "extra": null,
+      "steps": 1410,
+      "samples": 1410,
+      "solid": [
+        0.317,
+        11.74,
+        -1.2165,
+        0.283,
+        0.0
+      ],
+      "stock": [
+        0.746,
+        11.74,
+        -1.5942,
+        0.283,
+        0.0
+      ]
+    },
+    {
+      "label": "parkingRamp/floristCounter/0.327/",
+      "id": 324,
+      "turnRatePerMetre": 108.67,
+      "turn": [
+        "sideByShops",
+        -2.943,
+        19.404
+      ],
+      "extra": null,
+      "steps": 1623,
+      "samples": 1623,
+      "solid": [
+        0.358,
+        11.74,
+        -1.3515,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -2.1878,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "floristCounter/parkingRamp/0.304/",
+      "id": 325,
+      "turnRatePerMetre": 129.63,
+      "turn": [
+        "enterFlorist",
+        11.545,
+        -3.078
+      ],
+      "extra": null,
+      "steps": 1586,
+      "samples": 1586,
+      "solid": [
+        0.358,
+        11.74,
+        -1.2167,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -1.5944,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/chair00/0.319/",
+      "id": 326,
+      "turnRatePerMetre": 71.96,
+      "turn": [
+        "cafeWalk",
+        -14.682,
+        -2.823
+      ],
+      "extra": null,
+      "steps": 1513,
+      "samples": 414,
+      "solid": [
+        0.1565,
+        -14.9668,
+        0.1685,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.2091,
+        -14.6214,
+        1.1563,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "chair00/westF/0.319/",
+      "id": 327,
+      "turnRatePerMetre": 146.44,
+      "turn": [
+        "sit00",
+        -14.558,
+        -2.039
+      ],
+      "extra": null,
+      "steps": 1490,
+      "samples": 391,
+      "solid": [
+        0.1565,
+        -14.9668,
+        0.1689,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.2091,
+        -14.6214,
+        1.1563,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/chair01/0.319/",
+      "id": 328,
+      "turnRatePerMetre": 79.81,
+      "turn": [
+        "sit01",
+        -15.829,
+        -0.503
+      ],
+      "extra": null,
+      "steps": 1508,
+      "samples": 409,
+      "solid": [
+        0.1971,
+        -15.9186,
+        0.6777,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.5628,
+        -15.9186,
+        0.6777,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "chair01/westF/0.319/",
+      "id": 329,
+      "turnRatePerMetre": 150.03,
+      "turn": [
+        "sit01",
+        -14.566,
+        -2.051
+      ],
+      "extra": null,
+      "steps": 1484,
+      "samples": 385,
+      "solid": [
+        0.1971,
+        -15.9186,
+        0.6777,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.5628,
+        -15.9186,
+        0.6777,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/chair10/0.319/",
+      "id": 330,
+      "turnRatePerMetre": 122.73,
+      "turn": [
+        "sit10",
+        -16.325,
+        -0.496
+      ],
+      "extra": null,
+      "steps": 1518,
+      "samples": 419,
+      "solid": [
+        0.2417,
+        -16.2456,
+        0.5794,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.4455,
+        -16.2456,
+        0.5794,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "chair10/westF/0.319/",
+      "id": 331,
+      "turnRatePerMetre": 151.4,
+      "turn": [
+        "sit10",
+        -14.566,
+        -2.043
+      ],
+      "extra": null,
+      "steps": 1494,
+      "samples": 395,
+      "solid": [
+        0.2417,
+        -16.2456,
+        0.5794,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.4455,
+        -16.2456,
+        0.5794,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/chair11/0.319/",
+      "id": 332,
+      "turnRatePerMetre": 135.79,
+      "turn": [
+        "sit11",
+        -17.554,
+        -0.492
+      ],
+      "extra": null,
+      "steps": 1563,
+      "samples": 464,
+      "solid": [
+        0.2384,
+        -17.6344,
+        0.6926,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.3634,
+        -17.6344,
+        0.6926,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "chair11/westF/0.319/",
+      "id": 333,
+      "turnRatePerMetre": 153.15,
+      "turn": [
+        "sit11",
+        -14.568,
+        -2.051
+      ],
+      "extra": null,
+      "steps": 1539,
+      "samples": 440,
+      "solid": [
+        0.2384,
+        -17.6344,
+        0.6926,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.3634,
+        -17.6344,
+        0.6926,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/chair20/0.319/",
+      "id": 334,
+      "turnRatePerMetre": 91.68,
+      "turn": [
+        "sit20",
+        -17.552,
+        -0.719
+      ],
+      "extra": null,
+      "steps": 1598,
+      "samples": 499,
+      "solid": [
+        0.058,
+        -18.128,
+        1.348,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.0658,
+        -18.128,
+        1.348,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "chair20/westF/0.319/",
+      "id": 335,
+      "turnRatePerMetre": 153.66,
+      "turn": [
+        "sit20",
+        -14.568,
+        -2.048
+      ],
+      "extra": null,
+      "steps": 1574,
+      "samples": 475,
+      "solid": [
+        0.058,
+        -18.128,
+        1.348,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.0658,
+        -18.128,
+        1.348,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westF/chair21/0.319/",
+      "id": 336,
+      "turnRatePerMetre": 156.75,
+      "turn": [
+        "sit21",
+        -19.067,
+        -0.482
+      ],
+      "extra": null,
+      "steps": 1630,
+      "samples": 531,
+      "solid": [
+        0.0685,
+        -19.111,
+        0.3533,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.5018,
+        -19.1476,
+        1.054,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "chair21/westF/0.319/",
+      "id": 337,
+      "turnRatePerMetre": 156.76,
+      "turn": [
+        "sit21",
+        -19.067,
+        -0.482
+      ],
+      "extra": null,
+      "steps": 1606,
+      "samples": 507,
+      "solid": [
+        0.0685,
+        -19.111,
+        0.3531,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.5018,
+        -19.1476,
+        1.054,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "eastS/benchSeat/0.319/",
+      "id": 338,
+      "turnRatePerMetre": 63.49,
+      "turn": [
+        "mailE",
+        2.614,
+        -15.735
+      ],
+      "extra": null,
+      "steps": 1909,
+      "samples": 921,
+      "solid": [
+        0.058,
+        1.587,
+        -18.433,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        24.3783,
+        -15.652,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "benchSeat/eastS/0.319/",
+      "id": 339,
+      "turnRatePerMetre": 109.12,
+      "turn": [
+        "toBench",
+        2.08,
+        -16.296
+      ],
+      "extra": null,
+      "steps": 1899,
+      "samples": 911,
+      "solid": [
+        0.058,
+        1.587,
+        -18.433,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        1.587,
+        -18.433,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "westS/benchSeat/0.319/",
+      "id": 340,
+      "turnRatePerMetre": 126.91,
+      "turn": [
+        "toBench",
+        1.615,
+        -16.314
+      ],
+      "extra": null,
+      "steps": 2061,
+      "samples": 962,
+      "solid": [
+        0.058,
+        1.587,
+        -18.433,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -21.3734,
+        -16.29,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "benchSeat/westS/0.319/",
+      "id": 341,
+      "turnRatePerMetre": 65.76,
+      "turn": [
+        "mailW",
+        1.073,
+        -15.73
+      ],
+      "extra": null,
+      "steps": 2071,
+      "samples": 973,
+      "solid": [
+        0.058,
+        1.587,
+        -18.433,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        1.587,
+        -18.433,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/bakery/in/0.326",
+      "id": 342,
+      "turnRatePerMetre": 97.22,
+      "turn": [
+        "corner",
+        -2.744,
+        -2.42
+      ],
+      "extra": null,
+      "steps": 2139,
+      "samples": 1151,
+      "solid": [
+        0.7056,
+        0.0,
+        0.0,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.945,
+        24.378,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/bakery/in/0.328",
+      "id": 343,
+      "turnRatePerMetre": 97.36,
+      "turn": [
+        "corner",
+        -2.745,
+        -2.422
+      ],
+      "extra": null,
+      "steps": 2139,
+      "samples": 1151,
+      "solid": [
+        0.7056,
+        0.0,
+        0.0,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        -2.947,
+        24.3772,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/bakery/out/0.337",
+      "id": 344,
+      "turnRatePerMetre": 83.13,
+      "turn": [
+        "offCorner",
+        -1.052,
+        -3.594
+      ],
+      "extra": null,
+      "steps": 2087,
+      "samples": 1099,
+      "solid": [
+        0.578,
+        10.5301,
+        -3.715,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.947,
+        16.3072,
+        -3.715,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/bakery/out/0.338",
+      "id": 345,
+      "turnRatePerMetre": 83.19,
+      "turn": [
+        "offCorner",
+        -1.053,
+        -3.594
+      ],
+      "extra": null,
+      "steps": 2087,
+      "samples": 1099,
+      "solid": [
+        0.578,
+        10.5295,
+        -3.716,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.948,
+        16.3067,
+        -3.716,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/florist/in/0.326",
+      "id": 346,
+      "turnRatePerMetre": 133.42,
+      "turn": [
+        "marketWalk",
+        11.961,
+        -3.091
+      ],
+      "extra": null,
+      "steps": 1516,
+      "samples": 528,
+      "solid": [
+        0.3583,
+        11.74,
+        -1.38,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.284,
+        20.1716,
+        -3.052,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/florist/in/0.328",
+      "id": 347,
+      "turnRatePerMetre": 133.52,
+      "turn": [
+        "marketWalk",
+        11.961,
+        -3.091
+      ],
+      "extra": null,
+      "steps": 1516,
+      "samples": 528,
+      "solid": [
+        0.3583,
+        11.74,
+        -1.38,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.282,
+        20.1719,
+        -3.05,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/florist/out/0.337",
+      "id": 348,
+      "turnRatePerMetre": 135.73,
+      "turn": [
+        "enterFlorist",
+        11.582,
+        -3.042
+      ],
+      "extra": null,
+      "steps": 2727,
+      "samples": 1739,
+      "solid": [
+        0.318,
+        21.3289,
+        -16.308,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -1.5957,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/florist/out/0.338",
+      "id": 349,
+      "turnRatePerMetre": 136.14,
+      "turn": [
+        "enterFlorist",
+        11.582,
+        -3.042
+      ],
+      "extra": null,
+      "steps": 2727,
+      "samples": 1739,
+      "solid": [
+        0.318,
+        21.3278,
+        -16.309,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.787,
+        11.74,
+        -1.5957,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/market/in/0.326",
+      "id": 350,
+      "turnRatePerMetre": 67.23,
+      "turn": [
+        "marketWalk",
+        20.573,
+        -3.579
+      ],
+      "extra": null,
+      "steps": 2956,
+      "samples": 1968,
+      "solid": [
+        0.418,
+        21.18,
+        -1.5687,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7576,
+        21.1787,
+        -2.5672,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/market/in/0.328",
+      "id": 351,
+      "turnRatePerMetre": 65.51,
+      "turn": [
+        "marketWalk",
+        20.55,
+        -3.593
+      ],
+      "extra": null,
+      "steps": 2956,
+      "samples": 1968,
+      "solid": [
+        0.418,
+        21.18,
+        -1.5688,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7576,
+        21.1787,
+        -2.5673,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/market/out/0.337",
+      "id": 352,
+      "turnRatePerMetre": 68.2,
+      "turn": [
+        "eastWalk",
+        21.806,
+        -3.597
+      ],
+      "extra": null,
+      "steps": 1176,
+      "samples": 188,
+      "solid": [
+        0.418,
+        21.18,
+        -1.38,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.758,
+        21.18,
+        -1.6497,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/market/out/0.338",
+      "id": 353,
+      "turnRatePerMetre": 69.79,
+      "turn": [
+        "eastWalk",
+        21.804,
+        -3.597
+      ],
+      "extra": null,
+      "steps": 1177,
+      "samples": 189,
+      "solid": [
+        0.418,
+        21.18,
+        -1.38,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.758,
+        21.18,
+        -1.6495,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/cafe/in/0.326",
+      "id": 354,
+      "turnRatePerMetre": 57.47,
+      "turn": [
+        "cafeWalk",
+        -15.762,
+        -3.564
+      ],
+      "extra": null,
+      "steps": 1595,
+      "samples": 496,
+      "solid": [
+        0.2249,
+        -13.9321,
+        1.8573,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9564,
+        1.9625,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/cafe/in/0.328",
+      "id": 355,
+      "turnRatePerMetre": 57.45,
+      "turn": [
+        "cafeWalk",
+        -15.761,
+        -3.565
+      ],
+      "extra": null,
+      "steps": 1595,
+      "samples": 496,
+      "solid": [
+        0.2249,
+        -13.9321,
+        1.8572,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9564,
+        1.9625,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/cafe/out/0.337",
+      "id": 356,
+      "turnRatePerMetre": 111.52,
+      "turn": [
+        "porchCafe",
+        -13.088,
+        0.234
+      ],
+      "extra": null,
+      "steps": 2035,
+      "samples": 1047,
+      "solid": [
+        0.2249,
+        -13.9503,
+        1.9363,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9564,
+        1.9626,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "shift/cafe/out/0.338",
+      "id": 357,
+      "turnRatePerMetre": 111.52,
+      "turn": [
+        "porchCafe",
+        -13.088,
+        0.234
+      ],
+      "extra": null,
+      "steps": 2035,
+      "samples": 1047,
+      "solid": [
+        0.2249,
+        -13.9503,
+        1.9363,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.7443,
+        -13.9564,
+        1.9626,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "queue/in",
+      "id": 358,
+      "turnRatePerMetre": 133.52,
+      "turn": [
+        "queue",
+        -0.376,
+        -0.771
+      ],
+      "extra": null,
+      "steps": 2033,
+      "samples": 1045,
+      "solid": [
+        0.2141,
+        1.2469,
+        -2.0095,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        0.264,
+        20.1781,
+        -3.032,
+        0.242,
+        0.0
+      ]
+    },
+    {
+      "label": "queue/out",
+      "id": 359,
+      "turnRatePerMetre": 198.58,
+      "turn": [
+        "corner",
+        -1.802,
+        -2.587
+      ],
+      "extra": null,
+      "steps": 2172,
+      "samples": 1184,
+      "solid": [
+        0.338,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ],
+      "stock": [
+        4.758,
+        1.1271,
+        1.1271,
+        0.242,
+        0.0
+      ]
+    }
+  ],
+  "solidShortfall": 0,
+  "stockShortfall": 0
+}

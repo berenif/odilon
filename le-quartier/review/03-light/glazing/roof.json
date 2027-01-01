@@ -1,0 +1,29 @@
+{
+  "bounds3840": [
+    1966,
+    65,
+    2088,
+    162
+  ],
+  "day": "2026-06-17",
+  "localTime": "00:00",
+  "measure": "Rec.709 luma excess over local channel median, 5 × 5 pixels",
+  "before": {
+    "x2065y94": [
+      214,
+      204,
+      174
+    ],
+    "maxContrast": 196.82,
+    "above100": 39
+  },
+  "after": {
+    "x2065y94": [
+      30,
+      24,
+      14
+    ],
+    "maxContrast": 91.0,
+    "above100": 0
+  }
+}

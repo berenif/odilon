@@ -1,0 +1,500 @@
+{
+  "book": {
+    "schema": "fr.le-quartier.take",
+    "version": "1.2.0",
+    "start": 1781598330000,
+    "utc": "2026-06-16T08:25:30.000Z",
+    "paris": {
+      "day": 20620,
+      "second": 37530,
+      "hour": 10,
+      "minute": 25,
+      "weekday": 1,
+      "date": "2026-06-16",
+      "time": "10:25",
+      "offset": 7200000,
+      "weekend": false
+    },
+    "seed": 173618,
+    "weather": "rain",
+    "fps": 24,
+    "stride": 1,
+    "duration": 18,
+    "count": 433,
+    "scene": "15e43fd64cb5ca01eb01372fdfb6f032493f46a68ab366fdca7991a3db3365e5",
+    "calendar": "5f659073fb93e64a972965ff97b056fea15d8697c74f6340ac44e8b2006d138f",
+    "cast": "9051c976b6f43b5c7647226995bd3d55256da54e7fd3559ad0787ec8edadc41d",
+    "extras": "39a0861ee0d08ee0d8de69b57d592b0ca702a091361241ddf2d58ddb0ab12aed",
+    "names": [
+      "Attique 0 · store",
+      "Attique 1 · store",
+      "Attique 2 · store",
+      "Attique 3 · store",
+      "Attique 4 · store",
+      "Attique 5 · store",
+      "Dîner sur le toit",
+      "Fleurs à sortir 1",
+      "Fleurs à sortir 2",
+      "L1A · W1 · store",
+      "L1A · W2 · store",
+      "L1A · W2 · voilage D",
+      "L1A · W2 · voilage G",
+      "L1B · C0 · store",
+      "L1B · C0 · voilage D",
+      "L1B · C0 · voilage G",
+      "L1B · E1 · store",
+      "L1B · W3 · store",
+      "L1B · W3 · voilage D",
+      "L1B · W3 · voilage G",
+      "L1C · E2 · store",
+      "L1C · E2 · voilage D",
+      "L1C · E2 · voilage G",
+      "L1C · E3 · store",
+      "L1D · E4 · store",
+      "L1D · E4 · voilage D",
+      "L1D · E4 · voilage G",
+      "L1D · E5 · store",
+      "L2A · W1 · store",
+      "L2A · W2 · store",
+      "L2A · W2 · voilage D",
+      "L2A · W2 · voilage G",
+      "L2B · C0 · store",
+      "L2B · C0 · voilage D",
+      "L2B · C0 · voilage G",
+      "L2B · E1 · store",
+      "L2B · W3 · store",
+      "L2B · W3 · voilage D",
+      "L2B · W3 · voilage G",
+      "L2C · E2 · store",
+      "L2C · E2 · voilage D",
+      "L2C · E2 · voilage G",
+      "L2C · E3 · store",
+      "L2D · E4 · store",
+      "L2D · E4 · voilage D",
+      "L2D · E4 · voilage G",
+      "L2D · E5 · store",
+      "L3A · W1 · store",
+      "L3A · W2 · store",
+      "L3A · W2 · voilage D",
+      "L3A · W2 · voilage G",
+      "L3B · C0 · store",
+      "L3B · C0 · voilage D",
+      "L3B · C0 · voilage G",
+      "L3B · E1 · store",
+      "L3B · W3 · store",
+      "L3B · W3 · voilage D",
+      "L3B · W3 · voilage G",
+      "L3C · E2 · store",
+      "L3C · E2 · voilage D",
+      "L3C · E2 · voilage G",
+      "L3C · E3 · store",
+      "L3D · E4 · store",
+      "L3D · E4 · voilage D",
+      "L3D · E4 · voilage G",
+      "L3D · E5 · store",
+      "Menuiserie · L1AEntry",
+      "Menuiserie · L1BEntry",
+      "Menuiserie · L1CEntry",
+      "Menuiserie · L1DEntry",
+      "Menuiserie · L1DInner",
+      "Menuiserie · L2AEntry",
+      "Menuiserie · L2BEntry",
+      "Menuiserie · L2CEntry",
+      "Menuiserie · L2DEntry",
+      "Menuiserie · L2DInner",
+      "Menuiserie · L3AEntry",
+      "Menuiserie · L3BEntry",
+      "Menuiserie · L3CEntry",
+      "Menuiserie · L3DEntry",
+      "Menuiserie · L3DInner",
+      "Menuiserie · L4AEntry",
+      "Menuiserie · L4BEntry",
+      "Menuiserie · L4CEntry",
+      "Menuiserie · L4DEntry",
+      "Petit-déjeuner 1",
+      "Petit-déjeuner 2",
+      "Petit-déjeuner 3",
+      "Porte-fenêtre · coulissant sur rail",
+      "bakery · vantail droit",
+      "bakery · vantail gauche",
+      "cafe · vantail gauche",
+      "florist · vantail gauche",
+      "home · vantail droit",
+      "home · vantail gauche",
+      "market · vantail gauche",
+      "Étal 1",
+      "Étal 2"
+    ]
+  },
+  "atmosphere": {
+    "sun": "Soleil",
+    "trees": 48,
+    "curtains": 30,
+    "rain": {
+      "object": "Averse · 89 × 89 × 21 m",
+      "count": 10105,
+      "active": true
+    },
+    "wet": [
+      "curb",
+      "gutter",
+      "joint BEV",
+      "macadam",
+      "patch",
+      "paver0",
+      "paver1",
+      "paver10",
+      "paver11",
+      "paver2",
+      "paver3",
+      "paver4",
+      "paver5",
+      "paver6",
+      "paver7",
+      "paver8",
+      "paver9",
+      "plot BEV",
+      "roadgold",
+      "tactile",
+      "zebra"
+    ],
+    "circuits": {
+      "lights": {
+        "voisin": 118,
+        "rue": 12,
+        "commerce": 15,
+        "local": 32
+      },
+      "sources": [
+        "lamp · rue 0",
+        "lettres · commerce bakery",
+        "shoplamp · commerce bakery",
+        "lettres · commerce florist",
+        "shoplamp · commerce florist",
+        "shoplamp · commerce market",
+        "lettres · commerce cafe",
+        "shoplamp · commerce cafe",
+        "read · local 1",
+        "read · local 0",
+        "read · local 5",
+        "read · local 4",
+        "tv · local 10",
+        "read · local 9",
+        "read · local 8",
+        "read · local 12",
+        "tv · local 14",
+        "read · local 13",
+        "read · local 16",
+        "read · local 17",
+        "read · local 20",
+        "read · local 21",
+        "read · local 25",
+        "read · local 24",
+        "read · local 29",
+        "tv · local 30",
+        "read · local 28",
+        "read · local 32",
+        "read · local 33",
+        "read · local 36",
+        "read · local 37",
+        "read · local 40",
+        "read · local 41",
+        "read · local 44",
+        "tv · local 46",
+        "read · local 45",
+        "tv · local 50",
+        "read · local 49",
+        "read · local 48",
+        "read · local 53",
+        "read · local 52",
+        "read · local 56",
+        "read · local 57",
+        "read · local 60",
+        "read · local 61"
+      ],
+      "tv": [
+        "L1C",
+        "L1D",
+        "L2D",
+        "L3D",
+        "L4A"
+      ],
+      "shops": {
+        "bakery": [
+          "Pain · 0.0",
+          "Pain · 0.1",
+          "Vitrine · 0",
+          "Pain · 1.0",
+          "Pain · 1.1",
+          "Vitrine · 1",
+          "Hall du fournil",
+          "Cuisson",
+          "Entre deux vitrines",
+          "Comptoir · lèvre basse"
+        ],
+        "florist": [
+          "Serre",
+          "Fleurs fraîches"
+        ],
+        "market": [
+          "Comptoir"
+        ],
+        "cafe": [
+          "Café · comptoir",
+          "Café · galerie"
+        ]
+      }
+    },
+    "season": {
+      "full": 104645,
+      "visible": 104645,
+      "fraction": 1,
+      "amber": 0,
+      "spring": 0.06691937600233278
+    },
+    "fog": null
+  },
+  "routes": 242,
+  "activeTracks": 49,
+  "definitions": 67,
+  "animatedArchitecture": 98,
+  "objects": 1982,
+  "vertices": 4982211,
+  "materials": 1125,
+  "images": 19,
+  "fonts": 3,
+  "actions": 98,
+  "timeline": {
+    "channels": 2384,
+    "keys": 838238
+  },
+  "checks": [
+    {
+      "frame": 1,
+      "rigs": 45,
+      "worst": [
+        1.1444091796875e-05,
+        "Mouvement · 45 · Marcel · scooter"
+      ]
+    },
+    {
+      "frame": 217,
+      "rigs": 42,
+      "worst": [
+        4.0590763092041016e-05,
+        "Mouvement · 21 · Adrien · ébéniste"
+      ]
+    },
+    {
+      "frame": 433,
+      "rigs": 43,
+      "worst": [
+        1.9073486328125e-05,
+        "Mouvement · 21 · Adrien · ébéniste"
+      ]
+    }
+  ],
+  "tracks": {
+    "staff/20620/bakery · staff · baker": [
+      "01 · Antoine · boulanger",
+      "Mouvement · 01 · Antoine · boulanger"
+    ],
+    "staff/20620/bakery · prop · loaf": [
+      "02 · Pain au levain",
+      "Mouvement · 02 · Pain au levain"
+    ],
+    "staff/20620/cafe · staff · server": [
+      "03 · Anna · serveuse",
+      "Mouvement · 03 · Anna · serveuse"
+    ],
+    "staff/20620/cafe · prop · cup": [
+      "04 · Café serré",
+      "Mouvement · 04 · Café serré"
+    ],
+    "staff/20620/market · staff · grocer": [
+      "05 · Manuel · primeurs",
+      "Mouvement · 05 · Manuel · primeurs"
+    ],
+    "home/20620/L3C/0 · resident · rachel": [
+      "06 · Rachel · relieuse",
+      "Mouvement · 06 · Rachel · relieuse"
+    ],
+    "home/20620/L3C/0 · prop · journal": [
+      "07 · Le journal",
+      "Mouvement · 07 · Le journal"
+    ],
+    "home/20620/L3B/0 · resident · adrien": [
+      "08 · Adrien · ébéniste",
+      "Mouvement · 08 · Adrien · ébéniste"
+    ],
+    "home/20620/L3B/0 · prop · knife": [
+      "09 · Couteau à pain",
+      "Mouvement · 09 · Couteau à pain"
+    ],
+    "home/20620/L4C/0 · resident · claire": [
+      "10 · Claire · architecte",
+      "Mouvement · 10 · Claire · architecte"
+    ],
+    "home/20620/L4C/0 · prop · journal": [
+      "11 · Le journal",
+      "Mouvement · 11 · Le journal"
+    ],
+    "home/20620/L2B/0 · resident · nora": [
+      "12 · Nora · créatrice textile",
+      "Mouvement · 12 · Nora · créatrice textile"
+    ],
+    "home/20620/L2B/0 · prop · journal": [
+      "13 · Le journal",
+      "Mouvement · 13 · Le journal"
+    ],
+    "staff/20620/florist · staff · florist": [
+      "14 · Samira · fleuriste",
+      "Mouvement · 14 · Samira · fleuriste"
+    ],
+    "staff/20620/florist · prop · stems": [
+      "15 · Renoncules",
+      "Mouvement · 15 · Renoncules"
+    ],
+    "walk/7423325/cafe3 · customer · blanche": [
+      "16 · Blanche · couturière",
+      "Mouvement · 16 · Blanche · couturière"
+    ],
+    "walk/7423326/pass3 · walker · gabriel": [
+      "17 · Gabriel · compositeur",
+      "Mouvement · 17 · Gabriel · compositeur"
+    ],
+    "walk/7423326/pass6 · walker · lucie": [
+      "18 · Lucie · traductrice",
+      "Mouvement · 18 · Lucie · traductrice"
+    ],
+    "walk/7423326/pass8 · walker · lise": [
+      "19 · Lise · au parc",
+      "Mouvement · 19 · Lise · au parc"
+    ],
+    "walk/7423326/pass8 · prop · canopy": [
+      "20 · Parapluie • toile enduite",
+      "Mouvement · 20 · Parapluie • toile enduite"
+    ],
+    "walk/7423326/florist0 · customer · adrien": [
+      "21 · Adrien · ébéniste",
+      "Mouvement · 21 · Adrien · ébéniste"
+    ],
+    "walk/7423326/pass13 · walker · leon": [
+      "22 · Léon · luthier",
+      "Mouvement · 22 · Léon · luthier"
+    ],
+    "walk/7423326/pass13 · prop · canopy": [
+      "23 · Parapluie • toile enduite",
+      "Mouvement · 23 · Parapluie • toile enduite"
+    ],
+    "avenue/7423326/5 · driver · cycle": [
+      "24 · Vélo de ville · cadre acier",
+      "Mouvement · 24 · Vélo de ville · cadre acier"
+    ],
+    "avenue/7423326/5 · rider · marie": [
+      "25 · Marie · vélo",
+      "Mouvement · 25 · Marie · vélo"
+    ],
+    "rue/7423326/0 · driver · compact": [
+      "26 · Citadine",
+      "Mouvement · 26 · Citadine"
+    ],
+    "walk/7423326/pass17 · walker · claire": [
+      "27 · Claire · architecte",
+      "Mouvement · 27 · Claire · architecte"
+    ],
+    "walk/7423326/pass16 · walker · david": [
+      "28 · David · ingénieur",
+      "Mouvement · 28 · David · ingénieur"
+    ],
+    "walk/7423326/pass16 · prop · canopy": [
+      "29 · Parapluie • toile enduite",
+      "Mouvement · 29 · Parapluie • toile enduite"
+    ],
+    "walk/7423326/pass20 · walker · paul": [
+      "30 · Paul · architecte",
+      "Mouvement · 30 · Paul · architecte"
+    ],
+    "walk/7423326/pass20 · prop · canopy": [
+      "31 · Parapluie • toile enduite",
+      "Mouvement · 31 · Parapluie • toile enduite"
+    ],
+    "walk/7423326/pass18 · walker · rose": [
+      "32 · Rose · professeure",
+      "Mouvement · 32 · Rose · professeure"
+    ],
+    "walk/7423326/pass23 · walker · lou": [
+      "33 · Lou · étudiante",
+      "Mouvement · 33 · Lou · étudiante"
+    ],
+    "walk/7423326/pass23 · prop · canopy": [
+      "34 · Parapluie • toile enduite",
+      "Mouvement · 34 · Parapluie • toile enduite"
+    ],
+    "walk/7423326/pass25 · walker · oscar": [
+      "35 · Oscar · hiver",
+      "Mouvement · 35 · Oscar · hiver"
+    ],
+    "walk/7423326/pass25 · prop · canopy": [
+      "36 · Parapluie • toile enduite",
+      "Mouvement · 36 · Parapluie • toile enduite"
+    ],
+    "walk/7423326/pass24 · walker · nora": [
+      "37 · Nora · créatrice textile",
+      "Mouvement · 37 · Nora · créatrice textile"
+    ],
+    "walk/7423326/pass24 · prop · canopy": [
+      "38 · Parapluie • toile enduite",
+      "Mouvement · 38 · Parapluie • toile enduite"
+    ],
+    "avenue/7423326/15 · driver · cycle": [
+      "39 · Vélo de ville · cadre acier",
+      "Mouvement · 39 · Vélo de ville · cadre acier"
+    ],
+    "avenue/7423326/15 · rider · thomas": [
+      "40 · Thomas · cycliste",
+      "Mouvement · 40 · Thomas · cycliste"
+    ],
+    "avenue/7423326/24 · driver · saloon": [
+      "41 · Berline",
+      "Mouvement · 41 · Berline"
+    ],
+    "avenue/7423326/17 · driver · scooter": [
+      "42 · Scooter · monocylindre",
+      "Mouvement · 42 · Scooter · monocylindre"
+    ],
+    "avenue/7423326/17 · rider · marcel": [
+      "43 · Marcel · scooter",
+      "Mouvement · 43 · Marcel · scooter"
+    ],
+    "avenue/7423326/25 · driver · scooter": [
+      "44 · Scooter · monocylindre",
+      "Mouvement · 44 · Scooter · monocylindre"
+    ],
+    "avenue/7423326/25 · rider · marcel": [
+      "45 · Marcel · scooter",
+      "Mouvement · 45 · Marcel · scooter"
+    ],
+    "avenue/7423326/20 · driver · estate": [
+      "46 · Break",
+      "Mouvement · 46 · Break"
+    ],
+    "walk/7423326/pass43 · walker · alban": [
+      "47 · Alban · étudiant",
+      "Mouvement · 47 · Alban · étudiant"
+    ],
+    "walk/7423326/pass43 · prop · canopy": [
+      "48 · Parapluie • toile enduite",
+      "Mouvement · 48 · Parapluie • toile enduite"
+    ],
+    "walk/7423326/florist0 · prop · flowers": [
+      "49 · Bouquet de saison",
+      "Mouvement · 49 · Bouquet de saison"
+    ]
+  },
+  "blend": {
+    "file": "Pluie.blend",
+    "bytes": 149227390,
+    "sha256": "20be15233519ed735e6240ea285f6b780ac167e5519becd51c0c88994148c6a5"
+  }
+}
