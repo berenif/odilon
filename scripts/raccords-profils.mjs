@@ -15,7 +15,10 @@ const {relief}=await load('relief');
 const meta=JSON.parse(await readFile(dir+'/rue-'+name+'.json','utf8'));
 const {seed,entries,start}=meta;
 if(process.argv[4])meta.frames=Math.round(Number(process.argv[4])*meta.fps);
-const group={
+const mode=process.argv[5]||'profils'
+const fixes=mode==='appuis',trio=mode==='trio'
+const arrets=new Map()
+const group=trio?[2363,2364,154]:{
   family:[1505486648,2907275674],morning:[3456514855,3788048984,2761746388],
   bakery:[1365165171,1053601280,3258109462],friends:[2363,2364],busy:[2363,2364],
   pair:[2860513481,3583889342],pass:[2363,2364],phone:[1486511988]
@@ -24,7 +27,7 @@ const ids=group||entries.filter(a=>a.type==='bike').map(a=>a.id);
 const world=quartier(seed,entries?(_,m)=>entries.filter(o=>Math.floor(o.at/60)===m):undefined);
 const weather=illumination(timeOutside(start),0);
 const p={sun:[.65,.25,.71],sky:[1.06,1.14,1.22],horizon:[.7,.75,.8],lamps:0,beam:[.85,.81,.74]};
-const w=group?386:198,h=group?242:192,k=91,width=(group?1:ids.length)*w*2,height=4*h;
+const w=group?386:fixes?268:198,h=group?242:192,k=91,width=(group?1:ids.length)*w*2,height=4*h;
 const paper={};
 globalThis.OffscreenCanvas=class{
   getContext(){return {createImageData:(w,h)=>({data:paper.pixels=new Uint8ClampedArray(4*w*h)})}}
@@ -43,16 +46,21 @@ const directions=(group?[2.98,1.98]:[.57,Math.PI*.5]).map(theta=>{
   pass.develop(new Float32Array(w*h).fill(50));pass.save();
   return {pass,pixels:paper.pixels,view:{x:-s,y:-c,z:-depression,sun:1,depth:1}};
 });
-const key='rue-'+name+'-profils';
-await film(dir+'/'+key,{...meta,key,ids,diagnostic:group?'Two oblique views of the same walkers. Neutral light.':'Top front quarter / bottom side. Local frame. Neutral light.',width,height},async(i,ms)=>{
+const key='rue-'+name+'-'+mode;
+await film(dir+'/'+key,{...meta,key,ids,diagnostic:group?'Two oblique views of the same walkers. Neutral light.':fixes?'Fixed at the stopping position through the first metre of travel.':'Top front quarter / bottom side. Local frame. Neutral light.',width,height},async(i,ms)=>{
   const rgb=Buffer.alloc(width*height*3);
   const {actors}=world(ms*.001,weather);
   const visible=ids.map(id=>actors.find(a=>a.id===id)).filter(Boolean);
   for(const [col,person] of (group?[visible]:visible).entries()){
     const people=group?person:[person];
     if(group&&visible.length){
-      const mean=key=>visible.reduce((sum,a)=>sum+a[key],0)/visible.length;
-      focus={u:mean('u'),v:mean('v'),z:mean('z')};
+      const centre=trio?visible.filter(p=>p.id!==154):visible
+      const mean=key=>centre.reduce((sum,a)=>sum+a[key],0)/centre.length;
+      if(centre.length)focus={u:mean('u'),v:mean('v'),z:mean('z')};
+    }else if(fixes&&person){
+      if(person.speed===0&&!arrets.has(person.id))arrets.set(person.id,{v:person.v,u:person.u,z:person.z})
+      const stop=arrets.get(person.id)
+      focus=stop?{...stop,v:Math.max(stop.v,person.v-.98)}:person
     }
     const models=people.map(a=>[a,traveller(a,undefined,true)]);
     for(const [row,{pass,pixels,view}] of directions.entries()){

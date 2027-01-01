@@ -34,7 +34,8 @@ export function jambesConducteur(type,phase,arret,motion){
   // pédale ne remonte sous la semelle, sans effleurer son arête.
   const vol=remonte?smooth(.187,.827,arret):arret;
   const descente=smooth(.41,1,arret);
-  const hip=bike?.894-.064*transfert-.017*(motion?.brace??0)+.014*(motion?.push??0):kick?1.062-.102*descente:.833;
+  const talon=motion?.dropAt!=null?.021*(motion.heel??0):0;
+  const hip=bike?.894-.064*transfert-.017*(motion?.brace??0)+.019*(motion?.push??0)+talon:kick?1.062-.102*descente:.833;
   const legs=cotes.map(s=>{
     const appui=bike?pedale(s,phase):kick?plateau:marchepied;
     let x=s*(kick?.044:appui.x),y=bike?appui.y-.06:kick?appui.y-.043+s*.175:appui.y-.036;

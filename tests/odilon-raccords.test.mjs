@@ -109,3 +109,33 @@ test('Laffitte · la file du boulanger avance devant une place libérée sans ch
   }
   assert.ok(passages[1]>passages[0]+.5);
 });
+
+test('Laffitte · les deux vélos derrière réagissent successivement à une seconde arrivée du côté opposé',()=>{
+  const entrees=[
+    {at,id:9,type:'bike',v:367.75,speed:4},
+    {at,id:204,type:'bike',v:359.75,speed:4.1},
+    {at,id:210,type:'bike',v:351.75,speed:4.05},
+    {at,id:101,kind:'cross',x:383.55,side:-1,dir:1,goalX:385.75,speed:1.35},
+    {at:at+1.57,id:152,kind:'cross',x:389.15,side:1,dir:-1,goalX:386.95,speed:1.29}
+  ];
+  const rue=quartier(seed,(_,m)=>entrees.filter(p=>Math.floor(p.at/60)===m));
+  const frein=[],depart=[],focus=new Set(),phases=new Map();
+  let dernier=0;
+  for(let i=8;i<152;i++){
+    const t=i/8,gens=rue(at+t,sec).actors;
+    if(gens.some(a=>a.state==='cross'))dernier=t;
+    for(const [j,id] of [9,204,210].entries()){
+      const a=trouver(gens,id);
+      if(a.brake)frein[j]??=t;
+      if(a.speed===0){
+        if(!j&&Math.abs(a.headTurn)>.221)focus.add(a.focusId);
+        if(!phases.has(id))phases.set(id,a.v);
+        assert.equal(a.v,phases.get(id));
+      }else if(phases.has(id))depart[j]??=t;
+    }
+  }
+  assert.deepEqual([...focus],[101,152]);
+  assert.ok(frein[0]<frein[1]&&frein[1]<frein[2]);
+  assert.ok(dernier<depart[0]&&depart[0]-dernier<1.38);
+  assert.ok(depart[0]<depart[1]&&depart[1]<depart[2]);
+});
