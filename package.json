@@ -37,6 +37,7 @@
     "test:cadrage": "node scripts/cadrage.mjs && node tests/cadrage.mjs",
     "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
     "test:browser": "node scripts/offline.mjs && node tests/browser.mjs",
+    "test:regard": "node scripts/offline.mjs && node tests/regard.mjs",
     "offline": "node scripts/offline.mjs"
   },
   "devDependencies": {

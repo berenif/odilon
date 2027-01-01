@@ -5,7 +5,8 @@ export function shortcuts(panel,enabled,action){
     if(!enabled()||e.repeat||e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||
       e.isComposing||e.target.matches?.('input, select, textarea'))return;
     const key=e.key.toLowerCase();
-    if(!['g','p',' ','f','s','?'].includes(key))return;
+    if(key==='escape'&&!panel.open){action(key);return}
+    if(!['g','p',' ','f','s','?','r'].includes(key))return;
     if(key===' '&&e.target.matches?.('a,button,summary'))return;
     e.preventDefault();
     if(panel.open){

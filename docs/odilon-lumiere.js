@@ -1,7 +1,7 @@
 import {reserve} from './odilon-reserve.js';
 import {cadrage} from './odilon-optique.js';
 import {cityKernel,exposure} from './odilon-eclairement.js';
-import {weatherSky} from './odilon-voute.js';
+import {weatherSky,colours} from './odilon-voute.js';
 import {clamp} from './odilon-stage.js';
 import {sensor,streetBox} from './odilon-voie.js';
 import {streetView} from './odilon-rue.js';
@@ -286,7 +286,36 @@ export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false
     ctx.restore();
     if(!reduced)view?.ripples(ctx,result,t,light);
   }
-  return {request,update,draw,street:street.draw,stop(){render.stop();street.stop()},
+  // La matrice du contexte projette directement le capteur sur le cadre
+  // rapproché. Ne pas agrandir en mémoire les 3 456 colonnes de la ville.
+  function detail(ctx,rect,light,t){
+    tick=t;
+    const amount=blending?clamp((t-change)/duration):1;
+    // La ville est translucide dans la brume. Remettre le ciel derrière
+    // la pierre à chaque image, même pendant le fondu entre deux lumières.
+    const {x,y,w,h}=rect;
+    ctx.fillStyle='rgb('+colours(light).horizon.map(Math.round).join(',')+')';
+    ctx.fillRect(x-1,y-1,w+2,h+2);
+    if(amount<1&&last){
+      const left=Math.floor(x)-1,top=Math.floor(y)-1;
+      const width=Math.ceil(w)+3,height=Math.ceil(h)+3;
+      if(scratch.width!==width||scratch.height!==height){scratch.width=width;scratch.height=height}
+      const c=scratch.getContext('2d');
+      c.clearRect(0,0,width,height);
+      c.save();
+      c.globalCompositeOperation='lighter';
+      c.globalAlpha=1-amount;
+      c.drawImage(last.canvas,last.crop.x0-left,-top);
+      c.globalAlpha=amount;
+      c.drawImage(shown.canvas,shown.crop.x0-left,-top);
+      c.restore();
+      ctx.drawImage(scratch,left,top);
+    }else{
+      blending=false;
+      ctx.drawImage(shown.canvas,shown.crop.x0,0);
+    }
+  }
+  return {request,update,draw,detail,street:street.draw,stop(){render.stop();street.stop()},
     get serial(){return serial},get blending(){return blending},
     get status(){
       if(!shown)return {ready:false};

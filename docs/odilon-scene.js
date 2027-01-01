@@ -272,7 +272,7 @@ export class Balcony {
     }
     c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);
   }
-  draw(life,{reduced=false,paused=false,panorama=null,managed=false,cityTime=life.t,interval=0}={}){
+  draw(life,{reduced=false,paused=false,panorama=null,managed=false,cityTime=life.t,interval=0,view=null}={}){
     const start=performance.now(),{f,art,crow,ctx:c,r}=this;
     const cull=this.quality.mode==='performance';
     crow.select(this.quality.compact,this.quality.software,cull);
@@ -291,6 +291,30 @@ export class Balcony {
     const live=!panorama&&this.paris;
     const fore=this.foreground=live?ledgeLight(weather,f,pose):weather;
     if(live&&!managed)live.update(f,weather,t,reduced);
+    const street=()=>{
+      const station=life.station;
+      this.street=live.street(c,f,weather,managed?t:life.now()/1000,reduced||paused,managed,
+        this.quality.detail,managed?undefined:life.w.seed,station?.enabled?station.report:undefined,
+        !managed&&life.w.bond?.first?life.w.bond.first/1000:undefined,undefined,cull,!!view);
+    };
+    if(view&&live){
+      // L'horloge de l'oiseau continue hors champ. Le fond et les passants
+      // partagent le même recadrage, y compris sur un écran haute densité.
+      this.passage=this.pigeon=null;
+      c.save();
+      const sx=this.canvas.width/view.w,sy=this.canvas.height/view.h;
+      c.setTransform(sx,0,0,sy,-view.x*sx,-view.y*sy);
+      live.detail(c,view,weather,cityTime);
+      street();
+      c.restore();
+      if(!reduced){
+        c.save();c.scale(r,r);
+        showers(c,{...f,left:0,right:f.w,seam:f.h},weather,t,false,cull);
+        c.restore();
+      }
+      if(interval>0)this.quality.observe(performance.now()-start,interval,reduced);
+      return;
+    }
     // En pleine charge, espacer seulement les déplacements du fond stable.
     // Un changement de lumière et son fondu gardent toujours leur cadence.
     const steady=live&&!live.blending&&this.quality.detail===0;
@@ -325,12 +349,7 @@ export class Balcony {
     c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
     this.passage=null;
     if(!panorama){
-      if(live){
-        const station=life.station;
-        this.street=live.street(c,f,weather,managed?t:life.now()/1000,reduced||paused,managed,
-          this.quality.detail,managed?undefined:life.w.seed,station?.enabled?station.report:undefined,
-          !managed&&life.w.bond?.first?life.w.bond.first/1000:undefined,undefined,cull);
-      }
+      if(live)street();
       if(!live){
         this.distance(c,f,weather,t,reduced);
         if(!reduced)quartier(c,f,art,weather,t);
