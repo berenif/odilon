@@ -199,12 +199,13 @@ Les [données et relevés](blender/geo/laffitte/README.md) sont fournis pour cet
 
 ## À la fenêtre
 
-Le premier clic ou toucher active le son. Odilon ne suit pas le curseur. Le bouton rond en bas à droite ouvre les réglages.
+Le premier clic ou toucher active le son. Odilon ne suit pas le curseur. Les jumelles en bas à gauche rapprochent la rue. Le bouton rond en bas à droite ouvre les réglages.
 
 | Touche | Commande |
 | --- | --- |
 | G ou ? | Ouvrir ou fermer les réglages |
-| Échap | Fermer le panneau |
+| R | Regarder la rue ou revenir au balcon |
+| Échap | Fermer le panneau ou revenir au balcon |
 | P ou Espace | Suspendre ou reprendre l’observation |
 | S | Activer ou couper le son |
 | F | Activer ou quitter le plein écran, selon le navigateur |
@@ -214,6 +215,12 @@ L’accessibilité comprend les mouvements réduits, le contraste renforcé et d
 La lumière et le rythme d’Odilon suivent **Europe/Paris**, où que se trouve le navigateur. Sur le site avec la météo en direct, les [estimations Open-Meteo](https://open-meteo.com/en/docs) sont demandées pour le toit du 19 boulevard des Italiens. Aucune géolocalisation du visiteur. Les nuages, les rafales, la chute des gouttes et le séchage sont simulés sur l’appareil. Un bulletin qui vieillit laisse progressivement place à une météo locale. Le dernier bulletin et l’humidité sont conservés à part.
 
 Le navigateur conserve les visites, les trouvailles et les réglages dans le stockage local sous la clé `odilon-balcon-v2`. À la première ouverture, le balcon reprend les anciens carnets compatibles d’Odilon disponibles sur la même origine. Le carnet peut être effacé depuis **Vie à la fenêtre**.
+
+### Le regard d’Odilon
+
+Dès le troisième passage d’une même personne dans le carnet, Odilon peut suspendre sa toilette et la suivre des yeux. Les jumelles s’éclairent alors un instant. Appuyer sur **R** ou toucher les jumelles pour voir ce qu’il regarde. À tout autre moment, elles donnent sur le porche de la rue Laffitte. Le cadre reste fixe et la vie au balcon continue. **R**, **Échap** ou la flèche ramènent au balcon.
+
+Après une semaine sans revoir un voisin, Odilon se redresse avant de se pencher. Si une silhouette passe à une heure inhabituelle, il incline la tête. S’il a vu deux voisins ensemble deux fois de suite et que l’un manque leur rendez-vous, il cherche un instant du regard celui qui manque. Ces gestes dépendent des passages observés dans la fenêtre. Avec les mouvements réduits, les jumelles restent disponibles et la rue reste immobile.
 
 ### Le carnet des voisins
 
@@ -252,6 +259,7 @@ Pour vérifier le site et le fichier autonome avec Chromium, Firefox et WebKit, 
 ```sh
 npx playwright install chromium firefox webkit
 npm run test:browser
+npm run test:regard
 npm run test:lumiere -- --vues
 npm run test:rue
 npm run test:cache
@@ -276,6 +284,8 @@ Après ces vérifications, `npm run bilan` assemble les vues, le graphique des t
 Sur un poste Linux sans les bibliothèques nécessaires aux navigateurs, utiliser `npx playwright install --with-deps chromium firefox webkit` pour l’installation.
 
 Le contrôle des commandes sert les fichiers locaux à l’adresse simulée du projet. Il vérifie le panneau des réglages, le son, les gestes tactiles, le clavier, les mouvements réduits, le passage en paysage et la conservation des réglages.
+
+`npm run test:regard` rejoue les vendredis 22 et 29 mai 2026 à 8 h 39, heure de Paris, avec deux passages antérieurs dans un carnet d’essai. Chromium vérifie la réaction à Madeleine puis l’attente d’André, sur le site et dans le fichier autonome. Les captures se trouvent dans `dist/regard/`. L’option `-- --https` permet de servir le fichier à une adresse simulée lorsque le navigateur interdit les adresses `file://`.
 
 Les essais de météo utilisent des bulletins inventés. Le contrôle du cache arrête la desserte HTTP, rouvre le balcon en septembre et en novembre puis rétablit le réseau. Les vues et planches se trouvent dans `dist/lumiere/`.
 

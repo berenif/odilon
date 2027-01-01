@@ -21,6 +21,106 @@ function until(life,condition){
   assert(condition());
 }
 
+const voisin={who:'andre',trip:717,x:1822,y:1347,kind:'familier'};
+
+test('Un passant attire d’abord l’œil puis le bec, sans déplacer les griffes',()=>{
+  for(const frame of [frameOf(1672,941),frameOf(390,844)])for(const face of [-1,1]){
+    const {life,lines,sounds}=scene(face,frame);
+    const before=life.sample(rig);
+    assert(life.canWatchStreet()&&life.watchStreet(voisin));
+    const v=life.attention;
+    assert.equal(life.summary,lines.at(-1));
+    assert(!life.summary.includes('André'));
+    assert(!life.canWatchStreet()&&!life.watchStreet(voisin));
+    life.update(v.at+.033);
+    const early=life.sample(rig);
+    assert.equal(early.a.look,before.a.look);
+    assert(early.a.aim<-.1);
+    life.update(.6);
+    const hold=life.sample(rig);
+    assert(hold.tip.y>before.tip.y+20);
+    assert.deepEqual(hold.toes,before.toes);
+    assert.deepEqual(hold,life.sample(rig));
+    life.followStreet([{...voisin,x:1740,y:1240}]);
+    const moved=life.sample(rig);
+    assert(moved.a.gaze<hold.a.gaze&&moved.a.nod<hold.a.nod);
+    assert.deepEqual(v.cue,voisin);
+    assert.equal(sounds.length,0);
+    const end=v.until;
+    life.update(.14);life.followStreet([]);
+    assert.equal(v.until,end);
+    life.update(.15);life.followStreet([{...voisin,trip:718},{...voisin,who:'madeleine'}]);
+    assert(v.until<end&&v.until>life.t);
+    until(life,()=>!life.attention);
+    assert.equal(lines.at(-1),events.balcon);
+    assert.deepEqual(life.w.bond.history,[]);
+  }
+});
+
+test('Le retour, l’attente et le changement de trajet ont chacun leur mouvement',()=>{
+  const pose=kind=>{
+    const {life}=scene();
+    assert(life.watchStreet({...voisin,kind}));
+    life.update(life.attention.up);
+    const start=life.sample(rig).a;
+    life.update(.9);
+    const middle=life.sample(rig).a;
+    life.update(.95);
+    return {start,middle,end:life.sample(rig).a};
+  };
+  const simple=pose('familier'),back=pose('retour'),waiting=pose('attente'),change=pose('changement');
+  assert(back.start.lift>simple.start.lift+9&&back.middle.nod>back.start.nod+.15);
+  assert(waiting.middle.look<waiting.start.look-.2);
+  assert.equal(waiting.end.look,waiting.start.look);
+  assert(change.middle.roll>simple.middle.roll+.2);
+});
+
+test('Au milieu de la toilette, un bruit ne remplace pas le passant et la passe reprend au même endroit',()=>{
+  const {life,sounds}=scene();
+  life.begin(intention('toilette',now(),life.random,life.w));
+  until(life,()=>life.current.stroke&&life.current.called);
+  const before=life.sample(rig),{current,task,elapsed}=life;
+  assert(life.watchStreet(voisin));
+  const v=life.attention;
+  life.windowOpened();
+  assert(!life.visitor&&!life.invitePigeon());
+  life.streetAt=life.t+.1;
+  until(life,()=>life.t>=v.up);
+  assert.equal(life.attention,v);
+  assert.equal(life.sample(rig).a.preen,0);
+  assert(life.sample(rig,true).a.preen>0);
+  until(life,()=>!life.attention);
+  assert.equal(life.current,current);
+  assert.equal(life.w.pending,task);
+  assert.equal(life.elapsed,elapsed);
+  const after=life.sample(rig);
+  assert(Math.hypot(after.tip.x-before.tip.x,after.tip.y-before.tip.y)<3);
+  life.update(.03);
+  assert(life.elapsed>elapsed);
+  assert.deepEqual(sounds.map(s=>s.name),['preen','street']);
+});
+
+test('Le trottoir laisse la priorité aux autres gestes, à la pause et au mouvement réduit',()=>{
+  for(const block of [l=>l.w.mode='repos',l=>l.w.mode='absent',l=>l.startTrip('depart'),
+    l=>l.w.paused=true,l=>l.w.settings.motion='oui',l=>l.update(.01,true),
+    l=>l.visitor={},l=>l.guest={},l=>l.skyLook.follow=.8,l=>l.carry='noisette',
+    l=>l.task={kind:'dortoir'},l=>l.current={pose:{}},l=>l.current={jump:{}},
+    l=>l.current={go:{}},l=>l.current={reach:'goutte'},l=>l.attention={} ]){
+    const {life}=scene();
+    block(life);
+    assert.equal(life.canWatchStreet(),false);
+    assert.equal(life.watchStreet(voisin),false);
+  }
+  const {life}=scene();
+  assert(!life.watchStreet({...voisin,x:NaN}));
+  assert(!life.watchStreet({...voisin,y:0}));
+  assert(life.watchStreet(voisin));
+  life.update(.15,true);
+  assert.equal(life.attention,null);
+  life.update(.15);
+  assert(life.canWatchStreet());
+});
+
 test('Un bruit interrompt une passe de toilette puis le bec retrouve la même plume',()=>{
   for(const face of [-1,1]){
     const {life,sounds,lines}=scene(face);

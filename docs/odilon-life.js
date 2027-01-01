@@ -11,6 +11,8 @@ import {balconyHop,placement,stepArc} from './odilon-stride.js';
 import {flockCenter,flockPeriod} from './odilon-faune.js';
 import {pigeonVisit,refitVisit,watchPigeon} from './odilon-visite.js';
 import {basin,dampFeathers,exposure,heatLoad,needCover,refuge} from './odilon-abri.js';
+import {cadrage} from './odilon-optique.js';
+import {sensor,streetBox} from './odilon-voie.js';
 
 const PI=Math.PI;
 // Au bord il regarde au-dehors, le corps de trois quarts. Pendant
@@ -33,6 +35,45 @@ const pose=(a,b,t)=>{
 const sleeping={eyes:0,tuck:1,puff:1,crouch:.89,lean:.06};
 const arrival=trip=>trip.touched?'Odilon se pose sur le rebord de la fenêtre.':
   trip.banked?'Il vire au-dessus de la rue et revient de l’autre côté.':'Odilon approche de la fenêtre.';
+
+const regards={
+  familier:{hold:1.75,line:'Odilon baisse la tête et suit une silhouette dans la rue.'},
+  retour:{hold:2.55,line:'Odilon se redresse puis se penche vers le trottoir.'},
+  attente:{hold:3.1,line:'Odilon observe une silhouette, regarde à côté puis revient vers elle.'},
+  changement:{hold:2.35,line:'Odilon incline la tête pour examiner une silhouette sous un autre angle.'}
+};
+
+const streetX=(f,x)=>cadrage(f).x+(x-sensor.width/2)*f.seam/sensor.height;
+function inWindow(f,p){
+  if(!(p.x>=streetBox.x&&p.x<streetBox.x+streetBox.w&&p.y>=streetBox.y&&p.y<sensor.height))return false;
+  const screen=streetX(f,p.x);
+  return screen>=f.left&&screen<=f.right;
+}
+
+// L’œil précède le bec, puis le cou se tend. Conserver la cible dans le
+// repère de la rue pour la retrouver après un changement de format.
+function watchNeighbour(a,life,eye,turn){
+  const {attention:{cue,x,y,up},frame:f,w}=life;
+  const {kind}=cue,age=life.t-up,side=w.bird.face;
+  const scan=kind==='attente'?interval(age,.54,.79,1.52,1.8):0;
+  const tilt=kind==='changement'?interval(age,.32,.61,1.13,1.47):0;
+  const rise=kind==='retour'?interval(age,-.27,-.04,.18,.52):0;
+  const dx=clamp((streetX(f,x)-life.feet.x)/f.span,-1,1);
+  const pitch=.31+.24*(y-streetBox.y)/streetBox.h-.23*rise-.16*scan+.07*tilt;
+  // Mesurer l’angle depuis le profil du corps pour que le cou ne change
+  // pas de sens au passage de π. Un œil reste tourné vers le trottoir.
+  const facing=Math.atan2(Math.sin(a.turn),side*Math.cos(a.turn));
+  const yaw=clamp(side*(-PI/2+.24-facing)+.92*dx-.28*scan,-2.16,2.16);
+  a.gaze=mix(a.gaze,.83*dx-.17*scan,eye);
+  a.aim=mix(a.aim,-pitch,eye);
+  a.look=mix(a.look,yaw,turn);
+  a.nod=mix(a.nod,pitch,turn);
+  a.roll=mix(a.roll,side*(.14+.26*tilt-.25*scan),turn);
+  const reach=turn*smooth(-.09,.24,age);
+  a.lean=mix(a.lean,.15-.1*rise,reach);
+  a.lift=mix(a.lift??0,13*rise-6*reach,turn);
+  a.surge=mix(a.surge,10*reach,turn);
+}
 
 // Découpler l'orientation rapide du regard du déplacement des épaules.
 // Un grand retournement (sortie de toilette) exige plus de temps.
@@ -196,7 +237,7 @@ export class Odilon {
       if(this.t<this.guest.lift)return 'Le pigeon se pose sur le bord. Odilon l’observe.';
       return 'Le pigeon s’envole. Odilon le suit du regard.';
     }
-    if(this.attention)return events.rue;
+    if(this.attention)return this.attention.cue?regards[this.attention.cue.kind].line:events.rue;
     if(this.visitor&&this.t>this.visitor.at)return events.arrivee;
     if(this.trip?.kind==='retour')return arrival(this.trip);
     const k=this.trip?.kind??this.task?.kind;
@@ -217,6 +258,40 @@ export class Odilon {
     this.visitor={at,until:at+2.63-trust*1.41,trust};
     this.delay=Math.max(this.delay,this.visitor.until-t+.36);
   }
+  canWatchStreet(){
+    const {w,t,weather,current,task}=this;
+    if(w.mode!=='balcon'||w.paused||this.reduced||w.settings.motion==='oui'||this.trip||
+      this.visitor||this.guest||this.attention||this.carry||this.skyLook.follow>.03||
+      current?.go||current?.jump||current?.reach||current?.scratch)return false;
+    if(task?.kind==='toilette')return current?.pose?.preen>0&&this.expression.preen>.21;
+    if((task||current)&&!['ecoute','guet','bord'].includes(task?.kind))return false;
+    return !passage(t,weather,this.frame).visible;
+  }
+  watchStreet(cue){
+    if(!cue||!Object.hasOwn(regards,cue.kind)||!cue.who||cue.trip==null||
+      !inWindow(this.frame,cue)||!this.canWatchStreet())return false;
+    const {t}=this,grooming=this.task?.kind==='toilette';
+    const at=t+.12,up=at+(grooming?.56:.26),back=up+regards[cue.kind].hold;
+    this.attention={cue:{...cue},x:cue.x,y:cue.y,seen:t,at,up,back,until:back+(grooming?.64:.43)};
+    this.notify(this.summary);
+    return true;
+  }
+  followStreet(visible){
+    const {attention:v,t}=this;
+    if(!v?.cue||t>=v.back)return;
+    const p=visible.find(row=>row.who===v.cue.who&&row.trip===v.cue.trip);
+    if(p&&inWindow(this.frame,p)){
+      const gain=-Math.expm1(-(t-v.seen)/.08);
+      v.x=mix(v.x,p.x,gain);
+      v.y=mix(v.y,p.y,gain);
+      v.seen=t;
+    }else if(t-v.seen>.22){
+      // Une occultation brève n’interrompt pas la fixation. Au-delà,
+      // relâcher le regard sans inventer la suite de la trajectoire.
+      v.until=t+(v.until-v.back);
+      v.back=t;
+    }
+  }
   // La rue ne dépend ni du déverrouillage audio ni d'un geste. Un bruit
   // continue d'exister en l'absence de l'oiseau, ou s'il n'y répond pas.
   street(){
@@ -224,6 +299,7 @@ export class Odilon {
     this.streetAt=t+(8.3+29*random()**1.62)*(1+1.5*weather.night);
     const x=random()*1.82-.91,level=.46+random()*.54;
     this.sound('street',x,level*weather.street);
+    if(this.attention)return;
     const grooming=this.current?.pose?.preen>0&&this.expression.preen>.21;
     const watching=!this.current||['ecoute','guet','bord'].includes(this.task?.kind);
     if(this.absent||this.sleeping||this.trip||this.visitor||this.guest||this.carry||this.skyLook.follow>.03||
@@ -805,6 +881,11 @@ export class Odilon {
   }
   update(dt,reduced=false){
     if(!(dt>0&&Number.isFinite(dt)))return;
+    this.reduced=reduced;
+    if(this.attention?.cue&&(reduced||this.w.settings.motion==='oui')){
+      this.attention=null;
+      this.notify(this.summary);
+    }
     // Un bulletin peut modifier rapidement le contraste lors d’une éclaircie.
     // Échantillonner le fondu une seule fois par image, même si le mouvement
     // de la corneille demande plusieurs pas de simulation.
@@ -994,6 +1075,7 @@ export class Odilon {
       a.aim+=follow*.69;
     }
     a.feet=this.footwork(a.turn);
+    let eye=0,listen=0;
     if(this.trip||this.current?.jump){
       const o=this.trip,flight=o?this.flightPose(clamp((t+offset-o.start)/o.duration)):
         this.jumpPose(this.current,clamp(this.elapsed/this.current.time));
@@ -1013,24 +1095,26 @@ export class Odilon {
       }
     }else if(this.sleeping){
       roost(a,t,w.seed,side,this.waking,k);
-    }else if(this.attention){
-      const {x,at,up,back,until}=this.attention;
-      const target=clamp(x-w.bird.x,-1,1);
-      const listen=interval(t,at,up,back,until)*(reduce?.36:1);
-      const eye=interval(t,at,at+.08,back,until);
+    }else if(this.attention&&!(reduce&&this.attention.cue)){
+      const {x,at,up,back,until,cue}=this.attention;
+      listen=interval(t,cue?at+.038:at,up,back,until)*(reduce?.36:1);
+      eye=interval(t,at,at+.08,back,until);
       a.preen*=1-listen;
       a.comb*=1-listen;
       a.preenWing*=1-smooth(.2,1,listen);
       if(a.preenWrist!=null)a.preenWrist*=1-smooth(.36,1,listen);
       a.open*=1-listen;
-      a.look=mix(a.look,-.58*side+.58*target,listen);
-      a.nod=mix(a.nod,.18,listen);
-      a.roll=mix(a.roll,.27*side,listen);
-      if(e.lift)a.lift*=1-listen;
-      a.lift=(a.lift??0)+8*listen;
       a.eyes=mix(a.eyes,1,eye);
-      a.gaze=mix(a.gaze,.88*target,eye);
-      a.aim=mix(a.aim,-.53,eye);
+      if(!cue){
+        const target=clamp(x-w.bird.x,-1,1);
+        a.look=mix(a.look,-.58*side+.58*target,listen);
+        a.nod=mix(a.nod,.18,listen);
+        a.roll=mix(a.roll,.27*side,listen);
+        if(e.lift)a.lift*=1-listen;
+        a.lift=(a.lift??0)+8*listen;
+        a.gaze=mix(a.gaze,.88*target,eye);
+        a.aim=mix(a.aim,-.53,eye);
+      }
     }else if(this.visitor){
       const v=this.visitor;
       const interest=interval(t,v.at,v.at+(reduce?.52:.143),v.until-.33,v.until);
@@ -1051,6 +1135,7 @@ export class Odilon {
     const profile=a.perch*clamp((.286-Math.sin(a.turn))/1.138)*(1-smooth(.06,.89,a.preen));
     const release=a.launch==null?0:.57*smooth(-.32,-.087,a.launch)+.43*smooth(-.127,.074,a.launch);
     a.look+=.91*profile*(1-release)*clamp(Math.cos(a.turn)/.523,-1,1);
+    if(this.attention?.cue&&!reduce)watchNeighbour(a,this,eye,listen);
     if(this.guest&&!reduce)watchPigeon(a,this);
     a.near=Math.cos(a.turn)<0?-1:1;
     a.preenWrist=(a.preenWrist??a.preenWing)*k;
