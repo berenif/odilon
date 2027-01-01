@@ -1,9 +1,12 @@
+import {steeringAngle} from './shared/vehicle.js';
+
 // Petits maillages en mètres. X à droite du voyageur, Y dans le sens du
 // déplacement, Z vers le haut. Les couleurs s'appliquent lors de la prise.
 export class Volume {
-  constructor(arrondir=false){
+  constructor(arrondir=false,detail=false){
     this.vertices=[];
     this.faces=[];
+    this.detail=detail;
     if(arrondir)this.bandes=[];
   }
   point(x,y,z){
@@ -32,11 +35,11 @@ export class Volume {
     }
   }
   // Rangées horizontales d'une caisse à coins biseautés.
-  hull(mat,levels){
+  hull(mat,levels,centre=0){
     let prev;
     for(const [z,w,rear,front,r=.075] of levels){
       const ids=[[-w+r,rear],[w-r,rear],[w,rear+r],[w,front-r],
-        [w-r,front],[-w+r,front],[-w,front-r],[-w,rear+r]].map(([x,y])=>this.point(x,y,z));
+        [w-r,front],[-w+r,front],[-w,front-r],[-w,rear+r]].map(([x,y])=>this.point(centre+x,y,z));
       if(prev)this.join(prev,ids,mat);
       else this.face(mat,...ids);
       prev=ids;
@@ -91,8 +94,34 @@ export class Volume {
     }
     const mesh={vertices:v,faces:f,normals};
     if(this.rotations)mesh.rotations=this.rotations;
-    if(this.bandes)mesh.vertexNormals=normales(v,f,normals,this.bandes);
+    if(this.bandes)mesh.vertexNormals=normales(v,f,normals,this.bandes,this.surfaces);
     return mesh;
+  }
+}
+
+// Même pain sur l'étal et dans le sachet. Les entailles épousent la
+// croûte et restent sur la baguette lorsque le poignet se retourne.
+export function baguette(g,base,tip,radius,crust,score){
+  const [dx,dy,dz]=tip.map((x,i)=>x-base[i]);
+  const length=Math.hypot(dx,dy,dz),vertical=Math.hypot(dx,dz);
+  const u=vertical?[dz/vertical,0,-dx/vertical]:[1,0,0];
+  const v=[dy*u[2]/length,vertical/length,-dy*u[0]/length];
+  const point=(t,a,k=1)=>base.map((x,i)=>x+(tip[i]-x)*t+
+    radius*k*(u[i]*Math.cos(a)+v[i]*Math.sin(a)));
+  let prev;
+  for(const [t,k] of [[0,.22],[.022,.76],[.08,.96],[.34,1],[.89,.98],[.965,.81],[1,.23]]){
+    const row=Array.from({length:10},(_,i)=>g.point(...point(t,i*Math.PI/5,k)));
+    if(prev)g.join(prev,row,crust);
+    else g.face(crust,...row);
+    prev=row;
+  }
+  g.face(crust,...prev);
+  for(const side of [-1,1])for(let i=0;i<5;i++){
+    const at=.164+.156*i;
+    for(let j=0;j<4;j++){
+      const edge=(q,s)=>point(at+.021*q+s*.016*(1-.18*q*q),side*Math.PI/2+.306*q,1.012);
+      g.panel(score,edge(j-2,-1),edge(j-1,-1),edge(j-1,1),edge(j-2,1));
+    }
   }
 }
 
@@ -106,16 +135,18 @@ function orienter(out,debut,fin,axe,c,s){
   }
 }
 
-export function rouler(mesh,distance=0,out,regard=0,eclairage){
-  const {vertices,rotations,casque}=mesh;
-  if(!rotations||(!distance&&!regard))return vertices;
+export function rouler(mesh,distance=0,out,regard=0,eclairage,route){
+  const {vertices,rotations}=mesh,casque=mesh.driver??mesh.casque;
+  if(!rotations||(!distance&&!regard&&!route?.curvature&&!route?.yawTravel&&!route?.frontLeft&&!route?.frontRight))return vertices;
   out.set(vertices);
   if(eclairage){
     eclairage.normals.set(mesh.normals);
     eclairage.vertexNormals.set(mesh.vertexNormals);
   }
-  for(const {start,end,y,r,first,last} of rotations){
-    const c=Math.cos(distance/r),s=Math.sin(distance/r);
+  for(const {start,end,y,r,first,last,wheel} of rotations){
+    const chemin=wheel&&route?distance-wheel.x*(route.yawTravel??0)+
+      (wheel.front?(wheel.x<0?route.frontLeft:route.frontRight)??0:0):distance;
+    const c=Math.cos(chemin/r),s=Math.sin(chemin/r);
     if(eclairage){
       orienter(eclairage.normals,first,last,1,c,s);
       orienter(eclairage.vertexNormals,start,end,1,c,s);
@@ -124,6 +155,20 @@ export function rouler(mesh,distance=0,out,regard=0,eclairage){
       const dy=vertices[i+1]-y,dz=vertices[i+2]-r;
       out[i+1]=y+c*dy+s*dz;
       out[i+2]=r+c*dz-s*dy;
+    }
+    if(wheel?.front&&route?.curvature){
+      const {x,wheelbase}=wheel;
+      const cap=steeringAngle(route.curvature,wheelbase,Math.abs(x),Math.sign(x));
+      const ca=Math.cos(cap),sa=Math.sin(cap);
+      if(eclairage){
+        orienter(eclairage.normals,wheel.first,wheel.last,0,ca,sa);
+        orienter(eclairage.vertexNormals,wheel.start,wheel.end,0,ca,sa);
+      }
+      for(let i=wheel.start;i<wheel.end;i+=3){
+        const dx=out[i]-x,dy=out[i+1]-y;
+        out[i]=x+ca*dx+sa*dy;
+        out[i+1]=y+ca*dy-sa*dx;
+      }
     }
   }
   if(casque&&regard){
@@ -144,8 +189,18 @@ export function rouler(mesh,distance=0,out,regard=0,eclairage){
 // Chaque quadrilatère compte une seule fois à chacun de ses quatre coins.
 // En tournant le buste, la diagonale du triangle ne marque donc pas le tissu.
 // Les bouchons et les accessoires à arêtes vives gardent leur normale plane.
-function normales(v,f,normals,bandes){
+function normales(v,f,normals,bandes,surfaces=[]){
   const out=new Float32Array(v.length);
+  // Les portraits du Quartier ont des triangles irréguliers. Lisser les
+  // sommets communs, sans joindre la cornée à la peau ni aux cheveux.
+  for(const [debut,fin] of surfaces){
+    for(let i=debut,n=debut*3/4;i<fin;i+=4,n+=3){
+      for(let j=0;j<3;j++){
+        const k=3*f[i+j];
+        out[k]+=normals[n];out[k+1]+=normals[n+1];out[k+2]+=normals[n+2];
+      }
+    }
+  }
   for(let k=0;k<bandes.length;k+=2){
     const debut=bandes[k],fin=debut+8*bandes[k+1];
     for(let i=debut,n=debut*3/4;i<fin;i+=8,n+=6){

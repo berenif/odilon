@@ -5,7 +5,7 @@
 import {tirage} from './odilon-hasard.js';
 import {section} from './odilon-voie.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
-import {gaitProfile,footOffset,footTiming,soleSupport} from './shared/npc/gait.js';
+import {gaitProfile,footOffset,footTiming,footSpread,toeAngle,shoeMotion,bodyMotion,carriedLoad,soleSupport} from './shared/npc/gait.js';
 import {solveJoint,pelvisDrop} from './shared/npc/limbs.js';
 
 const tour=2*Math.PI;
@@ -17,8 +17,7 @@ export const allure=gaitProfile;
 // Distance parcourue entre les appuis de deux diagonales opposées.
 export const pasDuChien=.284;
 
-export const poids=cargo=>cargo==='crate'?1:cargo==='parcels'?.84:cargo==='frame'?.68:
-  cargo==='shopping'?.34:cargo==='luggage'?.28:cargo==='bread'?.09:0;
+export const poids=carriedLoad;
 
 // Les bateaux abaissent le trottoir au droit des rues transversales.
 // Une lèvre de dalle ou le bord d'une plaque fait lever un peu le pied.
@@ -36,12 +35,11 @@ function joint(v,side){
   return 1-smooth(.14,1.08,9.474*Math.abs(x-Math.round(x)));
 }
 
-const ecart=(style,s,load)=>style.ecart+.013*load+.008*s*style.dominant;
 const portee=(course,stride)=>stride*(course?.161:.235);
 function poser(p,s,u,v,yaw,phase,lead){
   const style=p.style,k=p.height/1.76;
-  const lateral=s*k*(ecart(style,s,p.load)+.008*Math.sin(phase*7.71+style.decalage));
-  const axe=yaw+s*style.ouverture*(s===style.dominant?1.13:.87);
+  const lateral=s*k*(footSpread(style,s,p.load)+.008*Math.sin(phase*7.71+style.decalage));
+  const axe=yaw+toeAngle(style,s);
   const sin=Math.sin(yaw),cos=Math.cos(yaw);
   const a=u+lateral*cos+lead*sin,b=v-lateral*sin+lead*cos;
   return {u:a,v:b,z:sol(a,b),yaw:axe,phase};
@@ -138,14 +136,15 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
   // En ralentissant, la course retrouve un double appui. La dernière
   // chaussure ne doit pas rester suspendue une fois l'élan épuisé.
   const course=run?smooth(.09,.78,move):0;
-  const {phase:u,stance:contact,swing:vol,progress:swing}=footTiming(style,s,phase,load,course);
+  const timing=footTiming(style,s,phase,load,course);
+  const {phase:u,stance:contact,swing:vol,progress:swing}=timing;
   const air=mix(swing,vol,course);
   const live=a.gait!=null;
   const foot=s===1?a.rightFoot:a.leftFoot;
   const next=s===1?a.nextRight:a.nextLeft;
-  const lateral=s*ecart(style,s,load);
+  const lateral=s*footSpread(style,s,load);
   let x=lateral,y=(portee(run,stride)-u*stride)*move,z=0;
-  let yaw=s*style.ouverture;
+  let yaw=toeAngle(style,s);
   if(live&&foot){
     const c=Math.cos(a.angle),si=Math.sin(a.angle);
     const du=(foot.u-a.u)/scale,dv=(foot.v-a.v)/scale;
@@ -155,7 +154,7 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
       const avance=a.reach??1;
       let tx=lateral,ty=avance*(portee(run,stride)+(1-u)*stride)+
         (1-Math.abs(avance))*signe*style.repos;
-      let tz=0,ta=s*style.ouverture*(s===style.dominant?1.13:.87);
+      let tz=0,ta=toeAngle(style,s);
       if(next&&next.phase>phase){
         const dx=(next.u-a.u)/scale,dy=(next.v-a.v)/scale;
         const k=smooth(a.previousGait,next.phase,phase);
@@ -169,10 +168,7 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
     y+=stride*swing*move+signe*style.repos*(1-move);
   }
   const avance=live?Math.max(move,Math.min(.6,air*5,(1-air)*5)):move;
-  const hauteur=(run?.206:style.degagement+.036*(a.rise??0))*(1+.072*signe-.18*load);
-  const rise=hauteur*4*air*(1-air)*avance;
-  const pitch=avance*(style.attaque*(1-smooth(0,.085,u)+smooth(.86,1,u))
-    -(run?1.103:style.poussee)*smooth(contact*.71,contact+.061,u)*(1-smooth(contact+.12,.866,u)));
+  const {lift:rise,pitch}=shoeMotion(style,s,timing,avance,load,run,a.rise,course);
   const c=Math.cos(pitch),si=Math.sin(pitch),cx=Math.sin(yaw),cy=Math.cos(yaw);
   // Les deux arêtes du dessous sont les vrais pivots de la chaussure.
   const heel=-.071+.236*(pitch<0?1-c:0);
@@ -197,19 +193,13 @@ export function foulee(a){
   const phase=a.gait??(a.distance/a.stride+(a.gaitOffset??0)+tirage(a.person,129));
   const gauche=chaussure(a,style,-1,phase,stride,run,move,scale);
   const droite=chaussure(a,style,1,phase,stride,run,move,scale);
-  const t=phase*tour,charge=a.load??poids(a.cargo);
-  const appui=Math.sin(t-.16)*move;
-  const swing=move*Math.cos(t);
-  const rotation=Math.cos(t-.18)*move;
+  const charge=a.load??poids(a.cargo);
   const balance=a.balance??Math.sin((a.time??0)*1.07+style.decalage);
   const repos=(1-move)*balance;
-  const shift=style.balancement*appui*(1+.08*style.dominant*appui)+
+  const {shift:sway,pelvis,shoulders,roll,bounce,swing,t}=bodyMotion(style,phase,move,charge,balance,run);
+  const shift=sway+
     clamp((gauche.ankle[0]+droite.ankle[0])*.5,-.05,.05)*(1-move)+
     clamp((droite.ankle[0]-gauche.ankle[0])*.42,0,.097)*repos;
-  const pelvis=style.bassin*rotation*(1-.38*charge);
-  const shoulders=-style.epaules*Math.cos(t-.51)*move*(1-.72*charge);
-  const roll=style.roulis*(appui+.94*repos);
-  const bounce=run?-.068*Math.cos(2*t-2.32):style.rebond*Math.cos(2*t-3.69);
   const hip=mix(.973,run?.889:.931,move)+move*bounce-.032*charge;
   return {style,gauche,droite,hip,pelvis,shoulders,roll,shift,swing,t,move,charge};
 }

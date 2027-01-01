@@ -6,7 +6,7 @@ import {oriel,aLaFenetre,pierre,zinc,terre,feuillage,fleur,fond,abatJour,rideau,
   bois,tissu,livre,plante,centrePot} from './odilon-oriels.js';
 import {clamp,mix} from './odilon-stage.js';
 import {tirage} from './odilon-hasard.js';
-import {Volume} from './odilon-volumes.js';
+import {Volume,baguette} from './odilon-volumes.js';
 import {materials} from './odilon-vehicules.js';
 import {section} from './odilon-voie.js';
 import {shadeFor} from './odilon-phares.js';
@@ -57,14 +57,19 @@ function comptoir(g,nom,stock,art){
     const x=-.687+.211*(n%3),v=y-.18+.313*Math.floor(n/3);
     if(nom==='pain'){
       const tip=[x-.228-.031*(n%2),v+.047,1.758+.11*(n%3)];
-      g.rod(epi,[x,v,1.102],tip,.073,.084,5);
-      g.oval(epi,...tip,.084,.085,.081,4);
+      baguette(g,[x,v,1.102],tip,.056,ocre,craie);
     }else{
       g.box(kraft,x,v,1.221,.196,.275,.232);
       g.oval(n%2?fleur:feuillage,x,v,1.342,.094,.123,.082,4);
     }
   }
   g.box(kraft,-.442,y,1.146,.687,.706,.149);
+  if(nom==='pain'){
+    for(let i=0;i<5;i++)g.box(terre,-.723+.139*i,y-.357,1.15,.011,.008,.14);
+    for(const z of [1.093,1.213])g.box(bag,-.442,y-.356,z,.69,.018,.016);
+    g.box(ardoise,-.438,y-.373,1.152,.206,.014,.086);
+    g.box(craie,-.438,y-.383,1.152,.124,.009,.012);
+  }
 }
 
 function carte(g,stock,ouvert){
@@ -180,16 +185,27 @@ export function devanture(f){
       }
     }else if(nom==='table')carte(g,stock,ouverture||deploiement);
     else{
-      g.box(steel,-.805,-1.89,3.73,1.611,.06,.072);
-      g.box(coat,-1.232,-1.89,3.34,.74,.12,.65);
-      for(const x of [-1.368,-1.106])g.rod(cloth,[x-.09,-1.98,3.12],[x+.09,-1.98,3.53],.07);
+      // Relever l'enseigne au-dessus des visages vus depuis le balcon.
+      g.box(rubber,-.716,-1.89,4.209,1.432,.06,.064);
+      g.rod(rubber,[-.159,-1.89,4.51],[-.918,-1.89,4.21],.021);
+      for(const x of [-1.25,-.84])g.rod(steel,[x,-1.89,4.207],[x,-1.89,4.044],.019);
+      g.box(bag,-1.045,-1.89,3.772,.716,.137,.601);
+      g.box(epi,-1.045,-1.96,3.772,.673,.013,.559);
+      g.box(coat,-1.045,-1.975,3.772,.646,.026,.533);
+      for(const x of [-1.154,-.936])baguette(g,[x-.074,-2.004,3.571],[x+.074,-2.004,3.965],.052,epi,craie);
     }
-    const w=.27+1.47*d,z=3.12-.55*d-.027*age*d;
+    const four=nom==='pain';
+    const haut=four?3.415:3.18,w=.27+(four?1.234:1.47)*d;
+    const z=four?haut-(.169+.008*age)*d:3.12-(.55+.027*age)*d;
     for(let i=0;i<11;i++){
       const y=-1.87+i*.34,mat=i%2&&(refait||nom==='pain')?plate:coat;
-      g.panel(mat,[-.1,y,3.18],[-w,y,z],[-w,y+.34,z],[-.1,y+.34,3.18]);
+      g.panel(mat,[-.1,y,haut],[-w,y,z],[-w,y+.34,z],[-.1,y+.34,haut]);
       g.box(mat,-w,y+.17,z-.078,.048,.34,refait?.224:.16);
-      if(refait)g.panel(mat,[-w,y,z-.19],[-w,y+.34,z-.19],[-w,y+.17,z-.304]);
+      if(four){
+        g.rod(bag,[-w,y,z],[-.1,y,haut],.011,.008);
+        g.rod(epi,[-w-.025,y,z-.142],[-w-.025,y+.34,z-.142],.009);
+      }
+      if(refait)g.panel(mat,[-w,y,z-.19],[-w,y+.34,z-.19],[-w,y+.17,z-(four?.227:.304)]);
       if(!refait&&i%2===0&&age>i/2)
         g.panel(usure,[-w-.026,y+.051,z-.119],[-w-.026,y+.31,z-.113],[-w-.026,y+.219,z-.038]);
     }
@@ -197,11 +213,11 @@ export function devanture(f){
       for(let j=0;j<9;j++)g.box(boots,-.345,0,.24+j*.277,.05,3.45,.249);
     if((deploiement||ouverture)&&complet){
       // Une petite ardoise sous l'enseigne se retourne en fin de service.
-      const x=nom==='table'?-1.932:-1.234,z=nom==='table'?2.537:2.853;
-      g.box(carmin,x,-1.922,z,.803,.066,.328);
-      g.box(plate,x,-1.969,z,.494,.041,.096);
+      const x=four?-1.045:nom==='table'?-1.932:-1.234,z=four?3.389:nom==='table'?2.537:2.853;
+      g.box(carmin,x,-1.922,z,four?.556:.803,.066,four?.163:.328);
+      g.box(plate,x,-1.969,z,four?.331:.494,.041,four?.055:.096);
     }else if(nom==='pain'&&cuisson){
-      g.box(ampoule,-1.236,-1.975,2.911,.518,.067,.137);
+      g.box(ampoule,-1.045,-1.975,3.412,.518,.067,.119);
     }else if(nom==='table'&&service){
       for(const s of [-1,1])g.oval(ampoule,-.473,s*1.584,1.694,.055,.076,.139,4);
     }
@@ -214,8 +230,9 @@ export function devanture(f){
   }
   if(!ferme&&n)paquets(g,n,nom);
   if(guirlande&&!ferme)for(let k=-4;k<=4;k++){
-    const x=etal?-.32-1.47*d:-.43;
-    g.oval(ampoule,x,k*.43,2.85-(etal?.55*d:0)+.009*k*k,.057,.063,.071,4);
+    const x=etal?-.32-(nom==='pain'?1.234:1.47)*d:-.43;
+    const z=nom==='pain'?3.173-(.169+.008*age)*d:2.85-(etal?.55*d:0);
+    g.oval(ampoule,x,k*.43,z+.009*k*k,.057,.063,.071,4);
   }
   const mesh=g.finish();
   if(cache.size>=72)cache.delete(cache.keys().next().value);

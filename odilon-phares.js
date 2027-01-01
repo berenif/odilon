@@ -5,6 +5,8 @@ import {lamps,project} from './odilon-voie.js';
 import {indexOf,rgba} from './odilon-relief.js';
 import {materials,bodywork} from './odilon-vehicules.js';
 import {tirage} from './odilon-hasard.js';
+import {canopyColour} from './shared/npc/wardrobe.js';
+import {runningLights} from './shared/vehicle.js';
 
 const {tone}=cityKernel();
 const {paint,glass,rubber,steel,tail,plate,headlamp,brake,sign,indicator,coat,boots,hair,face,
@@ -51,8 +53,7 @@ ink[hair]=linear(0x3b2a25);
 ink[bag]=linear(0x413632);
 
 export function lightsOn(l){
-  return Math.max(1-smooth(-2.8,5.1,l.altitude),.68*l.rain,.66*l.snow,
-    .82*(1-smooth(500,3400,l.visibility)));
+  return runningLights(l.altitude,l.rain,l.snow,1-smooth(500,3400,l.visibility));
 }
 
 function sunshine(map,a){
@@ -133,7 +134,24 @@ export function pigments(a){
     colours[lips]=colours[face].map((v,i)=>v*(i===0?.63:.36));
     colours[fold]=colours[coat].map(v=>.76*v);
     colours[trim]=colours[coat].map(v=>Math.min(1,1.12*v+.008));
+    colours[materials.seam]=colours[boots].map(v=>.79*v);
+    colours[materials.leather]=linear(look?.shoes==='workboots'?0x694937:0x493933);
+    colours[materials.canvas]=linear(look?.shoes==='running'?0xcacccd:0xe6decd);
+    if(type==='walk'){
+      const tone=canopyColour(Math.abs(person??id??0)%9+1);
+      colours[materials.canopy]=linear(tone);
+      colours[materials.gore]=colours[materials.canopy].map(v=>.76*.76*v);
+      colours[materials.leaf]=leaves;
+      colours[materials.fruit]=linear(0xc8492f);
+    }
   }else{
+    if(type==='taxi'&&a.owner!=null){
+      // La passagère peut changer sans changer le chauffeur ni son uniforme.
+      colours[cloth]=colours[coat];
+      colours[hair]=pick(hairstyles,a.owner+142);
+      colours[face]=pick(skins,a.owner+143);
+      colours[coat]=pick(jackets,a.owner+146);
+    }
     colours[materials.panel]=colours[paint].map(v=>.28*v+.003);
     colours[materials.edge]=colours[paint].map(v=>Math.min(1,1.16*v+.032));
   }
@@ -177,8 +195,29 @@ export function shadeFor(a,map,p,l,t,view){
     const gloss=mat===paint||vitre||metal;
     const overhead=Math.max(0,z),up=.205+.29*overhead;
     let ambient=(up+ciel*u)*(mat===lining?.72:1);
-    const key=sun*Math.max(0,sx*u+sy*v+sz*z);
+    let key=sun*Math.max(0,sx*u+sy*v+sz*z);
     let local=.012*p.lamps,warm=0,cold=0;
+    if(a.type==='walk'&&Z!=null){
+      // La même lumière enveloppante que sur les personnages du Quartier.
+      // En dessous du genou, le trottoir masque une partie du ciel.
+      const fibres=mat===hair||mat===lock||mat===beard;
+      const peau=mat===face||mat===neck||mat===lid;
+      const textile=mat===coat||mat===boots||mat===cloth||mat===lining||mat===fold||mat===trim;
+      const bord=1-clamp(-(viewY*v+viewX*u+viewZ*z));
+      const contact=.51+.49*smooth(-.018,.419,Z);
+      const diffus=.346+.191*z+ciel*u;
+      const voile=peau?.16:.04;
+      key=sun*Math.max(0,(sx*u+sy*v+sz*z+voile)/(1+voile));
+      if(fibres)key=.69*key+.127*sun;
+      ambient=diffus*contact*(mat===lining?.83:1);
+      if(textile||fibres||peau){
+        // Le duvet accroche le ciel au bord des manches. La lumière
+        // réfléchie par la pierre reste plus chaude sous le menton.
+        cold=(fibres?.056:peau?.013:.027)*bord**3*contact*(.6+.4*z);
+        warm=r*(peau?.014:.004)*(.5-.5*z)*contact;
+        if(fibres)cold+=.018*overhead*overhead;
+      }
+    }
     for(const l of lights){
       local+=l.energy*(.009+.094*Math.max(0,u*l.x+v*l.y+z*l.z));
       if(gloss){

@@ -3,6 +3,8 @@
 import {fromParis,hms,localDay,weekday,localSeconds,isoDay} from './time.js'
 import {random,clamp,mix,ease,keyOf} from './math.js'
 import {dailyLook} from '../../shared/npc/wardrobe.js'
+import {rainIntensity} from '../../shared/weather.js'
+import {streetActivity} from '../../shared/driving.js'
 const at=(day,wall)=>fromParis(day,wall)/1000
 export const dayAt=sec=>localDay(Math.round(sec*1000))
 export function span(day,pair){
@@ -27,7 +29,6 @@ export function stage(hours,sec){
 }
 const flow={
   foot:[[0,.123],[1.2,.045],[3.6,.015],[5.3,.092],[6.633,.524],[7.94,.97],[9.33,.81],[11,.76],[12.68,1.02],[14.843,.66],[16.4,.781],[18.094,.972],[19.17,.816],[21,.471],[22.08,.32],[24,.123]],
-  motor:[[0,.274],[2,.121],[4,.071],[5.537,.377],[7.87,1.09],[10.113,.814],[13,.77],[15.4,.69],[18.083,1.079],[20.56,.618],[22.23,.424],[24,.274]],
   bakery:[[0,0],[6,.68],[7.844,1.12],[9.472,.85],[10.72,.465],[12.58,.683],[14.3,.341],[16,.244],[18.112,.586],[20,.093],[24,0]],
   cafe:[[0,0],[6.7,.571],[8.733,.92],[11,.57],[12.87,1.09],[14,.812],[16,.564],[18.44,.78],[20.2,.642],[23,0],[24,0]],
   florist:[[0,0],[9,.183],[10.88,.432],[12.72,.337],[15,.244],[17.885,.491],[20,.098],[24,0]],
@@ -36,6 +37,7 @@ const flow={
 export function demand(sec,kind,w){
   const h=localSeconds(sec*1000)/3600
   const weekend=weekday(dayAt(sec))>4
+  if(kind==='motor')return streetActivity(h,weekend,rainIntensity(w?.rain??0,w?.snow)).cars
   const a=flow[kind]
   let q=0
   for(let i=1;i<a.length;i++)if(h<=a[i][0]){
@@ -43,13 +45,13 @@ export function demand(sec,kind,w){
     q=mix(y,v,ease(x,u,h));break
   }
   if(weekend){
-    q*=kind==='motor'?.656:kind==='foot'?.831:1.074
+    q*=kind==='foot'?.831:1.074
     if(h<9)q*=.533
-    if(h>9&&h<13&&kind!=='motor')q*=1.229
+    if(h>9&&h<13)q*=1.229
   }
   if(w){
     const rain=ease(.038,2.4,w.rain)
-    q*=kind==='motor'?1-.118*rain:1-.351*rain-.169*ease(.24,.96,w.fog)
+    q*=1-.351*rain-.169*ease(.24,.96,w.fog)
   }
   return q
 }

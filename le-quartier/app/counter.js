@@ -77,7 +77,11 @@ export function transaction(registry,scene,q,frame,k,world){
       aim[0]=Math.min(.733,aim[0]-(.02+pull)*exchange)
       aim[2]-=(s>0?.094:.096)*exchange
       aim[1]+=s*.145*ease(.923,.978,u)
-    }else aim[0]=Math.min(.761,aim[0])
+    }else{
+      // The cup crosses a fixed counter. Shorter customers need the same
+      // minimum reach in metres before the arm solver limits their wrist.
+      aim[0]=Math.min(Math.max(.761,.73/unit),aim[0])
+    }
     const wrist=sipPose(registry[t.asset],s,seller?0:drink)
     if(seller&&s>0)wrist.offset[1]=.0192
     if(seller&&s<0)wrist.offset[1]=-.014*exchange
@@ -87,7 +91,7 @@ export function transaction(registry,scene,q,frame,k,world){
     return {s,item,p:aim,owner:client.id,weight,position:target,amount:G*live,contact:1-transfer,
       visible:since>=opening-.00001&&(seller?u<.122||u>=.809:u>=.122&&u<.809),
       ...wrist,pole:seller?[-.47,s*.78,-.67]:wrist.pole,
-      lean:.092*a+.046+.283*exchange,gaze:.131-.17*drink,
+      lean:.092*a+.046+(.283+(seller?0:Math.max(0,.965-unit)))*exchange,gaze:.131-.17*drink,
       rot:affine(undefined,(entry-q.yaw)*(seller?1:1-drink)+(side>0?Math.PI:0),side*.726*drink,0,[ratio,ratio,ratio])}
   }
   if(!stems)return luggage(q,frame,{s,seller,side,entry,distance,client,visitor,weight,live,ratio,unit,k,

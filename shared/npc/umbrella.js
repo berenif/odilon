@@ -22,6 +22,12 @@ export function opening(amount) {
     back:smoothstep(.73,1,amount)}
 }
 
+// Rest pose in le-quartier/model/canopy.py. The close street view builds
+// the same canopy in the hand frame, without loading the entire cast.
+export const canopyArch=[[0,.917],[.22,.909],[.51,.87],[.761,.805],[.96,.724],[1,.693]]
+  .map(([r,z])=>[.547*r,z])
+export const canopyRunner=.664
+
 // A rib is a chain of rigid sections in the radius/height plane. Solving
 // for the sliding collar keeps both ends of each strut on their pivots.
 export function foldRibs(chain, restRunner, open) {

@@ -2,12 +2,14 @@ import {Volume} from './odilon-volumes.js';
 import {lengths} from './odilon-trafic.js';
 
 // Les feux font partie des carrosseries. Les mêmes cotes servent aux reflets.
+// Dès 32, les vitrines ont leur propre palette, indépendante des voyageurs.
 export const materials={paint:0,glass:1,rubber:2,steel:3,tail:4,plate:5,headlamp:6,
   brake:7,sign:8,indicator:9,coat:10,boots:11,hair:12,face:13,cloth:14,lining:15,bag:16,
   indicatorLeft:17,fur:18,screen:19,collar:20,neck:21,
   brow:22,lips:23,fold:24,trim:25,socket:26,beard:27,iris:28,lid:29,lock:30,reverse:31,
   alloy:32,saddle:33,spoke:34,seal:35,rim:36,tyre:37,smoke:38,
-  panel:39,edge:40,band:41,lens:42};
+  panel:39,edge:40,band:41,lens:42,
+  seam:43,leather:44,canvas:45,canopy:46,gore:47,leaf:48,fruit:49};
 const {paint,glass,rubber,steel,tail,plate,headlamp,brake,sign,indicator,indicatorLeft,
   alloy,seal,rim,tyre,smoke,panel,edge,band,lens}=materials;
 
@@ -20,13 +22,14 @@ export function bodywork(type){
   const radius=van?.356:compact?.281:estate?.337:saloon?.323:.303;
   const rear=-half+(van?.987:compact?.627:saloon?.921:estate?.908:.747);
   const front=half-(van?.932:compact?.675:saloon?.889:estate?.863:.78);
-  return {half,w,roof,waist,van,estate,taxi,saloon,compact,radius,rear,front};
+  return {half,w,roof,waist,van,estate,taxi,saloon,compact,radius,rear,front,track:w-.109};
 }
 
 // Un tour de pneu inclut les deux flancs et le décrochement de la jante.
 // Le point le plus bas reste sur le bitume aux quatre coins du véhicule.
 const cercle=Array.from({length:20},(_,i)=>[Math.cos(i*Math.PI/10),Math.sin(i*Math.PI/10)]);
-function roue(g,{w,radius:r,van,taxi,estate,compact},s,y){
+function roue(g,{w,radius:r,van,taxi,estate,compact,front,rear,track},s,y){
+  const start=g.vertices.length,first=g.faces.length*3/4;
   let prev;
   const point=(d,a,b)=>g.point(s*(w+d),y+a*r,r+b*r);
   for(const [d,k,mat] of [[-.206,.87,tyre],[-.186,1,tyre],[-.039,1,tyre],
@@ -51,6 +54,9 @@ function roue(g,{w,radius:r,van,taxi,estate,compact},s,y){
   const moyeu=van?.435:compact?.278:.183;
   g.rod(alloy,[s*(w-.036),y,r],[s*(w-.005),y,r],r*(moyeu+.033),r*moyeu,16);
   g.rod(van?seal:steel,[s*(w-.006),y,r],[s*w,y,r],r*.127,r*.106,8);
+  // Le pneu entier pivote autour de la fusée. Seuls les rayons roulent.
+  g.rotations.at(-1).wheel={start,first,end:g.vertices.length,last:g.faces.length*3/4,
+    x:s*track,front:y===front,wheelbase:front-rear};
 }
 
 // Quatre quarts de tour à chaque niveau. Les repères des extrémités
@@ -345,10 +351,60 @@ function faceAvantArriere(g,forme,e,live){
   g.oval(steel,0,e*(l+.026),.643,.05,.021,.04,8);
 }
 
-function car(type,live,motif){
+// Un taxi reste conduit quand la cliente descend. Le fourgon, en
+// revanche, attend vide pendant la remise de la commande.
+export function occupants(a){
+  if(a.parked)return 0;
+  if(a.delivery&&!['en-route','unloading','done'].includes(a.service))return 0;
+  if(a.type==='taxi'&&a.journey&&a.person!=null)return 2;
+  return 1;
+}
+
+function habitacle(g,{w,waist,roof,van,compact},count){
+  const {face,hair,coat,cloth,boots}=materials;
+  const y=van?1.13:compact?.211:.266;
+  const h=roof-(van?.417:.237);
+  const seat=w*.449;
+  for(const s of [-1,1]){
+    const x=seat*s;
+    g.box(boots,x,y-.189,(h+waist)/2-.053,.412,.101,h-waist+.079);
+    g.oval(rubber,x,y-.179,h-.029,.129,.072,.089,10);
+  }
+  // Volant et poignées partagent les mêmes deux points de contact.
+  const wheel=[-seat,y+.359,h-.238];
+  const arc=t=>[wheel[0]+.163*Math.cos(t),wheel[1]+.051*Math.sin(t),wheel[2]+.155*Math.sin(t)];
+  for(let i=0;i<16;i++)g.rod(seal,arc(i*Math.PI/8),arc((i+1)*Math.PI/8),.016);
+  let head;
+  for(let i=0;i<count;i++){
+    const x=i?seat:-seat,v=i?-.693:y;
+    const fabric=i?cloth:coat;
+    g.oval(fabric,x,v,h-.251,.203,.128,.187,14);
+    if(!i)for(const s of [-1,1]){
+      const grip=arc(s<0?Math.PI-.3:.3);
+      const elbow=[x+s*.204,v+.153,h-.315];
+      g.rod(fabric,[x+s*.15,v,h-.194],elbow,.067,.05);
+      g.rod(fabric,elbow,grip,.052,.036);
+      g.oval(face,...grip,.039,.037,.048);
+    }
+    g.rod(face,[x,v,h-.18],[x,v,h],.057);
+    const start=g.vertices.length,first=g.faces.length*3/4;
+    g.oval(face,x,v+.025,h,.083,.101,.117,14);
+    g.oval(hair,x,v+.005,h+.049,.093,.113,.09,14);
+    g.oval(face,x,v+.127,h-.012,.019,.018,.026,6);
+    for(const s of [-1,1]){
+      g.oval(face,x+s*.083,v+.018,h-.014,.016,.018,.029);
+      g.oval(hair,x+s*.036,v+.119,h+.007,.012,.007,.006);
+    }
+    if(!i)head={x,y:v,start,end:g.vertices.length,first,last:g.faces.length*3/4};
+  }
+  return head;
+}
+
+function car(type,live,motif,count){
   const g=new Volume(true),forme=bodywork(type);
   const {w,half:l,waist:z,roof:h,van,estate,taxi}=forme;
   const base=caisse(g,forme);
+  const driver=count==null?null:habitacle(g,forme,count);
   const {arriere,avant}=pavillon(g,forme,base);
   for(const s of [-1,1]){
     faceAvantArriere(g,forme,s,live);
@@ -378,13 +434,17 @@ function car(type,live,motif){
   }
   const mesh=g.finish();
   mesh.carrosserie=true;
+  if(count!=null){
+    mesh.driver=driver;
+    mesh.glazing={[glass]:.56,[smoke]:.29};
+  }
   return mesh;
 }
 
 const bodies=new Map();
-export function automobile(type,live=false,cargo){
+export function automobile(type,live=false,cargo,count){
   const motif=live&&type==='van'&&(cargo==='frame'||cargo==='crate')?cargo:'';
-  const key=live?type+'/rue/'+motif:type;
-  if(!bodies.has(key))bodies.set(key,car(type,live,motif));
+  const key=(live?type+'/rue/'+motif:type)+(count==null?'':'/'+count);
+  if(!bodies.has(key))bodies.set(key,car(type,live,motif,count));
   return bodies.get(key);
 }

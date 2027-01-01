@@ -296,7 +296,7 @@ function along(p,walkers,t,dt,rain,near){
     if(arrived){
       if(p.kind==='cross'){
         p.faceX=0;p.faceY=-side;p.across=true;
-        p.state='intent';p.v=0;
+        p.state='intent';p.v=0;p.waitingSince=t;
       }else stop(p,t);
       return;
     }
@@ -391,7 +391,8 @@ function along(p,walkers,t,dt,rain,near){
   // facultatif au milieu, même si les amis viennent de se retrouver.
   const limit=dir>0?359:375;
   const distance=(limit-x)*dir;
-  if(distance>=0&&phaseAt(t,signals[0])>=24)space=Math.min(space,distance);
+  const rouge=distance>=0&&phaseAt(t,signals[0])>=24;
+  if(rouge)space=Math.min(space,distance);
   if(distance<0&&distance>-16)speed=Math.max(speed,1.18);
   if(p.blocked>1.5){
     p.pass=null;
@@ -472,6 +473,8 @@ function along(p,walkers,t,dt,rain,near){
   const dy=side*(section(x+dx).half+target)-p.y;
   // Le jeu de la laisse dépend du voisinage du chien, décalé du maître.
   move(p,p.kind==='dog'?walkers:near,dx,clamp(dy,-.94*dt,.94*dt),dt);
+  // L'attente au feu ne doit jamais provoquer une manoeuvre de dégagement.
+  p.feu=rouge&&Math.abs(limit-p.x)<=.01;
   p.blocked=p.v<.02&&Math.abs(distance)>.01?p.blocked+dt:0;
   const left=((p.thresholdX??p.exitX)-p.x)*dir;
   if(door&&left<.6){

@@ -7,6 +7,7 @@ import {ouvert,lieux} from './odilon-adresses.js';
 import {sun} from './odilon-soleil.js';
 import {cle,tirage} from './odilon-hasard.js';
 import {activity,vehicle} from './odilon-trafic.js';
+import {cruiseSpeed} from './shared/driving.js';
 import {figures,rythme} from './odilon-figures.js';
 import {interventions} from './odilon-imprevus.js';
 
@@ -18,13 +19,14 @@ export const habitues=(seed,sec,since)=>programme(seed,sec,since).list;
 
 // Une occasion par créneau, à une seconde irrégulière. Les identifiants
 // dépendent du créneau absolu et de la famille de trajet, jamais des voisins.
-export function departs(seed,minute,since,events,settings){
+export function departs(seed,minute,since,events,settings,weather){
   const start=minute*60;
   const expanded=settings===true||settings?.expanded;
   const book=programme(seed,start,since,events,settings);
   const {plan,list:trips,visitors}=book;
   const scale=settings?.flowScale??1;
   const day=sun((start+30)*1000),flow=activity({...day,rain:0,snow:0});
+  const traffic=weather??flow;
   const key=cle(seed,minute),list=[];
   const put=trip=>list.push({...trip,at:Math.floor(trip.at*8)/8,
     toDoor:trip.side===-1&&trip.kind!=='cross'&&trip.exitX>=302&&trip.exitX<550});
@@ -32,11 +34,10 @@ export function departs(seed,minute,since,events,settings){
   const flux=rythme(seed,minute);
   for(let i=0;i<10;i++){
     const id=cle(key,100+i),r=k=>tirage(id,300+k);
-    if(r(0)>.69*flow.cars*pulse*flux.voitures)continue;
+    if(r(0)>.69*traffic.cars*pulse*flux.voitures)continue;
     const at=start+6*i+.25+5.33*r(1);
-    const type=r(2)<.066?'kick':vehicle(id,flow);
-    const speed=(type==='bike'||type==='kick'?2.96+2.07*r(3):
-      type==='scooter'?5.46+2.51*r(3):5.91+3.26*r(3));
+    const type=r(2)<.066?'kick':vehicle(id,traffic);
+    const speed=cruiseSpeed(type,r(3));
     const stopV=['car','compact','taxi','saloon'].includes(type)&&r(4)<.105?
       (r(5)<.5?496:524):undefined;
     put({at,id,type,speed,stopV});

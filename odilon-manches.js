@@ -48,13 +48,17 @@ function membre(g,a,b,c){
   return {section,courbe,fermer:mat=>g.face(mat,...prev)};
 }
 
-export function bras(g,root,elbow,hand,winter,summer){
+export function bras(g,root,elbow,hand,winter,summer,cut){
   const {section,courbe,fermer}=membre(g,root,elbow,hand);
-  const r=winter?.095:.079,q=winter?.076:summer?.047:.062;
+  const r=winter?.095:g.detail?summer?.064:.074:.079,q=winter?.076:summer?.047:.062;
   section(-.94*r/humerus,.35*r,coat);
   section(-.61*r/humerus,.82*r,coat);
   section(0,r,coat);
   section(.29,.98*r,coat,-.009);
+  if(g.detail&&cut==='stripe')for(const u of [.32,.45]){
+    section(u,.982*r,coat);
+    section(u+.035,.98*r,materials.canvas);
+  }
   if(summer){
     section(.54,.91*r,coat,.006);
     section(.6,.9*r,trim,.006);
@@ -71,6 +75,7 @@ export function bras(g,root,elbow,hand,winter,summer){
   }else{
     section(1.71,winter?.061:.051,coat,.008);
     section(1.74,winter?.052:.045,fold);
+    if(g.detail)section(1.765,winter?.054:.046,trim);
     section(1.84,winter?.05:.043,coat);
   }
   fermer(summer?face:fold);
@@ -81,20 +86,27 @@ export function pantalon(g,{root,knee,foot},w,cut,hem){
   const skin=cut==='shorts'||cut==='dress'||cut==='skirt';
   const calf=skin?face:boots;
   const flare=({wide:1.49,loose:1.31,tailored:.94,cargo:1.18,joggers:.88,leggings:.78})[cut]??1;
+  const couture=g.detail&&!skin?[boots,boots,boots,materials.seam,boots,boots,boots,materials.seam]:calf;
   if(cut==='cargo')g.box(fold,...root.map((v,i)=>.42*v+.58*knee[i]),w*.87,w*.9,.114);
   if(cut==='leggings')w*=.87;
   // Le haut du pantalon se resserre sous le manteau. Faire suivre le
   // départ de chaque cuisse au pan qui la recouvre quand le genou avance.
   const couvert=hem==null?0:clamp((root[2]-hem)/Math.max(.13,root[2]-knee[2]),0,.76);
   const pli=smooth(0,.35,couvert);
+  // Le haut de la cuisse reste derrière le tissu, même lorsque la pointe
+  // du manteau se soulève au-dessus du genou qui avance.
+  if(g.detail&&hem!=null)section(mix(-.081,couvert-.294,pli),w*mix(.36,.185,pli),boots);
   section(mix(-.04,couvert-.11,pli),w*mix(.428,.22,pli),boots,0,1.12);
   section(mix(.38,.81,couvert),w*(.404-.078*couvert),boots,.009,1.13);
-  section(.83,w*.328,calf,-.013*courbe,1.08);
-  section(1,w*.322,calf,.011*courbe);
-  section(1.17,w*.298,calf,-.012*courbe);
-  section(1.39,w*.309*flare,calf,0,1.13);
-  section(1.84,w*.226*flare,calf,.007);
-  section(1.93,w*.249*flare,calf,-.012);
+  section(.83,w*.328,couture,-.013*courbe,1.08);
+  section(1,w*.322,couture,.011*courbe);
+  section(1.17,w*.298,couture,-.012*courbe);
+  if(g.detail)section(1.26,w*(.302+.167*(flare-1)),couture,.005,1.07);
+  section(1.39,w*.309*flare,couture,0,1.13);
+  if(g.detail)section(1.56,w*.293*flare,couture,-.005,1.08);
+  section(1.84,w*.226*flare,couture,.007);
+  section(1.93,w*.249*flare,couture,-.012);
+  if(g.detail&&!skin)section(1.954,w*.25*flare,materials.seam,-.009);
   section(2,w*.24*flare,calf);
   fermer(calf);
 }

@@ -32,7 +32,8 @@ export function main(g,a,s,elbow,hand,{free,raised,heavy,load,leash,mobile,lock,
   const manche=raised||balai&&s>0?1:balai?geste('sweep'):0;
   const ramasser=active&&gant&&a.objet?gesteGant(a,a.time).approche:
     active&&apple?geste('collect')+geste('accept'):0;
-  const saisir=load||leash||lock||guidon?1:Math.max(manche,ramasser);
+  const liaison=a.liaison?.main===s?a.liaison.k:0;
+  const saisir=load||leash||lock||guidon?1:Math.max(manche,ramasser,.53*liaison);
   const cadre=heavy&&a.cargo==='frame';
   const caisse=heavy&&a.cargo==='crate';
   const dessous=heavy&&!cadre;

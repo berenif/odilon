@@ -1,6 +1,7 @@
 // Le carnet et la prise de lumière avancent tous deux au huitième de seconde.
 // Les distances suivent l'axe de la rue jusqu'au virage, puis sa courbe.
 import {clamp,smooth} from './odilon-stage.js';
+import {braking,cornerSpeed} from './shared/driving.js';
 
 // Raccords à courbure linéaire de part et d'autre du cercle. On travaille
 // en rayons. L'angle croît comme le carré de la distance sur le raccord.
@@ -35,16 +36,13 @@ export function virage(distance,decalage){
 // La reprise commence quand le conducteur redresse les roues.
 export function allureVirage(a,slow){
   const r=rayon(a.finalOffset),d=a.v-554;
-  const lateral=a.type==='van'?2.08:a.type==='bike'||a.type==='kick'?1.91:
-    a.type==='scooter'?2.84:2.46;
-  const sommet=Math.sqrt(lateral*r)*slow;
+  const sommet=cornerSpeed(a.type,r,slow);
   const sortie=smooth(quart*r-.55,fin*r+1.4,d);
   return sommet+sortie*Math.max(0,a.cruise*slow-sommet);
 }
 
 export function freinage(a,slow){
-  const leger=a.type==='bike'||a.type==='kick';
-  return slow*(leger?1.13+.14*a.decel:Math.min(3.2,a.decel));
+  return braking(a.type,a.decel,slow);
 }
 
 // La réserve de distance augmente avec l'allure. Elle permet de lever le

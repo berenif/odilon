@@ -36,6 +36,8 @@ function vary(group,present){
     const choices=dressingRoom.get(t)
     if(!choices)continue
     const weight=k=>{
+      // Avoid identical faces within a conversation even on a crowded day.
+      if(i===1&&group.length===2&&group[0].asset===k)return Infinity
       let n=0
       for(const q of present)if(q.asset===k&&q.start<t.end&&q.end>t.start)
         n+=(q.colour===t.colour?2:1)*(q.shop&&q.shop===t.shop?2:1)
@@ -174,6 +176,23 @@ function passenger(g,id,salt,time,w){
   onFoot(t,p,v,{v0:v,v1:v,data:{prop}})
   if(extra)for(const e of t.intervals)if(e.crossing){e.begin-=1.5;e.end+=1.5}
   return t.anchor(time)
+}
+
+// Keep two real journeys. Each reserves its own footprint, ramps and kerbs.
+// The gates taper to a single point, so one leaves first and the other
+// catches up in the middle before leading the way out.
+function companion(g,t,w){
+  const {path}=t.phases[0]
+  const other=g.path(path.parts,-.344)
+  const lag=.68/t.speed
+  const speed=other.length/(t.duration-2*lag)
+  const peer=dress(t.id+'/friend',keyOf('friend',t.seed),w,{speed,noRain:true})
+  return onFoot(peer,other,speed,{v0:speed,v1:speed}).anchor(t.start+lag)
+}
+
+function together(a,b){
+  a.partner=b.id;b.partner=a.id
+  a.voice=0;b.voice=1
 }
 function visit(g,id,salt,time,w,key,hours,options={}){
   const u=c=>random(salt,39,c)
@@ -462,7 +481,9 @@ export class Pavement{
         const weight=demand(active,'cafe',w)
         if(!available(h.cafe,active+46)||!available(h.cafe,active+176)||u(i,451)>weight*.934)continue
         const pair=seats(g,stamp+'cafe'+i,keyOf('cafe'+k+'/'+i,seed),active,w,i)
-        if(!admit(pair,[0,4.58,-6.4,9.85,15.2,24.3,-19.2,33.6,-40.3,54.2]))admit(pair.slice(0,1))
+        if(admit(pair,[0,4.58,-6.4,9.85,15.2,24.3,-19.2,33.6,-40.3,54.2])){
+          if(pair.length===2)together(...pair)
+        }else admit(pair.slice(0,1))
       }
     }
     if(w.rain<.12&&w.temperature>=8&&u(3,10)<demand(centre,'foot',w)*.484){
@@ -482,12 +503,21 @@ export class Pavement{
         admit([v],[0,2.4,-3.3,5.1,-8.1,13.43,-15.71,20.72])
       }
     }
+    const singles=[]
     for(let j=0;j<101;j++){
       const departure=base+(j+.06+u(j,102)*.859)*BLOCK/101
       if(u(j,184)>.794*demand(departure,'foot',w))continue
       const t=passenger(g,stamp+'pass'+j,keyOf('pass'+k+'/'+j,this.seed),departure,w)
-      admit([t])
+      if(!t.extra&&!t.rainGear&&!t.phases[0].data.prop&&w.rain<.32&&u(j,391)<.16){
+        const peer=companion(g,t,w)
+        if(admit([t,peer])){
+          together(t,peer)
+          continue
+        }
+      }
+      singles.push(t)
     }
+    for(const t of singles)admit([t])
     return memo(this.windows,k,fixed.slice(first))
   }
   during(a,b){

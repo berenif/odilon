@@ -6,6 +6,8 @@ import {attention} from './odilon-regards.js';
 import {appuis,attendre} from './odilon-attente.js';
 import {saluer} from './odilon-cercle.js';
 import {attitude} from './odilon-imprevus.js';
+import {section} from './odilon-voie.js';
+import {conversation,crossingLook,dogGlance,phoneCheck,waitingGesture} from './shared/npc/social.js';
 
 const encombrant=charge=>charge==='frame'||charge==='crate'||charge==='parcels';
 const enveloppe=u=>smooth(0,.24,u)*(1-smooth(.72,1,u));
@@ -30,25 +32,10 @@ export function orienter(p,t,dt){
   p.speechHand=suit(main,parler,parler>main?2.45:1.28);
 }
 
-// On vérifie l'heure en arrivant. Une seconde vérification est possible
-// après quelques secondes. Entre les gestes, le regard se pose puis revient.
-function patienter(p,t){
-  const age=t-p.waitingSince,patience=tirage(p.person,646);
-  const periode=6.4+2.3*patience,i=Math.floor(age/periode),u=age-i*periode;
-  const duree=1.32+.77*tirage(p.person,653);
-  const fin=smooth(.04,.44,(p.end??Infinity)-t);
-  const montre=u-.23;
-  if((i===0||i===1&&patience<.32)&&montre>=0&&montre<duree){
-    p.gesture='watch';p.expression=enveloppe(montre/duree)*fin;
-    return;
-  }
-  const debut=2.28+1.6*tirage(p.id,654+3*i);
-  const regard=(u-debut)/(.94+1.47*tirage(p.id,655+3*i));
-  if(regard>0&&regard<1){
-    const cote=2*tirage(p.id,656+3*i)-1;
-    p.gesture='look';p.expression=enveloppe(regard)*fin;
-    p.look=Math.sign(cote)*(.26+.53*Math.abs(cote))*p.expression;
-  }
+function patienter(p,t,file=false){
+  const debut=p.immobile??p.waitingSince;
+  const geste=waitingGesture(p.person,p.id,t-debut,file?Infinity:(p.end??Infinity)-t,file);
+  if(geste)Object.assign(p,geste);
 }
 export function lien(p,q){
   if(p.resident||q.resident)return p.ties?.[q.resident]??0;
@@ -93,7 +80,13 @@ function temps(p,t,dt,rain){
 export function reagir(p,walkers,t,dt,rain,cars){
   const surprise=temps(p,t,dt,rain);
   appuis(p,t,dt);
-  p.gesture=undefined;p.expression=0;p.look=0;p.twist=0;
+  p.gesture=undefined;p.expression=0;p.look=0;p.twist=0;p.gaze=0;
+  if(p.kind==='phone'){
+    const lire=p.state==='phone'?1:p.state==='walk'&&!p.turn&&!p.rejoin?
+      phoneCheck(t-(p.start??0)+41.54*tirage(p.person,271)):0;
+    p.readPhone=clamp(lire,(p.readPhone??0)-1.4*dt,(p.readPhone??0)+1.4*dt);
+    if(!p.episode)p.gaze=.353*p.readPhone;
+  }
   if(p.commerce?.tache==='balai'&&p.state==='shop'){
     const mouvement=Math.sin((t-p.waitingSince)*2.87);
     p.gesture='sweep';p.expression=smooth(0,.63,t-p.waitingSince)*smooth(0,.68,p.end-t);
@@ -110,21 +103,31 @@ export function reagir(p,walkers,t,dt,rain,cars){
     return;
   }
   if(p.state==='chat'){
-    const left=p.end-t;
-    if(left<1.6){
-      p.gesture='farewell';p.expression=enveloppe(1-left/1.6);
-      return;
-    }
-    // Chacun laisse l'autre finir sa phrase avant de reprendre la parole.
-    const phrase=(t-p.metAt)/3.18;
-    p.gesture=Math.floor(phrase)%p.speakers===p.voice?'talk':'listen';
-    p.expression=enveloppe(phrase%1);
-    p.look=.24*p.expression*Math.sin(phrase*3.1);
+    Object.assign(p,conversation(t-p.metAt,p.end-t,p.voice,p.speakers));
     return;
   }
   if(p.cercleActif&&saluer(p,walkers,t))return;
   if((p.reactionRue||p.mission)&&attitude(p,t))return;
-  if(attention(p,walkers,cars,t,rain)||p.across||p.turn||p.rejoin)return;
+  if(attention(p,walkers,cars,t,rain)||p.turn||p.rejoin)return;
+  if(p.state==='cross'){
+    const half=section(p.x).half;
+    const progression=(half+.34-p.side*p.y)/(2*half+.82);
+    // La rue est à sens unique. La voiture qui vient de céder le
+    // passage a déjà reçu le signe de tête pendant la phase d'intention.
+    Object.assign(p,crossingLook(progression,p.side));
+    return;
+  }
+  if(p.state==='intent'||p.immobile!=null){
+    if(!p.cargo&&!p.courier&&!p.receiver&&p.kind!=='dog'&&p.kind!=='phone'&&
+       p.kind!=='groceries'&&!attendre(p,t,rain))patienter(p,t,true);
+    return;
+  }
+  if(p.across)return;
+  if(p.kind==='dog'){
+    const regarde=dogGlance(t-(p.start??0)+41.54*tirage(p.person,271));
+    p.gaze=.43*regarde;
+    p.look=.386*regarde*clamp((p.y-p.dogY)*p.dir*2,-1,1);
+  }
   if(attendre(p,t,rain))return;
   if(p.state==='wait')patienter(p,t);
   else if(p.state==='shop'){
