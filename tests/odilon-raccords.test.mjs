@@ -139,3 +139,55 @@ test('Laffitte · les deux vélos derrière réagissent successivement à une se
   assert.ok(dernier<depart[0]&&depart[0]-dernier<1.38);
   assert.ok(depart[0]<depart[1]&&depart[1]<depart[2]);
 });
+
+const amis=(at,busy=false)=>[
+  {at,id:2363,kind:'walk',x:317.6,dir:1,group:160,index:1,speed:1.26,
+    character:{curiosity:.94,sociability:.63,patience:.93},coat:0xb05240},
+  {at,id:2364,kind:'walk',x:316.25,dir:1,group:160,index:0,speed:1.34,coat:0x355570},
+  {at,id:154,kind:'walk',x:339.1,dir:-1,speed:1.34,coat:0x678050},
+  {at,id:333,kind:'walk',x:337.6,dir:1,speed:1.15,coat:0x755978},
+  ...(busy?[{at,id:82,kind:'walk',x:311.1,dir:1,speed:1.8},{at,id:81,kind:'walk',x:309.5,dir:1,speed:1.55},
+    {at,id:84,kind:'walk',x:334.6,dir:-1,speed:1.23}]:[])
+].map(a=>({...a,side:-1,exitX:a.dir===1?346.6:302,toDoor:true}));
+
+test('Laffitte · les deux amis et le passant atteignent leur porte avec ou sans arrêt en vitrine',()=>{
+  let loin;
+  for(const foule of [false,true]){
+    const entrees=amis(at,foule);
+    const rue=quartier(seed,(_,m)=>entrees.filter(p=>Math.floor(p.at/60)===m));
+    const fins=new Map(),tableau=[];
+    let pause=0,regard=false,attente=0,amorce,sortie;
+    for(let i=2;i<266;i++){
+      const t=at+i/8,gens=rue(t,sec).actors;
+      const a=trouver(gens,2363),b=trouver(gens,2364);
+      const marcheur=trouver(gens,333);
+      if(marcheur)tableau.push([marcheur.v,marcheur.u,marcheur.gait]);
+      for(const p of gens)if([2363,2364,154,333].includes(p.id)){
+        assert.equal(p.exitX,p.id===154?302:346.6);
+        if(p.entering)fins.set(p.id,p.v);
+        if(!p.vitrine)continue;
+        assert.ok(!foule&&p.visited&&p.state==='walk'&&!p.turn&&!p.across);
+        if(p.speed<.024){
+          assert.equal(p.blocked,0);
+          assert.equal(p.immobile,undefined);
+          if(p.id===2363)pause++;
+          if(p.id===2364)attente++;
+        }
+      }
+      if(a?.avisVitrine)regard=true;
+      if(a?.vitrine&&b?.vitrine){
+        if(b.v>a.v+.89)amorce??=t;
+        if(pause>0&&a.speed>.22&&b.speed<.04)sortie??=t;
+      }
+    }
+    assert.equal(fins.size,4);
+    for(const [id,x] of fins)assert.ok(Math.abs(x-(id===154?302:346.6))<.021);
+    if(foule){
+      assert.ok(regard&&!pause&&!attente);
+      assert.deepEqual(tableau,loin);
+    }else{
+      assert.ok(!regard&&pause>8&&attente>pause&&sortie>amorce);
+      loin=tableau;
+    }
+  }
+});

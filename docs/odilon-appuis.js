@@ -202,7 +202,9 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
     y+=stride*swing*move+signe*style.repos*(1-move);
   }
   const avance=live?Math.max(move,Math.min(.6,air*5,(1-air)*5)):move;
-  const {lift:rise,pitch}=shoeMotion(style,s,timing,avance,load,run,a.rise,course);
+  const mouvement=shoeMotion(style,s,timing,avance,load,run,a.rise,course);
+  const halte=a.vitrine?smooth(1.37,.16,Math.abs(a.v-a.vitrine.x)):0;
+  const rise=mouvement.lift*(1-.348*halte),pitch=mouvement.pitch*(1-.171*halte);
   const c=Math.cos(pitch),si=Math.sin(pitch),cx=Math.sin(yaw),cy=Math.cos(yaw);
   // Les deux arêtes du dessous sont les vrais pivots de la chaussure.
   const heel=-.071+.236*(pitch<0?1-c:0);
@@ -231,7 +233,7 @@ export function foulee(a){
   const balance=a.balance??Math.sin((a.time??0)*1.07+style.decalage);
   const repos=(1-move)*balance;
   const {shift:sway,pelvis,shoulders,roll,bounce,swing,t}=bodyMotion(style,phase,move,charge,balance,run);
-  const shift=sway+
+  const shift=sway+.039*repos*(a.vitrine?1:0)+
     clamp((gauche.ankle[0]+droite.ankle[0])*.5,-.05,.05)*(1-move)+
     clamp((droite.ankle[0]-gauche.ankle[0])*.42,0,.097)*repos;
   const hip=mix(.973,run?.889:.931,move)+move*bounce-.032*charge;
