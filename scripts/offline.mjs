@@ -19,7 +19,7 @@ for(const [page,name] of [['index.html','Odilon.html'],['new-york/index.html','O
     lights(docs,file=>!file.startsWith('manhattan')&&file!=='masques.webp');
   const html=text(page)
     .replace('<base href="../">','')
-    .replace(/<a id="ville".*?<\/a>/,'')
+    .replace(/<a id="(?:ville|quartier)".*?<\/a>/g,'')
     .replace(/connect-src [^;]+;/,"connect-src 'none';")
     .replace('<html lang="fr"','<html lang="fr" data-autonome')
     .replace("worker-src 'self' ","worker-src ")
