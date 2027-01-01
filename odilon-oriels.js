@@ -34,6 +34,8 @@ function bord(w,side,decor,shut){
   return -w/2+side*(1-shut)*(w*.5-ampleur);
 }
 
+const pan=-.33,lampeY=.059;
+const rayonLampe=w=>Math.min(.16,.39*w/2);
 function meubler(g,w,haut,decor,room){
   const {type,position,store}=decor;
   const lamp=-(room.tenant?.685:position)*w,x=-w-lamp;
@@ -42,7 +44,7 @@ function meubler(g,w,haut,decor,room){
   g.box(bois,lamp,.095,(top+.6)/2,width,.185,top-.6);
   g.box(bois,lamp,.06,top,width+.042,.26,.055);
   g.box(zinc,lamp,.064,top+.17,.033,.036,.34);
-  g.rod(abatJour,[lamp,.059,top+.29],[lamp,.059,top+.51],Math.min(.16,width/2),.098,6);
+  g.rod(abatJour,[lamp,lampeY,top+.29],[lamp,lampeY,top+.51],rayonLampe(w),.098,6);
   if(type==='fauteuil'){
     g.box(tissu,x,.103,.929,width,.16,.68);
     g.box(tissu,x,-.05,.74,width+.04,.29,.17);
@@ -69,6 +71,9 @@ function meubler(g,w,haut,decor,room){
     g.box(pli,-w/2,-.305,haut-store,w-.05,.032,.046);
   }
 }
+
+// L'emplacement du pot commande aussi le côté du geste et la chute d'eau.
+export const centrePot=(nom,room)=>room?.tenant?-.17:-travees[nom].saillie+.119;
 
 function jardiniere(g,x,pousse,i){
   g.box(terre,x,-.564,.54,.42,.31,.217);
@@ -126,16 +131,16 @@ export function oriel(f,i){
     const end=bord(w,side,decor,shut);
     for(let n=0;n<3;n++){
       const a=mix(start,end,n/3),b=mix(start,end,(n+1)/3);
-      const y=n%2?-.365:-.33,tug=side*.059*(1-shut);
-      g.panel(n===1?pli:rideau,[a,y,haut],[b,-.695-y,haut],
-        [b+.45*tug,-.695-y,.596],[a+.45*tug,y,.596]);
+      const y=n%2?-.365:pan,autre=n%2?pan:-.365,tug=side*.059*(1-shut);
+      g.panel(n===1?pli:rideau,[a,y,haut],[b,autre,haut],
+        [b+.45*tug,autre,.596],[a+.45*tug,y,.596]);
     }
   }
   // Le garde-corps et le pot sont extérieurs au rideau.
   g.box(rubber,mid,-.462,.989,w+.073,.051,.041);
   for(const x of [-w,mid,0])g.box(rubber,x,-.458,.764,.032,.039,.452);
   if(!room.vacant&&(!room.tenant||room.newPot))
-    jardiniere(g,room.tenant?-.17:-w+.119,buds/8,i);
+    jardiniere(g,centrePot(f.nom,room),buds/8,i);
   if(room.linge){
     const x=mid+.131;
     g.box(rideau,x,-.523,.78,.326,.047,.476);
@@ -145,6 +150,42 @@ export function oriel(f,i){
   if(cache.size>=72)cache.delete(cache.keys().next().value);
   cache.set(key,mesh);
   return mesh;
+}
+
+// Le mur s'arrête au retour vitré. Couper les triangles de la pièce
+// au droit du montant, avant projection, sans écraser leur relief.
+function couperAuMontant(g,x,sens){
+  const {vertices:v,faces:f}=g;
+  if(!v.some((a,i)=>i%3===0&&(a-x)*sens<0))return g;
+  const reste=new Volume(),indices=[];
+  const point=i=>indices[i]??=reste.point(v[i],v[i+1],v[i+2]);
+  for(let j=0;j<f.length;j+=4){
+    const m=f[j+3];
+    // Le bec et les gouttes sortent vers la jardinière.
+    if(m===arrosoir||m===eau){
+      reste.face(m,point(3*f[j]),point(3*f[j+1]),point(3*f[j+2]));
+      continue;
+    }
+    const contour=[];
+    let a=3*f[j+2],da=(v[a]-x)*sens;
+    for(let k=j;k<j+3;k++){
+      const b=3*f[k],db=(v[b]-x)*sens;
+      if(da*db<0){
+        const t=da/(da-db);
+        contour.push(reste.point(x,mix(v[a+1],v[b+1],t),mix(v[a+2],v[b+2],t)));
+      }
+      if(db>=0)contour.push(point(b));
+      a=b;da=db;
+    }
+    if(contour.length>=3)reste.face(m,...contour);
+  }
+  return reste;
+}
+
+// Le cou suit le menton lorsque le buste se penche ou que la tête tourne.
+function visage(g,[x,y,z],centre,rayons){
+  g.rod(peau,[x,y,z-.041],centre,.074,.061,5);
+  g.oval(peau,...centre,...rayons,5);
 }
 
 // Un habitant vu à contre-jour. Le coude suit les mains occupées, la
@@ -158,35 +199,41 @@ export function aLaFenetre(f,i){
   const penche=r.action==='lean'?poids:0;
   const lift=.5+.5*Math.sin(t*1.93+phase);
   const breath=.014*Math.sin(t*1.81+phase),turn=.071*Math.sin(t*.84+phase);
-  const g=new Volume(),trajet=pass?smooth(0,1,u)-.5:0;
+  const g=new Volume();
   const decor=decorOriel(f.nom,i);
   const assis=reading&&decor.type==='fauteuil';
-  const x=assis?(decor.position-1)*w:-w+Math.min(.457*w,.423)+trajet*(w+.33)-(invite?.089:0);
-  const y=-.087-.225*penche+(pass?.121:0);
-  const neck=x-(watering?.096+.058*lift:reading?.064:invite?-.051+turn:.038+turn);
+  // Le passage va d'un mur à l'autre avec une largeur d'épaule de
+  // marge à chaque extrémité, indépendamment de la place du fauteuil.
+  const x=pass?mix(-w-.33,.33,smooth(0,1,u)):
+    assis?(decor.position-1)*w:-w+Math.min(.457*w,.423)-(invite?.089:0);
+  const y=-.087-.225*penche;
+  const pot=centrePot(f.nom,r),sens=pot<-w/2?1:-1;
+  const neck=x-(watering?sens*(.096+.058*lift):reading?.064:invite?-.051+turn:.038+turn);
   const z=(reading?1.062:watering?1.28-.106*lift:1.425)+breath-.134*penche;
   if(invite){
     const cx=-.121-.124*poids,cz=1.382-.116*Math.sin(Math.PI*u)+breath;
-    g.rod(visiteur,[-.123,.067,.577],[cx,.035,cz],.148,.172,5);
-    g.oval(peau,cx-.041,.049,cz+.181,.112,.104,.143,5);
+    const col=[cx,.035,cz];
+    g.rod(visiteur,[-.123,.067,.577],col,.148,.172,5);
+    visage(g,col,[cx-.041,.049,cz+.181],[.112,.104,.143]);
     g.oval(cheveux,cx+.008,.051,cz+.248,.116,.119,.101,5);
   }
-  g.rod(habit,[x+.052,y,.59],[neck,y,z],.143,.195,6);
+  const col=[neck,y,z];
+  g.rod(habit,[x+.052,y,.59],col,.143,.195,6);
   const head=[neck-.04,y-.004-.141*penche,z+(reading?.124:.176)-.046*penche];
-  g.oval(peau,...head,.118,.107,.144,5);
+  visage(g,col,head,[.118,.107,.144]);
   g.oval(cheveux,head[0]+.037,head[1],head[2]+.057,.128,.124,.113,5);
   if(phase%2>1)g.oval(cheveux,head[0]+.127,y,head[2]+.093,.079,.093,.092,4);
   let hand;
   if(watering){
-    const a=lift*.91,b=1.285-.094*lift;
-    hand=[-w+.174,-.284,b+.132];
-    g.rod(arrosoir,[-w+.13,-.394,b-.093],[-w+.13,-.394,b+.079],.106,.108,5);
-    g.rod(arrosoir,hand,[-w+.104,-.381,b+.034],.029,.026,4);
-    const spout=[-w-.055,-.58,b+.133-.198*a];
-    g.rod(arrosoir,[-w+.088,-.39,b-.043],spout,.034,.023,4);
+    const a=lift*.91,b=1.285-.094*lift,vers=dx=>pot+sens*dx;
+    hand=[vers(.055),-.284,b+.132];
+    g.rod(arrosoir,[vers(.011),-.394,b-.093],[vers(.011),-.394,b+.079],.106,.108,5);
+    g.rod(arrosoir,hand,[vers(-.015),-.381,b+.034],.029,.026,4);
+    const spout=[vers(-.174),-.58,b+.133-.198*a];
+    g.rod(arrosoir,[vers(-.031),-.39,b-.043],spout,.034,.023,4);
     if(a>.44)for(let k=0;k<3;k++){
       const fall=(t*2.7+.333*k)%1;
-      g.oval(eau,spout[0]+.039*fall,-.599,spout[2]-.452*fall*fall,.017,.017,.041,3);
+      g.oval(eau,spout[0]+sens*.039*fall,-.599,mix(spout[2],.682,fall*fall),.017,.017,.041,3);
     }
   }else if(reading){
     const cycle=(r.phase??0)*20%1;
@@ -205,9 +252,16 @@ export function aLaFenetre(f,i){
   }else if(pass)hand=[x-.045,y-.128,.703];
   else if(invite)hand=[-.293,y-.094,1.163+.184*lift];
   else hand=[-w+.111,-.364-.112*penche,1.016];
-  const elbow=[x+.064,-.237,closing?z+.017:z-.27];
+  const elbow=[x+.064*(watering?sens:1),-.237,closing?z+.017:z-.27];
   g.rod(habit,[neck,y-.109,z-.024],elbow,.083,.061,4);
   g.rod(habit,elbow,hand,.067,.046,4);
   g.oval(peau,...hand,.053,.041,.059,4);
-  return g.finish();
+  if(pass){
+    // Dans le décor peu profond de la baie, loger le passant entier
+    // entre le tissu et la lampe. Compter 22 cm de l’axe au coude.
+    const fond=lampeY-rayonLampe(w),milieu=(pan+fond)/2;
+    const v=g.vertices,echelle=(fond-pan)/.44;
+    for(let j=1;j<v.length;j+=3)v[j]=milieu+(v[j]-y)*echelle;
+  }
+  return couperAuMontant(couperAuMontant(g,-w,1),0,-1).finish();
 }

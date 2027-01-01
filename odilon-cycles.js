@@ -1,6 +1,7 @@
 // Les cotes sont en mètres. L'essieu traverse X, l'avant regarde vers +Y.
 // Garder l'ordre des anneaux et des rayons fixe sur les 24 poses exportées.
 import {materials} from './odilon-vehicules.js';
+import {mix,smooth} from './odilon-stage.js';
 
 const {paint,steel,alloy,spoke,saddle,rubber,glass,plate,headlamp,tail,seal,
   tyre,rim,indicator,indicatorLeft}=materials;
@@ -13,6 +14,45 @@ export const optiques={
   bike:[.766,.709,.548,.821],scooter:[.892,.653,.628,.99],kick:[.591,.222,.399,1.076]
 };
 export const demiEmpattement={bike:.539,scooter:.662,kick:.478};
+
+// Bord extérieur et dessus de chaque appui, dans le repère du véhicule.
+// La semelle et le maillage sont construits depuis les mêmes points.
+const marchepied={x:.232,y:.153,z:.17,w:.16},plateau={x:0,y:-.002,z:.136,w:.21};
+function pedale(s,phase){
+  const t=phase+(s<0?Math.PI:0);
+  return {x:.107,y:.06+.156*Math.cos(t),z:.252+.156*Math.sin(t),w:.097};
+}
+
+// Quitter la pédale ou le plancher par le côté avant de descendre.
+// Au démarrage, parcourir le même arc en sens inverse.
+export function jambesConducteur(type,phase,arret){
+  const bike=type==='bike',kick=type==='kick';
+  const base=bike?-.146:kick?-.068:-.201;
+  const descente=smooth(.41,1,arret);
+  const hip=bike?.894:kick?1.062-.102*descente:.833;
+  const legs=cotes.map(s=>{
+    const appui=bike?pedale(s,phase):kick?plateau:marchepied;
+    let x=s*(kick?.044:appui.x),y=bike?appui.y-.06:kick?appui.y-.043+s*.175:appui.y-.036;
+    let z=appui.z;
+    if(s>0&&arret){
+      // Dégager l'arête avec toute la largeur de la chaussure.
+      x=mix(x,appui.x+appui.w*.5+.08,smooth(0,.41,arret));
+      y=mix(y,-.037,smooth(0,1,arret));
+      z=mix(z,0,descente)+.034*4*arret*(1-arret);
+    }
+    const root=[s*.1,base,hip],ankle=[x,y,z+.09];
+    // Garder le genou hors du carénage sans le déporter autant que la
+    // bottine. Résoudre la flexion sur les longueurs projetées des deux os.
+    const lat=type==='scooter'?mix(s*appui.x,x,.54):x;
+    const d=y-base,h=hip-ankle[2],r2=d*d+h*h;
+    const cuisse2=.448**2-(lat-root[0])**2,tibia2=.448**2-(lat-x)**2;
+    const t=(r2+cuisse2-tibia2)/(2*r2);
+    const bend=Math.sqrt(Math.max(0,cuisse2/r2-t*t));
+    const knee=[lat,base+t*d+bend*h,hip-t*h+bend*d];
+    return {root,knee,foot:{ankle,heel:[x,y-.082,z],toe:[x,y+.18,z],yaw:0,pitch:0}};
+  });
+  return {hip,base,legs};
+}
 
 // Surface de révolution jusqu'au rebord intérieur de la jante. Les deux
 // derniers profils métalliques partagent la lumière avec le flanc du pneu.
@@ -118,13 +158,11 @@ function transmission(g,phase){
   g.rod(alloy,arriere(.043),arriere(.053),.039,.039,9);
   for(const s of cotes){
     g.rod(alloy,[.05,-.539,.336+s*.04],[.05,.06,.24+s*.085],.005,.005,4);
-    // Même phase et même côté que la cheville dans conducteur(). Le milieu
-    // de la pédale se trouve six centimètres en avant, sous la plante.
-    const t=phase+(s<0?Math.PI:0),y=.06+.156*Math.cos(t),z=.24+.156*Math.sin(t);
-    const pivot=axe(y,z);
+    const {x,y,z,w}=pedale(s,phase);
+    const pivot=axe(y,z-.012);
     g.rod(alloy,centre(s*.058),pivot(s*.058),.018,.012);
     g.rod(steel,pivot(s*.055),pivot(s*.124),.009);
-    g.box(rubber,s*.107,y,z,.097,.083,.024);
+    g.box(rubber,s*x,y,z-.012,w,.083,.024);
   }
 }
 
@@ -243,7 +281,8 @@ function scooter(g,equipe){
   // Le plancher rejoint le coffre à l'arrière et le tablier à l'avant.
   coque(g,paint,[[.094,.203,-.388,.397],[.142,.268,-.423,.444],[.17,.264,-.41,.418]]);
   for(const s of cotes){
-    g.box(rubber,s*.232,.153,.157,.16,.407,.026);
+    const {x,y,z,w}=marchepied;
+    g.box(rubber,s*x,y,z-.013,w,.407,.026);
     g.rod(alloy,[s*.083,-.662,.235],[s*.115,-.276,.311],.047,.062,7);
     g.rod(steel,[s*.083,.662,.235],[s*.078,.498,.704],.027,.032,7);
   }
@@ -293,7 +332,8 @@ function trottinette(g){
   gardeBoue(g,rubber,-.478,.122,.136,.055,-.88,1.32,8);
   g.box(paint,0,-.002,.084,.216,.678,.066);
   g.box(alloy,0,-.002,.069,.219,.664,.012);
-  g.box(rubber,0,-.002,.124,.21,.692,.024);
+  const {x,y,z:dessus,w}=plateau;
+  g.box(rubber,x,y,dessus-.012,w,.692,.024);
   g.rod(alloy,[0,.296,.091],[0,.45,.316],.043,.034,7);
   g.rod(alloy,[-.064,.452,.29],[.064,.452,.29],.029,.029,7);
   g.rod(paint,[0,.455,.281],[0,.341,1.139],.031,.024,8);

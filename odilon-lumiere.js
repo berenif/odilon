@@ -7,12 +7,18 @@ import {sensor,streetBox} from './odilon-voie.js';
 import {streetView} from './odilon-rue.js';
 
 export {sensor};
-export function region(f){
+function strip(a,b){
+  const {width,height}=sensor;
+  const x0=Math.max(0,Math.floor(a)-2);
+  return {x0,w:Math.min(width,Math.ceil(b)+2)-x0,width,height};
+}
+export function region(f,rect){
   const {width,height}=sensor,{x}=cadrage(f);
   const a=width*.5+height*(f.left-x)/f.seam;
   const b=width*.5+height*(f.right-x)/f.seam;
-  const x0=Math.max(0,Math.floor(a)-2);
-  return {x0,w:Math.min(width,Math.ceil(b)+2)-x0,width,height};
+  // Garder le balcon prêt pour le retour. Seul un gros plan qui déborde
+  // de l'ouverture (écran très étroit, passant en bordure) élargit la bande.
+  return rect?strip(Math.min(a,rect.x),Math.max(b,rect.x+rect.w)):strip(a,b);
 }
 function canvas(w,h){
   const c=document.createElement('canvas');
@@ -168,14 +174,17 @@ export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false
     c.getContext('2d').putImageData(new ImageData(pixels,frame.w,frame.height),0,0);
     return c;
   }
-  async function request(f,light,{instant=false,t=0,fade=.86}={}){
+  function request(f,light,options){
+    return develop(regionFor(f),light,options);
+  }
+  async function develop(crop,light,{instant=false,t=0,fade=.86}={}){
     // Pendant un redimensionnement, laisser finir la passe en cours puis
     // aller directement à la dernière taille demandée.
     if(waiting){
-      next={f,light,instant,t,fade};
+      next={crop,light,instant,t,fade};
       return;
     }
-    const p=exposure(light),crop=regionFor(f);
+    const p=exposure(light);
     crop.generation=store.generation;
     crop.street=view?.box??streetBox;
     if(view){
@@ -212,13 +221,22 @@ export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false
     if(next){
       const latest=next;
       next=null;
-      return request(latest.f,latest.light,latest);
+      return develop(latest.crop,latest.light,latest);
     }
     redraw();
   }
-  function update(f,light,t,reduced=false){
+  function update(f,light,t,reduced=false,rect){
+    const crop=regionFor(f,rect);
+    refresh(crop,light,t,reduced);
+    // Le gros plan peut déjà être prêt pendant le tirage du balcon élargi.
+    const {x0,w}=rect?strip(rect.x,rect.x+rect.w):crop;
+    return !!shown&&shown.crop.x0<=x0&&shown.crop.x0+shown.crop.w>=x0+w;
+  }
+  function refresh(crop,light,t,reduced){
+    // Si le mouvement s'arrête pendant un fondu, le balcon mettra en
+    // cache ce fond fixe. Prendre la dernière lumière en entier.
+    if(reduced)blending=false;
     if(band&&!waiting)void store.prepare(band.lo,band.hi);
-    const crop=regionFor(f);
     const moved=shown&&(shown.crop.w!==crop.w||shown.crop.x0!==crop.x0);
     if(waiting)return;
     if(error&&t<stamp&&t>=stamp-9)return;
@@ -239,7 +257,7 @@ export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false
        Math.abs(a.clouds-b.clouds)<.014&&Math.abs(a.snow-b.snow)<.018&&
        Math.abs(a.wet-b.wet)<.012&&Math.abs(a.road-b.road)<.012&&Math.abs(a.zinc-b.zinc)<.012&&
        Math.abs(a.visibility/b.visibility-1)<.01)return;
-    void request(f,light,{t,instant:reduced||moved||reset});
+    void develop(crop,light,{t,instant:reduced||moved||reset});
   }
   function draw(ctx,f,light,t,reduced){
     tick=t;

@@ -2,7 +2,7 @@
 // quitte la fenêtre. Aucune de ces trajectoires ne tire dans sa mémoire.
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {gustAt,hash,noise} from './odilon-vent.js';
-import {drawProfile} from './odilon-profils.js';
+import {drawProfile,profileRadius} from './odilon-profils.js';
 
 const {PI,sin,cos,abs}=Math;
 const pulse=(u,a,b,c,d)=>smooth(a,b,u)*(1-smooth(c,d,u));
@@ -10,10 +10,14 @@ const daylight={calendar:201,h:12,dawn:8,dusk:18,rain:0,wind:0};
 export const flockPeriod=71;
 export const flockCenter=cycle=>cycle===0?17.879:17.2+6*hash(cycle);
 
+// Le regard reçoit le bulletin, le dessin reçoit aussi le courant d'air
+// de la fenêtre. Garder le même vent en altitude pour les deux calculs.
+const aloft=light=>light.meanWind??light.wind;
+
 // Le premier pigeon passe au centre au même instant que dans la prise
 // d'origine. Les autres visites occupent les intervalles entre volées.
 function schedule(t,light,portrait){
-  const {h,dawn,dusk,rain,wind,calendar}=light;
+  const {h,dawn,dusk,rain,calendar}=light,wind=aloft(light);
   const cycle=Math.floor(t/flockPeriod),s=t-flockPeriod*cycle,sign=cycle%2?1:-1;
   const day=smooth(-.16,.08,Math.min(h-dawn,dusk-h));
   const summer=calendar>=421&&calendar<=831;
@@ -47,7 +51,7 @@ function schedule(t,light,portrait){
 // restent continues aux transitions, y compris derrière les montants.
 function trajectory(event,t,light,aspect,i){
   const {kind,at,cycle,sign}=event;
-  const seed=cycle*17+i,wind=light.wind*sign,gust=gustAt(t-.12*i,light.wind,light.turbulence)*sign;
+  const seed=cycle*17+i,mean=aloft(light),wind=mean*sign,gust=gustAt(t-.12*i,mean,light.turbulence)*sign;
   const n=hash(seed+77),a=cycle*2.39;
   let x,y,slope,bank,yaw,flap,phase,size,hover=0;
   if(kind==='pigeon'){
@@ -122,7 +126,7 @@ export function flock(c,f,light,t){
   for(let i=lead.count-1;i>=0;i--){
     const p=i?trajectory(lead,t,light,f.w/f.h,i):lead;
     const x=p.x*f.w,size=p.size*unit;
-    if(x+2*size<f.left||x-2*size>f.right)continue;
+    if(x+profileRadius*size<f.left||x-profileRadius*size>f.right)continue;
     drawProfile(c,p,x,p.y*f.h,size);
   }
   if(lead.visible)return lead.kind;

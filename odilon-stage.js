@@ -28,6 +28,19 @@ export const ankleDepth=(turn,side)=>-.196*((3-side*11*Math.cos(turn))*Math.sin(
 // déport dans la projection du regard. L'appui étroit limite le roulis.
 export const hipShift=(weight,stride,edge)=>(5.9+stride*(2.75-1.45*edge))*weight;
 
+// Une vue de rue n'a ni montants ni surface de contact. Au balcon, la
+// rue et la pierre se partagent exactement la même ligne de séparation.
+export function streetFrame(w,h){
+  return {w,h,sy:h/941,left:0,right:w,seam:h,apron:h};
+}
+
+function clipBand(c,{w,left=0,right=w},top,bottom){
+  c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip();
+}
+export const clipOpening=(c,f)=>clipBand(c,f,0,f.h);
+export const clipStreet=(c,f)=>clipBand(c,f,0,f.seam);
+export const clipStone=(c,f)=>clipBand(c,f,f.seam,f.apron);
+
 export function frameOf(w,h){
   const ratio=w/h,portrait=1-smooth(.61,1.31,ratio);
   // Même focale sur les deux axes. On coupe le champ latéral sur les

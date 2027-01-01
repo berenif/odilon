@@ -144,8 +144,8 @@ function body(c,p){
   c.closePath();c.fill();
 }
 
-export function drawProfile(c,p,x,y,size){
-  const {phase,sign,kind,alpha,pitch,flap,hover}=p;
+function silhouette(c,p,x,y,size){
+  const {phase,sign,pitch,flap,hover}=p;
   const bob=.024*sin(2*PI*phase-.42)*flap;
   c.save();
   c.translate(x,y);
@@ -153,7 +153,6 @@ export function drawProfile(c,p,x,y,size){
   c.rotate(pitch);
   // En vol sur place, les épaules travaillent sous la tête presque fixe.
   c.translate(0,bob*(1-.93*hover));
-  c.globalAlpha=alpha*(kind==='martinet'?.88:kind==='pipistrelle'?.93:.79);
   c.save();
   c.translate(0,bob*hover);
   wing(c,p,-1);
@@ -162,5 +161,32 @@ export function drawProfile(c,p,x,y,size){
   body(c,p);
   c.translate(0,bob*hover);
   wing(c,p,1);
+  c.restore();
+}
+
+// La brume voile l'animal entier. Assembler le plumage à pleine opacité
+// pour que le croisement des ailes ne fonce pas le corps à chaque battement.
+export const profileRadius=2;
+let layer;
+export function drawProfile(c,p,x,y,size){
+  const m=c.getTransform();
+  const scale=Math.max(Math.hypot(m.a,m.c),Math.hypot(m.b,m.d));
+  const r=Math.ceil(profileRadius*size*scale)+2,n=2*r;
+  // Garder la grille des pixels de la scène, même à un zoom fractionnaire.
+  const left=Math.floor(m.a*x+m.c*y+m.e)-r,top=Math.floor(m.b*x+m.d*y+m.f)-r;
+  if(!layer){
+    const sheet=typeof document==='undefined'?new OffscreenCanvas(n,n):document.createElement('canvas');
+    layer=sheet.getContext('2d');
+  }
+  const sheet=layer.canvas;
+  if(sheet.width<n||sheet.height<n)sheet.width=sheet.height=64*Math.ceil(n/64);
+  layer.resetTransform();
+  layer.clearRect(0,0,n,n);
+  layer.setTransform(m.a,m.b,m.c,m.d,m.e-left,m.f-top);
+  silhouette(layer,p,x,y,size);
+  c.save();
+  c.resetTransform();
+  c.globalAlpha*=p.alpha*(p.kind==='martinet'?.88:p.kind==='pipistrelle'?.93:.79);
+  c.drawImage(sheet,0,0,n,n,left,top,n,n);
   c.restore();
 }

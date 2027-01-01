@@ -23,31 +23,6 @@ export function bodywork(type){
   return {half,w,roof,waist,van,estate,taxi,saloon,compact,radius,rear,front};
 }
 
-// Les deux fourgons se reconnaissent de dos puis de profil au virage.
-// Le cadre clair suit la pente du flanc. Les bandes du primeur se
-// prolongent d'un battant à l'autre, sans couvrir les poignées.
-function enseigne(g,motif,w,a){
-  for(const s of [-1,1]){
-    const panneau=(u,z,largeur,hauteur)=>{
-      const coin=(v,h)=>[s*(w-.034-.057*(h-1.013)),v,h];
-      g.panel(plate,coin(u,z),coin(u+largeur,z),coin(u+largeur,z+hauteur),coin(u,z+hauteur));
-    };
-    if(motif==='frame'){
-      panneau(-1.65,1.17,1.62,.126);
-      panneau(-1.65,1.81,1.62,.126);
-      panneau(-1.65,1.296,.126,.514);
-      panneau(-.156,1.296,.126,.514);
-      for(const z of [1.24,1.76])g.box(plate,s*.367,a+.006,z,.656,.009,.118);
-      g.box(plate,s*.635,a+.006,1.5,.12,.009,.402);
-    }else{
-      for(const z of [1.22,1.53]){
-        panneau(-2.21,z,3.04,.159);
-        g.box(plate,s*.416,a+.006,z+.08,.73,.009,.159);
-      }
-    }
-  }
-}
-
 // Un tour de pneu inclut les deux flancs et le décrochement de la jante.
 // Le point le plus bas reste sur le bitume aux quatre coins du véhicule.
 const cercle=Array.from({length:20},(_,i)=>[Math.cos(i*Math.PI/10),Math.sin(i*Math.PI/10)]);
@@ -139,12 +114,31 @@ function caisse(g,forme){
   return {a,b};
 }
 
+// Le troisième feu stop épouse le profil arrière entre ses deux bords.
+// Reprendre chaque changement de pente, y compris au joint du pavillon.
+function feuStop(g,profil,h){
+  const bas=h-.113-.035/2,haut=bas+.035,niveaux=[];
+  for(let i=1;i<profil.length;i++){
+    const [z0,y0]=profil[i-1],[z1,y1]=profil[i];
+    if(z1<=bas||z0>=haut)continue;
+    const niveau=z=>{
+      const y=y0+(y1-y0)*(z-z0)/(z1-z0);
+      // La lentille dépasse de 6 mm et le boîtier entre dans la caisse.
+      niveaux.push([z,.194,y-.006,y+.012,.003]);
+    };
+    if(z0<=bas)niveau(bas);
+    niveau(Math.min(z1,haut));
+  }
+  g.hull(brake,niveaux);
+}
+
 // Verrière à double courbure. Les montants, la vitre et le pavillon
 // partagent les mêmes arêtes, jusque dans les angles du pare-brise.
 function pavillon(g,forme,{a,b}){
   const {w,waist:z,roof:h,van,estate,saloon,compact}=forme;
   const arriere=a+(van?.049:saloon?.702:estate?.312:compact?.311:.476);
   const avant=b-(van?.625:compact?.678:saloon?.813:.779);
+  const profil=[];
   let prev;
   for(const [u,large,debord,mat] of [[0,.036,.014,paint],[.064,.051,0,paint],
     [.105,.058,-.014,seal],[.46,van?.074:.102,-.019,glass],
@@ -172,6 +166,7 @@ function pavillon(g,forme,{a,b}){
       const f=1-(2*(y-y0)/(y1-y0)-1)**2;
       const courbe=.026*f*(1-u)*v;
       const z0=z+(h-z)*u-.018*t*t-.031*(1-f);
+      if(e===-1&&t===0)profil.push([z0,y]);
       points.push({e,t,y});
       return g.point(x+Math.sign(x)*courbe,y,z0);
     });
@@ -194,12 +189,43 @@ function pavillon(g,forme,{a,b}){
   }
   const sommet=g.point(0,(arriere+avant)/2,h+.012);
   for(let i=0;i<prev.length;i++)g.face(paint,prev[i],prev[(i+1)%prev.length],sommet);
+  feuStop(g,profil,h);
   return {arriere,avant};
+}
+
+// Le même dessin s'inscrit dans la surface fournie par la porte.
+// À l'arrière chaque battant porte une moitié du cadre, ouverte au centre.
+function enseigne(g,motif,coin,debut,fin,battant=false){
+  const bande=(x0,x1,z0,z1)=>{
+    g.panel(plate,coin(x0,z0),coin(x1,z0),coin(x1,z1),coin(x0,z1));
+  };
+  if(motif==='frame'){
+    const bas=battant?1.18:1.22,haut=battant?1.82:1.936,t=.12;
+    bande(debut,fin,bas,bas+t);
+    bande(debut,fin,haut-t,haut);
+    bande(fin-t,fin,bas+t,haut-t);
+    if(!battant)bande(debut,debut+t,bas+t,haut-t);
+  }else{
+    for(const z of [1.22,1.53])bande(debut,fin,z,z+.159);
+  }
+}
+
+function battants(g,a,motif){
+  const centre=.378,largeur=.705,epaisseur=.068,y=a+.033;
+  const peau=y-epaisseur/2,bord=largeur/2-.025;
+  for(const s of [-1,1]){
+    g.box(panel,s*centre,a+.043,1.445,.743,.073,.994);
+    g.box(paint,s*centre,y,1.445,largeur,epaisseur,.961);
+    g.box(rubber,s*.11,a-.008,1.03,.15,.045,.054);
+    // Un millimètre devant la peinture pour séparer les deux profondeurs.
+    if(motif)enseigne(g,motif,(x,z)=>[s*x,peau-.001,z],centre-bord,centre+bord,true);
+  }
+  g.box(rubber,0,a+.023,1.216,.026,.072,1.591);
 }
 
 // Les flancs gardent une ligne de lumière au-dessus des poignées.
 // L'arrière de la porte s'arrête sur le passage de roue.
-function portes(g,{w,rear,front,waist,roof,van,compact,radius},base,s){
+function portes(g,{w,rear,front,waist,roof,van,compact,radius},base,s,motif){
   const pied=van?base.b-1.189:-.154;
   const ax=rear+radius+.07,bx=front-radius-.054;
   const h=waist-.118;
@@ -225,7 +251,14 @@ function portes(g,{w,rear,front,waist,roof,van,compact,radius},base,s){
     const flanc=(y,z)=>[s*(w-.027-.071*(z-waist)),y,z];
     trait(panel,.013,flanc(pied,waist),flanc(pied,roof-.161),
       flanc(-.875,roof-.161),flanc(-.905,waist),joint(-.905,.273));
-    trait(alloy,.023,flanc(base.a+.231,1.173),flanc(pied-.089,1.173));
+    const debut=base.a+.231,fin=pied-.089;
+    trait(alloy,.023,flanc(debut,1.173),flanc(fin,1.173));
+    if(motif){
+      const coin=(y,z)=>[s*(w-.034-.057*(z-1.013)),y,z];
+      // Arrêter les bandes à la glissière, avant la vitre de cabine.
+      if(motif==='frame')enseigne(g,motif,coin,-1.65,-.03);
+      else enseigne(g,motif,coin,debut,fin);
+    }
     trait(seal,.026,point(pied-.11,.848,.012),point(pied-.11,.998,.012));
     g.box(seal,s*w,.104,.354,.017,2.369,.076);
   }else if(!compact){
@@ -319,7 +352,7 @@ function car(type,live,motif){
   const {arriere,avant}=pavillon(g,forme,base);
   for(const s of [-1,1]){
     faceAvantArriere(g,forme,s,live);
-    portes(g,forme,base,s);
+    portes(g,forme,base,s,motif);
     const y=base.b-.226;
     g.rod(seal,[s*(w-.065),y,z+.005],[s*(w+.052),y-.036,z+.076],.027,.023,6);
     g.oval(seal,s*(w+.061),y-.038,z+.084,.096,.071,.061,8);
@@ -333,19 +366,12 @@ function car(type,live,motif){
     }
   }
   if(van){
-    for(const s of [-1,1]){
-      g.box(panel,s*.378,-l+.043,1.445,.743,.073,.994);
-      g.box(paint,s*.378,-l+.033,1.445,.705,.068,.961);
-      g.box(rubber,s*.11,-l-.008,1.03,.15,.045,.054);
-    }
-    g.box(rubber,0,-l+.023,1.216,.026,.072,1.591);
-    if(motif)enseigne(g,motif,w,-l);
+    battants(g,-l,motif);
   }else if(!forme.saloon){
     const f=base.a;
     g.rod(seal,[-.419,f+.012,z+.061],[.188,f+.036,z+.109],.012);
     g.rod(seal,[.217,f+.021,z+.027],[-.031,f+.022,z+.099],.019,.011,7);
   }
-  g.box(brake,0,arriere-.026,h-.113,.388,.058,.035);
   if(taxi){
     g.box(rubber,0,0,h+.025,.472,.226,.069);
     g.box(sign,0,0,h+.118,.41,.186,.134);

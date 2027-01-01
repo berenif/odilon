@@ -61,7 +61,7 @@ export function balconyHop(a,u,frame,nod){
   const to={...frame.at(a.to),edge:+rail(a.to)};
   const t=clamp((u-.22)/.54),height=22+17*a.effort;
   const s=mix(from.s,to.s,t),x=mix(from.x,to.x,t);
-  const y=mix(from.y,to.y,t)-s*height*4*t*(1-t);
+  const floor=mix(from.y,to.y,t),y=floor-s*height*4*t*(1-t);
   const railMix=mix(from.edge,to.edge,ease(t));
   const first=ankleAt(a.angle,1)*a.to.face>ankleAt(a.angle,-1)*a.to.face?1:-1;
   const launch=clamp((u-.1)/.12),brake=clamp((u-.76)/.14);
@@ -80,7 +80,7 @@ export function balconyHop(a,u,frame,nod){
   const lean=(.107+.043*a.effort)*reach-.059*pulse(u,.49,.695,.761,.863)+.059*land;
   const weight=first*(pulse(u,.57,.742,.768,.892)-pulse(u,.024,.141,.161,.308))*.85;
   const grip=from.edge*(1-smooth(.102,.22,u))+to.edge*smooth(.76,.863,u);
-  return {x,y,s,turn:a.angle,air:t>0&&t<1,railMix,
+  return {x,y,s,floor,turn:a.angle,air:t>0&&t<1,railMix,
     more:{feet,grip,crouch,pushLift,travel,weight,lean,legs:0,
       lift:23*crouch+3*spread,surge:10*reach+6*land,
       nod:(to.y>from.y?.082:.021)*spread+.109*load+.045*land+nod*(1-smooth(0,.35,u)),

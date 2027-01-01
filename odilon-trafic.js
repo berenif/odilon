@@ -10,6 +10,7 @@ const repeat=(t,n)=>t-n*Math.floor(t/n);
 export const phaseAt=(t,signal)=>repeat(t-signal.offset,period);
 export const signalAt=(t,s)=>phaseAt(t,s)<36?'vert':phaseAt(t,s)<39?'orange':'rouge';
 export const lengths={car:3.86,compact:3.11,estate:4.54,taxi:4.44,saloon:4.58,van:5.03,bike:1.75,scooter:1.93,kick:1.2};
+export const pedalage=({distance,id})=>distance/4.7+hash(id);
 
 export function activity({h,sunrise,rain,snow}){
   const day=new Date(sunrise).getUTCDay(),weekend=day===6||day===0;
@@ -224,7 +225,12 @@ export function traffic(){
     const actors=[];
     // La file contient la fin du pas en cours. Interpoler entre les deux
     // appuis déjà connus, sans extrapoler au-delà d'une ligne d'arrêt.
-    for(const car of queue)if(car.v>274)actors.push(passing(car,time-tick-step));
+    for(const car of queue)if(car.v>274){
+      const a=passing(car,time-tick-step);
+      // Conserver l'angle atteint au feu, même quand la vitesse passe à zéro.
+      if(a.type==='bike')a.pedal=pedalage(a);
+      actors.push(a);
+    }
     sidewalk(actors,time,flow,weather);
     for(const s of signals){
       lateral(actors,time,flow,s);

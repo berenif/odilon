@@ -26,7 +26,7 @@ main {
   -webkit-user-select: none;
 }
 canvas { display: block; width: 100%; height: 100%; -webkit-tap-highlight-color: transparent; outline: none }
-#presence { touch-action: pinch-zoom }
+#presence { touch-action: pinch-zoom; object-fit: contain }
 .contrast #presence { filter: contrast(1.16) brightness(1.12) }
 [hidden] { display: none !important }
 .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); top: 0; left: 0; margin: 0; overflow: hidden; white-space: nowrap }
@@ -35,10 +35,13 @@ button, select, a, summary { cursor: pointer; color: inherit; font: inherit; min
 button, a, select { background: none; border: 0; -webkit-tap-highlight-color: transparent; text-decoration: none }
 :is(a,button,summary,select,input):focus-visible { outline: 3px solid #ffe8a3; outline-offset: 3px }
 button:hover, a:hover, summary:hover { color: #fffaf0 }
+main:has(#regard) { container-type: inline-size }
 #fixture, #regard {
   position: absolute;
   z-index: 1;
-  right: max(2.1vw, env(safe-area-inset-right));
+  --left: max(2.1vw, env(safe-area-inset-left));
+  --right: max(2.1vw, env(safe-area-inset-right));
+  right: var(--right);
   bottom: max(calc(3.2vh - var(--size) * .5), 4px, env(safe-area-inset-bottom));
   --size: clamp(44px, 5.2vh, 58px);
   width: var(--size);
@@ -48,18 +51,21 @@ button:hover, a:hover, summary:hover { color: #fffaf0 }
   padding: 0;
   filter: drop-shadow(0 1.5px 1.5px #0e0b0aa6);
 }
-#regard { right: auto; left: max(2.1vw, env(safe-area-inset-left)) }
+#regard { right: auto; left: var(--left) }
+:is(#fixture,#regard):focus-visible { outline-offset: 1px }
 :is(#fixture,#regard):disabled { visibility: hidden }
 #fixture, #regard { opacity: .63; transition: opacity .32s ease }
 :is(#fixture,#regard).idle { opacity: 0; transition-duration: 1.4s }
-.rapproche #regard.idle { opacity: .55 }
+.rapproche #regard:where(.idle) { opacity: .55 }
 .contrast :is(#fixture,#regard), .paused :is(#fixture,#regard), :is(#fixture,#regard):is(:hover,:focus-visible,:active),
 #regard.attentif { opacity: 1; transition-duration: .12s }
 #regard.attentif { filter: drop-shadow(0 0 5px #ffe4a89e) }
 #regard span {
-  position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%);
+  /* Laisser 6 px de chaque côté, même si le libellé remonte sur deux lignes. */
+  position: absolute; left: calc(100% + 6px); bottom: max(0px, 50% - .75em - 6px);
+  width: max-content; max-width: calc(100cqw - var(--left) - var(--right) - 2 * var(--size) - 12px);
   background: #10191fe8; color: var(--paper); border-radius: 20px; font-size: .82rem;
-  white-space: nowrap; padding: 6px 12px; opacity: 0; pointer-events: none;
+  overflow-wrap: anywhere; padding: 6px 12px; opacity: 0; pointer-events: none;
 }
 #regard:focus-visible span, .rapproche #regard:not(.idle) span { opacity: 1 }
 @media (hover: hover) { #regard:hover span { opacity: 1 } }
@@ -69,7 +75,8 @@ button:hover, a:hover, summary:hover { color: #fffaf0 }
   content: ""; pointer-events: none; position: absolute; inset: 0;
   background: radial-gradient(ellipse at 63% 46%, transparent 28%, #0813204d 100%);
 }
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+.reduced :is(#fixture,#regard) { opacity: 1; transition: none }
+@media (forced-colors: active) {
   :is(#fixture,#regard), :is(#fixture,#regard).idle { opacity: 1; transition: none }
 }
 :is(#fixture,#regard):is(:hover,:focus-visible) { filter: brightness(1.19) }
@@ -102,16 +109,19 @@ header { position: relative; padding-right: 34px; margin-bottom: 20px }
 header p { color: var(--accent); margin: 4px 0 0; font-size: .84rem }
 h1 { margin: 0; font: 500 1.82rem/1.12 Georgia, 'Times New Roman', serif; letter-spacing: -.025em }
 #close { width: 44px; height: 44px; position: absolute; top: -10px; right: -9px; color: var(--accent) }
-.actions { display: flex; gap: 6px; margin: 0 0 17px }
-.actions button { flex: 1 1 0; padding: 12px 3px; border: 1px solid var(--border); border-radius: 4px; display: grid; justify-items: center; gap: 8px; background: #f1faf20b; font-size: .81rem }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 17px }
+.actions button { flex: 1 1 5em; padding: 12px 3px; border: 1px solid var(--border); border-radius: 4px; display: grid; justify-items: center; gap: 8px; background: #f1faf20b; font-size: .81rem }
 .actions svg { color: var(--accent) }
 .actions button:hover { background: #d5f8ee20 }
 details { border-top: 1px solid var(--border) }
-summary { line-height: 48px; list-style: none }
+summary {
+  position: relative; display: flex; align-items: center; flex-wrap: wrap; column-gap: .6em;
+  min-height: 48px; padding: 7px 1.5em 7px 0; list-style: none;
+}
 summary::-webkit-details-marker { display: none }
-summary::after { float: right; content: '+'; color: var(--accent); padding-right: 5px; font-size: 1.25rem }
+summary::after { position: absolute; right: 5px; content: '+'; color: var(--accent); font-size: 1.25rem }
 [open] > summary::after { content: '−' }
-#heure, #niveau { color: var(--accent); margin-left: .4em; font-size: .88rem; font-variant-numeric: tabular-nums }
+#heure, #niveau { color: var(--accent); font-size: .88rem; font-variant-numeric: tabular-nums }
 #secours:empty { display: none }
 #secours { color: var(--accent); font-size: .83rem }
 #qualite p { font-size: .83rem }
@@ -125,9 +135,10 @@ summary::after { float: right; content: '+'; color: var(--accent); padding-right
 #actualisation:empty { display: none }
 details a { text-decoration: underline; text-underline-offset: .21em }
 label { min-height: 48px; gap: 8px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: .86rem }
+label:has(select) { flex-wrap: wrap; row-gap: 4px; padding-block: 2px }
 label:last-child { padding-bottom: 12px }
 input { flex: 0 0 21px; width: 21px; height: 21px; accent-color: var(--accent); cursor: pointer }
-select { background: #1e272c; border-radius: 5px; border: 1px solid var(--border); padding-inline: 5px; font-size: .875rem; max-width: 61% }
+select { background: #1e272c; border-radius: 5px; border: 1px solid var(--border); padding-inline: 5px; font-size: .875rem; max-width: 100% }
 p { font-size: .88rem; line-height: 1.58; margin: 0 0 13px }
 kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
 #souvenirs button, #reload { border: 1px solid var(--border); border-radius: 5px; margin: 0 0 14px; padding: 5px 13px; font-size: .86rem }
@@ -139,26 +150,30 @@ kbd { font-family: inherit; font-weight: 680; color: var(--accent) }
   h1 { font-size: 1.8rem }
   .actions { margin-bottom: 8px }
   .actions button { padding: 6px 2px; gap: 5px }
-  summary { line-height: 43px }
+  summary { min-height: 44px }
 }
 @media (forced-colors: active) {
   :is(#fixture,#regard) canvas { visibility: hidden }
   #fixture, #regard, #reglages { border: 2px solid ButtonText; color: ButtonText }
+  #fixture, #regard { background: ButtonFace }
+  #reglages { background: Canvas }
+  .actions svg { color: ButtonText }
 }
 #voisins button,#recherche { border:1px solid var(--border);border-radius:5px;padding:8px 12px;font-size:.86rem;margin:5px 0 }
-#recherche { width:100%;background:#0002;color:inherit;min-height:44px }
-#observations { max-height:40vh;overflow:auto;margin:10px 0 }
-#observations summary { display:flex;align-items:center;gap:12px;padding:6px 0 }
+#recherche { width:100%;background:#0002;color:inherit;min-height:44px;height:auto;cursor:text;text-overflow:ellipsis }
+#observations { max-height:clamp(40vh,13em,70vh);overflow:auto;margin:10px 0 }
+#observations summary { gap:12px;padding-block:6px;padding-left:6px }
+#observations summary:focus-visible { outline-offset:-3px }
 #observations canvas { position:static;width:36px;height:auto;background:#ede4cf;border-radius:4px }
 #observations span { display:inline-block;width:12px;height:12px;margin-right:8px;border:1px solid #fff5;border-radius:50% }
 .genealogie {--filet:color-mix(in srgb,currentColor 38%,transparent);text-align:center;padding:12px 0}
 .genealogie h3 {font:normal 1.35rem Georgia,serif;margin:10px 0 16px}
 .branche {position:relative;padding:0 0 20px}
 .branche:not(:last-child)::after {content:"";position:absolute;left:50%;bottom:0;height:20px;border-left:1px solid var(--filet)}
-.branche strong {display:block;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px}
+.branche strong {display:block;font:600 .6875rem Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px}
 .branche>div {display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.branche .parent {display:flex;align-items:center;flex-direction:column;justify-content:center;padding:5px;width:min(42%,140px);border:1px solid var(--filet);border-radius:8px;font:13px/1.35 Inter,sans-serif}
-.branche .parent.sujet {box-shadow:inset 0 0 0 1px currentColor}
+.branche .parent {display:flex;align-items:center;flex-direction:column;justify-content:center;padding:5px;width:min-content;min-width:min(42%,140px);max-width:100%;border:1px solid var(--filet);border-radius:8px;font:.8125rem/1.35 Inter,sans-serif;overflow-wrap:break-word}
+.branche .parent.sujet {outline:1px solid currentColor;outline-offset:-2px}
 .branche .parent small {margin-top:5px}
 .branche button.parent:hover {background:#bb935523}
 .genealogie .parent canvas,#observations .genealogie canvas {background:none;width:78px;max-width:100%;height:auto}
