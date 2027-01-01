@@ -68,8 +68,14 @@ void main(){
   vehicle=record(186);
   hinge=record(187);
   vWorld=p;
-  vec3 n=vec4(normal,0.)*m;
-  vNormal=n*inversesqrt(max(dot(n,n),.0000001));
+  // The sleeve, coat and slats may stretch independently in three axes.
+  // Use the cofactor rows, proportional to the inverse transpose. Omit
+  // the division by determinant because the result is normalized below.
+  vec3 x=m[0].xyz,y=m[1].xyz,z=m[2].xyz;
+  vec3 bc=cross(y,z);
+  vec3 n=vec3(dot(bc,normal),dot(cross(z,x),normal),dot(cross(x,y),normal));
+  if(dot(x,bc)<0.)n=-n;
+  vNormal=n*inversesqrt(max(dot(n,n),1.e-20));
   if(uPass==2)p.z=2.*details.x-p.z;
   vTc=uvDepth(p);
   gl_Position=crop(vTc);
@@ -298,6 +304,19 @@ const SURFACE_LIGHT=`
         float haze=.038+.087*wear+.054*(1.-smoothstep(.0,.33,h));
         alpha=clamp(.115+.548*fres+.202*sheen*sunshine+haze*.349,.107,.758);
         rgb=rad*(.693+wear*.217)*vec3(.922,.982,1.034)+base*sky*haze+spec;
+        if(source.y>.75){
+          // The boulangerie's two leaves face down the sunlit forecourt.
+          // Preserve the paving joints in this reflection. Shade from the
+          // valance and the opening rotates across each pane with its hinge.
+          vec3 sharp=textureLod(stoneTex,clamp(occ.xy,.001,.999),.18+.119*h).rgb;
+          float fall=smoothstep(.03,1.61,h)*(1.-smoothstep(1.86,2.77,h));
+          float edge=dot(q.xy,normalize(vec2(.781,-.622)))+.287*h;
+          float broadLight=.5+.5*sin(edge*3.47+noise21(q.xy*2.7)*.64);
+          float lit=front*fall*mix(.24,1.,broadLight);
+          vec3 paving=mix(rad,pow(sharp,vec3(2.15)),.86*front);
+          rgb=paving*(.759+.154*wear)*vec3(.512,.764,1.097)+base*sky*haze+spec;
+          alpha=clamp(alpha+.049+.156*lit,.138,.76);
+        }
       }else if(mat==24&&polished){
         // Tinted laminated glass preserves a view of the cabin. The grazing
         // response comes from the actual buildings on either side of the road.
@@ -330,6 +349,12 @@ const SURFACE_LIGHT=`
     float line=.39+.538*max(0.,dot(shine,normalize(vec3(-.72,.24,.63))));
     float edgeLight=pow(max(0.,dot(shine,normalize(vec3(-.37,-.82,.47)))),21.);
     rgb+=base*metal*polishedArea*(line*.33+edgeLight*1.186)*(.28*circuit+.72*uSky.r);
+  }
+  if(door&&source.y>.75&&metal>.41&&base.r>.497){
+    // A broad glint from the light stone opposite on the two brass pulls.
+    vec3 shine=reflect(-eye,n);
+    float glint=pow(max(0.,dot(shine,normalize(vec3(-.861,-.499,.082)))),4.);
+    rgb+=base*vec3(.93,.801,.548)*(.063+glint*.646)*(.74*uSky.r+.361*circuit);
   }
   if(mat==22)rgb+=vehicle.x*vec3(1.54,1.22,.813);
   if(mat==23)rgb+=(.22*vehicle.x+vehicle.y)*vec3(1.38,.068,.018);
