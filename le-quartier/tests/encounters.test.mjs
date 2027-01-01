@@ -164,6 +164,11 @@ test('The stopping pair pivots before pushing off and leaves the far crossing al
   for(const t of friends.slice(0,2)){
     const {stop,start}=measure(t,'window')
     const mark=u=>footfalls(t.local(u),.5*strideOf(rigs[t.asset]),gaitProfile(t.seed))
+    if(t===friends[0]){
+      const {f,other}=mark(stop-2.14),step=.5*strideOf(rigs[t.asset])
+      assert.ok(f.d-other.d<.91*step&&f.d-other.d>.7*step)
+      assert.ok(f.turn>0&&f.landed<stop-1.6)
+    }
     const turn=mark(stop-.02)
     assert.ok(turn.f.previousTurn*(turn.other.turn||turn.f.turn)>0)
     const {f}=mark(start+.01)

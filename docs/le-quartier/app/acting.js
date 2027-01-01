@@ -134,7 +134,9 @@ function streetLife(q,rows,opts,aim){
       opts.glance=(opts.glance||0)+turn*look-side*(notice?.74:.33)*check
       opts.twist=(opts.twist||0)+.318*turn*look-.186*side*check
       opts.gaze=.051+.143*look
-      opts.lean=.048*look+.082*check
+      const incline=notice?ease(e.at+.346,e.at+1.208,s)*ease(e.stop-.095,e.stop-1.071,s):0
+      opts.twist+=.081*turn*incline
+      opts.lean=.048*look+.042*incline+.082*check
       const load=ease(e.stop-.631,e.stop+.059,s)*ease(e.start-.042,e.start-.616,s)
       const off=ease(e.start-.454,e.start+.231,s)*ease(e.start+1.056,e.start+.613,s)
       opts.balance=side*((notice?.78:.934)*load-.774*off)

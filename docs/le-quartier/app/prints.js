@@ -20,7 +20,12 @@ function plan(ph,step,style,trip){
     // Compress the last two marks as a pair. This puts the rear shoe
     // under the hip while the other one takes the new direction.
     const short=into&&n>6&&i<n-1?.297*size*ease(n-6,n-2,i):0
-    const d=(1+i-shortened)*size+short
+    // A long approach to a display has already begun to slow by the
+    // penultimate landing. Share its lost length over the preceding
+    // strides, leaving both final marks and the reserved path intact.
+    const peek=into?.data?.role==='notice'&&n>=10&&i<=n-3
+    const lead=peek?.192*size*ease(n-10,n-3,i):0
+    const d=(1+i-shortened)*size+short+lead
     const heel=i===0&&!travel.v0?.356:into&&i===n-1?.281:.437
     const landed=travel.timeAt(d-size*heel)
     list.push({s:i%2?-style.dominant:style.dominant,d:from+d,landed})

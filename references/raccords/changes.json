@@ -364,6 +364,10 @@
       "E1 E2 E3": "Directed a shorter foot placement toward the glass. Preserved its angle until the next toe-off. Released part of the load on the waiting friend’s knee.",
       "E4 E5": "Rechecked the reserved route as the pause moved closer to the window. Compared six moments on the opposite sidewalk with the original simulation. All matched.",
       "E6 E7": "Transferred weight earlier. The first shoe lifts about 0.38 s after the pivot instead of 0.73 s. Extended both views by 3 s to check the return to ordinary walking."
+    },
+    "c": {
+      "E1": "Reduced the step toward the glass from 61 to 50 cm at 5.2 seconds. Kept the chest inclined toward the display until the trailing foot catches up.",
+      "E2 E3 E4 E5 E6 E7": "Held the rest of the approach, final two positions, clearance and restart times fixed for comparison."
     }
   }
 }
