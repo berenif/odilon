@@ -701,8 +701,8 @@ function passant(a,detail){
     }
     if(a.ranger*s>0&&!load&&!raised&&!mobile&&!leash&&!heavy){
       const pli=a.ranger*s;
-      out*=1-.328*pli;
-      up*=1-.375*pli;
+      out*=1-.431*pli;
+      up*=1-(up<0?.735:.375)*pli;
       low+=.416*pli;
     }
     let elbow=joint(root,humerus,up,s*out);

@@ -293,6 +293,10 @@
     },
     "c": {
       "D1 D2 D3 D4": "Kept the extra space for bags when the pair yields on the wall side. Limited the response to that configuration after testing two-way traffic with runners and dogs."
+    },
+    "d": {
+      "D1 D2": "Let the eyes initiate speech and let the arm build later. Before the stall the outside companion now begins a gradual diagonal while the other can still finish a forward step.",
+      "D3 D4": "The passer keeps a shorter inside backswing. After the stand, the wall-side partner uses the space opening one stride ahead to widen the next two steps."
     }
   },
   "rwindow1": {
@@ -300,6 +304,14 @@
       "E1 E2 E3": "Stopped slightly farther along the glass and clear of the wall. Let the lead and following walker take weight on opposite sides and keep the last and first toe arcs low.",
       "E4 E5": "Gave the stranger longer to pass the bag before moving in. Checked the distant walker through the same gate with the revised companion paths.",
       "E6 E7": "The moving foot leaves the glass at the end of the gap check. Shortened the friend’s delay so both can keep moving past the stand with the new staggered departure."
+    },
+    "c": {
+      "E1 E2 E3": "Reduced the approach speed before the turn and waited for the other walker to finish passing. Spread the diagonal over two landings.",
+      "E4 E5": "Drew in the elbow beside the bag and kept the distant walk going inside the doorway.",
+      "E6 E7": "Started the check sooner and built up speed from a small first step. Delayed the palm relative to the look."
+    },
+    "d": {
+      "E1 E2 E3 E4 E5 E6 E7": "Removed a single step back toward the former position after the pause. Carry the actual speeds of both friends into the new formation. Rechecked the entire arrival, pass and reunion."
     }
   },
   "rqueue2": {

@@ -402,7 +402,7 @@ function along(p,walkers,t,dt,rain,near){
 
   let volontaire=false;
   if(p.vitrine){
-    const pause=versVitrine(p,t,dt);
+    const pause=versVitrine(p,t,dt,partner);
     target=pause.cible;speed=Math.min(speed,pause.vitesse);
     space=pause.libre;volontaire=pause.arrive;
   }else if(partner){
@@ -422,7 +422,10 @@ function along(p,walkers,t,dt,rain,near){
   }
   const margeEpaule=croiser(p,near,t,dt);
   if(margeEpaule&&broad&&(!partner||side*dir<0&&!p.vitrine&&p.duoMode==='file')){
-    target=clamp(target+margeEpaule*(partner?.682:1),.579,2.025);
+    // Le premier est déjà à l'écart. Seul l'ami près de la bordure
+    // gagne encore quelques centimètres, sans croiser les pieds.
+    const marge=partner?margeEpaule*.682*smooth(1.634,1.389,p.offset):margeEpaule;
+    target=clamp(partner?Math.max(target,own+marge):target+marge,.579,2.025);
   }
   const remaining=(p.goalX-x)*dir;
   if(!p.visited&&(t>=p.until||remaining<-.05))leave(p);

@@ -66,8 +66,8 @@ function ouvrir(p,q,gens,t){
   if(vide&&t-pret>a.delai*.61){
     // Le premier pas de l'ami suit le déplacement du visiteur. Le
     // léger décalage garde la file en mouvement le long de l'étal.
-    p.vitrine={...a,part:t+.45};
-    q.vitrine={...b,part:t+.592+a.demi*.51};
+    p.vitrine={...a,part:t+.736};
+    q.vitrine={...b,part:t+.863+a.demi*.466};
   }else if(!a.pret)p.vitrine={...a,pret:t};
 }
 
@@ -89,7 +89,7 @@ export function flaner(gens,t){
   }
 }
 
-export function versVitrine(p,t,dt){
+export function versVitrine(p,t,dt,ami){
   const a=p.vitrine,reste=distance(p,a.x),curieux=a.qui===p.id;
   const fin=a.part??Infinity,depart=t>=fin;
   const arrive=reste<.02&&!depart;
@@ -114,11 +114,18 @@ export function versVitrine(p,t,dt){
   // D'abord le visiteur, puis son ami se placent devant la baie.
   // Le léger décalage entre les deux reste suffisant pour repartir.
   const avant=smooth(curieux?3.79:4.83,curieux?1.54:2.17,reste);
-  const retrait=curieux?.347*smooth(.658,.054,reste):0;
-  const couloir=curieux?1.813:1.172;
+  const retrait=curieux?.291*smooth(2.323,.083,reste):0;
+  const couloir=curieux?1.758:1.172;
   const ligne=mix(curieux?1.99:1.35,couloir,avant)-retrait;
-  const cible=ligne+(1.35-ligne)*smooth(.17,.821,t-fin);
-  const vitesse=depart?p.speed:Math.sqrt(Math.max(0,2*(curieux?.477:.827)*reste));
+  // L'ami finit son pas à côté. Attendre d'avoir un appui de
+  // retard avant de s'engager derrière lui sur la même bande.
+  const manque=curieux&&ami&&!depart?smooth(1.135,.723,distance(p,ami.x)):0;
+  const place=manque?Math.max(ligne,Math.min(1.99,ami.offset+.621)):ligne;
+  const cible=mix(ligne,place,manque)+(1.35-ligne)*smooth(.17,.821,t-fin);
+  const departLent=.185+.815*smooth(0,.841,t-fin);
+  const frein=Math.sqrt(Math.max(0,2*(curieux?.465:.827)*reste));
+  const observer=curieux?mix(p.speed,Math.min(p.speed,.953),smooth(.244,1.271,t-a.at)):p.speed;
+  const vitesse=depart?p.speed*departLent:Math.min(observer,frein);
   return {cible,vitesse,libre:depart?Infinity:Math.max(0,reste),arrive};
 }
 

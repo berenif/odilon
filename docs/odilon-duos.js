@@ -18,6 +18,7 @@ function parole(p,q,t,u,d,voix,entente){
   if(p.gesture)return;
   const phrase=walkingSpeech(p.person,u,d,voix,Math.sign(p.dir*(p.y-q.y)),entente);
   if(!phrase)return;
+  if(voix)phrase.expression*=smooth(.18,.51,u);
   Object.assign(p,phrase);
   if(!p.duoSpoken&&p.resident&&q.resident){
     p.duoSpoken=true;
@@ -96,7 +97,14 @@ function unir(a,b){
 
 function marcher(a,b,gens,t,dt,rain,large){
   if(a.duoPartner!==b.id||b.duoPartner!==a.id)unir(a,b);
-  if(a.vitrine&&b.vitrine){a.duoWarm=0;return}
+  if(a.vitrine&&b.vitrine){
+    // L'une peut avoir dépassé l'autre. Ne pas retrouver, même pendant
+    // un seul pas de simulation, la position d'avant l'arrêt.
+    a.duoWarm=a.ecartLateral=b.ecartLateral=0;
+    a.duoOffset=b.duoOffset=undefined;
+    a.duoSpeed=a.v;b.duoSpeed=b.v;
+    return;
+  }
   const dir=a.dir,lag=(a.x-b.x)*dir,centre=(a.x+b.x)*.5;
   const curb=a.side*dir>0;
   const famille=petit(a)&&b.height>=1.5||petit(b)&&a.height>=1.5;
@@ -158,9 +166,13 @@ function marcher(a,b,gens,t,dt,rain,large){
     // marcheur de tête ralentit et que la distance entre eux diminue.
     // À deux sur une bande large, laisser un léger décalage entre les
     // deux sacs. Le contrôle des obstacles garde la priorité à l'étal.
-    if(!famille&&!curb&&mode==='file'&&duo(centre)&&fin>3){
-      const large=a.duoWall?a:b;
-      const retrait=Math.max(1.47,Math.min(1.702,large.offset));
+    const mur=a.duoWall?a:b;
+    if(!famille&&!curb&&mode==='file'&&fin>3&&
+        (duo(centre)||mur.offset>bas+.027||duo(mur.x+dir*.74))){
+      // Lire la largeur un pas en avant. Céder la place avant l'étal,
+      // puis rouvrir l'intervalle pendant que l'ami finit de passer.
+      const pret=duo(mur.x+dir*.74);
+      const retrait=pret?(duo(mur.x-dir*.74)?1.664:1.524):bas;
       gauche=a.duoWall?retrait:bas;
       droite=a.duoWall?bas:retrait;
     }else gauche=droite=undefined;
@@ -192,7 +204,7 @@ function ajuster(p,offset,v,dt,rattraper){
   let pas=offset==null?0:clamp((offset-p.offset)*4.3,-.74,.74);
   if(petit(p)||p.side*p.dir<0&&!rattraper&&p.figure!=='family'&&offset!=null){
     // Prendre d'abord appui sur la jambe opposée au pas de côté.
-    if(!petit(p)&&p.duoMode==='side'&&p.duoElapsed>0)pas=clamp(pas,-.51,.51);
+    if(!petit(p)&&p.duoElapsed>0&&(p.duoMode==='side'||p.duoMode==='file'))pas=clamp(pas,-.422,.422);
     pas=clamp(pas,(p.ecartLateral||0)-2.36*dt,(p.ecartLateral||0)+2.36*dt);
     p.ecartLateral=pas;
   }

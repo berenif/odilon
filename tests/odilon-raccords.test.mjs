@@ -294,3 +294,25 @@ test('Laffitte · les deux amis et le passant atteignent leur porte avec ou sans
     }
   }
 });
+
+test('Laffitte · les deux appuis du détour gardent de l’élan avant et après le fournil',()=>{
+  for(const vitrine of [false,true]){
+    const entrees=amis(at);
+    if(!vitrine)entrees[0].character={curiosity:.13,sociability:.86,patience:.24};
+    const rue=quartier(seed,(_,m)=>entrees.filter(p=>Math.floor(p.at/60)===m));
+    let dernier,arret=false,ecart=0,couloir=Infinity;
+    for(let i=32;i<=122;i++){
+      const gens=rue(at+i/8,sec).actors;
+      const a=trouver(gens,2363),b=trouver(gens,2364),autre=trouver(gens,154);
+      if(dernier)ecart=Math.max(ecart,8*Math.abs(a.offset-dernier.offset));
+      if(a.speed<.04)arret=true;
+      if(a.v<325||!vitrine&&a.v<332.5)assert.ok(a.speed>.49);
+      for(const p of [a,b])if(Math.abs(p.v-autre.v)<.28)couloir=Math.min(couloir,p.offset-autre.offset);
+      dernier=a;
+    }
+    assert.equal(arret,vitrine);
+    assert.ok(couloir>.549&&couloir<1.38);
+    assert.ok(ecart<.747, String(ecart));
+    assert.ok(dernier.v>329.9);
+  }
+});
