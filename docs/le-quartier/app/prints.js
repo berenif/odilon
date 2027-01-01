@@ -4,8 +4,11 @@
 import {ease,mix,lerpAngle,mod} from './math.js'
 
 const prints=new WeakMap()
-function plan(ph,step,style){
+function plan(ph,step,style,trip){
   const {travel,from,to}=ph
+  const pause=trip.placements
+  const into=pause&&!travel.v1&&trip.phases[trip.phases.indexOf(ph)+1]
+  const turn=into?lerpAngle(into.inYaw,into.yaw,1)-into.inYaw:0
   const doorway=ph.path.end==='bakeryCounter'&&!travel.v0&&to-from>2
   const n=Math.max(2,Math.round((to-from)/step+(travel.v0?0:.24)))+(doorway?1:0)
   const shortened=travel.v0?0:.24
@@ -18,7 +21,7 @@ function plan(ph,step,style){
     const landed=travel.timeAt(d-size*(i===0&&!travel.v0?.356:.437))
     list.push({s:i%2?-style.dominant:style.dominant,d:from+d,landed})
   }
-  if(!travel.v1)list.push({s:-list[n-1].s,d:to,landed:ph.dt-.055,close:true})
+  if(!travel.v1)list.push({s:-list[n-1].s,d:to,landed:ph.dt-(pause?.213:.055),close:true})
   const stagger=.61*style.repos
   for(let i=0;i<list.length;i++){
     const p=list[i],old=list[i-2]
@@ -34,6 +37,21 @@ function plan(ph,step,style){
     p.small=n<=2
     p.wide=doorway&&i<3?.042:0
     p.prevWide=old?.wide||0
+    if(pause){
+      // A long change of speed ends with a short step, not a long
+      // suspension. Spend the spare time in double support.
+      const last=into&&i>=n-1,first=!travel.v0&&i<2
+      if(last||first){
+        p.up=Math.max(p.up,p.landed-(p.close?.424:i?.476:.416))
+        p.height=p.close?.028:!i?.039:.044
+        p.small=true
+      }
+      if(last){
+        p.wide=.03
+        if(turn*p.s>0)p.turn=.306*turn
+      }
+      if(first)p.prevWide=.03
+    }
   }
   return list
 }
@@ -44,7 +62,7 @@ export function footfalls(q,step,style){
   const ph=q.phase,u=q.elapsed
   if(!ph?.travel)return
   let list=prints.get(ph)
-  if(!list){list=plan(ph,step,style);prints.set(ph,list)}
+  if(!list){list=plan(ph,step,style,q.trip);prints.set(ph,list)}
   let lo=0,hi=list.length-1
   while(lo<hi){
     const i=(lo+hi)>>1
@@ -67,10 +85,11 @@ export function printAt(q,s,style,falls){
       // carry the weight until the same foot points back into the flow.
       const turn=lerpAngle(ph.inYaw,ph.yaw,1)-ph.inYaw
       if(s*turn>0){
-        const span=Math.min(.583,.476*ph.dt)
-        const p=ease(.038,span,elapsed)*ease(.025,span,ph.dt-elapsed)
-        pos.yaw=ph.inYaw+turn*.813*p
-        lift=.034*4*p*(1-p)
+        const span=Math.min(.483,.481*ph.dt)
+        const open=ease(.103,span,elapsed),lower=ease(.104,span,ph.dt-elapsed)
+        pos.yaw=ph.inYaw+turn*mix(.306,.893,open)*lower
+        const move=open*lower
+        lift=.027*4*move*(1-move)
       }
     }
     if(ph.action==='order'){
@@ -83,7 +102,7 @@ export function printAt(q,s,style,falls){
       pos.yaw=ph.inYaw+dir*p
       lift=.046*4*p*(1-p)
     }
-    return {pos,lead:-s*style.dominant*.61*style.repos,air:lift,pitch:0,contact:0}
+    return {pos,lead:-s*style.dominant*.61*style.repos,air:lift,pitch:0,contact:0,spread:q.trip.placements?.03:0}
   }
   const {up,landed,close}=step
   const p=ease(up,landed,elapsed)
@@ -95,6 +114,7 @@ export function printAt(q,s,style,falls){
     const before=ph.path.at(step.start+(step.leaving?.283:0),{},false)
     pos.yaw=lerpAngle(before.yaw,target.yaw,ease(.053,.791,p))
   }else pos.yaw=lerpAngle(pos.yaw,target.yaw,.7*ease(.08,.623,p))
+  if(step.turn)pos.yaw+=step.turn*ease(.086,.912,p)
   const air=step.height*4*p*(1-p)*(close?.76+.68*p:1)
   const toe=ease(up-.042,up+.082,elapsed)*ease(.76,.27,p)
   const heel=ease(.53,.93,p)*ease(landed+.084,landed-.012,elapsed)

@@ -87,7 +87,11 @@ export function dialogue(q,rows){
   const group=t.voice?peer.trip.seed:t.seed
   for(let turn=0;age>=0;turn++){
     const {duration,pause}=speakingTurn(group,turn,1)
-    if(age<duration)return walkingSpeech(t.seed,age,duration,turn%2===t.voice,Math.sign(side),near)
+    if(age<duration){
+      const speaking=turn%2===t.voice
+      const attention=near*(speaking?1:ease(duration,duration-.38,age))
+      return walkingSpeech(t.seed,age,duration,speaking,Math.sign(side),attention)
+    }
     age-=duration+pause
   }
 }
@@ -123,7 +127,11 @@ function streetLife(q,rows,opts,aim){
       opts.twist=(opts.twist||0)+.288*turn*look-.186*side*check
       opts.gaze=.051+.143*look
       opts.lean=.048*look+.082*check
-      if(q.phase.action==='window')opts.balance=side*.784*ease(0,.728,q.elapsed)*ease(0,.73,e.start-s)
+      const load=ease(e.stop-.631,e.stop+.059,s)*ease(e.start-.042,e.start-.616,s)
+      const off=ease(e.start-.318,e.start+.475,s)*ease(e.start+1.184,e.start+.775,s)
+      opts.balance=side*(.78*load-.563*off)
+      opts.forward=.052*off
+      opts.lean+=.052*off
     }
   }
 }
@@ -500,11 +508,15 @@ export function activity(registry,scene,q,world,state,options={}){
           opts.glance*=1.143
           opts.twist+=.113*opts.glance
         }else aim(1,[.312+.043*beat,.173,(seat?1.012:1.168)+.092*beat],-1.64,.282,-.083,v*free)
+        // Speech starts and ends in the same free arm swing, including
+        // the first frame where a new gesture has zero strength.
+        hands[1].carry=false
       }else if(gesture==='listen'){
         opts.gaze=(opts.gaze??.044)+.166*v*free
         opts.lean=.044*v
       }else if(gesture==='farewell'){
         aim(1,[.25,.285+.096*Math.sin(11.2*time),1.29],-2.85,.18,0,v*free)
+        hands[1].carry=false
       }
     }
   }

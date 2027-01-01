@@ -7,6 +7,7 @@ import {Simulation} from '../../docs/le-quartier/app/simulation.js'
 import {Ensemble} from '../../docs/le-quartier/app/ensemble.js'
 import {riderAttention,riding,cycleMotion} from '../../docs/le-quartier/app/rides.js'
 import {pedestrian,strideOf} from '../../docs/le-quartier/app/gait.js'
+import {activity} from '../../docs/le-quartier/app/acting.js'
 import {point} from '../../docs/le-quartier/app/pose.js'
 import {len3,minus} from '../../docs/le-quartier/app/math.js'
 import {bookmark} from '../../docs/le-quartier/app/takes.js'
@@ -113,6 +114,87 @@ test('Seeking, reloading and a worker round trip keep the same contact and focus
     for(let i=times.length-1;i>=0;i--){
       for(let j=7;j>0;j--)fresh.frame(zero+times[i]-Math.round(1000*j/fps))
       assert.deepEqual(take(fresh,zero+times[i]),results[i])
+    }
+  }
+})
+
+const vitrine=Date.parse('2026-06-18T19:02:56Z')
+const pairAt=Date.parse('2026-06-17T13:53:47Z')
+function sidewalk(ms){
+  const rows=sim.frame(ms)
+  const focus=rows.find(p=>p.trip.events.some(e=>
+    e.kind==='window'&&e.role==='notice'||e.kind==='makeRoom'&&e.role==='behind'))
+  const t=focus.trip
+  const e=measure(t,'window')||measure(t,'makeRoom')
+  return [t,rows.find(r=>r.trip.id===t.partner).trip,rows.find(r=>r.trip.id===(e.other||e.who)).trip]
+}
+
+test('A pause along the florist keeps all three destinations and clears the oncoming route',()=>{
+  const [a,b,c]=sidewalk(vitrine+7000)
+  const e=measure(a,'window'),wait=measure(b,'window')
+  assert.ok(b.start+wait.stop>a.start+e.stop+.15)
+  assert.ok(b.start+wait.start>a.start+e.start+.3)
+  assert.ok(e.start-e.stop>1&&wait.start-wait.stop>1)
+  assert.equal(measure(c,'makeRoom').role,'passing')
+  for(const t of [a,b,c]){
+    const ph=t.phases.at(-1),last=t.local(t.duration)
+    assert.equal(ph.path.end,t===c?'westF':'eastF')
+    assert.ok(Math.abs(last.x-(t===c?-51:51))<.001)
+    assert.equal(t.phases.filter(p=>!p.travel).length,t===c?0:1)
+    for(const cross of t.events.filter(e=>e.kind==='cross')){
+      const step=t.local((cross.at+cross.until)/2)
+      assert.ok(step.speed>1&&step.edge.r.kind==='crossing')
+    }
+  }
+  for(let i=0;i<1800;i++){
+    const [u,v,w]=[a,b,c].map(t=>t.sample(vitrine*.001+i*.01))
+    for(const [p,q] of [[u,w],[v,w],[u,v]]){
+      assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>p.trip.radius+q.trip.radius)
+    }
+    if(i>780&&i<920){
+      assert.ok(!u.speed&&!v.speed&&w.speed>1)
+      assert.ok(v.x>u.x+1)
+    }
+  }
+})
+
+test('Paired walkers regroup without jumping a hand when speech is interrupted or resumed',()=>{
+  for(const ms of [pairAt,vitrine]){
+    const [a,b]=sidewalk(ms+7000)
+    const previous={}
+    for(let i=0;i<1600;i++){
+      const rows=sim.frame(ms+10*i),world={all:rows,commerce:{shops:{}}}
+      for(const q of rows.filter(p=>p.trip.id===a.id||p.trip.id===b.id)){
+        const act=activity(rigs,scene,q,world,{})
+        for(const [side,v] of Object.entries(act.hands)){
+          const key=q.trip.id+side,p=point(act.frame,v.centre)
+          if(previous[key])assert.ok(len3(minus(p,previous[key]))<.064,key+' at '+i/100)
+          previous[key]=p
+        }
+      }
+    }
+    assert.ok(Object.keys(previous).length===4)
+    const end=ms*.001+15.99
+    assert.ok(Math.abs(a.sample(end).x-b.sample(end).x)<.362)
+  }
+})
+
+test('A seek or worker reload preserves the reserved paths and the first steps away from the glass',()=>{
+  for(const ms of [vitrine,pairAt]){
+    const fresh=new Simulation(scene,calendar)
+    const k=Math.floor(ms/(BLOCK*1000))
+    receivePlan(fresh,structuredClone(sendPlan(sim.plan(k))))
+    const subjects=sidewalk(ms+7000)
+    const at=(world,dt)=>{
+      const rows=world.frame(ms+dt)
+      return subjects.map(t=>{
+        const q=rows.find(r=>r.trip.id===t.id)
+        return [q.x,q.y,q.yaw,q.speed,activity(rigs,scene,q,{all:rows,commerce:{shops:{}}},{}).contacts]
+      })
+    }
+    for(const fps of [13,24,60])for(const dt of [12250,6500,9130,10980,4750]){
+      fresh.frame(ms+dt-Math.round(1000/fps))
+      assert.deepEqual(at(fresh,dt),at(sim,dt))
     }
   }
 })

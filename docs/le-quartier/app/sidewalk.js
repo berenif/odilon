@@ -68,7 +68,7 @@ function passing(g,a,b,o,x,dir){
 }
 
 function windowTrip(g,t,x,y,role,dir){
-  const {path,d}=bend(g,t,x,y,3.84,.336,4.18),v=t.speed
+  const {path,d}=bend(g,t,x,y,3.84,role==='notice'?.918:.336,role==='notice'?5.66:4.18),v=t.speed
   const p=copy(t),data=t.phases[0].data
   p.placements=true
   const b=.75*v*v/(role==='notice'?1.68:1.027)
@@ -80,19 +80,19 @@ function windowTrip(g,t,x,y,role,dir){
     const duration=extra-cost
     if(duration<.741||duration>4.65)return
     const yaw=path.at(d).yaw
-    p.hold(duration,'window',yaw+dir*(role==='notice'?1.04:.795),{role,who})
+    p.hold(duration,'window',yaw+dir*(role==='notice'?1.04:.923),{role,who})
     const start=p.duration
     onFoot(p,path,v,{from:d,v0:0,v1:v,a,data})
     p.note('window',{role,who,other,dir,stop,start,until:start+1.329},
-      stop-(role==='notice'?3.26:1.52-delay))
+      stop-(role==='notice'?3.26:1.975-delay))
     return p.anchor(t.start)
   }}
 }
 
 function linger(g,a,b,o,x,dir,choice){
   const wall=dir>0?b:a,street=dir>0?a:b
-  const first=windowTrip(g,wall,x,-2.681,'notice',dir)
-  const second=windowTrip(g,street,x+dir*1.291,-3.097,'wait',dir)
+  const first=windowTrip(g,wall,x,-2.613,'notice',dir)
+  const second=windowTrip(g,street,x+dir*1.397,-3.176,'wait',dir)
   const other=around(g,o,x+dir*.575,-4.014,5.831,2.077,5.108)
   const pass=other.start+point(other.phases[0].path,x)/o.speed
   const away=pass+.737+choice.delay
