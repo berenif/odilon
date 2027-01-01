@@ -428,7 +428,10 @@ function avancer(a,lead,second,crossings,t,dt,slow){
         // roue de plus d'un mètre. Maintenir ce transfert jusqu'à la
         // libération sans pousser dans la bande encore occupée.
         const restant=section(p.x).half+p.y*p.side+.49;
-        charge=.936*smooth(.98,1.876,marge)*smooth(2.078,.613,restant);
+        // Une personne qui traverse depuis notre côté laisse une plus
+        // grande marge latérale pour replacer le pied sur la manivelle.
+        const avance=.78*smooth(1.82,3.04,marge);
+        charge=.936*smooth(.98,1.876,marge)*smooth(2.078,.613,restant-avance);
       }
     }
     a.prendreAppui=charge;

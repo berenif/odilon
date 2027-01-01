@@ -189,14 +189,16 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
         ta=angle(next.yaw-a.angle);
       }
       const sortie=a.kind==='cross'&&a.visited?smooth(1.43,.04,Math.abs(a.v-a.goalX)):0;
-      const retour=swing+sortie*swing*(1-swing)*(.589-.723*vol);
+      const retour=swing+sortie*swing*(1-swing)*(.837-.958*vol);
       // En tournant, décrire un petit arc autour de la jambe porteuse.
       // Laisser les deux extrémités de l'arc fixes.
       const coude=smooth(.23,1.31,Math.abs(angle(ta-yaw)));
-      x=mix(x,tx,retour)+s*.165*sortie*coude*Math.sin(Math.PI*retour)**2;
+      x=mix(x,tx,retour)+s*.119*sortie*coude*Math.sin(Math.PI*retour)**2;
       y=mix(y,ty,retour);
       z=mix(z,tz,seuil&&tz>z?smooth(.09,.79,vol):retour);
-      yaw+=angle(ta-yaw)*retour;
+      // Engager la pointe dans la direction de la prochaine empreinte
+      // avant que le genou ne passe à hauteur de la jambe d’appui.
+      yaw+=angle(ta-yaw)*retour*(1+.586*sortie*coude*(1-retour));
     }
   }else{
     y+=stride*swing*move+signe*style.repos*(1-move);

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {quartier} from '../docs/odilon-quartier.js';
 import {timeOutside} from '../docs/odilon-paris.js';
+import {foulee,jambes} from '../docs/odilon-appuis.js';
 import {jambesConducteur} from '../docs/odilon-cycles.js';
 
 const seed=71129,at=Date.parse('2026-06-17T10:42:00Z')*.001;
@@ -138,6 +139,34 @@ test('Laffitte · les deux vélos derrière réagissent successivement à une se
   assert.ok(frein[0]<frein[1]&&frein[1]<frein[2]);
   assert.ok(dernier<depart[0]&&depart[0]-dernier<1.38);
   assert.ok(depart[0]<depart[1]&&depart[1]<depart[2]);
+});
+
+test('Laffitte · préparer la pédale selon le côté sans avancer la sortie du passage',()=>{
+  const impulsions=[];
+  for(const side of [-1,1]){
+    const entrees=[
+      {at,id:9,type:'bike',v:347.75,speed:4},
+      {at,id:101,kind:'cross',x:385.75+side*2.2,side,dir:-side,goalX:385.75,speed:1.35}
+    ];
+    const rue=quartier(seed,(_,m)=>entrees.filter(p=>Math.floor(p.at/60)===m));
+    let appui,sortie,reprise;
+    for(let i=8*40;i<=12*40;i++){
+      const t=i/40,gens=rue(at+t,sec).actors;
+      const p=trouver(gens,101),a=trouver(gens,9);
+      if(a.push>.35)appui??=t;
+      if(p.state==='cross'){
+        sortie=t;
+        assert.ok(a.coasting&&a.v+a.half<p.v-1.3);
+      }
+      if(a.effort>.12)reprise??=t;
+      const m=foulee(p),{legs}=jambes(m,.215,m.hip,m.shift,0);
+      assert.ok(legs[1].foot.ankle[0]-legs[0].foot.ankle[0]>.106);
+      assert.ok(legs[1].knee[0]-legs[0].knee[0]>.092);
+    }
+    assert.ok(appui<sortie&&sortie<reprise);
+    impulsions.push(appui);
+  }
+  assert.ok(impulsions[1]-impulsions[0]>.27);
 });
 
 const amis=(at,busy=false)=>[
