@@ -136,7 +136,7 @@ function streetLife(q,rows,opts,aim){
       opts.lean=.048*look+.082*check
       const load=ease(e.stop-.631,e.stop+.059,s)*ease(e.start-.042,e.start-.616,s)
       const off=ease(e.start-.318,e.start+.475,s)*ease(e.start+1.184,e.start+.775,s)
-      opts.balance=side*(.78*load-.563*off)
+      opts.balance=side*((notice?.78:.934)*load-.563*off)
       opts.forward=.052*off
       opts.lean+=.052*off
     }
