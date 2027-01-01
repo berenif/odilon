@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {quartier} from '../docs/odilon-quartier.js';
+import {lieux} from '../docs/odilon-adresses.js';
 import {timeOutside} from '../docs/odilon-paris.js';
 import {foulee,jambes} from '../docs/odilon-appuis.js';
 import {jambesConducteur} from '../docs/odilon-cycles.js';
@@ -106,15 +107,21 @@ test('Laffitte · la file du boulanger avance devant une place libérée sans ch
     if(id===1053601280){
       // La main quitte la poche à la fin du geste. L'expression du
       // regard suivant ne doit pas relever le coude entre deux poses.
-      let avant=voir(16.5);
-      assert.equal(avant.gesture,'pocket');
+      let t=14;
+      while(t<20){
+        const p=voir(t);
+        if(p.gesture==='pocket'&&p.idlePhase>.93)break;
+        t+=.125;
+      }
+      assert.ok(t<20);
+      let avant=voir(t);
       for(let j=1;j<=6;j++){
-        const p=voir(16.5+j/50);
+        const p=voir(t+j/50);
         assert.equal(p.gesture,'pocket');
         assert.ok(p.expression<=avant.expression&&p.idlePhase>=avant.idlePhase);
         avant=p;
       }
-      assert.equal(voir(16.625).gesture,'look');
+      assert.equal(voir(t+.125).gesture,'look');
     }
     assert.ok(Math.abs((fin.v-debut.v)*debut.dir-1.11)<.01);
     assert.equal(fin.speed,0);
@@ -206,6 +213,34 @@ test('Laffitte · les trois pointes restent au sol jusqu’au premier élan de l
   assert.deepEqual([...lancements.keys()],[9,204,210]);
   const [un,deux,trois]=lancements.values();
   assert.ok(Math.abs((trois-deux)-(deux-un))>=4);
+});
+
+test('Laffitte · les deux clients passent entre les battants avant leur fermeture',()=>{
+  const rue=quartier(seed),start=Date.parse('2026-06-02T06:08:20Z')*.001;
+  const meteo=timeOutside(1000*start);
+  let ouvert,sortie,entree,ferme,precedent;
+  const arrivees=new Set();
+  for(let i=100;i<=570;i++){
+    const t=i/20,{actors,facades}=rue(start+t,meteo);
+    const {porte,service}=facades.find(p=>p.nom==='pain');
+    assert.ok(service===0||service===1);
+    if(precedent!=null)assert.ok(Math.abs(porte-precedent)<.138,'battant à '+t);
+    precedent=porte;
+    if(porte>.34)ouvert??=t;
+    if(t>9.25&&porte<.26)ferme??=t;
+    for(const p of actors){
+      if(p.seuilSortie===lieux.pain.u&&p.originX===lieux.pain.v&&p.rejoin&&p.u>lieux.pain.u)
+        sortie??=t;
+      if(p.entering&&p.exitX===lieux.pain.v&&p.u>lieux.pain.u){
+        assert.ok(Math.abs(p.v-lieux.pain.v)<.48);
+        assert.ok(porte>.91);
+        entree??=t;
+        if(p.u-lieux.pain.u>.22)arrivees.add(p.id);
+      }
+    }
+  }
+  assert.ok(ouvert<sortie&&sortie<entree&&entree<ferme);
+  assert.ok(arrivees.has(3456514855)&&arrivees.has(3788048984));
 });
 
 const amis=(at,busy=false)=>[

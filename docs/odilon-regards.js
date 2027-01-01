@@ -250,7 +250,7 @@ function porte(p,gens,t){
     }
     return;
   }
-  if(!p.rejoin||p.offset<1.98||p.doorHeld||p.side!==-1||!p.fromDoor||
+  if(!p.rejoin||p.offset<1.98||p.offset>2.31||p.doorHeld||p.side!==-1||!p.fromDoor||
      p.kind!=='walk'||p.group!=null||p.state!=='walk'||charge(p)||serviable(p)<.49)return;
   for(const q of gens){
     if(q===p||!q.toDoor||q.side!==p.side||!libre(q)||q.exitX!==p.x||

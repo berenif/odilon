@@ -77,11 +77,11 @@ export function ouvert(plan,nom,t){
 
 // Activité de chaque devanture au moment du dessin. Les clients font
 // pivoter la porte. Les seuils restent libres devant le store déplié.
-export function facades(plan,t,actors){
+export function facades(plan,t,actors,portes){
   return points.map(nom=>{
     const {v}=lieux[nom],ranges=plan.ranges[nom];
     const open=ouvert(plan,nom,t);
-    let porte=0,store=0,lampe=0;
+    let porte=portes?.[v]??0,store=0,lampe=0;
     for(const [a,b] of ranges){
       store=Math.max(store,Math.min(1,(t-a+16)/16,(b-t+12)/12));
       const prep=nom==='pain'?4400:nom==='table'?3520:1400;
@@ -90,8 +90,11 @@ export function facades(plan,t,actors){
     for(const p of actors){
       if(p.type!=='walk'||p.side!==-1)continue;
       if(p.fromDoor&&Math.abs(p.originX-v)<.4||Math.abs(p.exitX-v)<.4||p.receiver||
-        p.courier&&p.state==='shop')
-        porte=Math.max(porte,1-Math.abs(p.v-v)/1.82);
+        p.courier&&p.state==='shop'){
+        const sort=p.seuilSortie!=null&&p.rejoin&&p.state==='walk'&&p.originX===v;
+        const age=sort?Math.max(0,Math.min(1,(t-p.start+.443)/.659)):1;
+        porte=Math.max(porte,Math.min(age*age*(3-2*age),(1.82-Math.abs(p.v-v))/1.08));
+      }
     }
     if(nom==='porche')lampe=.18+porte*.82;
     return {nom,open,porte,store,lampe,time:t,expo:plan.expo,season:plan.saison,

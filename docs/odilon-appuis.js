@@ -73,7 +73,8 @@ export function avancerAppuis(p,dt){
     if(p.corner)souhait+=.89*p.corner*Math.abs(p.corner);
   }
   const depart=first?souhait:p.heading;
-  const vitesse=p.kind==='cross'&&(p.across||p.visited&&Math.abs(v-p.goalX)<.817)?2.84:4.8;
+  const vitesse=p.kind==='cross'&&(p.across||p.visited&&Math.abs(v-p.goalX)<.817)?2.84:
+    p.avanceFile&&Math.abs(p.avanceFile.place-p.x)<.47||p.dernierPas!=null?3.14:4.8;
   const delta=clamp(angle(souhait-depart),-dt*vitesse,dt*vitesse);
   p.heading=depart+delta;
   p.load+=clamp(poids(p.cargo??(p.kind==='groceries'?'shopping':null))-p.load,-dt*1.94,dt*1.68);
