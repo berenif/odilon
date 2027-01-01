@@ -1,0 +1,114 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync,mkdtempSync,readFileSync} from 'node:fs';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {build} from '../scripts/vie.mjs';
+import {studio} from '../scripts/vie-media.mjs';
+
+const root=fileURLToPath(new URL('../',import.meta.url));
+const out=join(root,'dist/vie-tests');
+mkdirSync(out,{recursive:true});
+const browser=await chromium.launch();
+const errors=[];
+const capture=page=>{
+  page.on('pageerror',e=>errors.push(e.message.slice(0,200)));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))});
+  page.setDefaultTimeout(20000);
+};
+const ready=page=>page.waitForFunction(()=>!document.getElementById('play').disabled&&
+  document.getElementById('loading').hidden);
+const fit=async page=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+const nav=(p,name)=>p.click('nav [data-go="'+name+'"]');
+let server;
+try{
+  const page=await browser.newPage({offline:true,viewport:{width:1366,height:900}});
+  capture(page);
+  await page.goto(pathToFileURL(join(root,'dist/Paris.html')).href);
+  await ready(page);
+  assert.equal(await page.textContent('#verdict'),'Within range');
+  assert(await page.isDisabled('#fit'));
+  await page.screenshot({path:join(out,'lab.png'),fullPage:true});
+  const frame=()=>page.locator('#street').evaluate(c=>c.toDataURL());
+  const still=await frame();
+  await page.fill('#time','25');
+  assert.notEqual(still,await frame());
+  await page.selectOption('#choose','demo-midday');
+  await ready(page);
+  assert.equal(await page.textContent('#verdict'),'Check difference');
+  await page.selectOption('#case','outlierSeed');
+  await ready(page);
+  const {report}=JSON.parse(readFileSync(join(root,'dist/vie-demo.json'),'utf8'));
+  const midday=report.results.find(row=>row.id==='demo-midday');
+  assert.notEqual(midday.outlierSeed,midday.typicalSeed);
+  assert.ok((await page.textContent('#replayInfo')).startsWith('Seed '+midday.outlierSeed+' ·'));
+  await page.setViewportSize({width:320,height:820});
+  await fit(page);
+  await nav(page,'editor');await page.click('#five');
+  await page.waitForFunction(()=>document.querySelector('#bakery').textContent.includes('22 / 100'));
+  await fit(page);
+  await page.fill('#flowScale','0.5');
+  await page.click('#profile button');await ready(page);
+  assert.match(await page.textContent('#settings'),/0.5×/);
+  await page.click('#run');await page.click('#cancel');
+  assert.match(await page.textContent('#notice'),/Stopped/);
+  await nav(page,'library');await fit(page);
+  await page.click('#manual');
+  await page.fill('#entry [name=source]','Night window');
+  await page.fill('#entry [name=at]','2026-05-22T02:05:00+02:00');
+  await page.fill('#entry [name=crossings]','0');await page.click('#entry button');
+  assert.equal(await page.locator('.window').count(),1);
+  await nav(page,'lab');await page.fill('#runs','3');await page.check('#fit');await page.click('#run');
+  await page.waitForSelector('#fitted:visible');
+  const exported=page.waitForEvent('download');await page.click('#save');
+  const snapshot=JSON.parse(readFileSync(await (await exported).path(),'utf8'));
+  assert.deepEqual(snapshot.report.fit.ids,[snapshot.observations[0].id]);
+  await page.reload();await ready(page);
+  assert.equal(await page.textContent('#windowTitle'),'Night window');
+  await page.close();
+  console.log('Offline file · replay, profiles, correction, export, persistence');
+
+  const python=process.env.ODILON_PYTHON||join(root,'dist/vie-venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
+  if(existsSync(python)){
+    const dir=mkdtempSync(join(out,'run-')),clip=join(dir,'silhouette.webm'),html=join(dir,'studio.html');
+    execFileSync(python,[join(root,'scripts/footage/test_footage.py'),'--fixture',clip]);
+    build(html,undefined,undefined,true);
+    server=studio(html);
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    const url='http://127.0.0.1:'+server.address().port+'/';
+    const denied=await fetch(url+'analyze',{method:'POST',headers:{Origin:'https://example.org'}});
+    assert.equal(denied.status,403);
+    const p=await browser.newPage({viewport:{width:1220,height:940}});
+    capture(p);
+    await p.goto(url);await p.fill('#runs','3');await p.click('#addVideo');
+    await p.setInputFiles('#clip [name=file]',clip);
+    await p.waitForSelector('.clip-preview:visible');
+    await p.click('#clip summary');
+    for(const [name,value] of Object.entries({at:'2026-05-22T08:30:00+02:00',roi:'0.1,0.65,0.9,0.95',
+      line:'0.5,0.65,0.5,0.95',duration:'3',windows:'2',scale:'0.015'}))
+      await p.fill('#clip [name='+name+']',value);
+    await p.check('#clip [name=synthetic]');
+    await p.click('#clip button[type=submit]');
+    await p.waitForFunction(()=>document.getElementById('notice').textContent.includes('Review complete'),null,{timeout:60000});
+    await ready(p);
+    assert.equal(await p.textContent('#count'),'2');
+    assert(await p.isDisabled('#fit'));
+    await nav(p,'library');
+    assert.equal(await p.inputValue('#crossings'),'1');
+    assert.equal(await p.locator('#events button').count(),1);
+    await p.click('#events button');
+    await p.screenshot({path:join(out,'observations.png'),fullPage:true});
+    await p.click('#windows button:last-child');
+    assert.equal(await p.inputValue('#crossings'),'0');
+    assert.match(await p.textContent('#warnings'),/No detections/);
+    await p.fill('#notes','Empty');await p.click('#correct button.primary');
+    await p.reload();await nav(p,'library');
+    assert.equal(await p.inputValue('#notes'),'Empty');
+    await p.close();
+    console.log('Studio · generated WebM, OpenCV, automatic review, evidence, zero and one');
+  }else console.log('No local Python environment · skipped the video integration check.');
+  assert.deepEqual(errors,[]);
+}finally{
+  await browser.close();server?.close();
+}

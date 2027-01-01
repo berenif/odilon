@@ -1,3 +1,4 @@
+import {tenue} from './odilon-vestiaire.js';
 // Une simulation pour les deux trottoirs, la file, les carrefours et les
 // passages. En amont du cadre, les retardataires restent dans la file.
 import {mix,smooth} from './odilon-stage.js';
@@ -131,14 +132,15 @@ function carrefours(state,t,seed){
 function evolve(state,seed,report,agenda,since){
   const t=state.next;
   state.next+=dt;
-  const {cars,walkers,pending}=state;
+  const {cars,walkers,pending,settings}=state;
+  const firstArrival=walkers.length;
   const minute=Math.floor(t/60);
   if(minute!==state.minute){
     state.minute=minute;
     state.flow=meteo(t,report);
-    pending.push(...agenda(seed,minute,since,state.history,state.expanded));
+    pending.push(...agenda(seed,minute,since,state.history,settings??state.expanded));
     if(agenda===departs){
-      state.plan=programme(seed,t,since,state.history).plan;
+      state.plan=programme(seed,t,since,state.history,settings).plan;
       pending.sort((a,b)=>a.at-b.at||a.id-b.id);
     }
   }else if(t%10===0){
@@ -158,6 +160,24 @@ function evolve(state,seed,report,agenda,since){
   avancerTrafic(cars,crossings,t,dt,state.flow.slow);
   livraisons(cars,walkers,t,dt,state.flow);
   echanges(cars,walkers,t,dt,state.flow);
+  // Régler l'allure une seule fois à l'arrivée, y compris à la descente
+  // d'un véhicule. La circulation et la course gardent leur propre vitesse.
+  // Habiller une seule fois à l'arrivée, y compris les sorties de véhicule.
+  if(state.plan){
+    for(const a of cars)if(a.rider&&!a.lookbook){
+      a.lookbook=tenue({...a.journey?.who,type:a.type,id:a.id},state.plan,state.flow);
+    }
+    for(const p of walkers)if(!p.lookbook&&!p.garment)p.lookbook=tenue(p,state.plan,state.flow);
+    for(const a of state.side)if(!a.lookbook&&['bike','kick','scooter'].includes(a.type))
+      a.lookbook=tenue(a,state.plan,state.flow);
+  }
+  const scale=settings?.speedScale??1;
+  if(scale!==1)for(let i=firstArrival;i<walkers.length;i++){
+    const p=walkers[i];
+    if(p.kind==='run')continue;
+    p.speed*=scale;
+    p.v*=scale;
+  }
   for(const a of cars)if(a.journey&&a.missedV!=null)
     relever(state.events,{id:a.id,resident:a.journey.who.resident,blocked:6,vers:a.journey.place},state.next);
   if(agenda===departs){
@@ -239,11 +259,12 @@ function interpolate(a,b,k){
   return out;
 }
 
-export function quartier(seed,agenda=departs,since,history,expanded=false){
+export function quartier(seed,agenda=departs,since,history,profile){
+  const settings=profile&&typeof profile==='object'?Object.freeze({...profile}):undefined;
   let state,tick,begin,end,bulletin,book,events,stationnes;
   function initial(anchor){
     return {anchor,next:Math.floor((anchor-420)/60)*60,cars:[],walkers:[],pending:[],side:[],
-      history,expanded,events:new Map(),last:new Map()};
+      history,settings,expanded:profile===true,events:new Map(),last:new Map()};
   }
   return (time,weather,report)=>{
     const at=Math.floor(time*8)/8;
@@ -271,7 +292,7 @@ export function quartier(seed,agenda=departs,since,history,expanded=false){
     if(tick!==at||!begin){
       while(state.next<at)evolve(state,seed,report,agenda,since);
       tick=at;
-      if(agenda===departs)book=programme(seed,at,since,history);
+      if(agenda===departs)book=programme(seed,at,since,history,settings);
       events=[...state.events.values()];
       stationnes=state.cars.stationnes;
       begin=poses(state);

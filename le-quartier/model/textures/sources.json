@@ -1,0 +1,371 @@
+{
+  "clean_asphalt": {
+    "creator": [
+      "Dimitrios Savva"
+    ],
+    "dimensionsMM": [
+      2099.9999046325684,
+      2099.9999046325684
+    ],
+    "page": "https://polyhaven.com/a/clean_asphalt",
+    "license": "CC0-1.0",
+    "color": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_diff_1k.jpg",
+      "md5": "7edccb95cbf72e63889baade8455f9e5",
+      "size": 697630,
+      "mean": [
+        68.68023490905762,
+        70.00386905670166,
+        70.19019508361816
+      ],
+      "sd": [
+        5.974685945160973,
+        5.948305701660153,
+        5.932007076531684
+      ]
+    },
+    "height": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_disp_1k.jpg",
+      "md5": "09a6a3885f7d4610ebd0a357fe47403e",
+      "size": 379692,
+      "mean": [
+        108.07204055786133,
+        108.07204055786133,
+        108.07204055786133
+      ],
+      "sd": [
+        2.2846850426175878,
+        2.2846850426175878,
+        2.2846850426175878
+      ]
+    }
+  },
+  "asphalt_02": {
+    "creator": [
+      "Rob Tuytel"
+    ],
+    "dimensionsMM": [
+      3000.000238418579,
+      3000
+    ],
+    "page": "https://polyhaven.com/a/asphalt_02",
+    "license": "CC0-1.0",
+    "color": {
+      "size": 731707,
+      "md5": "fa19772d4817754c3efab708c651f5a8",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg",
+      "mean": [
+        90.44491291046143,
+        89.80485248565674,
+        84.55150604248047
+      ],
+      "sd": [
+        23.135489234633077,
+        23.007630337825706,
+        22.972826044831937
+      ]
+    },
+    "height": {
+      "size": 354943,
+      "md5": "2699b93c9eacfcf2e10582bccf849287",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_disp_1k.jpg",
+      "mean": [
+        159.93480396270752,
+        159.93480396270752,
+        159.93480396270752
+      ],
+      "sd": [
+        27.85363542678291,
+        27.85363542678291,
+        27.85363542678291
+      ]
+    }
+  },
+  "bark_platanus": {
+    "creator": [
+      "Dimitrios Savva"
+    ],
+    "dimensionsMM": [
+      1500.0001192092896,
+      1500.0001192092896
+    ],
+    "page": "https://polyhaven.com/a/bark_platanus",
+    "license": "CC0-1.0",
+    "color": {
+      "size": 906704,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_platanus/bark_platanus_diff_1k.jpg",
+      "md5": "2824272c2b693b7784bc2515d0728a8a",
+      "mean": [
+        86.07451152801514,
+        71.36665058135986,
+        59.83344841003418
+      ],
+      "sd": [
+        18.53694122922575,
+        17.25745247864428,
+        16.10839370409362
+      ]
+    },
+    "height": {
+      "size": 173024,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_platanus/bark_platanus_disp_1k.jpg",
+      "md5": "b7bf4ec7bc2752c91c90ba2b54159075",
+      "mean": [
+        165.84235763549805,
+        165.84235763549805,
+        165.84235763549805
+      ],
+      "sd": [
+        2.088807085616116,
+        2.088807085616116,
+        2.088807085616116
+      ]
+    }
+  },
+  "plastered_wall": {
+    "creator": [
+      "Amal Kumar"
+    ],
+    "dimensionsMM": [
+      1999.9996423721313,
+      1999.9996423721313
+    ],
+    "page": "https://polyhaven.com/a/plastered_wall",
+    "license": "CC0-1.0",
+    "color": {
+      "size": 617080,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall/plastered_wall_diff_1k.jpg",
+      "md5": "9f64cd14ded4938e64ab6c6bb3de3c19",
+      "mean": [
+        176.19093418121338,
+        168.02416133880615,
+        156.4017629623413
+      ],
+      "sd": [
+        5.353628409344663,
+        5.3428887345762694,
+        5.126078301571498
+      ]
+    },
+    "height": {
+      "size": 843692,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall/plastered_wall_disp_1k.jpg",
+      "md5": "89e23974607d5799d14ee23507efb080",
+      "mean": [
+        122.38460159301758,
+        122.38460159301758,
+        122.38460159301758
+      ],
+      "sd": [
+        21.078186992696317,
+        21.078186992696317,
+        21.078186992696317
+      ]
+    }
+  },
+  "grey_plaster_02": {
+    "creator": [
+      "Rob Tuytel"
+    ],
+    "dimensionsMM": [
+      1000,
+      1000
+    ],
+    "page": "https://polyhaven.com/a/grey_plaster_02",
+    "license": "CC0-1.0",
+    "color": {
+      "size": 772312,
+      "md5": "fe17ee482114c15690c2bc853c572bbc",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_plaster_02/grey_plaster_02_diff_1k.jpg",
+      "mean": [
+        141.44235801696777,
+        128.77273273468018,
+        107.95384311676025
+      ],
+      "sd": [
+        21.220391323858305,
+        21.52733430554797,
+        21.39114152000224
+      ]
+    },
+    "height": {
+      "size": 208983,
+      "md5": "655985e0b6652776b127e653fa0ee005",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_plaster_02/grey_plaster_02_disp_1k.jpg",
+      "mean": [
+        138.00443363189697,
+        138.00443363189697,
+        138.00443363189697
+      ],
+      "sd": [
+        26.51266771212308,
+        26.51266771212308,
+        26.51266771212308
+      ]
+    }
+  },
+  "white_plaster_02": {
+    "creator": [
+      "Rob Tuytel"
+    ],
+    "dimensionsMM": [
+      1000,
+      1000
+    ],
+    "page": "https://polyhaven.com/a/white_plaster_02",
+    "license": "CC0-1.0",
+    "color": {
+      "size": 527219,
+      "md5": "7b10c2686bcfd76d1f309a20fd06b57e",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_diff_1k.jpg",
+      "mean": [
+        141.69323444366455,
+        135.30218696594238,
+        122.38919925689697
+      ],
+      "sd": [
+        12.200085783633048,
+        12.040657278447815,
+        12.133239574975699
+      ]
+    },
+    "height": {
+      "size": 282756,
+      "md5": "73f9cf2ee82e1a85c86ef9e607f50407",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_disp_1k.jpg",
+      "mean": [
+        146.7629041671753,
+        146.7629041671753,
+        146.7629041671753
+      ],
+      "sd": [
+        34.8208233715164,
+        34.8208233715164,
+        34.8208233715164
+      ]
+    }
+  },
+  "smooth_concrete_floor": {
+    "creator": [
+      "Dimitrios Savva"
+    ],
+    "dimensionsMM": [
+      2000,
+      2000
+    ],
+    "page": "https://polyhaven.com/a/smooth_concrete_floor",
+    "license": "CC0-1.0",
+    "color": {
+      "size": 861674,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smooth_concrete_floor/smooth_concrete_floor_diff_1k.jpg",
+      "md5": "321efe0af2d0809ab958b78a008fa116",
+      "mean": [
+        84.91557121276855,
+        60.278056144714355,
+        40.71461009979248
+      ],
+      "sd": [
+        11.966660180949901,
+        9.444765950271018,
+        7.123461052930715
+      ]
+    },
+    "height": {
+      "size": 169690,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smooth_concrete_floor/smooth_concrete_floor_disp_1k.jpg",
+      "md5": "cb75bc46f1c1f65f4d3eb5f134439585",
+      "mean": [
+        151.43609809875488,
+        151.43609809875488,
+        151.43609809875488
+      ],
+      "sd": [
+        2.0663947557916793,
+        2.0663947557916793,
+        2.0663947557916793
+      ]
+    }
+  },
+  "concrete_floor": {
+    "creator": [
+      "eye-candy.xyz"
+    ],
+    "dimensionsMM": [
+      2079.9996852874756,
+      2079.9996852874756
+    ],
+    "page": "https://polyhaven.com/a/concrete_floor",
+    "license": "CC0-1.0",
+    "color": {
+      "size": 927975,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor/concrete_floor_diff_1k.jpg",
+      "md5": "99b94da291a4f038fa6af93c3993cbec",
+      "mean": [
+        165.83636474609375,
+        133.6647539138794,
+        101.79904651641846
+      ],
+      "sd": [
+        12.61898013613479,
+        12.426995124825336,
+        11.960979163565922
+      ]
+    },
+    "height": {
+      "size": 565170,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor/concrete_floor_disp_1k.jpg",
+      "md5": "e1026835130d35e6538d5ffdc2b20e5b",
+      "mean": [
+        97.83540916442871,
+        97.83540916442871,
+        97.83540916442871
+      ],
+      "sd": [
+        10.94250094612036,
+        10.94250094612036,
+        10.94250094612036
+      ]
+    }
+  },
+  "rosewood_veneer_02": {
+    "creator": [
+      "Jenelle van Heerden"
+    ],
+    "dimensionsMM": [
+      1000,
+      1000
+    ],
+    "page": "https://polyhaven.com/a/rosewood_veneer_02",
+    "license": "CC0-1.0",
+    "color": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rosewood_veneer_02/rosewood_veneer_02_diff_1k.jpg",
+      "md5": "385b71d03b466f5dfb3a404011a5db31",
+      "size": 641315,
+      "mean": [
+        178.53300666809082,
+        120.89823150634766,
+        85.72446632385254
+      ],
+      "sd": [
+        9.381002495273695,
+        8.385180197749131,
+        7.242564588775244
+      ]
+    },
+    "height": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rosewood_veneer_02/rosewood_veneer_02_disp_1k.jpg",
+      "md5": "077710c5c1d0d14810b782a143c623c7",
+      "size": 147779,
+      "mean": [
+        141.1788101196289,
+        141.1788101196289,
+        141.1788101196289
+      ],
+      "sd": [
+        1.3811424447590392,
+        1.3811424447590392,
+        1.3811424447590392
+      ]
+    }
+  }
+}

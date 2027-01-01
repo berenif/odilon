@@ -1,0 +1,63 @@
+{
+  "samples": 1258,
+  "asset": "driver",
+  "fps": 96,
+  "triangles": 136905,
+  "rays": 1432862,
+  "sections": [
+    {
+      "returning": false,
+      "poses": 629,
+      "feet": {
+        "L": {
+          "min_mm": 0.969,
+          "time": 0.5625,
+          "point": [
+            -5.3807597160339355,
+            11.032090187072754,
+            0.0019686322193592787
+          ],
+          "surface": "Granit bouchardé 0"
+        },
+        "R": {
+          "min_mm": 0.86,
+          "time": 1.1875,
+          "point": [
+            -5.33854341506958,
+            11.150089263916016,
+            0.0018603806383907795
+          ],
+          "surface": "Granit bouchardé 0"
+        }
+      },
+      "largestStandingGapMM": 14.006659388542175
+    },
+    {
+      "returning": true,
+      "poses": 629,
+      "feet": {
+        "L": {
+          "min_mm": 1.086,
+          "time": 0.90625,
+          "point": [
+            -5.4358086585998535,
+            10.825668334960938,
+            0.0020861513912677765
+          ],
+          "surface": "Granit bouchardé 0"
+        },
+        "R": {
+          "min_mm": 0.879,
+          "time": 1.3541666666666667,
+          "point": [
+            -5.498513221740723,
+            11.1621675491333,
+            0.0018786918371915817
+          ],
+          "surface": "Granit bouchardé 0"
+        }
+      },
+      "largestStandingGapMM": 24.66559037566185
+    }
+  ]
+}

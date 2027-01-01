@@ -109,6 +109,9 @@ test('Trajets · du vélo à la boulangerie et de la voiture à la table, sans b
     assert(poses.retour.time-poses.inside.time>=trip.journey.duration);
     assert.deepEqual(rue(poses.inside.time,temps),poses.inside);
     if(type==='bike'){
+      assert.equal(poses.departed.lookbook.head,'helmet');
+      assert.deepEqual(retour.lookbook,{...poses.departed.lookbook,head:'none'});
+      assert.deepEqual(poses.lock.actors.find(p=>p.ride===trip.id).lookbook,retour.lookbook);
       assert(poses.lock.time<poses.porte.time&&poses.retour.time<poses.unlock.time);
       const velo=poses.inside.actors.find(a=>a.id===trip.id);
       assert(velo.locked&&!poses.departed.locked);

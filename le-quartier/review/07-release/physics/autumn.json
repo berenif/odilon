@@ -1,0 +1,1079 @@
+{
+  "replaySeed": {
+    "seed": 913174,
+    "fixture": [
+      "cloud"
+    ],
+    "date": "2026-10-25",
+    "ms0": 1792879200000,
+    "ms1": 1792969200000,
+    "step": 100
+  },
+  "command": "node tests/week.mjs --date=2026-10-25 --days=1 --seed=913174 --weather=cloud --out=review/07-release/physics/autumn.json",
+  "began": "2026-10-24T22:00:00.000Z",
+  "ended": "2026-10-25T23:00:00.000Z",
+  "steps": 900000,
+  "expectedSteps": 900000,
+  "maxActive": 57,
+  "meanActive": 21.194771111111113,
+  "counts": {
+    "trips": 16114,
+    "role.walker": 9180,
+    "role.driver": 4958,
+    "estate": 624,
+    "scooter": 335,
+    "cycle": 921,
+    "compact": 1231,
+    "saloon": 1299,
+    "van": 548,
+    "role.visitor": 25,
+    "role.reader": 79,
+    "dog": 87,
+    "role.staff": 6,
+    "role.delivery": 4,
+    "role.customer": 1205,
+    "attendedOrders": 1205,
+    "role.resident": 60,
+    "child": 57,
+    "stroller": 28,
+    "role.guest": 597
+  },
+  "events": {
+    "cross": 7655,
+    "yield": 2457,
+    "turn": 620,
+    "signal": 640,
+    "enter": 1370,
+    "order": 1230,
+    "collect": 1230,
+    "exit": 1370,
+    "sit": 676,
+    "rise": 676,
+    "prepare": 4,
+    "receive": 4,
+    "open": 4,
+    "restock": 5,
+    "endDuty": 2,
+    "reverse": 10,
+    "park": 10,
+    "depart": 10,
+    "unload": 4,
+    "handover": 4,
+    "loaded": 4,
+    "queue": 333,
+    "displayOut": 4,
+    "close": 4,
+    "displayIn": 4,
+    "secure": 4,
+    "activity": 1116,
+    "home.wake": 15,
+    "home.dress": 56,
+    "home.open": 15,
+    "home.pause": 59,
+    "home.breakfast": 15,
+    "home.browse": 70,
+    "home.call": 75,
+    "home.read": 100,
+    "home.coffee": 65,
+    "home.tea": 98,
+    "home.look": 130,
+    "home.leaf": 137,
+    "home.wash": 75,
+    "home.cook": 25,
+    "home.dine": 18,
+    "home.ready": 15,
+    "home.leave": 15,
+    "set": 3,
+    "serve": 97,
+    "home.water": 3,
+    "home.play": 8,
+    "home.type": 35,
+    "water": 1,
+    "home.paint": 13,
+    "relief": 2,
+    "takeOver": 2,
+    "home.return": 15,
+    "home.watch": 27,
+    "home.close": 15,
+    "home.sleep": 15,
+    "clear": 3,
+    "stepOut": 1,
+    "home.setTable": 1,
+    "home.roofDinner": 1,
+    "stepIn": 1
+  },
+  "issues": {
+    "collision": 0,
+    "priority": 0,
+    "transition": 0,
+    "entry": 0,
+    "unattended": 0,
+    "stuck": 0,
+    "following": 0,
+    "speed": 0,
+    "route": 0
+  },
+  "incidents": [],
+  "measurements": {
+    "count": 19238854,
+    "pairs": 569,
+    "boarding": 177,
+    "minimumGap": 3.965000000000006,
+    "closingMargin": 1.0053283332400955,
+    "riders": 385429,
+    "animals": 82575,
+    "children": 53284,
+    "strollers": 26745,
+    "shopCarts": 956
+  },
+  "peakHourlyHeapMiB": 276.4543228149414,
+  "durationSeconds": 258.269529656,
+  "node": "v24.22.3",
+  "examples": {
+    "crossavenue": {
+      "id": "walk/7470329/pass74",
+      "at": "2026-10-24T21:59:30.112Z",
+      "salt": 1178832565,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "cross",
+        "zone": "avenue",
+        "until": 41.08230950920985,
+        "at": 32.85433521460123
+      },
+      "asset": "alban",
+      "xyz": [
+        2.33,
+        -15.491,
+        -0.05705872340425537
+      ],
+      "start": "2026-10-24T21:58:57.258Z",
+      "end": "2026-10-24T22:00:16.439Z"
+    },
+    "crossrue": {
+      "id": "walk/7470329/pass74",
+      "at": "2026-10-24T21:59:42.880Z",
+      "salt": 1178832565,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "cross",
+        "zone": "rue",
+        "until": 52.17983286771871,
+        "at": 45.62182185358317
+      },
+      "asset": "alban",
+      "xyz": [
+        -2.652,
+        0.046999999999999986,
+        0.012
+      ],
+      "start": "2026-10-24T21:58:57.258Z",
+      "end": "2026-10-24T22:00:16.439Z"
+    },
+    "yieldjunction": {
+      "id": "rue/7470337/2",
+      "at": "2026-10-24T22:29:27.929Z",
+      "salt": 3075885151,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "yield",
+        "cause": "avenue/7470337/17",
+        "zone": "junction",
+        "stopped": 11.915279030813416,
+        "release": 12.66227912902832,
+        "at": 9.924495620675167
+      },
+      "asset": "van",
+      "xyz": [
+        -9.16,
+        9.95640092165899,
+        -0.121
+      ],
+      "start": "2026-10-24T22:29:18.005Z",
+      "end": "2026-10-24T22:29:50.755Z"
+    },
+    "turneast": {
+      "id": "rue/7470337/2",
+      "at": "2026-10-24T22:29:34.974Z",
+      "salt": 3075885151,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "turn",
+        "direction": "east",
+        "at": 16.969072910376482
+      },
+      "asset": "van",
+      "xyz": [
+        -9.16,
+        -2.82,
+        -0.121
+      ],
+      "start": "2026-10-24T22:29:18.005Z",
+      "end": "2026-10-24T22:29:50.755Z"
+    },
+    "turnwest": {
+      "id": "rue/7470338/5",
+      "at": "2026-10-24T22:35:30.112Z",
+      "salt": 2273100875,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "turn",
+        "direction": "west",
+        "at": 13.957450457057423
+      },
+      "asset": "estate",
+      "xyz": [
+        -9.16,
+        -2.82,
+        -0.121
+      ],
+      "start": "2026-10-24T22:35:16.155Z",
+      "end": "2026-10-24T22:35:40.984Z"
+    },
+    "yieldavenue": {
+      "id": "avenue/7470338/44",
+      "at": "2026-10-24T22:35:22.189Z",
+      "salt": 588847082,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "yield",
+        "zone": "avenue",
+        "cause": "walk/7470338/pass67",
+        "stopped": 9.045507458439083,
+        "release": 15.342082023620605,
+        "at": 5.396134468730011
+      },
+      "asset": "saloon",
+      "xyz": [
+        -16.805171437358652,
+        -12.3,
+        -0.121
+      ],
+      "start": "2026-10-24T22:35:16.793Z",
+      "end": "2026-10-24T22:35:43.301Z"
+    },
+    "yieldrue": {
+      "id": "rue/7470345/0",
+      "at": "2026-10-24T23:00:14.461Z",
+      "salt": 1779444812,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "yield",
+        "cause": "walk/7470344/pass92",
+        "zone": "rue",
+        "stopped": 12.106251253035637,
+        "release": 22.672275066375732,
+        "at": 10.115467842897388
+      },
+      "asset": "compact",
+      "xyz": [
+        -9.16,
+        9.351400921658993,
+        -0.121
+      ],
+      "start": "2026-10-24T23:00:04.346Z",
+      "end": "2026-10-24T23:00:46.875Z"
+    },
+    "collecthome": {
+      "id": "walk/7470350/home0",
+      "at": "2026-10-24T23:23:07.360Z",
+      "salt": 3453386464,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "collect",
+        "shop": "home",
+        "at": 70.7830316519231
+      },
+      "asset": "blanche",
+      "xyz": [
+        8.15,
+        -0.05,
+        0.042
+      ],
+      "start": "2026-10-24T23:21:56.577Z",
+      "end": "2026-10-24T23:24:15.706Z"
+    },
+    "sitbenchSeat": {
+      "id": "walk/7470354/paper/0",
+      "at": "2026-10-24T23:37:38.510Z",
+      "salt": 1450781363,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "sit",
+        "seat": "benchSeat",
+        "at": 46.99380268321905
+      },
+      "asset": "emile",
+      "xyz": [
+        1.587,
+        -18.433,
+        0.012
+      ],
+      "start": "2026-10-24T23:36:51.517Z",
+      "end": "2026-10-24T23:39:26.456Z"
+    },
+    "reversedelivery": {
+      "id": "vehicle/unload/20751/bakery",
+      "at": "2026-10-25T04:17:49.990Z",
+      "salt": 2251710090,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "reverse",
+        "bay": "delivery",
+        "at": 14.403827405549373
+      },
+      "asset": "van",
+      "xyz": [
+        -8.518,
+        6.051,
+        -0.121
+      ],
+      "start": "2026-10-25T04:17:35.587Z",
+      "end": "2026-10-25T04:19:43.088Z"
+    },
+    "unloadbakery": {
+      "id": "unload/20751/bakery",
+      "at": "2026-10-25T04:18:10.520Z",
+      "salt": 2251710090,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "unload",
+        "shop": "bakery",
+        "at": 10.520541031027426
+      },
+      "asset": "driver",
+      "xyz": [
+        -6.449,
+        14.553,
+        -0.111
+      ],
+      "start": "2026-10-25T04:18:00.000Z",
+      "end": "2026-10-25T04:19:17.837Z"
+    },
+    "collectbakery": {
+      "id": "walk/7470450/queue0/0",
+      "at": "2026-10-25T06:01:17.826Z",
+      "salt": 245732961,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "collect",
+        "shop": "bakery",
+        "at": 63.20778821936959
+      },
+      "asset": "jun",
+      "xyz": [
+        1.12713,
+        1.12713,
+        0.048
+      ],
+      "start": "2026-10-25T06:00:14.618Z",
+      "end": "2026-10-25T06:02:06.038Z"
+    },
+    "queue": {
+      "id": "walk/7470450/queue0/1",
+      "at": "2026-10-25T06:01:02.949Z",
+      "salt": 228955342,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "queue",
+        "slot": 0,
+        "at": 42.54114637403876
+      },
+      "asset": "blanche",
+      "xyz": [
+        0,
+        -1.242,
+        0.012
+      ],
+      "start": "2026-10-25T06:00:20.408Z",
+      "end": "2026-10-25T06:02:29.214Z"
+    },
+    "displayOutmarket": {
+      "id": "staff/20751/market",
+      "at": "2026-10-25T06:52:44.982Z",
+      "salt": 91628438,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "displayOut",
+        "shop": "market",
+        "slot": 0,
+        "at": 3106.400811392379
+      },
+      "asset": "grocer",
+      "xyz": [
+        18.467,
+        -2.076,
+        0.012
+      ],
+      "start": "2026-10-25T06:00:58.581Z",
+      "end": "2026-10-25T13:09:26.510Z"
+    },
+    "unloadmarket": {
+      "id": "unload/20751/market",
+      "at": "2026-10-25T06:11:10.520Z",
+      "salt": 681031490,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "unload",
+        "shop": "market",
+        "at": 10.520541031027426
+      },
+      "asset": "driver",
+      "xyz": [
+        -6.449,
+        14.553,
+        -0.111
+      ],
+      "start": "2026-10-25T06:11:00.000Z",
+      "end": "2026-10-25T06:12:54.775Z"
+    },
+    "unloadcafe": {
+      "id": "unload/20751/cafe",
+      "at": "2026-10-25T06:27:10.520Z",
+      "salt": 3113320583,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "unload",
+        "shop": "cafe",
+        "at": 10.520541031027426
+      },
+      "asset": "driver",
+      "xyz": [
+        -6.449,
+        14.553,
+        -0.111
+      ],
+      "start": "2026-10-25T06:27:00.000Z",
+      "end": "2026-10-25T06:28:29.998Z"
+    },
+    "reverseparking": {
+      "id": "vehicle/parkWalk/20751/1443205524",
+      "at": "2026-10-25T06:39:06.987Z",
+      "salt": 1443205524,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "reverse",
+        "bay": "parking",
+        "at": 12.81578560988374
+      },
+      "asset": "estate",
+      "xyz": [
+        -8.518,
+        14.258,
+        -0.121
+      ],
+      "start": "2026-10-25T06:38:54.172Z",
+      "end": "2026-10-25T06:41:01.526Z"
+    },
+    "sitchair00": {
+      "id": "walk/7470465/cafe0/0",
+      "at": "2026-10-25T07:01:48.242Z",
+      "salt": 3733644278,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "sit",
+        "seat": "chair00",
+        "at": 34.8280162728338
+      },
+      "asset": "rachel",
+      "xyz": [
+        -14.621387,
+        1.156314,
+        0.012
+      ],
+      "start": "2026-10-25T07:01:13.414Z",
+      "end": "2026-10-25T07:03:41.666Z"
+    },
+    "sitchair01": {
+      "id": "walk/7470465/cafe0/1",
+      "at": "2026-10-25T07:01:52.059Z",
+      "salt": 3750421897,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "sit",
+        "seat": "chair01",
+        "at": 34.70420898207939
+      },
+      "asset": "david",
+      "xyz": [
+        -15.918613,
+        0.6776860000000001,
+        0.012
+      ],
+      "start": "2026-10-25T07:01:17.354Z",
+      "end": "2026-10-25T07:03:45.785Z"
+    },
+    "collectcafe": {
+      "id": "walk/7470465/cafe2",
+      "at": "2026-10-25T07:03:09.295Z",
+      "salt": 3146876597,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "collect",
+        "shop": "cafe",
+        "at": 57.05260963789904
+      },
+      "asset": "solange",
+      "xyz": [
+        -14.14,
+        4.992,
+        0.053
+      ],
+      "start": "2026-10-25T07:02:12.243Z",
+      "end": "2026-10-25T07:04:03.949Z"
+    },
+    "collectmarket": {
+      "id": "walk/7470465/market3",
+      "at": "2026-10-25T07:05:25.998Z",
+      "salt": 4039376477,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "collect",
+        "shop": "market",
+        "at": 97.73718505908626
+      },
+      "asset": "emile",
+      "xyz": [
+        21.18,
+        0.352,
+        0.048
+      ],
+      "start": "2026-10-25T07:03:48.261Z",
+      "end": "2026-10-25T07:06:41.998Z"
+    },
+    "sitchair10": {
+      "id": "walk/7470466/cafe1/0",
+      "at": "2026-10-25T07:06:25.395Z",
+      "salt": 2563331748,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "sit",
+        "seat": "chair10",
+        "at": 34.93983682370766
+      },
+      "asset": "emile",
+      "xyz": [
+        -16.245605,
+        0.579408,
+        0.012
+      ],
+      "start": "2026-10-25T07:05:50.455Z",
+      "end": "2026-10-25T07:09:02.731Z"
+    },
+    "sitchair11": {
+      "id": "walk/7470466/cafe1/1",
+      "at": "2026-10-25T07:06:30.354Z",
+      "salt": 2580109367,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "sit",
+        "seat": "chair11",
+        "at": 35.95938333363131
+      },
+      "asset": "leon",
+      "xyz": [
+        -17.634395,
+        0.692592,
+        0.012
+      ],
+      "start": "2026-10-25T07:05:54.395Z",
+      "end": "2026-10-25T07:09:09.138Z"
+    },
+    "sitchair20": {
+      "id": "walk/7470467/cafe2/0",
+      "at": "2026-10-25T07:10:32.719Z",
+      "salt": 3217687378,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "sit",
+        "seat": "chair20",
+        "at": 36.76141830259478
+      },
+      "asset": "ines",
+      "xyz": [
+        -18.128,
+        1.348,
+        0.012
+      ],
+      "start": "2026-10-25T07:09:55.957Z",
+      "end": "2026-10-25T07:12:24.702Z"
+    },
+    "sitchair21": {
+      "id": "walk/7470467/cafe2/1",
+      "at": "2026-10-25T07:10:37.384Z",
+      "salt": 3234464997,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "sit",
+        "seat": "chair21",
+        "at": 37.48694021745635
+      },
+      "asset": "karim",
+      "xyz": [
+        -19.147638,
+        1.053966,
+        0.012
+      ],
+      "start": "2026-10-25T07:09:59.897Z",
+      "end": "2026-10-25T07:12:30.522Z"
+    },
+    "displayOutflorist": {
+      "id": "staff/20751/florist",
+      "at": "2026-10-25T07:52:42.025Z",
+      "salt": 3818940775,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "displayOut",
+        "shop": "florist",
+        "slot": 1,
+        "at": 2233.5363891800394
+      },
+      "asset": "florist",
+      "xyz": [
+        13.478,
+        -1.894,
+        0.012
+      ],
+      "start": "2026-10-25T07:15:28.489Z",
+      "end": "2026-10-25T14:03:01.498Z"
+    },
+    "waterflorist": {
+      "id": "staff/20751/florist",
+      "at": "2026-10-25T09:24:06.125Z",
+      "salt": 3818940775,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "water",
+        "shop": "florist",
+        "slot": 0,
+        "at": 7717.636649775566
+      },
+      "asset": "florist",
+      "xyz": [
+        13.269,
+        -2.721,
+        0.012
+      ],
+      "start": "2026-10-25T07:15:28.489Z",
+      "end": "2026-10-25T14:03:01.498Z"
+    },
+    "unloadflorist": {
+      "id": "unload/20751/florist",
+      "at": "2026-10-25T08:04:10.520Z",
+      "salt": 4140969027,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "unload",
+        "shop": "florist",
+        "at": 10.520541031027426
+      },
+      "asset": "driver",
+      "xyz": [
+        -6.449,
+        14.553,
+        -0.111
+      ],
+      "start": "2026-10-25T08:04:00.000Z",
+      "end": "2026-10-25T08:05:38.986Z"
+    },
+    "collectflorist": {
+      "id": "walk/7470482/florist2",
+      "at": "2026-10-25T08:11:51.288Z",
+      "salt": 1050261862,
+      "seed": 913174,
+      "weather": {
+        "cloud": 0.94,
+        "rain": 0,
+        "fog": 0.111,
+        "wind": 3.58,
+        "temperature": 14
+      },
+      "event": {
+        "kind": "collect",
+        "shop": "florist",
+        "at": 83.14336521067463
+      },
+      "asset": "jun",
+      "xyz": [
+        11.74,
+        0.43,
+        0.034
+      ],
+      "start": "2026-10-25T08:10:28.145Z",
+      "end": "2026-10-25T08:12:44.277Z"
+    }
+  },
+  "reports": [
+    {
+      "utc": "2026-10-24T22:00:00.000Z",
+      "local": "00:00",
+      "offset": 7200000,
+      "trips": 10,
+      "steps": 0
+    },
+    {
+      "utc": "2026-10-24T23:00:00.000Z",
+      "local": "01:00",
+      "offset": 7200000,
+      "trips": 119,
+      "steps": 36000
+    },
+    {
+      "utc": "2026-10-25T00:00:00.000Z",
+      "local": "02:00",
+      "offset": 7200000,
+      "trips": 181,
+      "steps": 72000
+    },
+    {
+      "utc": "2026-10-25T01:00:00.000Z",
+      "local": "02:00",
+      "offset": 3600000,
+      "trips": 223,
+      "steps": 108000
+    },
+    {
+      "utc": "2026-10-25T02:00:00.000Z",
+      "local": "03:00",
+      "offset": 3600000,
+      "trips": 270,
+      "steps": 144000
+    },
+    {
+      "utc": "2026-10-25T03:00:00.000Z",
+      "local": "04:00",
+      "offset": 3600000,
+      "trips": 299,
+      "steps": 180000
+    },
+    {
+      "utc": "2026-10-25T04:00:00.000Z",
+      "local": "05:00",
+      "offset": 3600000,
+      "trips": 376,
+      "steps": 216000
+    },
+    {
+      "utc": "2026-10-25T05:00:00.000Z",
+      "local": "06:00",
+      "offset": 3600000,
+      "trips": 574,
+      "steps": 252000
+    },
+    {
+      "utc": "2026-10-25T06:00:00.000Z",
+      "local": "07:00",
+      "offset": 3600000,
+      "trips": 999,
+      "steps": 288000
+    },
+    {
+      "utc": "2026-10-25T07:00:00.000Z",
+      "local": "08:00",
+      "offset": 3600000,
+      "trips": 1654,
+      "steps": 324000
+    },
+    {
+      "utc": "2026-10-25T08:00:00.000Z",
+      "local": "09:00",
+      "offset": 3600000,
+      "trips": 2430,
+      "steps": 360000
+    },
+    {
+      "utc": "2026-10-25T09:00:00.000Z",
+      "local": "10:00",
+      "offset": 3600000,
+      "trips": 3648,
+      "steps": 396000
+    },
+    {
+      "utc": "2026-10-25T10:00:00.000Z",
+      "local": "11:00",
+      "offset": 3600000,
+      "trips": 4765,
+      "steps": 432000
+    },
+    {
+      "utc": "2026-10-25T11:00:00.000Z",
+      "local": "12:00",
+      "offset": 3600000,
+      "trips": 5935,
+      "steps": 468000
+    },
+    {
+      "utc": "2026-10-25T12:00:00.000Z",
+      "local": "13:00",
+      "offset": 3600000,
+      "trips": 7217,
+      "steps": 504000
+    },
+    {
+      "utc": "2026-10-25T13:00:00.000Z",
+      "local": "14:00",
+      "offset": 3600000,
+      "trips": 8240,
+      "steps": 540000
+    },
+    {
+      "utc": "2026-10-25T14:00:00.000Z",
+      "local": "15:00",
+      "offset": 3600000,
+      "trips": 9122,
+      "steps": 576000
+    },
+    {
+      "utc": "2026-10-25T15:00:00.000Z",
+      "local": "16:00",
+      "offset": 3600000,
+      "trips": 10004,
+      "steps": 612000
+    },
+    {
+      "utc": "2026-10-25T16:00:00.000Z",
+      "local": "17:00",
+      "offset": 3600000,
+      "trips": 10967,
+      "steps": 648000
+    },
+    {
+      "utc": "2026-10-25T17:00:00.000Z",
+      "local": "18:00",
+      "offset": 3600000,
+      "trips": 12059,
+      "steps": 684000
+    },
+    {
+      "utc": "2026-10-25T18:00:00.000Z",
+      "local": "19:00",
+      "offset": 3600000,
+      "trips": 13110,
+      "steps": 720000
+    },
+    {
+      "utc": "2026-10-25T19:00:00.000Z",
+      "local": "20:00",
+      "offset": 3600000,
+      "trips": 14080,
+      "steps": 756000
+    },
+    {
+      "utc": "2026-10-25T20:00:00.000Z",
+      "local": "21:00",
+      "offset": 3600000,
+      "trips": 14805,
+      "steps": 792000
+    },
+    {
+      "utc": "2026-10-25T21:00:00.000Z",
+      "local": "22:00",
+      "offset": 3600000,
+      "trips": 15397,
+      "steps": 828000
+    },
+    {
+      "utc": "2026-10-25T22:00:00.000Z",
+      "local": "23:00",
+      "offset": 3600000,
+      "trips": 15839,
+      "steps": 864000
+    }
+  ]
+}

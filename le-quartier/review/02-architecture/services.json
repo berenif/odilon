@@ -1,0 +1,276 @@
+{
+  "method": "2 cm raster of evaluated solid obstacles between .134 and 1.852 m above pavement. Excludes soft leaves, moving displays and door swings. Distances are radii to nearest painted pixel. Last two numbers are X,Y in metres at closest approach.",
+  "gridMetres": 0.02,
+  "routes": {
+    "enterBakery": [
+      0.934,
+      -0.02,
+      0.0
+    ],
+    "insideBakery": [
+      0.58,
+      1.12,
+      1.12
+    ],
+    "enterCafe": [
+      0.451,
+      -13.98,
+      1.96
+    ],
+    "insideCafe": [
+      0.58,
+      -14.14,
+      3.2
+    ],
+    "enterFlorist": [
+      0.6,
+      11.74,
+      -1.38
+    ],
+    "insideFlorist": [
+      0.6,
+      11.74,
+      -1.34
+    ],
+    "enterMarket": [
+      0.66,
+      21.18,
+      -1.56
+    ],
+    "insideMarket": [
+      0.66,
+      21.18,
+      -1.38
+    ],
+    "enterHome": [
+      0.92,
+      8.16,
+      -1.38
+    ],
+    "insideHome": [
+      0.9,
+      8.16,
+      -0.04
+    ],
+    "porchCafe": [
+      0.451,
+      -13.98,
+      1.96
+    ],
+    "queue": [
+      0.447,
+      1.28,
+      -2.0
+    ],
+    "deliveryFoot": [
+      1.0,
+      -2.62,
+      14.58
+    ],
+    "deliveryBoard": [
+      0.64,
+      -5.24,
+      12.12
+    ],
+    "parkingFoot": [
+      0.7,
+      -4.5,
+      19.78
+    ],
+    "staffBakery": [
+      0.283,
+      1.66,
+      0.28
+    ],
+    "workBakery": [
+      0.326,
+      2.42,
+      2.36
+    ],
+    "shiftBakery": [
+      0.283,
+      1.66,
+      0.28
+    ],
+    "staffFlorist": [
+      0.62,
+      12.8,
+      1.08
+    ],
+    "workFlorist": [
+      0.52,
+      15.06,
+      2.06
+    ],
+    "shiftFlorist": [
+      0.36,
+      15.22,
+      1.36
+    ],
+    "staffMarket": [
+      0.54,
+      20.06,
+      1.16
+    ],
+    "workMarket": [
+      0.36,
+      19.26,
+      3.02
+    ],
+    "shiftMarket": [
+      0.26,
+      21.56,
+      1.7
+    ],
+    "staffCafe": [
+      0.457,
+      -14.62,
+      6.26
+    ],
+    "workCafe": [
+      0.472,
+      -14.68,
+      6.38
+    ],
+    "shiftCafe": [
+      0.54,
+      -13.92,
+      5.52
+    ],
+    "joinQueue": [
+      0.54,
+      3.26,
+      -2.06
+    ],
+    "toBench": [
+      0.3,
+      1.58,
+      -18.44
+    ],
+    "wait0": [
+      0.46,
+      -15.28,
+      0.82
+    ],
+    "sit00": [
+      0.408,
+      -14.98,
+      0.12
+    ],
+    "sit01": [
+      0.439,
+      -15.92,
+      0.68
+    ],
+    "wait1": [
+      0.46,
+      -16.94,
+      0.54
+    ],
+    "sit10": [
+      0.484,
+      -16.24,
+      0.58
+    ],
+    "sit11": [
+      0.48,
+      -17.64,
+      0.7
+    ],
+    "wait2": [
+      0.46,
+      -18.46,
+      1.1
+    ],
+    "sit20": [
+      0.3,
+      -18.12,
+      1.34
+    ],
+    "sit21": [
+      0.301,
+      -19.12,
+      0.3
+    ],
+    "tendFlorist0": [
+      0.6,
+      11.74,
+      -1.38
+    ],
+    "tendFlorist1": [
+      0.6,
+      11.74,
+      -1.38
+    ],
+    "tendMarket0": [
+      0.66,
+      21.18,
+      -1.56
+    ],
+    "tendMarket1": [
+      0.66,
+      21.18,
+      -1.56
+    ],
+    "handlingFlorist": [
+      0.62,
+      11.74,
+      1.08
+    ],
+    "rollFlorist": [
+      0.6,
+      11.74,
+      -1.34
+    ],
+    "pushFlorist0": [
+      0.341,
+      12.34,
+      -1.9
+    ],
+    "releaseFlorist0": [
+      0.341,
+      12.34,
+      -1.9
+    ],
+    "pushFlorist1": [
+      0.38,
+      13.48,
+      -1.9
+    ],
+    "releaseFlorist1": [
+      0.38,
+      13.48,
+      -1.9
+    ],
+    "handlingMarket": [
+      0.44,
+      20.96,
+      1.26
+    ],
+    "rollMarket": [
+      0.44,
+      21.18,
+      1.26
+    ],
+    "pushMarket0": [
+      0.557,
+      18.46,
+      -2.08
+    ],
+    "releaseMarket0": [
+      0.557,
+      18.46,
+      -2.08
+    ],
+    "pushMarket1": [
+      0.52,
+      20.48,
+      -2.08
+    ],
+    "releaseMarket1": [
+      0.52,
+      20.48,
+      -2.08
+    ]
+  }
+}

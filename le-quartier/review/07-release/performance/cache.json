@@ -1,0 +1,129 @@
+{
+  "chromium": "151.0.7922.34",
+  "unit": "One RGB code value on an eight-bit channel",
+  "size": [
+    672,
+    378
+  ],
+  "rows": [
+    {
+      "copies": 2,
+      "tick": 2,
+      "cache": true,
+      "error": 0,
+      "dt": 0,
+      "mode": "clear",
+      "rect": [
+        0.1,
+        0.1,
+        0.8,
+        0.8
+      ],
+      "maxError": 4,
+      "meanError": 0.007308,
+      "largeErrors": 1
+    },
+    {
+      "copies": 2,
+      "tick": 2,
+      "cache": true,
+      "error": 0,
+      "dt": 35,
+      "mode": "clear",
+      "rect": [
+        0.1,
+        0.1,
+        0.8,
+        0.8
+      ],
+      "maxError": 3,
+      "meanError": 0.007521,
+      "largeErrors": 0
+    },
+    {
+      "copies": 3,
+      "tick": 3,
+      "cache": true,
+      "error": 0,
+      "dt": 0,
+      "mode": "rain",
+      "rect": [
+        0.1,
+        0.1,
+        0.8,
+        0.8
+      ],
+      "maxError": 1,
+      "meanError": 0.00717,
+      "largeErrors": 0
+    },
+    {
+      "copies": 3,
+      "tick": 3,
+      "cache": true,
+      "error": 0,
+      "dt": 85,
+      "mode": "rain",
+      "rect": [
+        0.1,
+        0.1,
+        0.8,
+        0.8
+      ],
+      "maxError": 1,
+      "meanError": 0.007276,
+      "largeErrors": 0
+    },
+    {
+      "copies": 4,
+      "tick": 3,
+      "cache": true,
+      "error": 0,
+      "dt": 285,
+      "mode": "rain",
+      "rect": [
+        0.37333333333333335,
+        0.4213333333333333,
+        0.33333333333333337,
+        0.33333333333333337
+      ],
+      "maxError": 1,
+      "meanError": 0.00074,
+      "largeErrors": 0
+    },
+    {
+      "copies": 4,
+      "tick": 3,
+      "cache": true,
+      "error": 0,
+      "dt": 611,
+      "mode": "rain",
+      "rect": [
+        0.37333333333333335,
+        0.4213333333333333,
+        0.33333333333333337,
+        0.33333333333333337
+      ],
+      "maxError": 1,
+      "meanError": 0.00073,
+      "largeErrors": 0
+    },
+    {
+      "copies": 5,
+      "tick": 4,
+      "cache": true,
+      "error": 0,
+      "dt": 1066,
+      "mode": "rain",
+      "rect": [
+        0.37333333333333335,
+        0.4213333333333333,
+        0.33333333333333337,
+        0.33333333333333337
+      ],
+      "maxError": 1,
+      "meanError": 0.000778,
+      "largeErrors": 0
+    }
+  ]
+}

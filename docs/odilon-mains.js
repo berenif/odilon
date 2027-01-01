@@ -42,7 +42,8 @@ export function main(g,a,s,elbow,hand,{free,raised,heavy,load,leash,mobile,lock,
   // F dans le prolongement du poignet, L vers le pouce, N vers l'objet.
   // Le poignet se retourne avec le salut, sans inverser le côté du pouce.
   const [x,y,z]=hand;
-  const [ax,ay,az]=hand.map((v,i)=>(v-elbow[i])/avantBras);
+  const longueur=guidon?Math.hypot(x-elbow[0],y-elbow[1],z-elbow[2]):avantBras;
+  const [ax,ay,az]=hand.map((v,i)=>(v-elbow[i])/longueur);
   let u=ax,v=ay,w=az;
   if(heavy){
     u=0;v=cadre?1:.37;w=cadre?0:-.93;

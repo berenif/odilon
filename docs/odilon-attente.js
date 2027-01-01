@@ -41,7 +41,7 @@ function mur(p){
   if(appui>(p.outfit==='winter'?.113:.078)&&appui<.245)return appui*p.dir;
 }
 
-const sacoche=p=>p.signature?p.signature==='satchel':tirage(p.person,679)<.14;
+const sacoche=p=>p.lookbook?p.lookbook.bag==='satchel':p.signature?p.signature==='satchel':tirage(p.person,679)<.14;
 function choisir(p,i,rain){
   const r=n=>tirage(p.id,7120+i*11+n);
   const abri=p.state==='shelter',vitrine=p.state==='shop',pause=p.state==='wait';

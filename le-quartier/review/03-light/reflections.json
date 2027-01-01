@@ -1,0 +1,237 @@
+{
+  "order": "Five stations along +X. Index 1 and indices 5 through 7 along +Y.",
+  "projection": "Latitude longitude. Top is +Z. Centre is +Y. 3/4 across is +X.",
+  "centres": [
+    [
+      -22.25,
+      -10.25,
+      1.235
+    ],
+    [
+      -8.25,
+      -10.25,
+      1.235
+    ],
+    [
+      5.75,
+      -10.25,
+      1.235
+    ],
+    [
+      19.75,
+      -10.25,
+      1.235
+    ],
+    [
+      33.75,
+      -10.25,
+      1.235
+    ],
+    [
+      -8.25,
+      3.75,
+      1.235
+    ],
+    [
+      -8.25,
+      17.75,
+      1.235
+    ],
+    [
+      -8.25,
+      31.75,
+      1.235
+    ]
+  ],
+  "interval": 14.0,
+  "layers": [
+    "sky",
+    "sun",
+    "practical"
+  ],
+  "groups": [
+    "Ciel",
+    "Soleil",
+    "Boutiques + 0.28 Foyers + 0.2 Chambres + Rue"
+  ],
+  "cameras": [
+    "Argenture · 01",
+    "Argenture · 02",
+    "Argenture · 03",
+    "Argenture · 04",
+    "Argenture · 05",
+    "Argenture · 06",
+    "Argenture · 07",
+    "Argenture · 08"
+  ],
+  "widths": [
+    768,
+    384
+  ],
+  "curves": [
+    0.61,
+    0.71,
+    0.239
+  ],
+  "files": [
+    "argent-sky",
+    "argent-sun",
+    "argent-lamp"
+  ],
+  "filesByName": {
+    "argent-sky.webp": {
+      "size": [
+        768,
+        3072
+      ],
+      "bytes": 390784,
+      "sha256": "b394088ec5b0ec2e2e2c642f9f9f79a653d2d08caefff019a998d949bd7258ab"
+    },
+    "argent-sun.webp": {
+      "size": [
+        768,
+        3072
+      ],
+      "bytes": 395886,
+      "sha256": "db6127168e1f697a8adc85e1364b1544242f7d0628f3e691332607106ab347a8"
+    },
+    "argent-lamp.webp": {
+      "size": [
+        768,
+        3072
+      ],
+      "bytes": 241258,
+      "sha256": "ba948f0ef2f864e383b792492c4e1c053159a0b26db3030a6539c4da859be3d4"
+    },
+    "argent-sky-s.webp": {
+      "size": [
+        384,
+        1536
+      ],
+      "bytes": 116664,
+      "sha256": "2ddecdf65db33c5bd1316999cfc002d5db75022a23757ea88271b079c197f865"
+    },
+    "argent-sun-s.webp": {
+      "size": [
+        384,
+        1536
+      ],
+      "bytes": 130166,
+      "sha256": "954d2b5d74da0b54639aa25c05623d4950eab372f91648308661c663c2d1d12e"
+    },
+    "argent-lamp-s.webp": {
+      "size": [
+        384,
+        1536
+      ],
+      "bytes": 85946,
+      "sha256": "ec396841b29feaca341b78d375d136bd13f41c3c70e549053f711056ea4e0566"
+    }
+  },
+  "frames": [
+    {
+      "id": 0,
+      "position": [
+        -22.25,
+        -10.25,
+        1.235
+      ],
+      "pixels": [
+        896,
+        448
+      ],
+      "sha256": "7898430e773cc54262be02c6ef1c6164ab0b4f2fde233d97f8a83529759bdaf2"
+    },
+    {
+      "id": 1,
+      "position": [
+        -8.25,
+        -10.25,
+        1.235
+      ],
+      "pixels": [
+        896,
+        448
+      ],
+      "sha256": "1c2a603b4b578b5dd2d24576ac9cf44daea92d3af266dfff51ce9e16dca83b71"
+    },
+    {
+      "id": 2,
+      "position": [
+        5.75,
+        -10.25,
+        1.235
+      ],
+      "pixels": [
+        896,
+        448
+      ],
+      "sha256": "167ddd7891ec9ff7f87951303e37adf2054e45d18a5ba667f669e94b0ad9e7c0"
+    },
+    {
+      "id": 3,
+      "position": [
+        19.75,
+        -10.25,
+        1.235
+      ],
+      "pixels": [
+        896,
+        448
+      ],
+      "sha256": "4ff706b420965845936d5095ce19cdcaf458a0712e7779360cb97dbda642f5d3"
+    },
+    {
+      "id": 4,
+      "position": [
+        33.75,
+        -10.25,
+        1.235
+      ],
+      "pixels": [
+        896,
+        448
+      ],
+      "sha256": "ba88e72c505f18f55c8f058a0374520c46f4c1b99db19c51e24a263e275e8f0f"
+    },
+    {
+      "id": 5,
+      "position": [
+        -8.25,
+        3.75,
+        1.235
+      ],
+      "pixels": [
+        896,
+        448
+      ],
+      "sha256": "088d5ac0065ae8e56c4b83b12088d8152d2c225f01b8ffc6387dc5438929bf0b"
+    },
+    {
+      "id": 6,
+      "position": [
+        -8.25,
+        17.75,
+        1.235
+      ],
+      "pixels": [
+        896,
+        448
+      ],
+      "sha256": "36669b79239478a21969a8f13bfb1676c240f6042332aa380db252b85ec70e99"
+    },
+    {
+      "id": 7,
+      "position": [
+        -8.25,
+        31.75,
+        1.235
+      ],
+      "pixels": [
+        896,
+        448
+      ],
+      "sha256": "6224f08407c7b5292c5b21c39bf2f0d8a1c819a88585623a42d105f69ae22ac1"
+    }
+  ]
+}

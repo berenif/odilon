@@ -1,0 +1,81 @@
+{
+  "seed": 173618,
+  "day": 1781692920000,
+  "fps": 96,
+  "results": [
+    {
+      "key": "van",
+      "driver": "driver",
+      "returning": false,
+      "samples": 629,
+      "peak": {
+        "lowest_ankle": 0.019901177894847716,
+        "leg_excess": 0,
+        "wrist_limit": 0,
+        "hip_drop": 0.046294814409124196,
+        "joint_step": 0.04718668887864813,
+        "joint_splice": 0.000006219815560340904
+      },
+      "where": {
+        "lowest_ankle": [
+          "Foot.L",
+          4.802083333333333
+        ],
+        "leg_excess": [
+          0,
+          -1.40625
+        ],
+        "wrist_limit": [
+          0,
+          -1.40625
+        ],
+        "hip_drop": 1.125,
+        "joint_step": [
+          "Shin.L",
+          4.552083333333333
+        ],
+        "joint_splice": [
+          "Foot.L",
+          1.683
+        ]
+      }
+    },
+    {
+      "key": "van",
+      "driver": "driver",
+      "returning": true,
+      "samples": 629,
+      "peak": {
+        "lowest_ankle": 0.019901177894847716,
+        "leg_excess": 0,
+        "wrist_limit": 0,
+        "hip_drop": 0.09277731405601863,
+        "joint_step": 0.04326094933508494,
+        "joint_splice": 0.0000065565613591177886
+      },
+      "where": {
+        "lowest_ankle": [
+          "Foot.R",
+          4.645833333333333
+        ],
+        "leg_excess": [
+          0,
+          -1.40625
+        ],
+        "wrist_limit": [
+          0,
+          -1.40625
+        ],
+        "hip_drop": 1.1875,
+        "joint_step": [
+          "Shin.R",
+          4.260416666666667
+        ],
+        "joint_splice": [
+          "Shin.R",
+          1.683
+        ]
+      }
+    }
+  ]
+}

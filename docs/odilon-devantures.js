@@ -348,7 +348,7 @@ export function vitrines(buffer,faces,map,p,weather,time){
         }
         if(m===rideau||m===pli)return paint(textile,(.41*jour+.27*lit)*(m===pli?.66:1));
         if(m>=habit&&m<=page){
-          const rgb=m===habit?room.coat??0x6c4a34:m===peau?0xcf9369:m===cheveux?0x33262b:
+          const rgb=m===habit?room.coat??0x6c4a34:m===peau?room.traits?.skin??0xcf9369:m===cheveux?room.traits?.hair??0x33262b:
             m===arrosoir?0x39897e:m===eau?0xb7e6ea:0xe5d6b1;
           return paint(rgb,clamp(.28*jour+reflet+.19*lit+.118*Math.max(0,z)));
         }

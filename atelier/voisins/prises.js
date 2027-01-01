@@ -18,7 +18,7 @@ export const prises=[
   scene('Un jeudi de décembre','12-17T16:50:34',22,'À la tombée du jour, Pauline sort avec ses courses. Les devantures sont éclairées et les manteaux ont changé.'),
   scene('Un rendez-vous manqué','05-29T06:38:51',39,'Une semaine après la rencontre sous les parapluies, André revient au même endroit. Cette fois, Madeleine ne passe pas. Il finit par repartir seul.'),
   {titre:'La fin de la course',at:Date.parse('2028-05-04T05:27:09Z')/1000,duree:22,haut:0,
-    texte:'Deux printemps ont passé. Au bas du trottoir, on retrouve la casquette jaune de Nora. La pluie redouble. La coureuse raccourcit sa foulée et finit en marchant.'}
+    texte:'Deux printemps ont passé. Au bas du trottoir, on retrouve les boucles noires de Nora. La pluie redouble. La coureuse raccourcit sa foulée et finit en marchant.'}
 ];
 
 const reperes={
@@ -35,7 +35,7 @@ const reperes={
   abel:[22,1,34,0,'Abel remonte la rue vers l’atelier. Le mercredi, on le retrouve en fin de journée avec des colis.'],
   lila:[22,1,0,0,'Son départ suit la semaine scolaire. Le mercredi, le trajet de retour a lieu à midi.'],
   mado:[22,1,12,1,'Le chien de Mado reconnaît parfois celui de Sam sur le chemin du soir.'],
-  emile:[29,2,3,0,'Sa sacoche et sa longue foulée le distinguent. Il attend Solène, son pain à la main.'],
+  emile:[29,2,3,0,'Émile ralentit à la sortie du fournil. Il attend Solène, son pain à la main.'],
   solene:[29,2,12,0,'La nouvelle voisine retrouve Émile. Quand ils repartent, elle règle son pas sur le sien.'],
   louise:[23,3,0,2,'Le samedi à la pause, Louise et Alma quittent la galerie pour le restaurant voisin.'],
   felix:[23,1,2,0,'Félix modère sa grande foulée pour marcher avec Rose. Le vendredi, ils font le trajet séparément.'],
@@ -65,11 +65,11 @@ export const chroniques=[
   moment('Le carton','2028-10-21T11:59:27',61,'Solène transporte ses affaires de la porte verte à la cour des ateliers. Désormais, elle partira du même endroit qu’Émile pour chercher le pain.',1),
   moment('Toute seule','2034-05-29T05:56:30',28,'Iris a grandi. Elle passe la même porte, avec son sac sur le dos. Sa mère ne descendra que quelques minutes plus tard.',4)
 ];
-export const portraits=habitants.map(({slug,nom})=>{
+export const portraits=habitants.map(({slug,nom,repere})=>{
   const [day,leg,delay,haut,texte]=reperes[slug];
   const {list}=programme(seed,Date.UTC(2026,4,day,10)/1000,since);
   const a=list.find(v=>(v.resident??v.delivery?.resident)===slug&&v.leg===leg);
-  return {titre:nom,slug,texte,at:a.at+delay,haut,duree:slug==='madeleine'?46:30};
+  return {titre:nom,slug,texte:repere+'. '+texte,at:a.at+delay,haut,duree:slug==='madeleine'?46:30};
 });
 
 // Recadrages fixes dans le capteur de la rue. Chaque extrait commence
@@ -78,16 +78,16 @@ const allure=(titre,date,duree,x,y,texte,k=3)=>({
   titre,at:heure(date),duree,cadre:[x,y,k],texte
 });
 export const allures=[
-  allure('Les mains libres','05-18T06:33:44',9,1753,1320,'Abel remonte la rue, casquette verte et veste ocre. Suivez ses épaules puis ses hanches. Quand le pied droit avance, le bras gauche passe devant.'),
+  allure('Les mains libres','05-18T06:33:44',9,1753,1320,'Abel remonte la rue, épaules larges et barbe poivre et sel. Suivez ses épaules puis ses hanches. Quand le pied droit avance, le bras gauche passe devant.'),
   allure('Les deux colis','05-13T17:32:52',9,1732,1309,'On retrouve Abel de face, chargé de deux cartons. Ses coudes restent près du corps. Regardez la longueur de ses pas et la façon dont il tient la pile en équilibre.'),
   allure('Au sortir du fournil','05-10T11:40:41',7,1750,1315,'Luc sort de la boulangerie avec son pain. Il franchit le seuil, tourne vers la rue puis prend son allure de marche. Essayez le quart de vitesse pour voir les premiers appuis.'),
-  allure('Le pas d’André','05-17T08:35:57',9,1753,1320,'Le chapeau d’André oscille légèrement. En suivant son bord, on voit le poids passer d’une jambe à l’autre. Les deux pas de la foulée ont chacun leur durée.'),
-  allure('L’élan','05-23T06:31:33',8,1752,1320,'À la casquette jaune, on reconnaît Nora. Suivez le pied qui quitte le sol, puis l’autre qui se pose. Entre les deux, son corps est un instant en l’air.'),
-  allure('Aux fenêtres','05-17T08:36:08',6,1761,1308,'Repérez l’écharpe rouge de Madeleine. Elle baisse le poignet, tourne la tête vers la façade et lève les yeux aux étages. Puis son regard revient à la rue.',4),
+  allure('Le pas d’André','05-17T08:35:57',9,1753,1320,'La barbe blanche d’André oscille légèrement. En suivant son menton, on voit le poids passer d’une jambe à l’autre. Les deux pas de la foulée ont chacun leur durée.'),
+  allure('L’élan','05-23T06:31:33',8,1752,1320,'Aux boucles noires, on reconnaît Nora. Suivez le pied qui quitte le sol, puis l’autre qui se pose. Entre les deux, son corps est un instant en l’air.'),
+  allure('Aux fenêtres','05-17T08:36:08',6,1761,1308,'Repérez le carré blanc de Madeleine. Elle baisse le poignet, tourne la tête vers la façade et lève les yeux aux étages. Puis son regard revient à la rue.',4),
   allure('La sacoche','05-20T13:48:30',6,1772,1309,'La sacoche repose contre la hanche. Une main la soulève et la ramène vers l’avant. Suivez le petit mouvement de l’épaule au moment de la lâcher.',4),
   allure('Un geste furtif','05-22T06:02:32',5,1761,1308,'Près du porche, une main monte jusqu’à la joue. Au ralenti, on la voit gratter deux ou trois fois avant de retomber.',4),
   allure('La poche','05-27T16:44:28',5,1772,1307,'Après un coup d’œil à sa montre, le passant près du mur se penche pour tâter sa poche. Son autre bras pend le long du corps.',4),
-  allure('Le temps d’attendre','05-29T06:38:58',16,1772,1309,'André rajuste sa manche. Il attend encore, consulte sa montre. Vers la onzième seconde, son chapeau bascule vers la droite. Il vient de poser l’épaule contre le mur.',4),
+  allure('Le temps d’attendre','05-29T06:38:58',16,1772,1309,'André rajuste sa manche. Il attend encore, consulte sa montre. Vers la onzième seconde, sa tête bascule vers la droite. Il vient de poser l’épaule contre le mur.',4),
   allure('Un pas de recul','05-22T06:03:41',6,1776,1320,'Devant la vitrine, un passant vérifie d’un coup d’œil qu’il a de la place derrière lui. Il recule d’un pas et relève la tête.',4),
   allure('Le croisement','05-26T17:22:29',11,1754,1320,'Un passant arrive en face. Rose se range contre la façade et laisse un passage entre Félix et elle. Dès que Félix revient à sa hauteur, Rose reprend la parole.'),
   allure('L’un derrière l’autre','05-20T17:00:51',12,1749,1320,'Les deux silhouettes se confondent un instant. Félix reparaît à droite de Rose. Cette fois, c’est lui qui parle.'),

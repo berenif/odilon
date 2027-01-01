@@ -1,14 +1,20 @@
 # Le balcon d’Odilon
 
-[Observer Odilon](https://berenif.github.io/odilon/)
+[Observer Odilon](https://berenif.github.io/odilon/) · [Le Quartier, Paris](https://berenif.github.io/odilon/le-quartier/) · [Central Park, New York](https://berenif.github.io/odilon/new-york/)
 
 [![Odilon endormi face au Sacré-Cœur](docs/balcon.jpg)](https://berenif.github.io/odilon/)
 
 À la fenêtre du boulevard des Italiens, la rue Laffitte mène le regard jusqu’à Montmartre. La corneille peut descendre sur la pierre, emporter une brindille, quitter le cadre ou s’endormir. La vue reste fixe pendant ses absences.
 
+## Le Quartier, Paris
+
+[Ouvrir la fenêtre sur la boulangerie](https://berenif.github.io/odilon/le-quartier/). Au fil de la journée, la lumière passe d’un appartement à l’autre et les habitués s’arrêtent à la terrasse d’en face. Faites glisser la vue et zoomez avec la molette ou deux doigts. La touche **0** ramène à la boulangerie et **G** ouvre les réglages.
+
+[Voir la construction du quartier, les études Blender et les essais de circulation](le-quartier/).
+
 ## Central Park, New York
 
-Ouvrir [la page de New York](https://berenif.github.io/odilon/new-york/) ou [celle de Paris](https://berenif.github.io/odilon/). La touche **G** donne accès au lien vers l’autre ville. Chaque page conserve ses réglages. Le carnet des voisins de la rue Laffitte reste à Paris.
+Ouvrir [la page de New York](https://berenif.github.io/odilon/new-york/) ou [celle de la rue Laffitte](https://berenif.github.io/odilon/). La touche **G** donne accès aux autres vues, dont Le Quartier. Chaque page conserve ses réglages. Le carnet des voisins de la rue Laffitte reste à Paris.
 
 À Manhattan, le soleil et la fréquentation suivent l’heure de New York. Les taxis, les autobus et les vélos longent le parc. Les deux sens de la traversée s’ouvrent pendant le feu rouge. Les bulletins Open-Meteo correspondent à la lisière sud du parc. Sans connexion, la simulation locale prend le relais.
 
@@ -52,6 +58,8 @@ Pour observer [la circulation et les éclairages du soir](blender/rue/README.md)
 Pour retrouver [les habitués de la rue Laffitte](references/rue-laffitte.md), regarder le trottoir de droite. Le matin, deux voisins se donnent rendez-vous devant une vitrine. Le soir, un chien s’attarde près d’un potelet. La touche **P** fige la rue. À la reprise, la vue rejoint l’heure présente.
 
 Pour suivre [vingt voisins au fil des semaines](references/voisins.md), lancer **npm run voisins** et ouvrir **dist/Voisins.html**. Aux onze scènes et vingt portraits s’ajoutent les [dix-neuf chroniques](references/chroniques.md) de l’onglet **Au fil des ans**. Un samedi, Pauline tient la porte à Madeleine. Le lendemain, elles se retrouvent devant le fournil. **Voisins.html** fonctionne hors ligne, indépendamment du carnet personnel.
+
+Pour [comparer la rue à des prises fixes](atelier/vie/README.md), lancer **npm run paris** et ouvrir l’adresse locale affichée. L’atelier réunit les relevés, les essais de circulation et les réglages du quartier. **npm run paris:offline** prépare **dist/Paris.html** avec deux exemples fictifs. L’[analyse vidéo locale](scripts/footage/README.md) utilise OpenCV. Les [mesures](references/vie-mesures.md) restent séparées du carnet du balcon.
 
 **G → Réglages → Qualité visuelle** permet de choisir **Ultra** (par défaut, y compris après Auto), **Standard** ou **Performance**. Standard allège d’abord les ombres et les reflets lointains quand le dessin ralentit. Ultra conserve les détails au plus haut niveau pris en charge, y compris pendant l’envol. Ce choix reste sur l’appareil. Les mouvements réduits se règlent séparément.
 

@@ -14,26 +14,26 @@ Les habitants, les adresses et les horaires sont fictifs. Les six seuils occupen
 
 | Voisin | Repère | Habitude |
 | --- | --- | --- |
-| Nora | Casquette jaune | Court le matin, plus tard le week-end. Une averse persistante écourte sa course. |
-| André | Chapeau et petits pas | Retrouve Madeleine devant la vitrine. Si elle tarde, il repart seul. |
-| Madeleine | Écharpe rouge | Part de la porte verte. Certains après-midi, elle revient avec du pain. |
-| Sam | Sac à dos ocre | Attend son chien au potelet. Le soir, tous deux croisent Mado. |
-| Luc | Casquette claire | Arrive bien avant l’ouverture du Four du matin. Le lundi, la boutique reste fermée. |
-| Alma | Cheveux relevés | Reçoit les cadres à la galerie. Un jeudi de vernissage, elle apporte des fleurs. |
-| Samir | Écharpe dorée | Prépare les deux services de la Table du passage et rentre après la fermeture. |
-| Chiara | Chapeau orangé | Descend avec un bouquet et remonte avec du pain. |
-| Yan | Sac bleu gris | Les jours de bureau, il déjeune parfois avec Pauline. Le vendredi, elle y va seule. |
-| Pauline | Sacoche rousse | Fait ses courses en rentrant le jeudi. |
-| Abel | Casquette verte | Rapporte des colis de la cour des ateliers le mercredi. |
-| Lila | Écharpe turquoise | Suit la semaine scolaire. Le mercredi, elle revient plus tôt. |
-| Mado | Chapeau rose | Son chien tire sur la laisse avant qu’elle ne salue Sam. |
-| Émile | Longue foulée, sacoche ocre | Descend chercher du pain depuis la cour. Il finit par attendre Solène. |
-| Solène | Sac jaune | Emménage quelques jours après le début du carnet. Elle se rend ensuite à l’atelier. |
-| Louise | Chignon | Transporte parfois un cadre. Le samedi, elle peut sortir déjeuner avec Alma. |
-| Félix | Casquette bordeaux | Ralentit pour Rose. Certains soirs, il la rejoint directement dans la cour. |
-| Rose | Écharpe claire | Les permanences du mardi et du vendredi la rapprochent de Lila. |
-| Marcel | Fourgon bleu | Porte un cadre à la galerie, fait demi-tour et revient les mains libres. |
-| Inès | Caisse à deux mains | Livre les provisions du restaurant. La circulation se réorganise pendant son arrêt. |
+| Nora | Boucles noires hautes | Court le matin, plus tard le week-end. Une averse persistante écourte sa course. |
+| André | Barbe blanche et lunettes | Retrouve Madeleine devant la vitrine. Si elle tarde, il repart seul. |
+| Madeleine | Carré blanc et lunettes | Part de la porte verte. Certains après-midi, elle revient avec du pain. |
+| Sam | Barbe noire et épaules larges | Attend son chien au potelet. Le soir, tous deux croisent Mado. |
+| Luc | Moustache brune et coupe courte | Arrive bien avant l’ouverture du Four du matin. Le lundi, la boutique reste fermée. |
+| Alma | Ondulations cuivrées | Reçoit les cadres à la galerie. Un jeudi de vernissage, elle apporte des fleurs. |
+| Samir | Tempes rasées et lunettes | Prépare les deux services de la Table du passage et rentre après la fermeture. |
+| Chiara | Chignon gris et lunettes | Descend avec un bouquet et remonte avec du pain. |
+| Yan | Mèches noires et lunettes | Les jours de bureau, il déjeune parfois avec Pauline. Le vendredi, elle y va seule. |
+| Pauline | Carré brun très net | Fait ses courses en rentrant le jeudi. |
+| Abel | Barbe poivre et sel | Rapporte des colis de la cour des ateliers le mercredi. |
+| Lila | Queue de cheval noire et lunettes | Suit la semaine scolaire. Le mercredi, elle revient plus tôt. |
+| Mado | Boucles blanches | Son chien tire sur la laisse avant qu’elle ne salue Sam. |
+| Émile | Moustache rousse et lunettes | Descend chercher du pain depuis la cour. Il finit par attendre Solène. |
+| Solène | Carré blond | Emménage quelques jours après le début du carnet. Elle se rend ensuite à l’atelier. |
+| Louise | Cheveux ras et lunettes | Transporte parfois un cadre. Le samedi, elle peut sortir déjeuner avec Alma. |
+| Félix | Chignon brun et barbe courte | Ralentit pour Rose. Certains soirs, il la rejoint directement dans la cour. |
+| Rose | Ondulations blondes et lunettes | Les permanences du mardi et du vendredi la rapprochent de Lila. |
+| Marcel | Moustache grise et carrure large | Porte un cadre à la galerie, fait demi-tour et revient les mains libres. |
+| Inès | Queue de cheval cuivrée | Livre les provisions du restaurant. La circulation se réorganise pendant son arrêt. |
 
 ## Quatre matins au Four du matin
 

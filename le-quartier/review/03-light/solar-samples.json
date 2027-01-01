@@ -1,0 +1,123 @@
+{
+  "settings": {
+    "width": 1600,
+    "height": 900,
+    "declinations": [
+      -23.44,
+      -19.53333333,
+      -15.62666667,
+      -11.72,
+      -7.81333333,
+      -3.90666667,
+      0.0,
+      3.90666667,
+      7.81333333,
+      11.72,
+      15.62666667,
+      19.53333333,
+      23.44
+    ],
+    "hourAngles": [
+      -120.65,
+      120.65,
+      128
+    ],
+    "layers": 4,
+    "seasonBreak": -10,
+    "encoding": "RGBA8UI / 128 angular samples, LSB first, horizontal XOR per row, gzip"
+  },
+  "results": [
+    {
+      "declination": -23.44,
+      "rays": 86961611,
+      "elapsed": 316.5,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": -19.533333333333335,
+      "rays": 94809297,
+      "elapsed": 381.0,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": -15.626666666666669,
+      "rays": 100180649,
+      "elapsed": 353.1,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": -11.72,
+      "rays": 107887684,
+      "elapsed": 519.8,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": -7.813333333333334,
+      "rays": 113521638,
+      "elapsed": 754.8,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": -3.9066666666666663,
+      "rays": 118706772,
+      "elapsed": 523.3,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": 0.0,
+      "rays": 122869431,
+      "elapsed": 722.9,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": 3.9066666666666663,
+      "rays": 129420790,
+      "elapsed": 663.2,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": 7.813333333333333,
+      "rays": 133585900,
+      "elapsed": 920.0,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": 11.720000000000002,
+      "rays": 138599340,
+      "elapsed": 810.6,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": 15.626666666666669,
+      "rays": 142431523,
+      "elapsed": 504.0,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": 19.533333333333335,
+      "rays": 147384454,
+      "elapsed": 561.1,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "declination": 23.44,
+      "rays": 152422796,
+      "elapsed": 789.6,
+      "width": 1600,
+      "height": 900
+    }
+  ],
+  "totalRays": 1588781885
+}

@@ -76,20 +76,25 @@ export function bras(g,root,elbow,hand,winter,summer){
   fermer(summer?face:fold);
 }
 
-export function pantalon(g,{root,knee,foot},w,hem){
+export function pantalon(g,{root,knee,foot},w,cut,hem){
   const {section,courbe,fermer}=membre(g,root,knee,foot.ankle);
+  const skin=cut==='shorts'||cut==='dress'||cut==='skirt';
+  const calf=skin?face:boots;
+  const flare=({wide:1.49,loose:1.31,tailored:.94,cargo:1.18,joggers:.88,leggings:.78})[cut]??1;
+  if(cut==='cargo')g.box(fold,...root.map((v,i)=>.42*v+.58*knee[i]),w*.87,w*.9,.114);
+  if(cut==='leggings')w*=.87;
   // Le haut du pantalon se resserre sous le manteau. Faire suivre le
   // départ de chaque cuisse au pan qui la recouvre quand le genou avance.
   const couvert=hem==null?0:clamp((root[2]-hem)/Math.max(.13,root[2]-knee[2]),0,.76);
   const pli=smooth(0,.35,couvert);
   section(mix(-.04,couvert-.11,pli),w*mix(.428,.22,pli),boots,0,1.12);
   section(mix(.38,.81,couvert),w*(.404-.078*couvert),boots,.009,1.13);
-  section(.83,w*.328,boots,-.013*courbe,1.08);
-  section(1,w*.322,boots,.011*courbe);
-  section(1.17,w*.298,boots,-.012*courbe);
-  section(1.39,w*.309,boots,0,1.13);
-  section(1.84,w*.226,boots,.007);
-  section(1.93,w*.249,boots,-.012);
-  section(2,w*.24,boots);
-  fermer(boots);
+  section(.83,w*.328,calf,-.013*courbe,1.08);
+  section(1,w*.322,calf,.011*courbe);
+  section(1.17,w*.298,calf,-.012*courbe);
+  section(1.39,w*.309*flare,calf,0,1.13);
+  section(1.84,w*.226*flare,calf,.007);
+  section(1.93,w*.249*flare,calf,-.012);
+  section(2,w*.24*flare,calf);
+  fermer(calf);
 }

@@ -1,0 +1,81 @@
+{
+  "poses": 7184,
+  "cardboard": [
+    0.369,
+    0.508,
+    0.248
+  ],
+  "inset": 0.002,
+  "spacing": 0.02,
+  "raysPerPose": 1198,
+  "staticTriangles": 672859,
+  "rays": 8852022,
+  "violations": 159288,
+  "shops": {
+    "bakery": {
+      "poses": 1784,
+      "start": -28.917561292648315,
+      "end": 45.37410545349121,
+      "movingDoors": {
+        "bakery · vantail droit": 5,
+        "bakery · vantail gauche": 18
+      },
+      "intersections": {
+        "Comptoir des gâteaux": {
+          "hits": 46699,
+          "start": 8.749105453491211,
+          "last": 36.24910545349121
+        }
+      }
+    },
+    "florist": {
+      "poses": 1798,
+      "start": -40.469353675842285,
+      "end": 34.405646324157715,
+      "movingDoors": {
+        "florist · vantail gauche": 59
+      },
+      "intersections": {
+        "Devanture vert sauge": {
+          "hits": 812,
+          "start": 28.07231307029724,
+          "last": 28.44731307029724
+        },
+        "Entresol": {
+          "hits": 3122,
+          "start": 27.94731307029724,
+          "last": 28.530646324157715
+        },
+        "Étal sous verre": {
+          "hits": 56463,
+          "start": 29.155646324157715,
+          "last": 34.405646324157715
+        }
+      }
+    },
+    "market": {
+      "poses": 1845,
+      "start": -48.90376615524292,
+      "end": 27.929567098617554,
+      "movingDoors": {
+        "market · vantail gauche": 65
+      },
+      "intersections": {
+        "Épicerie au détail": {
+          "hits": 52192,
+          "start": 20.97123384475708,
+          "last": 27.929567098617554
+        }
+      }
+    },
+    "cafe": {
+      "poses": 1757,
+      "start": -34.673237323760986,
+      "end": 38.49342942237854,
+      "movingDoors": {
+        "cafe · vantail gauche": 58
+      },
+      "intersections": {}
+    }
+  }
+}

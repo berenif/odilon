@@ -1,0 +1,92 @@
+{
+  "width": 1536,
+  "metresPerCell": 0.057942708333333336,
+  "origin": [
+    -46,
+    -46
+  ],
+  "range": [
+    89,
+    89
+  ],
+  "passes": [
+    "stone, wood, glass, canvas and paving",
+    "vegetation"
+  ],
+  "rays": 4718592,
+  "encoding": "RG16UI in mm above z = -1 m, 0 for no sample",
+  "samples": {
+    "bakery": {
+      "p": [
+        1.1,
+        1.1
+      ],
+      "z": [
+        12.548,
+        null
+      ]
+    },
+    "threshold": {
+      "p": [
+        -0.172,
+        -0.172
+      ],
+      "z": [
+        3.998,
+        null
+      ]
+    },
+    "beyond valance": {
+      "p": [
+        -0.32,
+        -0.32
+      ],
+      "z": [
+        0.013,
+        null
+      ]
+    },
+    "crossing": {
+      "p": [
+        1.85,
+        -10.25
+      ],
+      "z": [
+        -0.125,
+        null
+      ]
+    },
+    "pavement": {
+      "p": [
+        1.05,
+        -4.57
+      ],
+      "z": [
+        -0.048,
+        null
+      ]
+    },
+    "flower shop": {
+      "p": [
+        12.72,
+        1.024
+      ],
+      "z": [
+        15.287,
+        13.083
+      ]
+    },
+    "cafe": {
+      "p": [
+        -16.4,
+        6.17
+      ],
+      "z": [
+        3.308,
+        null
+      ]
+    }
+  },
+  "sha256": "1d44a7f92a31b4839628a0dd5ae43eabb90b5cd471a53676c1ba12f5dbf6dea1",
+  "bytes": 466151
+}

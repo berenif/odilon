@@ -1,0 +1,392 @@
+{
+  "poses": 7171,
+  "unit": "mm",
+  "shops": {
+    "bakery": {
+      "baker.L": {
+        "skinVertices": 699,
+        "holding": {
+          "n": 910,
+          "min_mm": 0.129,
+          "max_mm": 0.13,
+          "atMin": 40.7074,
+          "atMax": 39.0408,
+          "outside_mm": 0.13
+        },
+        "all": {
+          "n": 1104,
+          "min_mm": 0.129,
+          "max_mm": 1191.671,
+          "atMin": 40.7074,
+          "atMax": 1.7491,
+          "outside_mm": 1191.671
+        }
+      },
+      "baker.R": {
+        "skinVertices": 699,
+        "holding": {
+          "n": 910,
+          "min_mm": 0.094,
+          "max_mm": 0.095,
+          "atMin": 41.2491,
+          "atMax": 39.3741,
+          "outside_mm": 0.095
+        },
+        "all": {
+          "n": 1104,
+          "min_mm": 0.094,
+          "max_mm": 1144.338,
+          "atMin": 41.2491,
+          "atMax": 1.7491,
+          "outside_mm": 1144.338
+        }
+      },
+      "driver.L": {
+        "hatch": {
+          "frames": 159,
+          "edges": 51800,
+          "hits": {}
+        },
+        "wave": {
+          "joint": "Roll.03",
+          "min_mm": 5.837,
+          "closestSecond": 0.375,
+          "range_mm": 49.0,
+          "detectedSecond": 0.29166674613952637,
+          "triggerSecond": 0.266
+        },
+        "skinVertices": 699,
+        "holding": {
+          "n": 783,
+          "min_mm": 0.13,
+          "max_mm": 0.132,
+          "atMin": -23.1259,
+          "atMax": -24.3342,
+          "outside_mm": 0.132
+        },
+        "all": {
+          "n": 1014,
+          "min_mm": 0.13,
+          "max_mm": 1344.232,
+          "atMin": -23.1259,
+          "atMax": 13.2908,
+          "outside_mm": 1344.232
+        }
+      },
+      "driver.R": {
+        "hatch": {
+          "frames": 159,
+          "edges": 47656,
+          "hits": {}
+        },
+        "skinVertices": 699,
+        "holding": {
+          "n": 783,
+          "min_mm": 0.093,
+          "max_mm": 0.095,
+          "atMin": -22.7926,
+          "atMax": -21.1259,
+          "outside_mm": 0.095
+        },
+        "all": {
+          "n": 1014,
+          "min_mm": 0.093,
+          "max_mm": 1681.827,
+          "atMin": -22.7926,
+          "atMax": 13.2908,
+          "outside_mm": 1681.827
+        }
+      }
+    },
+    "florist": {
+      "driver.L": {
+        "hatch": {
+          "frames": 159,
+          "edges": 51800,
+          "hits": {}
+        },
+        "wave": {
+          "joint": "Roll.03",
+          "min_mm": 5.837,
+          "closestSecond": 0.375,
+          "range_mm": 49.0,
+          "detectedSecond": 0.29166674613952637,
+          "triggerSecond": 0.266
+        },
+        "skinVertices": 699,
+        "holding": {
+          "n": 1060,
+          "min_mm": 0.13,
+          "max_mm": 0.132,
+          "atMin": 0.0306,
+          "atMax": -35.886,
+          "outside_mm": 0.132
+        },
+        "all": {
+          "n": 1299,
+          "min_mm": 0.13,
+          "max_mm": 1041.894,
+          "atMin": 0.0306,
+          "atMax": 13.614,
+          "outside_mm": 1041.894
+        }
+      },
+      "driver.R": {
+        "hatch": {
+          "frames": 159,
+          "edges": 47656,
+          "hits": {}
+        },
+        "skinVertices": 699,
+        "holding": {
+          "n": 1060,
+          "min_mm": 0.093,
+          "max_mm": 0.095,
+          "atMin": -34.3444,
+          "atMax": -32.6777,
+          "outside_mm": 0.095
+        },
+        "all": {
+          "n": 1299,
+          "min_mm": 0.093,
+          "max_mm": 1604.627,
+          "atMin": -34.3444,
+          "atMax": 13.614,
+          "outside_mm": 1604.627
+        }
+      },
+      "florist.L": {
+        "skinVertices": 699,
+        "holding": {
+          "n": 632,
+          "min_mm": 0.114,
+          "max_mm": 0.116,
+          "atMin": 24.9056,
+          "atMax": 28.364,
+          "outside_mm": 0.116
+        },
+        "all": {
+          "n": 842,
+          "min_mm": 0.114,
+          "max_mm": 766.327,
+          "atMin": 24.9056,
+          "atMax": -1.136,
+          "outside_mm": 766.327
+        }
+      },
+      "florist.R": {
+        "skinVertices": 699,
+        "holding": {
+          "n": 632,
+          "min_mm": 0.106,
+          "max_mm": 0.108,
+          "atMin": 28.2806,
+          "atMax": 29.1556,
+          "outside_mm": 0.108
+        },
+        "all": {
+          "n": 842,
+          "min_mm": 0.106,
+          "max_mm": 939.334,
+          "atMin": 28.2806,
+          "atMax": -1.136,
+          "outside_mm": 939.334
+        }
+      }
+    },
+    "market": {
+      "driver.L": {
+        "hatch": {
+          "frames": 159,
+          "edges": 51800,
+          "hits": {}
+        },
+        "wave": {
+          "joint": "Roll.03",
+          "min_mm": 5.837,
+          "closestSecond": 0.375,
+          "range_mm": 49.0,
+          "detectedSecond": 0.29166674613952637,
+          "triggerSecond": 0.266
+        },
+        "skinVertices": 699,
+        "holding": {
+          "n": 1262,
+          "min_mm": 0.129,
+          "max_mm": 0.133,
+          "atMin": -3.1121,
+          "atMax": -2.6954,
+          "outside_mm": 0.133
+        },
+        "all": {
+          "n": 1499,
+          "min_mm": 0.129,
+          "max_mm": 1658.64,
+          "atMin": -3.1121,
+          "atMax": 13.5129,
+          "outside_mm": 1658.64
+        }
+      },
+      "driver.R": {
+        "hatch": {
+          "frames": 159,
+          "edges": 47656,
+          "hits": {}
+        },
+        "skinVertices": 699,
+        "holding": {
+          "n": 1262,
+          "min_mm": 0.093,
+          "max_mm": 0.096,
+          "atMin": -2.9871,
+          "atMax": -3.0704,
+          "outside_mm": 0.096
+        },
+        "all": {
+          "n": 1499,
+          "min_mm": 0.093,
+          "max_mm": 1062.212,
+          "atMin": -2.9871,
+          "atMax": 13.5129,
+          "outside_mm": 1062.212
+        }
+      },
+      "grocer.L": {
+        "skinVertices": 699,
+        "holding": {
+          "n": 485,
+          "min_mm": 0.127,
+          "max_mm": 0.131,
+          "atMin": 23.3879,
+          "atMax": 20.9296,
+          "outside_mm": 0.131
+        },
+        "all": {
+          "n": 689,
+          "min_mm": 0.127,
+          "max_mm": 841.698,
+          "atMin": 23.3879,
+          "atMax": -0.9454,
+          "outside_mm": 841.698
+        }
+      },
+      "grocer.R": {
+        "skinVertices": 699,
+        "holding": {
+          "n": 485,
+          "min_mm": 0.093,
+          "max_mm": 0.097,
+          "atMin": 16.2629,
+          "atMax": 20.8879,
+          "outside_mm": 0.097
+        },
+        "all": {
+          "n": 689,
+          "min_mm": 0.093,
+          "max_mm": 756.09,
+          "atMin": 16.2629,
+          "atMax": -0.9454,
+          "outside_mm": 756.09
+        }
+      }
+    },
+    "cafe": {
+      "driver.L": {
+        "hatch": {
+          "frames": 159,
+          "edges": 51800,
+          "hits": {}
+        },
+        "wave": {
+          "joint": "Roll.03",
+          "min_mm": 5.837,
+          "closestSecond": 0.375,
+          "range_mm": 49.0,
+          "detectedSecond": 0.29166674613952637,
+          "triggerSecond": 0.266
+        },
+        "skinVertices": 699,
+        "holding": {
+          "n": 921,
+          "min_mm": 0.13,
+          "max_mm": 0.132,
+          "atMin": -28.8816,
+          "atMax": -3.2566,
+          "outside_mm": 0.132
+        },
+        "all": {
+          "n": 1152,
+          "min_mm": 0.13,
+          "max_mm": 1607.478,
+          "atMin": -28.8816,
+          "atMax": 13.2851,
+          "outside_mm": 1607.478
+        }
+      },
+      "driver.R": {
+        "hatch": {
+          "frames": 159,
+          "edges": 47656,
+          "hits": {}
+        },
+        "skinVertices": 699,
+        "holding": {
+          "n": 921,
+          "min_mm": 0.093,
+          "max_mm": 0.095,
+          "atMin": -28.5482,
+          "atMax": -26.8816,
+          "outside_mm": 0.095
+        },
+        "all": {
+          "n": 1152,
+          "min_mm": 0.093,
+          "max_mm": 1283.662,
+          "atMin": -28.5482,
+          "atMax": 13.2851,
+          "outside_mm": 1283.662
+        }
+      },
+      "server.L": {
+        "skinVertices": 699,
+        "holding": {
+          "n": 745,
+          "min_mm": 0.114,
+          "max_mm": 0.116,
+          "atMin": 34.1184,
+          "atMax": 32.8684,
+          "outside_mm": 0.116
+        },
+        "all": {
+          "n": 945,
+          "min_mm": 0.114,
+          "max_mm": 890.652,
+          "atMin": 34.1184,
+          "atMax": -0.7566,
+          "outside_mm": 890.652
+        }
+      },
+      "server.R": {
+        "skinVertices": 699,
+        "holding": {
+          "n": 745,
+          "min_mm": 0.105,
+          "max_mm": 0.108,
+          "atMin": 34.3684,
+          "atMax": 31.1601,
+          "outside_mm": 0.108
+        },
+        "all": {
+          "n": 945,
+          "min_mm": 0.105,
+          "max_mm": 927.219,
+          "atMin": 34.3684,
+          "atMax": -0.7566,
+          "outside_mm": 927.219
+        }
+      }
+    }
+  },
+  "vertexObservations": 11944512,
+  "failed": []
+}
