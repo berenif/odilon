@@ -38,15 +38,30 @@ function observer(){
 }
 
 test('Regard · la rue garde sa perspective et sa cible jusqu’aux bords du capteur',()=>{
-  for(const [w,h] of [[1600,900],[390,844],[844,390],[320,760],[2560,720]]){
-    const frame=frameOf(w,h),crop=region(frame);
-    for(const point of [porche,{x:crop.x0+1,y:1088},{x:crop.x0+crop.w-1,y:sensor.height-1}]){
-      const rect=planRue(frame,point,crop);
+  for(const [w,h] of [[1600,900],[390,844],[844,390],[320,760],[2560,720],[240,1120]]){
+    const frame=frameOf(w,h);
+    for(const point of [porche,{x:1,y:1088},{x:sensor.width-1,y:sensor.height-1}]){
+      const rect=planRue(frame,point),crop=region(frame,rect);
       assert(Math.abs(rect.w/rect.h-w/h)<1e-8);
+      assert(crop.x0>=0&&crop.x0+crop.w<=sensor.width);
       assert(rect.x>=crop.x0&&rect.x+rect.w<=crop.x0+crop.w+1e-8);
       assert(rect.y>=0&&rect.y+rect.h<=sensor.height+1e-8);
       assert.deepEqual(dansLeCadre([point],frame,rect),[point]);
     }
+  }
+});
+
+test('Regard · le tirage suit le cadrage sans élargir le balcon au repos',()=>{
+  const narrow=frameOf(240,1120),base=region(narrow);
+  assert(base.x0+base.w<porche.x);
+  for(const target of [porche,{x:base.x0+1,y:1320},{x:base.x0+base.w-1,y:1320}]){
+    const rect=planRue(narrow,target),crop=region(narrow,rect);
+    assert(Math.abs((target.x-rect.x)/rect.w-.64)<1e-8);
+    assert.equal(crop.x0,Math.min(base.x0,Math.floor(rect.x)-2));
+    assert.equal(crop.x0+crop.w,Math.max(base.x0+base.w,Math.ceil(rect.x+rect.w)+2));
+  }
+  for(const frame of [frameOf(390,844),frameOf(844,390),frameOf(1600,900)]){
+    assert.deepEqual(region(frame,planRue(frame,porche)),region(frame));
   }
 });
 

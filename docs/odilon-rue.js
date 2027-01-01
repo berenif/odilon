@@ -1,5 +1,6 @@
 import {closeImages,parallel,transfer} from './odilon-fil.js';
 import {cadrage} from './odilon-optique.js';
+import {clipStreet} from './odilon-stage.js';
 import {hash} from './odilon-vent.js';
 import {cle} from './odilon-hasard.js';
 import {identite} from './odilon-population.js';
@@ -21,7 +22,7 @@ function compose(c,f,{road,water,paper,halos},close){
   c.save();
   if(!close){
     const {x,height}=cadrage(f),k=height/sensor.height;
-    c.beginPath();c.rect(f.left,0,f.right-f.left,f.seam);c.clip();
+    clipStreet(c,f);
     c.translate(x-sensor.width*.5*k,0);
     c.scale(k,k);
   }
@@ -50,7 +51,7 @@ function renderer(live=false){
     paving.develop(map,p);
     dirty=true;
   }
-  function render(weather,t,detail,seed,report,since,sample=2,cull=false){
+  function render({weather,time:t,detail,seed,report,since,sample,cull,revision}){
     if(!map)return;
     // Changer le grossissement sans recommencer la simulation. Une seule
     // surface par résolution, réutilisée d'une prise à la suivante.
@@ -109,7 +110,7 @@ function renderer(live=false){
     paving.finish(frame.signals);
     buffer.print();
     paving.lights(buffer);
-    const status={cull,culled,cars,walking,riding,signals:frame.signals,time:frame.time,detail,sample};
+    const status={revision,cull,culled,cars,walking,riding,signals:frame.signals,time:frame.time,detail,sample};
     if(live){
       status.visible=[];
       for(const a of candidates){
@@ -142,27 +143,40 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
   self.onmessage=({data})=>{
     if(data.pixels)return job.develop(data.pixels,data.p);
     if(data.history)return job.remember(data.history);
-    const {status,...images}=job.render(data.weather,data.time,data.detail,data.seed,data.report,data.since,data.sample,data.cull);
+    const {status,...images}=job.render(data);
     transfer(status,images);
   };
   self.postMessage(null);
 }
 
+// L'horloge des poses et le tirage sont indépendants. Une nouvelle
+// lumière ou un autre carnet invalide aussi les images déjà en vol.
+// En pause on peut garder un tirage plus fin au même grossissement.
+function compatible({status},request){
+  return status.revision===request.revision&&status.sample===request.sample&&
+    status.cull===request.cull&&(request.detail<1||status.detail===1);
+}
+
 export function streetView(animate=false){
-  let helper,local,pixels,light,dirty,world,frozen,shown,previous,origin,carnet,day,history;
+  let helper,local,exposure,localExposure,revision=0,world,frozen,shown,previous,origin,carnet,day,history;
   const receive=e=>{if(carnet&&e.key===carnet.key)carnet.update(previous,e.newValue)};
-  function develop(map,p){
-    pixels=map;
-    light=p;
-    dirty=true;
-    helper?.send({pixels:map,p});
+  function develop(pixels,p){
+    exposure={pixels,p};
+    revision++;
+    helper?.send(exposure);
+  }
+  function remember(events){
+    history=events;
+    revision++;
+    local?.remember(history);
+    helper?.send({history});
   }
   function drop(){
     closeImages(shown);
     shown=null;
   }
   function draw(c,f,weather,t,reduced=false,managed=false,detail=1,seed,report,since,review,cull=false,close=false){
-    if(!pixels)return;
+    if(!exposure)return;
     if(world!==seed||origin!==since){
       stop();
       helper=previous=frozen=day=history=undefined;
@@ -178,49 +192,45 @@ export function streetView(animate=false){
     if(reduced&&!managed)frozen??=shown?.status.time??t;
     else frozen=undefined;
     const time=frozen??t;
-    if(!animate&&history!==review){
-      history=review;local?.remember(review);
-    }
+    if(!animate&&history!==review)remember(review);
     // Figé jusqu'au lendemain, le programme social ne peut pas réagir
     // en boucle à la scène qu'il est en train de produire.
     if(carnet&&day!==jourLocal(time)){
       day=jourLocal(time);
       carnet.sync(time);
-      history=carnet.events;
-      local?.remember(history);
-      helper?.send({history});
+      remember(carnet.events);
     }
-    if(frozen!=null&&shown){
+    // Garder les poses au même instant quand le grossissement change
+    // ou que Paris reçoit une nouvelle lumière en mouvement réduit.
+    const study=!animate&&!managed&&seed!=null&&c.getTransform().a*f.seam>2*sensor.height;
+    const sample=study||close&&!cull&&detail>0?4:2;
+    const request={revision,weather,time,detail,seed,report,since,cull,sample};
+    if(frozen!=null&&shown&&compatible(shown,request)){
       compose(c,f,shown,close);
       return {...shown.status,mode:shown.local?'canvas':'worker'};
     }
     if(animate&&helper===undefined&&!managed&&!reduced&&shown){
       helper=parallel(import.meta.url,'Passants')??null;
-      helper?.send({pixels,p:light});
+      helper?.send(exposure);
       if(history)helper?.send({history});
     }
     const live=helper?.running&&!managed&&!reduced;
-    // Même instant et même simulation en plan rapproché. Seul le tampon
-    // des silhouettes gagne en résolution, sur les deux fils de dessin.
-    const study=!animate&&!managed&&seed!=null&&c.getTransform().a*f.seam>2*sensor.height;
-    const sample=study||close&&!cull&&detail>0?4:2;
     const lapse=time-previous;
     let advanced=false;
     // Une image lente du navigateur n'est pas en soi une panne du worker.
     // Accepter la réponse à la demande précédente pendant le temps de
     // cette image. Après une vraie interruption, reprendre en synchrone.
     if(live&&lapse>0&&lapse<=.55){
-      const next=helper.take({weather,time,detail,seed,report,since,cull,sample});
+      const next=helper.take(request);
       // Un dessin de secours a pu dépasser une réponse tardive. Ne pas
       // remonter la file d'une image à l'arrivée de cette réponse.
-      if(next&&next.status.sample===sample&&next.status.cull===cull&&next.status.time<=time&&(!shown||next.status.time>=shown.status.time)&&
-        (detail<1||next.status.detail===1)){
+      if(next&&compatible(next,request)&&next.status.time<=time&&(!shown||next.status.time>=shown.status.time)){
         advanced=next.status.time>shown?.status.time;
         drop();
         shown=next;
       }else closeImages(next);
     }
-    const refine=shown&&(shown.status.sample!==sample||shown.status.cull!==cull||detail===1&&shown.status.detail!==1);
+    const refine=shown&&!compatible(shown,request);
     const late=shown&&lapse!==0&&(time<shown.status.time||
       time-shown.status.time>Math.min(.55,.16+(advanced?lapse:0)));
     if(!live||!shown||refine||late){
@@ -228,10 +238,13 @@ export function streetView(animate=false){
         local=renderer(animate);
         if(history)local.remember(history);
       }
-      if(dirty){local.develop(pixels,light);dirty=false}
-      const at=refine&&previous===time?shown.status.time:time;
+      if(localExposure!==exposure){
+        local.develop(exposure.pixels,exposure.p);
+        localExposure=exposure;
+      }
+      if(refine&&previous===time)request.time=shown.status.time;
       drop();
-      shown=local.render(weather,at,detail,seed,report,since,sample,cull);
+      shown=local.render(request);
       shown.local=true;
     }
     previous=time;

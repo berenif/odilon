@@ -771,7 +771,7 @@ export class Odilon {
       }
       x=mix(perch.x+perch.s*jump.dx*Math.cos(angle),x,away);
       const y=mix(perch.y-perch.s*jump.dy,path,away)+s*heave;
-      return {x,y,s,turn,railMix:+rail(bird),air:time>0,more};
+      return {x,y,s,turn,floor:perch.y,railMix:+rail(bird),air:time>0,more};
     }
     const route=returnPath(this.trip,f,elapsed);
     const {x,s,curve,slip}=route;
@@ -796,7 +796,7 @@ export class Odilon {
     const crouch=.76*interval(contact,-.019,.071,.101,.433);
     const lean=.846*smooth(.022,.52,time);
     const grip=rail(bird)?smooth(0,.158,contact):0;
-    return {x,y,s,turn,
+    return {x,y,s,turn,floor:perch.y,
       railMix:+rail(bird),air:time>0,
       more:balanceFlight({crouch,lean:lean+.158*crouch-.072*brakes+.365*over+.061*sight,flight:flare,beat,flex,bank,
         travel:-45*reach+25*press,surge:19*press+13*sight,
@@ -1026,7 +1026,7 @@ export class Odilon {
       const t=this.elapsed;
       const strokes=smooth(.12,.22,t)*(1-interval(fraction,.36,.43,.49,.59));
       x.scratchBeat=.5+.5*strokes*Math.sin(t*37+.69*Math.sin(t*9.4));
-      x.roll+=.058*(x.scratchBeat-.5);
+      x.roll*=1+.21*(x.scratchBeat-.5);
     }
     if(a.pose.shake){
       x.shake*=Math.sin(PI*fraction);
@@ -1172,7 +1172,7 @@ export class Odilon {
     const screen=p=>({x:foot.x+p.x*s,y:foot.y-p.y*s});
     const tip=screen(rig.tip());
     if(!offset)this.tip=tip;
-    return {a,feet:{x:foot.x,y:foot.y},s,tip,head:screen(rig.head()),body:screen(rig.body()),
+    return {a,feet:{x:foot.x,y:foot.y},floor:foot.floor??foot.y,s,tip,head:screen(rig.head()),body:screen(rig.body()),
       eye:screen(rig.eye()),wings:rig.wings().map(screen),toes:rig.feet().map(screen),air:!!foot.air,
       claws:(a.launch!=null&&a.launch<.04)||a.feet?.some(f=>f.pitch)?rig.claws().map(screen):null};
   }

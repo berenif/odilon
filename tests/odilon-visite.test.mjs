@@ -7,7 +7,8 @@ import {createWorld} from '../docs/odilon-world.js';
 import {frameOf} from '../docs/odilon-stage.js';
 import {pigeonPose} from '../docs/odilon-visite.js';
 import {createPigeon} from '../docs/odilon-pigeon.js';
-import {Box3} from '../docs/vendor/three.module.min.js';
+import {FLASH} from '../docs/odilon-feathers.js';
+import {Box3,Raycaster,Vector3} from '../docs/vendor/three.module.min.js';
 
 const now=()=>Date.UTC(2026,5,15,12),f=frameOf(1600,900);
 const rig=createCrow(undefined,{compact:true});
@@ -101,6 +102,52 @@ test('les ailes se replient après le contact, les appuis tiennent par vent vari
   }
 });
 
+test('les rémiges conservent leur face pendant le pliage et le dépliage',()=>{
+  const {l}=balcon(),pigeon=createPigeon(),plumes=[];
+  assert(l.invitePigeon());
+  pigeon.root.traverse(m=>{if(m.isMesh&&!m.matrixAutoUpdate)plumes.push(m)});
+  assert(plumes.length>0);
+  const {touch,lift}=l.guest;
+  for(const [a,b] of [[touch,touch+.3],[lift-.17,lift]]){
+    let avant;
+    for(let i=0;i<=(b-a)*120;i++){
+      pigeon.pose(pigeonPose(l.guest,a+i/120,f,l.weather));
+      const normales=plumes.map(m=>new Vector3().setFromMatrixColumn(m.matrix,2));
+      if(avant)normales.forEach((n,j)=>{
+        assert(n.angleTo(avant[j])<Math.PI/18,`rotation de plus de 10° en 1/120 s, plume ${j}`);
+      });
+      avant=normales;
+    }
+  }
+});
+
+test('la paupière du pigeon recouvre la pupille sans aplatir le reflet',()=>{
+  const {l}=balcon(),pigeon=createPigeon();
+  assert(l.invitePigeon());
+  const yeux=[];
+  pigeon.root.traverse(m=>{
+    if(m.geometry?.attributes.finish.array.includes(FLASH))yeux.push(m);
+  });
+  assert.equal(yeux.length,2);
+  for(const eye of [1,.5,0,1]){
+    pigeon.pose({...pigeonPose(l.guest,l.guest.touch,f,l.weather),eye});
+    for(const iris of yeux){
+      const d=Math.sign(iris.position.z);
+      const axe=new Vector3(0,0,-d).transformDirection(iris.matrixWorld);
+      const face=[];
+      iris.parent.traverseVisible(m=>{if(m.isMesh)face.push(m)});
+      function visible(y){
+        const origine=iris.localToWorld(new Vector3(.3,y,d*20));
+        return new Raycaster(origine,axe).intersectObjects(face,false)[0].object===iris;
+      }
+      assert.equal(visible(.1),eye>0,'visibilité de la pupille au centre');
+      assert.equal(visible(4),eye===1,'bord supérieur masqué à mi-fermeture');
+      assert.equal(visible(-4),eye===1,'bord inférieur masqué à mi-fermeture');
+      assert(iris.getWorldScale(new Vector3()).distanceTo(new Vector3(1,1,1))<1e-6);
+    }
+  }
+});
+
 test('mêmes poses et mêmes sons à 30, 60 et 120 images par seconde',()=>{
   function prise(hz){
     const {l,sons}=balcon(),mesures=[];
@@ -149,6 +196,36 @@ test('la poursuite au décollage traverse l’axe du corps sans demi-tour instan
       angle=next;
     }
   }
+});
+
+test('par vent de travers, les battements bas dégagent le bord de la pierre',()=>{
+  const pigeon=createPigeon(),box=new Box3();
+  for(const [seed,start,wind] of [[8,23,-1],[1,45,1],[349,24,-1],[44,24,1]]){
+    const {l}=balcon(seed);
+    l.t=start;
+    assert(l.invitePigeon());
+    const v=l.guest;
+    for(let i=-60;i<=60;i++){
+      const t=(i<0?v.touch:v.lift)+i/120;
+      const p=pigeonPose(v,t,f,{wind,turbulence:1.31});
+      assert.equal(p.floor,f.at(v.spot).y);
+      pigeon.pose(p);
+      box.setFromObject(pigeon.root,true);
+      const limit=Math.max(p.y,f.seam);
+      assert(p.y-box.min.y*p.s<=limit+.01,`aile sur la pierre, graine ${seed}, temps ${t}`);
+    }
+  }
+});
+
+test('le roulis dépend du dégagement relatif et reste identique à résolution double',()=>{
+  const {l}=balcon();
+  assert(l.invitePigeon());
+  const v=l.guest;
+  const angle=(frame,dt)=>pigeonPose(v,v.lift+dt,frame,{wind:1}).bank;
+  const phone=frameOf(390,844);
+  assert(angle(phone,.22)>angle(f,.22));
+  assert.equal(angle(phone,.22),angle(frameOf(780,1688),.22));
+  assert.equal(angle(phone,.5),angle(f,.5));
 });
 
 test('le volume des ailes dégage la pierre et les deux griffes restent au sol',()=>{

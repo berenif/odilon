@@ -4,6 +4,9 @@ import {traveller} from '../docs/odilon-passants.js';
 import {pigments} from '../docs/odilon-phares.js';
 import {materials} from '../docs/odilon-vehicules.js';
 import {section} from '../docs/odilon-voie.js';
+import {sol} from '../docs/odilon-appuis.js';
+import {quartier} from '../docs/odilon-quartier.js';
+import {pieton} from '../docs/odilon-trottoir.js';
 
 const time=Date.UTC(2026,4,22,10)/1000;
 const actor={type:'walk',person:71129,id:9001,kind:'walk',state:'walk',time,
@@ -81,4 +84,61 @@ test('Courses · le porteur à deux mains renonce au parapluie, le chien lève l
   const tug=check({...dog,gesture:'pull',expression:1});
   assert(top(tug,'fur')>top(pose(dog),'fur')+.1);
   assert.notDeepEqual(points(tug,'bag'),points(pose(dog),'bag'));
+});
+
+test('Bagages · le flanc intérieur reste au-delà du manteau et du genou pendant la marche',()=>{
+  for(const cargo of ['luggage','shopping'])for(const id of [3,7,19]){
+    const a=pieton({x:322,id,cargo});
+    for(const chestTurn of [-.52,0,.52])for(let i=0;i<8;i++){
+      const m=pose({...a,signature:'hat',outfit:'winter',chestTurn,distance:a.stride*i/8});
+      const sac=points(m,cargo==='luggage'?'bag':'cloth').filter(p=>p[2]<1.15);
+      assert.equal(sac.length,8);
+      const bord=Math.min(...sac.map(p=>p[0]));
+      assert(Math.abs(Math.max(...sac.map(p=>p[0]))-bord-(cargo==='luggage'?.213:.194))<1e-6);
+      const bas=Math.min(...sac.map(p=>p[2])),haut=Math.max(...sac.map(p=>p[2]));
+      for(const mat of ['boots','coat'])
+        assert(points(m,mat).every(([x,,z])=>z<bas||z>haut||x<bord));
+    }
+  }
+});
+
+test('Manteau · les cuisses se glissent sous les pans sans remonter à travers la taille',()=>{
+  for(let i=0;i<24;i++){
+    const fields={gait:i/24,outfit:'winter'};
+    const court=pose({...fields,garment:{hem:.04}}),long=pose({...fields,garment:{hem:.34}});
+    assert.deepEqual(points(court,'rubber'),points(long,'rubber'));
+    assert(top(long,'boots')<top(court,'boots')-.17);
+  }
+});
+
+test('Chien · les diagonales prennent appui sur la dalle et se reposent au potelet',()=>{
+  for(const dir of [-1,1]){
+    const balade={x:329.948-3*dir,id:3,kind:'dog',dir,side:-1,at:time};
+    const rue=quartier(7124,(_,minute)=>time/60===minute?[balade]:[]);
+    const empreintes=new Map();
+    let fixes=0,vole=0,arret=0;
+    for(let i=3;i<120;i++){
+      const [a]=rue(time+i/24,{rain:0}).actors;
+      const {u,v,z,angle}=a,m=traveller(a);
+      const c=Math.cos(angle),s=Math.sin(angle),k=a.height/1.76;
+      let appuis=0;
+      points(m,'fur').forEach(([x,y,h],index)=>{
+        const U=u+k*(x*c+y*s),V=v+k*(y*c-x*s);
+        const air=z+k*h-sol(U,V);
+        if(air>1e-5){empreintes.delete(index);return}
+        assert(air>=-1e-5);
+        appuis++;
+        if(empreintes.has(index)&&a.speed>1){
+          const [oldU,oldV]=empreintes.get(index);
+          assert(Math.hypot(U-oldU,V-oldV)<1e-5);
+          fixes++;
+        }
+        empreintes.set(index,[U,V]);
+      });
+      assert(appuis>=2);
+      if(a.speed>1&&appuis===2)vole++;
+      if(a.state==='dog'&&a.time-a.waitingSince>.4){assert.equal(appuis,4);arret++}
+    }
+    assert(fixes>30&&vole>15&&arret>20);
+  }
 });

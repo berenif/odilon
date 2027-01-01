@@ -9,6 +9,17 @@ const {PI,sin,cos,abs}=Math;
 const approach=1.65;
 const departure=1.92;
 
+// Le vol et le modèle partagent la portée des rémiges, du sternum
+// à la pointe de la plus longue primaire.
+export const pigeonWing={
+  shoulder:32,arm:98,
+  primaries:Array.from({length:10},(_,i)=>{
+    const r=i/9;
+    return {r,length:146+23*sin(PI*r)-83*r*r};
+  })
+};
+const halfSpan=pigeonWing.shoulder+pigeonWing.arm+Math.max(...pigeonWing.primaries.map(p=>p.length));
+
 function landing(life,seed,sign){
   const {w,frame:f}=life,{x,s}=life.feet;
   const edge=sign===1?f.right:f.left;
@@ -81,7 +92,6 @@ export function pigeonPose(visit,t,f,weather){
   const descent=f.h*(.22*a+1.22*a*a-.765*a**3);
   const climb=f.h*(.82*b-.245*b*b+.06*sin(PI*b));
   const y=goal.y-descent-climb;
-  const bank=flight*(.18*sin(5.3*a+5*b)+.16*breeze)+.33*sin(PI*b);
   const angle=mix(yaw,1.24,smooth(.02,.57,a))-smooth(0,.27,b)*(yaw+.84)+.52*smooth(.28,.92,b);
   const turn=sign<0?angle:PI-angle;
   // Les deux derniers coups freinent. Après le contact, le carpe
@@ -101,6 +111,11 @@ export function pigeonPose(visit,t,f,weather){
   const breath=sin(t*3.4+seed)*.82;
   const bodyX=-19*pulse(at,-.34,-.063,-.015,.169)+8*press+13*spring+2*shift;
   const bodyY=86+breath+bounce-16*press-4*settle-19*push+13*spring+5*braking;
+  // Mesurer la hauteur du sternum dans le repère du biset. Réintroduire
+  // le roulis progressivement autour d'une demi-envergure de dégagement.
+  const clearance=(f.seam-y)/s+bodyY;
+  const roll=smooth(.75,1.25,clearance/halfSpan);
+  const bank=roll*(.18*sin(5.3*a+5*b)+.16*breeze+.33*sin(PI*b));
   const pitch=.21-.26*inFlight+.43*braking-.135*press-.31*push-.2*away+.06*spring;
   const tail=.04+.18*braking-.115*press-.16*push+.02*breeze;
   const eye=1-Math.max(pulse(at,.12,.161,.178,.225),pulse(at,1.41,1.44,1.47,1.52));
@@ -109,7 +124,7 @@ export function pigeonPose(visit,t,f,weather){
   const headY=bodyY+77-55*flight+20*braking-9*press-4*settle+6*peer-19*dip-14*push-.65*bounce-.68*breath;
   const look=sign*(.16+.5*check+.97*awayLook-.22*peer+.12*dip)*(1-flight);
   const nod=.07+.17*braking+.32*press+.51*dip-.15*check+.13*push-.21*away;
-  return {x,y,s,turn,at,out,flight,opening,braking,beat,bank,press,pitch,tail,eye,
+  return {x,y,s,floor:goal.y,turn,at,out,flight,opening,braking,beat,bank,press,pitch,tail,eye,
     look,nod,bodyX,bodyY,headX,headY,shift,air:at<0||out>0};
 }
 

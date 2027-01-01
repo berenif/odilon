@@ -171,10 +171,14 @@ export function visage(g,person,signature,head,rock,lean,shoulder,look){
   }
   const {vertices:v,faces:f,bandes}=modele;
   const depart=g.vertices.length/3,base=g.faces.length;
+  // Mesurer le portrait dans sa pose du moment, coiffure et visière comprises.
+  let left=Infinity,right=-Infinity,top=-Infinity;
   for(let i=0;i<v.length;i+=3){
     const [x,y,z]=head.point(v[i],v[i+1],v[i+2]);
+    left=Math.min(left,x);right=Math.max(right,x);top=Math.max(top,z);
     g.point(x,y,z);
   }
   for(let i=0;i<f.length;i+=4)g.faces.push(depart+f[i],depart+f[i+1],depart+f[i+2],f[i+3]);
   if(g.bandes)for(let i=0;i<bandes.length;i+=2)g.bandes.push(base+bandes[i],bandes[i+1]);
+  return {left,right,top};
 }

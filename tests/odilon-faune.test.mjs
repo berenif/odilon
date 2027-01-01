@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {city,passage,timeOutside} from '../docs/odilon-paris.js';
+import {city,illumination,passage,timeOutside} from '../docs/odilon-paris.js';
+import {Weather,readWeather} from '../docs/odilon-meteo.js';
+import {rooftop} from '../docs/odilon-soleil.js';
+import {bulletinAt} from './bulletins.mjs';
 import {wingAt} from '../docs/odilon-profils.js';
 import {frameOf} from '../docs/odilon-stage.js';
 
@@ -59,6 +62,22 @@ test('Vent inversé, la crécerelle arrive de l’autre côté et reste face au 
     assert(stop.some(p=>p.flap===0)&&stop.some(p=>p.flap===1));
     assert((view.at(-1).x-view[0].x)*wind<-.5);
     assert(view.at(-1).y>stop[0].y);
+  }
+});
+
+test('Les rafales dans la fenêtre ne font pas disparaître le faucon suivi par Odilon',()=>{
+  const at=Date.UTC(2026,5,15,12),station=new Weather(at);
+  const report=bulletinAt(at,{wind_speed_10m:6,wind_gusts_10m:14,wind_direction_10m:(rooftop.bearing+15)%360});
+  station.record(at,readWeather(report,at));
+  const weather=timeOutside(at+30000,station);
+  // Le courant d'air local s'inverse pendant le vol sur place.
+  assert(weather.wind<0&&illumination(weather,38).wind>0);
+  assert.equal(sample(38,weather).hover,1);
+  for(const f of [frame,frameOf(390,844)]){
+    for(let i=0;i<45*12;i++){
+      const t=i/12;
+      assert.deepEqual(sample(t,illumination(weather,t),f),sample(t,weather,f));
+    }
   }
 });
 

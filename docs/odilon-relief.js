@@ -2,12 +2,40 @@
 // navigateur sans WebGL, passent par le même test contre le relief de Cycles.
 import {axes} from './odilon-optique.js';
 import {rouler} from './odilon-volumes.js';
-import {project,sensor,streetBox} from './odilon-voie.js';
+import {project,section,sections,sensor,streetBox} from './odilon-voie.js';
 
 const paris={...axes(),...sensor,focal:axes().focus*sensor.height,box:streetBox,project};
 const {x:left,y:top,w,h}=streetBox;
 const {min,max,ceil,floor}=Math;
 export const indexOf=(x,y)=>x<left||x>=left+w||y<top||y>=top+h?-1:(floor(y)-top)*w+floor(x)-left;
+
+// Une case de profondeur peut couvrir plusieurs potelets. Retrouver
+// leur distance sur l'axe optique avec l'implantation de quartier.py.
+// Conserver la silhouette en fer de Cycles, sans toucher aux garde-corps
+// qui se projettent au même endroit à une autre distance.
+function bollards(){
+  const depths=new Map(),spacing=4.737;
+  for(let i=1;i<sections.length;i++){
+    const a=sections[i-1][0],b=sections[i][0];
+    if(a>=355&&a<385||a===455||a>=551&&a<566)continue;
+    for(let n=1;n<floor((b-a)/spacing);n++){
+      const v=a+n*spacing,{east,west,z}=section(v);
+      for(const u of [east+.317,west-.317]){
+        const base=project(u,v,z+.133),tip=project(u,v,z+.133+.891);
+        const r=.068*base.k;
+        // Le canal de Cycles code la longueur du rayon, pas sa projection.
+        const distance=Math.hypot(base.depth,(base.x-sensor.width/2)/base.k,(base.y-sensor.height/2)/base.k);
+        const code=Math.round(5.45*Math.sqrt(distance));
+        for(let y=floor(tip.y);y<=floor(base.y);y++)for(let x=floor(tip.x-r);x<=floor(base.x+r);x++){
+          const j=indexOf(x,y);
+          if(j>=0&&!depths.has(j*256+code))depths.set(j*256+code,base.depth);
+        }
+      }
+    }
+  }
+  return depths;
+}
+let posts;
 
 // Les couleurs sont écrites en RGBA dans le tampon ImageData.
 const little=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
@@ -30,11 +58,14 @@ export function relief(sample=2,camera=paris){
   let coordinates=new Float32Array(4096),roues=new Float32Array(4096);
   const eclairage={normals:new Float32Array(0),vertexNormals:new Float32Array(0)};
   function develop(map){
+    const exact=map instanceof Float32Array;
+    const iron=!exact&&camera===paris&&(posts??=bollards());
     for(let i=0;i<w*h;i++){
-      const d=map[4*i];
+      const d=exact?map[i]:map[4*i];
       // La portée est codée par pas en racine carrée. La limite supérieure
       // de la cellule évite que la chaussée ne coupe les semelles.
-      const far=map instanceof Float32Array?map[i]:d?((d+.5)/5.45)**2+.36:0;
+      let far=exact?d:d?((d+.5)/5.45)**2+.36:0;
+      if(iron&&map[4*i+1]===19)far=iron.get(i*256+d)??far;
       const j=sample*((i/w|0)*width+i%w);
       if(sample===2)z[j]=z[j+1]=z[j+width]=z[j+width+1]=far;
       else for(let k=j;k<j+width*sample;k+=width)z.fill(far,k,k+sample);

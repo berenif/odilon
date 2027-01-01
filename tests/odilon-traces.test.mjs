@@ -6,7 +6,7 @@ import {incidents} from '../docs/odilon-traces.js';
 import {mobilier} from '../docs/odilon-mobilier.js';
 import {immeubles} from '../docs/odilon-foyers.js';
 import {devanture,seuil} from '../docs/odilon-devantures.js';
-import {oriel,aLaFenetre} from '../docs/odilon-oriels.js';
+import {oriel,aLaFenetre,eau} from '../docs/odilon-oriels.js';
 import {figures,familiers} from '../docs/odilon-figures.js';
 import {quartier} from '../docs/odilon-quartier.js';
 import {traveller} from '../docs/odilon-passants.js';
@@ -136,6 +136,37 @@ test('Bail · entre deux occupants la pièce sombre se vide, puis les cartons la
   assert.equal(new Set(formes).size,3);
   const voisin=familiers(seed).find(a=>a.figure==='neighbour');
   assert.equal(batiments((depart+pose+16)*86400+39000,[voisin])[1].rooms[1].lit,0);
+});
+
+test('Bail · pas d’arrosage ni de flaque avant l’arrivée du nouveau pot',()=>{
+  const matin=Date.UTC(2028,10,21,6,11)/1000;
+  for(const delta of [0,6,16]){
+    const r=batiments(matin+delta)[1].rooms[1];
+    assert(r.tenant&&!r.newPot);
+    assert.notEqual(r.action,'water');
+    assert(!r.gouttes&&!r.flaque);
+  }
+});
+
+test('Bail · les gouttes tombent au-dessus du terreau après le déménagement',()=>{
+  const matin=Date.UTC(2028,11,6,6,1,45)/1000;
+  const f=batiments(matin)[1];
+  assert(f.rooms[1].newPot&&f.rooms[1].gouttes);
+  const xs=(mesh,m)=>{
+    const {faces,vertices}=mesh,x=[];
+    for(let i=0;i<faces.length;i+=4)if(faces[i+3]===m)
+      for(let j=0;j<3;j++)x.push(vertices[3*faces[i+j]]);
+    return x;
+  };
+  const terreau=xs(oriel(f,1),materials.bag);
+  const eauVersee=[];
+  for(let n=0;n<40;n++)eauVersee.push(...xs(aLaFenetre({...f,time:matin+n/10},1),eau));
+  assert(terreau.length&&eauVersee.length);
+  assert(Math.min(...eauVersee)>Math.min(...terreau)&&Math.max(...eauVersee)<Math.max(...terreau));
+  const rue=batiments(matin+6)[1];
+  const flaque=seuil({...rue,leaves:0,bins:0,wet:0});
+  const centre=(Math.min(...terreau)+Math.max(...terreau))/2;
+  assert(Math.abs(flaque.vertices[0]-centre)<1e-5);
 });
 
 test('Commerces · la vente, les préparatifs du four et la fin du service modifient les enseignes',()=>{

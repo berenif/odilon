@@ -51,4 +51,5 @@ export const signals=[
   {u:13.7,v:348.6,top:37.4,line:348.25,crossing:351.58,side:367.8,offset:0},
   {u:15.06,v:552.11,top:35.95,line:545.12,crossing:548.29,side:560.4,offset:25}
 ];
-export const lens=(s,level)=>project(s.u,s.v-.225,s.top-.45+.241*level);
+export const lensPosition=(s,level)=>[s.u,s.v-.225,s.top-.45+.241*level];
+export const lens=(s,level)=>project(...lensPosition(s,level));

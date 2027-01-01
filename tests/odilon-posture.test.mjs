@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Triangle} from '../docs/vendor/three.module.min.js';
 import {Odilon} from '../docs/odilon-life.js';
 import {createCrow} from '../docs/odilon-model.js';
 import {createWorld} from '../docs/odilon-world.js';
@@ -92,5 +93,36 @@ test('La tête tourne avant la levée de l’aile et la seconde passe garde la n
     }
     assert(backwards&&tucked&&lifted&&falling);
     assert(peaks[1]>200&&peaks[1]<peaks[0]-12);
+  }
+});
+
+test('La griffe médiane suit la nuque inclinée sans allonger la patte',()=>{
+  for(const bird of birds)for(const face of [-1,1]){
+    const life=study('nuque',face),side=face>0?1:0;
+    const crown=bird.root.getObjectByName('calotte'),skin=crown.geometry.attributes.position;
+    const indices=crown.geometry.index.array,triangle=new Triangle();
+    const support=()=>bird.claws()[1-side];
+    life.sample(bird);
+    const anchor=support(),stroke=[];
+    for(let i=0;i<240;i++){
+      life.update(1/60);
+      if(!life.current?.scratch||i%3)continue;
+      const {a}=life.sample(bird);
+      const claw=crown.worldToLocal(bird.claws()[side]),p=claw.clone();
+      let gap=Infinity;
+      for(let j=0;j<indices.length;j+=3){
+        triangle.setFromAttributeAndIndices(skin,indices[j],indices[j+1],indices[j+2]);
+        gap=Math.min(gap,triangle.closestPointToPoint(claw,p).distanceTo(claw));
+      }
+      assert(gap<1,'griffe à '+gap+' de la nuque');
+      assert(a.roll*face<0&&claw.z*face>0&&claw.x<0);
+      assert(support().distanceTo(anchor)<.001);
+      for(const bone of ['tibia','tarse']){
+        const m=bird.root.getObjectByName(bone+(face>0?' droit':' gauche'));
+        assert(Math.abs(m.scale.y-56)<.001);
+      }
+      stroke.push(claw.y);
+    }
+    assert(Math.max(...stroke)-Math.min(...stroke)>10);
   }
 });

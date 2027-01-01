@@ -39,7 +39,7 @@ function preparer(book){
       mood:{energy:.58},character:{curiosity:.53}};
     const trips=passages.filter(a=>a.person===p.person)
       .map(a=>({...a,vers:a.exitX===lieux.porche.v?'porche':'rue'}));
-    habitants.locataire={p,trips,wake:base+24120+3180*tirage(p.id,6195),
+    habitants.locataire={p,trips,newPot:day>=bail+12,wake:base+24120+3180*tirage(p.id,6195),
       bed:base+81600+2110*tirage(p.id,6196),repas:base+71110+920*tirage(p.id,6197)};
   }
   // Le cadre un jour sur le trottoir, le lendemain au mur. Pas de nouvelle
@@ -103,7 +103,10 @@ function chambre(h,t,absents,weather,nom,visites,visiteur,bruit){
   const visite=visiteur?t-visiteur.entree:Infinity;
   const couloir=visiteur?smooth(1,3,visite)*(1-smooth(12,17,visite)):0;
   const passage=2550+2260*r(4),traversee=(t-wake+1920*r(3))%passage;
-  const arrose=jour-150,renverse=r(5)<.29&&sec<.16;
+  // Le nouveau bail commence avant l'arrivée des plantes. Sans pot,
+  // ni geste du matin ni débordement sur le trottoir.
+  const arrose=jour-150,arroser=sec<.16&&h.newPot!==false;
+  const renverse=arroser&&r(5)<.29;
   const gouttes=renverse&&arrose>19&&arrose<23;
   const flaque=renverse?smooth(20,25,arrose)*(1-smooth(37,161,arrose)):0;
   // La lumière suit les déplacements de l'entrée à la pièce du fond,
@@ -122,7 +125,7 @@ function chambre(h,t,absents,weather,nom,visites,visiteur,bruit){
   else if(jour>=16&&jour<31)faire('close',jour-16,15);
   else if(enfiler<55&&enfiler>26)faire('look',55-enfiler,29);
   else if(arrive>9&&arrive<37)faire('look',arrive-9,28);
-  else if(arrose>0&&arrose<42&&sec<.16)faire('water',arrose,42);
+  else if(arroser&&arrose>0&&arrose<42)faire('water',arrose,42);
   else if(air>.12&&t>=debut-2&&t<debut+13)faire('air',t-debut+2,15);
   else if(air>.12&&t>=fin-10&&t<fin+6)faire('air',t-fin+10,16);
   else if(visite>17&&visite<60){
@@ -181,7 +184,7 @@ export function immeubles(book,t,actors,weather,events,cours){
         if(day>=bail){
           piece.tenant=true;
           piece.boxes=Math.max(0,3-Math.floor((day-bail)/2));
-          piece.newPot=day-bail>=12;
+          piece.newPot=habitants[slug].newPot;
         }
       }
       return piece;

@@ -1,8 +1,9 @@
 // Une même surface du haut du bras au poignet. Les sections tournent
 // progressivement autour du coude, y compris au retour d'un salut.
 import {materials} from './odilon-vehicules.js';
-import {mix} from './odilon-stage.js';
+import {clamp,mix,smooth} from './odilon-stage.js';
 
+export const humerus=.308,avantBras=.284;
 const {coat,boots,face,fold,trim}=materials;
 const tour=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
 const axe=(a,b)=>{
@@ -50,8 +51,8 @@ function membre(g,a,b,c){
 export function bras(g,root,elbow,hand,winter,summer){
   const {section,courbe,fermer}=membre(g,root,elbow,hand);
   const r=winter?.095:.079,q=winter?.076:summer?.047:.062;
-  section(-.94*r/.308,.35*r,coat);
-  section(-.61*r/.308,.82*r,coat);
+  section(-.94*r/humerus,.35*r,coat);
+  section(-.61*r/humerus,.82*r,coat);
   section(0,r,coat);
   section(.29,.98*r,coat,-.009);
   if(summer){
@@ -75,15 +76,19 @@ export function bras(g,root,elbow,hand,winter,summer){
   fermer(summer?face:fold);
 }
 
-export function pantalon(g,{root,knee,foot},w,cut){
+export function pantalon(g,{root,knee,foot},w,cut,hem){
   const {section,courbe,fermer}=membre(g,root,knee,foot.ankle);
   const skin=cut==='shorts'||cut==='dress'||cut==='skirt';
   const calf=skin?face:boots;
   const flare=({wide:1.49,loose:1.31,tailored:.94,cargo:1.18,joggers:.88,leggings:.78})[cut]??1;
   if(cut==='cargo')g.box(fold,...root.map((v,i)=>.42*v+.58*knee[i]),w*.87,w*.9,.114);
   if(cut==='leggings')w*=.87;
-  section(-.04,w*.428,boots,0,1.12);
-  section(.38,w*.404,boots,.009,1.13);
+  // Le haut du pantalon se resserre sous le manteau. Faire suivre le
+  // départ de chaque cuisse au pan qui la recouvre quand le genou avance.
+  const couvert=hem==null?0:clamp((root[2]-hem)/Math.max(.13,root[2]-knee[2]),0,.76);
+  const pli=smooth(0,.35,couvert);
+  section(mix(-.04,couvert-.11,pli),w*mix(.428,.22,pli),boots,0,1.12);
+  section(mix(.38,.81,couvert),w*(.404-.078*couvert),boots,.009,1.13);
   section(.83,w*.328,calf,-.013*courbe,1.08);
   section(1,w*.322,calf,.011*courbe);
   section(1.17,w*.298,calf,-.012*courbe);

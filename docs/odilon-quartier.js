@@ -226,7 +226,7 @@ function poses(state){
 
 // Deux bornes du pas, jamais d'extrapolation. Même appui et même
 // clignotant à l'instant demandé, quelle que soit la cadence du dessin.
-const dims=['u','v','z','x','y','step','dogX','dogY','distance','speed','pedal','alpha','time',
+const dims=['u','v','z','x','y','step','dogX','dogY','dogPhase','dogYaw','distance','speed','pedal','alpha','time',
   'expression','look','hunch','twist','fruitX','fruitY','fruitZ','idlePhase','balance',
   'load','cadence','lengthStep','gait','drive','rise','grasp','reach',
   'headTurn','chestTurn','speechHand'];
@@ -237,6 +237,13 @@ function interpolate(a,b,k){
   // Un changement de pied peut tomber entre deux bornes de la simulation.
   // Conserver l'empreinte précédente jusqu'à l'instant précis du contact.
   if(a.type==='walk'){
+    if(a.dogLeft&&b.dogLeft){
+      out.previousDogPhase=a.dogPhase;
+      for(const field of ['dogLeft','dogRight']){
+        if(b[field].phase<=out.dogPhase)out[field]=b[field];
+        else if(!out.dogNext||out.dogNext.phase>b[field].phase)out.dogNext=b[field];
+      }
+    }
     out.previousGait=a.gait;
     if(b.rightFoot!==a.rightFoot){
       if(b.rightFoot.phase<=out.gait)out.rightFoot=b.rightFoot;

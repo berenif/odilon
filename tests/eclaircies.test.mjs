@@ -40,6 +40,18 @@ test('Vent · pause, changement de bulletin et reprise sans saut de l’ombre',(
   assert(Math.abs(from-to)<1e-10);
 });
 
+test('Vent · au retour du mouvement réduit, les deux étages reprennent au dernier point visible',()=>{
+  const a={cross:6,along:4,wind:.7},b={cross:-8,along:2,wind:-.9};
+  const first=drift(a,80);
+  const stop=drift(a,80,first,true),hold=drift(b,700,stop,true),start=drift(b,705,hold);
+  const next=drift(b,707,start),step=drift(b,2);
+  for(const key of ['elapsed','travel','x','y']){
+    assert.equal(drift(a,10,undefined,true)[key],0);
+    for(const frame of [stop,hold,start])assert.equal(frame[key],first[key]);
+    assert.equal(next[key],first[key]+step[key]);
+  }
+});
+
 // Petits plans horizontaux en plein soleil. Le canal du sol lu par les
 // passants permet de vérifier le rayon avant toute courbe de contraste.
 function planes(p,x0,w){

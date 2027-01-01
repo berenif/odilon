@@ -481,7 +481,8 @@ export function crowRenderer(onChange,art){
       bird.root.visible=!visitor;
       if(pigeon)pigeon.root.visible=!!visitor;
       const wide=visitor&&visitor.opening>.61;
-      const size=wide?wingExtent:bird.spread?spreadExtent:crowExtent;
+      const size=visitor?(wide?wingExtent:crowExtent):bird.extent;
+      const flight=size===spreadExtent;
       if(size.w!==extent.w){
         Object.assign(extent,size);
         camera.left=-size.w/2;camera.right=size.w/2;
@@ -499,10 +500,10 @@ export function crowRenderer(onChange,art){
       const sun=featherLight(ray,light.clouds,visitor);
       if(!webgl||lost||local){
         draw??=software({root:scene},extent,sheet);
-        const scale=clamp(ratio*1.04,bird.spread?(local?.195:.34):.83,bird.spread?.68:1.18);
+        const scale=clamp(ratio*1.04,flight?(local?.195:.34):.83,flight?.68:1.18);
         return draw(wide?scale/1.5:scale,direct,sky,amber,wet,night,mist,ray,wall,water,sun,cull);
       }
-      const scale=bird.spread?clamp(ratio,.36,compact?.72:1.55):compact?
+      const scale=flight?clamp(ratio,.36,compact?.72:1.55):compact?
         (economy?clamp(ratio*1.04,.92,1.26):clamp(ratio*.96,.82,1.3)):
         clamp(ratio*1.22,1,2.54);
       // Les deux oiseaux réutilisent le même tampon sans redimensionnement.

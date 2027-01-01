@@ -1,12 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {frameOf} from '../docs/odilon-stage.js';
+import {clipOpening,clipStone,clipStreet,frameOf,streetFrame} from '../docs/odilon-stage.js';
 import {cadrage,chaussee,objectif,vue} from '../atelier/cadrage/optique.js';
 
 const survey=JSON.parse(readFileSync(new URL('../blender/cadrage/prise.json',import.meta.url)));
 const project=objectif(survey);
 const views=[[1600,900],[390,844]];
+
+test('la rue et la pierre se partagent toute l’ouverture, sans jour ni recouvrement',()=>{
+  const bounds=(frame,clip)=>{
+    let area;
+    clip({beginPath(){},rect(x,y,w,h){area={x,y,w,h}},clip(){}},frame);
+    return area;
+  };
+  for(const [w,h] of [...views,[844,390],[321,693],[2520,920]]){
+    for(const frame of [frameOf(w,h),streetFrame(w,h)]){
+      const all=bounds(frame,clipOpening),street=bounds(frame,clipStreet),stone=bounds(frame,clipStone);
+      assert.deepEqual(street,{...all,h:stone.y});
+      assert.deepEqual(stone,{...all,y:street.h,h:h-street.h});
+      assert.equal(stone.h>0,!!frame.ground);
+      if(!frame.ground)assert.deepEqual(street,{x:0,y:0,w,h});
+    }
+  }
+});
 
 test('le modèle et la photo gardent toute la hauteur jusqu’au calcaire',()=>{
   for(const [w,h] of views){

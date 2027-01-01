@@ -23,7 +23,8 @@ try{
     const {parisView}=await import('./odilon-lumiere.js');
     const {illumination}=await import('./odilon-paris.js');
     const {cadrage}=await import('./odilon-optique.js');
-    const {signals,lens,sensor,streetBox,project}=await import('./odilon-voie.js');
+    const {signals,lens,lensPosition,section,sensor,streetBox,project}=await import('./odilon-voie.js');
+    const {asphalt}=await import('./odilon-asphalte.js');
     const {traffic}=await import('./odilon-trafic.js');
     const {bodywork}=await import('./odilon-vehicules.js');
     const view=await parisView();
@@ -35,6 +36,35 @@ try{
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     const wet=illumination(light,0);
     await view.request(f,wet,{instant:true});
+    // Isoler les deux feux. Sur un film uniforme, le maximum suit la
+    // lentille active sous la chaussée. Le trottoir doit le couper à la bordure.
+    const paving=asphalt(),map=new Uint8ClampedArray(w*h*4);
+    const reflections=[];
+    for(let i=0;i<map.length;i+=4){map[i+1]=31;map[i+3]=255}
+    paving.develop(map,wet);
+    function reflect(state){
+      paving.begin(wet,wet,1,true);
+      paving.finish(signals.map(()=>state));
+      return paving.water.getContext('2d').getImageData(0,0,w,h).data;
+    }
+    for(const [level,state] of ['vert','orange','rouge'].entries()){
+      const pixels=reflect(state);
+      for(const s of signals){
+        const [u,v,z]=lensPosition(s,level);
+        const target=project(u,v,2*section(v).z-z);
+        let peak=0,error=Infinity;
+        for(let i=0;i<w*h;i++){
+          const dx=x+i%w+.5-target.x,dy=y+(i/w|0)+.5-target.y;
+          if(Math.abs(dy)>40||pixels[4*i+3]<=peak)continue;
+          peak=pixels[4*i+3];
+          error=Math.hypot(dx,dy);
+        }
+        reflections.push(error);
+      }
+    }
+    for(let i=1;i<map.length;i+=4)map[i]=101;
+    paving.develop(map,wet);
+    const pavement=reflect('rouge').some(Boolean);
     const draw=(time,l=wet,reduced=false,managed=true,detail=1,scene=view,cull=false)=>{
       ctx.clearRect(0,0,canvas.width,canvas.height);
       const state=scene.street(ctx,f,l,time,reduced,managed,detail,undefined,undefined,undefined,undefined,cull);
@@ -74,10 +104,11 @@ try{
     // du bitmap ne doit effacer ni la transformation ni les feux de la rue.
     const live=await parisView({animate:true});
     await live.request(f,wet,{instant:true});
-    const passes=[];
-    let before=-Infinity;
+    const passes=[],dry={...wet,road:0};
+    let before=-Infinity,now;
     for(let i=0;i<240&&passes.length<4;i++){
-      const a=draw(51+i*.001,wet,false,false,1,live,true);
+      now=51+i*.001;
+      const a=draw(now,wet,false,false,1,live,true);
       if(a.state.mode==='worker'&&a.state.cull&&a.state.time>before){
         const b=draw(a.state.time);
         passes.push({t:a.state.time,changed:delta(a,b),red:red(a),reference:red(b)});
@@ -85,6 +116,10 @@ try{
       }
       await new Promise(resolve=>requestAnimationFrame(resolve));
     }
+    // Une réponse du fil lancée avant le changement de lumière peut
+    // encore arriver. Le premier tirage après celui-ci doit déjà être sec.
+    await live.request(f,dry,{instant:true});
+    const fresh=draw(now+.001,dry,false,false,1,live,true);
     live.stop();
     // Suivre le même phare et son voisin de profil. Le capot passe devant
     // les centres sans cacher les deux optiques entières. Mesurer les pixels
@@ -122,11 +157,19 @@ try{
       const [auto,performanceMode]=samples.map(row=>row.reduce((a,b)=>a+b)/row.length);
       timings={auto,performanceMode,gain:100*(1-performanceMode/auto)};
     }
-    const dry={...wet,road:0};
-    await view.request(f,dry,{instant:true});
+    // En mouvement réduit, la rue reste à la même seconde mais le sol
+    // sèche avec le reste de Paris, sans attendre un changement de vue.
+    const fixed=draw(56,wet,false,false);
+    await view.request(f,dry);
+    view.update(f,dry,0,true);
+    const relit=draw(75,dry,true,false);
+    const perf=draw(75,dry,true,false,1,view,true);
     const after=draw(56,dry);
+    const still={time:relit.state.time,changed:delta(fixed,relit),dry:delta(after,relit),fade:view.blending};
     const dryDelta=delta(after,draw(56,dry,false,true,1,view,true));
-    const report={green:green.colours,amber:amber.colours,stop:stop.colours,
+    const workerDelta=delta(fresh,draw(fresh.state.time,dry));
+    const report={green:green.colours,amber:amber.colours,stop:stop.colours,still,reflections,pavement,
+      workerDelta,pausedCulling:perf.state.cull&&delta(relit,perf)===0,
       dryDelta,timings,performanceFrames,fine,passes,headlights,overflow,seek,pause,hold,resume,motion:delta(stop,green),
       water:delta(after,stop),wetRed:red(stop),dryRed:red(after)};
     view.stop();
@@ -140,6 +183,11 @@ try{
   assert(Math.min(...headlights)>.45*Math.max(...headlights),'Extinction parasite des phares');
   assert(headlights.slice(1).every((v,i)=>Math.abs(v-headlights[i])<.4*average),'Clignotement de profil');
   assert.equal(result.dryDelta,0);
+  assert.equal(result.workerDelta,0);
+  assert(result.reflections.every(error=>error<2),'Reflet décalé de la lentille');
+  assert.equal(result.pavement,false,'Reflet sur le trottoir');
+  assert(result.pausedCulling);
+  assert.deepEqual(result.still,{time:56,changed:water,dry:0,fade:false});
   assert(result.performanceFrames.every(x=>x.changed===0));
   assert(result.performanceFrames.some(x=>x.culled>0));
   assert.equal(result.passes.length,4);

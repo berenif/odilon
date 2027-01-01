@@ -6,6 +6,14 @@ import {openingSplay} from './odilon-remiges.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
 
 const neutral=new Quaternion();
+export const carpus=188;
+const wristHeight=16;
+// Position du carpe dans le repère du bras, du vol (0,0) au repos (1,1).
+export function setWrist(position,side,draw=0,elbow=0,advance=0,lift=0){
+  return position.set(advance+9*draw-18*elbow,wristHeight+lift-15*draw-7*elbow,
+    side*(mix(carpus,37,draw)-28*elbow));
+}
+
 function frame(axis,normal){
   const x=axis.clone().normalize(),z=x.clone().cross(normal).normalize();
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,z.clone().cross(x),z));
@@ -15,14 +23,18 @@ function frame(axis,normal){
 // les bornes par géométrie car le moteur peut passer au maillage léger.
 export function bindPrimary(g,first,side,u,base,end,closed){
   const axis=end.clone().sub(base),local=frame(axis,V(0,1,0)).invert();
+  // Le dessin au repos est mesuré depuis l'épaule. Ramener son ancrage
+  // une seule fois dans la main pour que le poignet entraîne tout le rang.
+  const close=closed.base.clone().sub(setWrist(V(),side,1,1));
+  // Les pointes pendent dans les deux sens de passage du poignet.
   const trailing=V(-79-61*u,-158+68*u,side*(128-112*u));
   const tucked=closed.end.clone().sub(closed.base);
   const swing=frame(trailing,V(-.06,.53,side)).multiply(local);
-  const sweepBack=frame(V(-149-32*u,-102+57*u,side*(168-85*u)),V(.12,.23,side)).multiply(local);
+  const sweepBack=frame(V(-149-32*u,trailing.y,side*(168-85*u)),V(.12,.23,side)).multiply(local);
   const stack=frame(tucked,V(.19,.02,side)).multiply(local);
   const length=axis.length();
   (g.shafts??=[]).push({first,last:g.type.length,u,base,length,axis:axis.normalize(),swing,stack,sweepBack,
-    close:closed.base,ratio:tucked.length()/base.distanceTo(end)});
+    close,ratio:tucked.length()/length});
 }
 
 // Bases immuables pour les sous-images et la lecture à rebours. Revenir
@@ -56,12 +68,12 @@ function gatherSecondaries(mesh,side,wrist,draw,wrap){
   const span=Math.abs(wrist.z);
   const tilt=wrap*1.29,c=Math.cos(tilt),s=Math.sin(tilt);
   for(let i=0,j=0;i<p.length;i+=3,j++){
-    const a=side*p[i+2]/188,f=clamp(a),elbow=Math.sin(Math.PI*f)*draw;
+    const a=side*p[i+2]/carpus,f=clamp(a),elbow=Math.sin(Math.PI*f)*draw;
     // Le coude rentre vers la queue et le carpe revient vers le cou.
     // Le bord de fuite roule sur le flanc, sous les scapulaires.
     const x=p[i],y=p[i+1],trailing=clamp(-x/183);
     const back=x*(1-.35*wrap)+f*wrist.x-47*elbow;
-    const height=y+(wrist.y-16)*f-29*elbow;
+    const height=y+(wrist.y-wristHeight)*f-29*elbow;
     const nest=wrap*wrap;
     position.setXYZ(j,back,
       mix(height+wrap*(.37*x-10),.47*back-10+.25*y,nest),
@@ -73,11 +85,11 @@ function gatherSecondaries(mesh,side,wrist,draw,wrap){
 export function drawElbow({wrist,armSkin},side,fold){
   if(fold<=0)return;
   const w=wrist.position;
-  w.set(12*fold,16+18*fold,side*(188-64*fold));
+  w.set(12*fold,wristHeight+18*fold,side*(carpus-64*fold));
   gatherSecondaries(armSkin,side,w,.83*fold,.17*fold);
 }
 
-function gatherPrimaries(mesh,side,wrist,t,draw,wrap,opening=false){
+function gatherPrimaries(mesh,side,t,draw,wrap,opening=false){
   const {p,n,position,normal}=skin(mesh);
   const q=new Quaternion(),v=V(),root=V(),bend=V(),axis=V();
   // Les pointes restent pendantes pendant la reprise de poids, puis
@@ -104,8 +116,7 @@ function gatherPrimaries(mesh,side,wrist,t,draw,wrap,opening=false){
     if(fan)q.premultiply(roll.setFromAxisAngle(pivot,-fan*(.263-.208*u)));
     if(opening)bend.set(13-84*u,14-23*u,side*(-2-5*u));
     else bend.set(-8-61*u,-9*u,side*(-16+10*u));
-    root.copy(base).lerp(bend,sweep);
-    root.lerp(bend.copy(close).sub(wrist),stack);
+    root.copy(base).lerp(bend,sweep).lerp(close,stack);
     if(row===mesh.geometry.userData.shafts[3]){
       knuckle.copy(q);
       cap.copy(root).sub(bend.copy(base).applyQuaternion(q));
@@ -148,11 +159,9 @@ export function foldWing(rig,side,t){
   // en avant, la main pend encore, puis se plaque sous les couvertures.
   arm.quaternion.slerp(neutral,draw);
   wrist.quaternion.slerp(neutral,wrap);
-  const w=wrist.position;
-  w.set(26*high+9*draw-18*elbow,16+45*high-15*draw-9*elbow+2*finish,
-    side*(mix(188,37,draw)-28*elbow));
+  const w=setWrist(wrist.position,side,draw,elbow,26*high,45*high+2*(finish-elbow));
   gatherSecondaries(armSkin,side,w,draw,wrap);
-  gatherPrimaries(hand,side,w,t,draw,wrap);
+  gatherPrimaries(hand,side,t,draw,wrap);
 }
 
 // L'épaule écarte le coude du flanc. Le pli du poignet passe au-dessus
@@ -162,9 +171,7 @@ export function unfoldWing({arm,armSkin,wrist,hand},side,t){
   const elbow=1-smooth(-.155,-.069,t),high=smooth(-.14,-.043,t)*(1-smooth(-.043,.03,t));
   arm.quaternion.slerp(neutral,1-smooth(-.149,-.009,t));
   wrist.quaternion.slerp(neutral,1-smooth(-.083,.022,t));
-  const w=wrist.position;
-  w.set(33*high+9*draw-18*elbow,16+43*high-15*draw-7*elbow,
-    side*(mix(188,37,draw)-28*elbow));
+  const w=setWrist(wrist.position,side,draw,elbow,33*high,43*high);
   gatherSecondaries(armSkin,side,w,draw,wrap);
-  gatherPrimaries(hand,side,w,t,draw,wrap,true);
+  gatherPrimaries(hand,side,t,draw,wrap,true);
 }

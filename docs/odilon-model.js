@@ -3,7 +3,7 @@
 // Toutes les pièces sont des volumes projetés par les deux moteurs.
 import {Euler,Group,Mesh,Quaternion,Vector3} from './vendor/three.module.min.js';
 import {ankleDepth,clamp,hipShift,mix,smooth} from './odilon-stage.js';
-import {bindPrimary,drawElbow,foldWing,releaseFold,unfoldWing} from './odilon-fold.js';
+import {bindPrimary,carpus,drawElbow,foldWing,releaseFold,setWrist,unfoldWing} from './odilon-fold.js';
 import {bend,fanTail} from './odilon-remiges.js';
 import {toeRoll} from './odilon-launch.js';
 import {bib,nape,neckPose,chestPose,combCoverts} from './odilon-posture.js';
@@ -11,6 +11,8 @@ import {Plumage,point,unit,V,chest,curve,contour,cover,vane,randomSource,raiseBa
   DOWN,FLIGHT,HORN,SKIN,GLASS,MATTE,FLASH,FRINGE,SHAFT,PAD,SCUTE,TALON} from './odilon-feathers.js';
 
 export const crowExtent=Object.freeze({top:352,w:632,h:428});
+// Une aile s'étire latéralement. Garder la hauteur et le détail du repos.
+const stretchExtent=Object.freeze({...crowExtent,w:864});
 export const spreadExtent=Object.freeze({top:752,w:1176,h:1216});
 const tau=Math.PI*2;
 const up=V(0,1,0),pelvis=point(904,687),skull=point(1195,143),gape=point(1291,155);
@@ -156,13 +158,14 @@ function cheeks(g,shape,texture){
     }
   }
 }
-function head(g,rng){
-  const shape=contour([
+const skullSurface=contour([
     [31,1190,1192,0,1,0],[39,1152,1257,0,65,0],[56,1116,1301,0,97,-3],
     [83,1090,1336,0,120,-4],[118,1070,1349,0,131,-5],[146,1057,1357,0,135,-5],
     [177,1040,1352,0,133,-3],[201,1019,1338,0,131,-1],[231,1011,1311,0,121,0],
     [262,1007,1264,0,101,0],[283,1110,1220,0,45,0],[288,1188,1189,0,1,0]
   ]);
+function head(g,rng){
+  const shape=skullSurface;
   // Les paupières et le bec ont des articulations séparées.
   // Seul le duvet de joue est échantillonné autour de l'orbite.
   const texture=({y},t,c)=>{
@@ -270,13 +273,14 @@ const upperBill=[
   [1291,91,155,51],[1325,84,153,65],[1363,94,152,66],[1406,105,154,56],
   [1442,116,158,44],[1468,129,164,33],[1491,147,173,21],[1506,168,182,10],[1513,184,186,1]
 ];
+const lowerBill=[
+  [1291,155,185,59],[1321,154,189,68],[1363,153,187,63],[1412,155,183,50],
+  [1453,161,182,35],[1483,170,182,20],[1506,181,184,2]
+];
 // Pièces cornées. L'arête et le bord de la mandibule supérieure ont une
 // courbure différente. Le petit manque ne traverse qu'une des deux lèvres.
 function mandible(g,lower){
-  const rows=lower?[
-    [1291,155,185,59],[1321,154,189,68],[1363,153,187,63],[1412,155,183,50],
-    [1453,161,182,35],[1483,170,182,20],[1506,181,184,2]
-  ]:upperBill;
+  const rows=lower?lowerBill:upperBill;
   g.rings(32,42,(t,c,s)=>{
     const [x,y,b,d]=curve(rows,t);
     const chip=lower||s<0?0:Math.max(0,1-Math.abs(x-1475)/8)*6.8;
@@ -314,36 +318,49 @@ function mandible(g,lower){
   }
 }
 
-// La commissure s'étire entre les deux mandibules. Son bord libre se
-// creuse à l'ouverture, les points d'appui du bec restent indépendants.
-function mouthFold(parent,material){
+// Insérer les deux bords de la commissure dans les mêmes sections que
+// le bec. La lèvre inférieure suit la mâchoire, la supérieure reste fixe.
+function mouthFold(parent,jaw,material){
+  const columns=7,rows=9,count=columns*rows;
+  const lips=Array.from({length:columns},(_,i)=>{
+    const t=.5+1.83*i/(columns-1);
+    const lip=(rows,f)=>{
+      const [x,y,b,d]=curve(rows,t/(rows.length-1));
+      return point(x,mix(y,b,f),.61*d).sub(gape);
+    };
+    return [lip(upperBill,.86),lip(lowerBill,.15)];
+  });
   const mesh=piece(parent,material,g=>{
     for(const sign of [-1,1]){
-      for(let j=0;j<=8;j++){
-        for(let i=0;i<=6;i++){
-          const k=i/6;
-          const gain=(.18+.59*k*k)*(.63+.37*Math.sin(j*Math.PI/8));
+      for(let j=0;j<rows;j++){
+        for(let i=0;i<columns;i++){
+          const k=i/(columns-1);
+          const gain=(.18+.59*k*k)*(.63+.37*Math.sin(j*Math.PI/(rows-1)));
           const id=g.vertex(V(),0x533036,MATTE,gain,null,V(0,0,sign));
-          if(i&&j)g.quad(id-8,id-1,id,id-7,sign<0);
+          if(i&&j)g.quad(id-columns-1,id-1,id,id-columns,sign<0);
         }
       }
     }
   });
-  const p=mesh.geometry.attributes.position;
+  mesh.name='commissure';
+  const p=mesh.geometry.attributes.position,lower=V();
   let last;
   return open=>{
-    mesh.visible=open>.01;
-    if(!mesh.visible||open===last)return;
+    if(open===last)return;
     last=open;
-    let id=0;
-    for(const sign of [-1,1]){
-      for(let j=0;j<=8;j++){
-        const u=j/8,angle=-open*u,bow=Math.sin(u*Math.PI);
-        for(let i=0;i<=6;i++){
-          const k=i/6,d=unit*(14+72*k-9*k*bow);
-          p.setXYZ(id++,d*Math.cos(angle),d*Math.sin(angle)+1.4-2.8*u,
-            sign*unit*(70-16*k-4*bow));
-        }
+    // Le pli rentre entre les lèvres à la fermeture. Son bord libre
+    // se creuse progressivement pendant l'appel.
+    const stretch=smooth(0,.24,open);
+    for(const [i,[a,b]] of lips.entries()){
+      lower.copy(b).applyQuaternion(jaw.quaternion);
+      for(let j=0;j<rows;j++){
+        const u=j/(rows-1),bow=Math.sin(u*Math.PI);
+        const x=mix(a.x,lower.x,u)-9*unit*i/(columns-1)*bow*stretch;
+        const y=mix(a.y,lower.y,u);
+        const z=mix(a.z,lower.z,u)*(1-bow*(.85-.76*stretch));
+        const id=j*columns+i;
+        p.setXYZ(id,x,y,-z);
+        p.setXYZ(id+count,x,y,z);
       }
     }
     p.needsUpdate=true;
@@ -500,7 +517,6 @@ function tail(g,rng){
 // Le bras porte les secondaires. Le carpe, à 188 unités de l'épaule,
 // entraîne les primaires sur un second arc. Les plumes externes n'ont
 // pas toutes la même courbure ni le même retard pendant la battue.
-const carpus=188;
 const openUV=(x,z)=>[clamp(35+Math.abs(z)*3.29,30,1510),1024+clamp(224-x*3.13,158,883)];
 function forearm(g,side,rng){
   const bone=V(0,0,0);
@@ -590,7 +606,7 @@ function flightRig(torso,material,side,rng){
   const arm=pivot(torso,armAt(side).sub(pelvis));
   arm.name=side===1?'secondaires droites':'secondaires gauches';
   const armSkin=piece(arm,material,g=>forearm(g,side,rng));
-  const wrist=pivot(arm,V(0,16,side*carpus));
+  const wrist=pivot(arm,setWrist(V(),side));
   const hand=piece(wrist,material,g=>fingers(g,side,rng));
   return {arm,armSkin,wrist,hand};
 }
@@ -598,7 +614,7 @@ function flightRig(torso,material,side,rng){
 function sweep(rig,side,opening,stroke,folded,flex,contact,launch,motion){
   const {arm,wrist,hand}=rig;
   releaseFold(rig);
-  wrist.position.set(0,16,side*carpus);
+  setWrist(wrist.position,side);
   arm.visible=opening>.011;
   if(!arm.visible)return;
   const landing=contact!=null&&contact>=0;
@@ -918,6 +934,8 @@ function legRig(torso,material,side,rng){
     }
   });
   foot.geometry.userData.digits=digits;
+  shin.name=side===1?'tarse droit':'tarse gauche';
+  thigh.name=side===1?'tibia droit':'tibia gauche';
   foot.name=side===1?'doigts droits':'doigts gauches';
   return {thigh,shin,joint,foot,side};
 }
@@ -1002,7 +1020,7 @@ export function createCrow(material,{compact=false}={}){
   piece(upper,material,g=>mandible(g,false));
   const jaw=pivot(headJoint,shift(gape,skull));
   piece(jaw,material,g=>mandible(g,true));
-  const flexMouth=mouthFold(upper,material);
+  const flexMouth=mouthFold(upper,jaw,material);
   const extended=[];
   for(const side of [-1,1]){
     const arm=pivot(torso,armAt(side).sub(pelvis));
@@ -1022,7 +1040,7 @@ export function createCrow(material,{compact=false}={}){
   };
   const bite=billPoint.clone();
   const tip=()=>position(headJoint,bite);
-  let spread=false;
+  let extent=crowExtent;
   function pose(a){
     const {turn,lean,crouch,hop,stride,step,wing,flap,reach}=a;
     const breath=a.breath??0, bob=a.bob??0;
@@ -1030,7 +1048,7 @@ export function createCrow(material,{compact=false}={}){
     const tuck=a.tuck??0,puff=a.puff??0,fold=a.fold??0,scratch=a.scratch??0;
     const flying=a.legs??0,stretch=a.stretch??0,fan=a.fan??0;
     const near=a.near??(Math.cos(turn)<0?-1:1);
-    spread=(a.flight??0)>.011||stretch>.013;
+    extent=(a.flight??0)>.011?spreadExtent:stretch>.013?stretchExtent:crowExtent;
     const perched=(a.perch??0)*(1-flying);
     const weight=a.weight??0,quiver=a.quiver??0;
     const gust=a.breeze===undefined?a.gust??0:0,draft=Math.abs(gust),settle=a.settle??0;
@@ -1109,6 +1127,64 @@ export function createCrow(material,{compact=false}={}){
       arm.scale.set(1-.54*open,1-.31*open,1-.69*open);
       wrist.scale.multiplyScalar(1-.82*open);
     }
+    const rest=shift(skull,pelvis);
+    rest.y+=breath*(.55+1.25*tuck)-21*crouch-31*preen-.65*bob-24*scratch+14*tuck-4*perched+(a.gaitLift??0);
+    // L'occiput tourne autour de l'atlas à la base du crâne. Le regard
+    // reste stable entre deux fixations malgré le mouvement du bréchet.
+    const alert=(1-tuck)*(1-preen)*(1-scratch)*(1-flying)*(1-stride);
+    const attentive=upright*alert*(1-smooth(.12,.5,a.nod));
+    rest.y+=(a.lift??0)-.86*breath*alert+attentive*(4.4-5.3*a.nod);
+    rest.x+=(a.surge??0)+5.2*attentive+6*preen-18*scratch-39*tuck+
+      alert*(13*(Math.cos(a.look)-1)+9*Math.sin(a.nod));
+    const dir=Math.cos(turn)<0?-1:1;
+    rest.z+=(preen*59+22*tuck+27*scratch)*dir+alert*(14*Math.sin(a.look)-3.4*weight);
+    // Pendant un changement d'appui, la nuque compense le roulis et
+    // laisse le bassin passer sous la tête sans dévier le regard.
+    rest.z-=roll*rest.y;
+    rest.y+=roll*rest.z;
+    headJoint.position.copy(rest).applyQuaternion(torso.quaternion).add(torso.position);
+    headJoint.position.x-=.92*advance;
+    headJoint.position.y+=.9*sink;
+    headJoint.position.z-=2.2*load;
+    headJoint.rotation.set(a.roll+dir*.16*tuck,-a.look-dir*2.63*tuck,-a.nod-.51*tuck,'YXZ');
+    headJoint.scale.set(.93+.024*puff,.952+.043*puff,.956+.058*puff);
+    // Le même point pilote la portée du cou et la prise. Entre les lèvres
+    // il suit la demi-ouverture du bec, puis revient à la pointe pour taper.
+    jaw.rotation.z=-a.open;
+    flexMouth(a.open);
+    const closing=smooth(.004,.07,a.open)*(1-smooth(.118,.23,a.open));
+    if(closing){
+      bite.copy(lowerLip).applyQuaternion(jaw.quaternion).add(jaw.position)
+        .lerp(topLip,.5).lerp(billPoint,1-closing);
+    }else bite.copy(billPoint);
+    if(reach){
+      const offset=bite.clone().multiply(headJoint.scale).applyQuaternion(headJoint.quaternion);
+      headJoint.position.lerp(V(reach.x,reach.y,reach.z).sub(offset),reach.amount);
+    }else if(a.comb>0){
+      // Prendre la tige d'une couverture de l'aile proche puis suivre sa
+      // cambrure. Calculer le point dans le repère du bras en mouvement.
+      const arm=wings[dir>0?1:0].arm;
+      const [base,end]=covert(dir,4-Math.round(3*a.patch));
+      const u=.13+.63*a.draw;
+      const contact=base.lerp(end,u);
+      contact.z+=dir*(3.7+2.6*Math.sin(Math.PI*u)-9.8*a.patch);
+      arm.localToWorld(contact);
+      root.worldToLocal(contact);
+      const offset=bite.clone().multiply(headJoint.scale).applyQuaternion(headJoint.quaternion);
+      headJoint.position.lerp(contact.sub(offset),a.comb);
+    }
+    // Dans le couloir étroit d'un téléphone, raccourcir le cou à
+    // l'approche du montant, sans déplacer ni le pied ni une prise.
+    if((a.left>-278||a.right<278)&&!(reach?.amount>.999)){
+      const beak=bite.clone().multiply(headJoint.scale).applyQuaternion(headJoint.quaternion).add(headJoint.position);
+      const c=Math.cos(turn),s=Math.sin(turn),x=c*beak.x-s*beak.z;
+      const near=Math.min(x-a.left,a.right-x);
+      if(near<9){
+        const distance=(near<-9?-near:(9-near)**2/36)*Math.sign(a.left+a.right-2*x);
+        headJoint.position.x+=c*distance;
+        headJoint.position.z-=s*distance;
+      }
+    }
     for(const {foot,joint,thigh,shin,side} of legs){
       const motion=a.feet?.[side>0?1:0];
       const x=motion?.x??0,raise=motion?.lift??0;
@@ -1126,8 +1202,22 @@ export function createCrow(material,{compact=false}={}){
       const yaw=motion?.yaw??0;
       const splay=clamp(Math.cos(turn-yaw)/.52,-1,1)*clamp(-Math.sin(turn-yaw)*1.3);
       foot.rotation.y=yaw-side*(.095+raise*.001)-.27*perched*splay;
-      foot.rotation.z=-.011*raise-.0024*hop+.93*grooming-2.27*back-2.89*flying-.89*folded;
-      foot.rotation.x=-side*.78*grooming;
+      const pitchBack=2.27;
+      foot.rotation.z=-.011*raise-.0024*hop+1.24*grooming-pitchBack*back-2.89*flying-.89*folded;
+      // Pendant l'étirement, compenser l'arc du doigt médian pour lever
+      // l'ongle au-dessus de la pierre sans changer les deux poses extrêmes.
+      if(back)ankle.y+=toeTip(side).x*(Math.sin(pitchBack*back)-back*Math.sin(pitchBack));
+      foot.rotation.x=-side*.69*grooming;
+      if(grooming){
+        // Tourner la plante vers les plumes. La griffe médiane suit la
+        // courbe de la joue derrière l’œil, dans le repère du crâne incliné.
+        foot.rotateX(side*1.55*grooming);
+        const stroke=a.scratchBeat??.5;
+        const t=.69-.17*stroke,azimuth=1.69+.15*stroke;
+        const cheek=skullSurface(t,Math.cos(azimuth),side*Math.sin(azimuth)).p.sub(skull);
+        cheek.multiply(headJoint.scale).applyQuaternion(headJoint.quaternion).add(headJoint.position);
+        ankle.lerp(cheek.sub(toeTip(side).applyQuaternion(foot.quaternion)),smooth(.48,.8,grooming));
+      }
       let curl=0,extend=0,toeFan=motion?.fan??0;
       const size=motion?.size??1;
       foot.scale.setScalar(size);
@@ -1191,29 +1281,38 @@ export function createCrow(material,{compact=false}={}){
       }
       // Garder le même pli du jarret en passant du repos à la marche.
       // Relâcher le guidage quand la patte se replie dans les plumes.
-      const support=1-smooth(.015,.64,Math.max(flying,grooming,back,folded));
+      const support=1-smooth(.015,.64,Math.max(flying,back,folded));
       extend=Math.max(extend,support);
       // Sur les longues enjambées, le genou se porte vers l'appui
       // sous les plumes. La griffe ne bouge pas pour gagner de la portée.
+      const sole=V(0,5,0);
+      if(grooming)sole.applyQuaternion(foot.quaternion);
+      sole.add(ankle);
       if(extend){
-        const reach=ankle.clone().add(V(0,5,0)).sub(hip),length=reach.length();
+        const reach=sole.clone().sub(hip),length=reach.length();
         if(length>107)hip.addScaledVector(reach,
           (length-107-4*Math.tanh((length-107)/4))/length*extend);
       }
       const d=hip.distanceTo(ankle);
       const heel=hip.clone().lerp(ankle,.47);
-      heel.x-=Math.sqrt(Math.max(124,56**2-(d/2)**2))*.89*(1-1.6*grooming);
-      heel.z+=side*36*grooming-11*perched*(1-grooming)*clamp(Math.cos(turn)/.52,-1,1);
+      heel.x-=Math.sqrt(Math.max(124,56**2-(d/2)**2))*.89;
+      heel.z-=11*perched*clamp(Math.cos(turn)/.52,-1,1);
       if(extend){
         // Garder les longueurs du tibia et du tarse pendant la détente,
         // le balancement du pied et la reprise de charge.
-        const pad=ankle.clone().add(V(0,5,0));
+        const pad=sole.clone();
         const axis=hip.clone().sub(pad);
         const offset=Math.sqrt(Math.max(0,56**2-axis.lengthSq()/4));
         const hinge=V(-axis.y,axis.x,0).normalize();
         if(perched){
           const lateral=axis.clone().normalize().cross(hinge);
           hinge.addScaledVector(lateral,-.31*perched*clamp(Math.cos(turn)/.52,-1,1)).normalize();
+        }
+        if(grooming){
+          // Le jarret s'écarte pour contourner l'aile, à longueur d'os
+          // constante, même quand les doigts dépassent le bassin.
+          const away=V(-1,0,side*1.9).projectOnPlane(axis.normalize()).normalize();
+          hinge.lerp(away,smooth(0,.4,grooming)).normalize();
         }
         hinge.multiplyScalar(offset);
         heel.lerp(pad.lerp(hip,.5).add(hinge),extend);
@@ -1224,65 +1323,7 @@ export function createCrow(material,{compact=false}={}){
       const grip=load*(a.grip??a.perch??0)*clamp(1-raise/12-grooming-folded-back-flying);
       grasp(foot,grip,curl,motion?.gather??0,toeFan);
       link(thigh,hip,heel);
-      link(shin,heel,ankle.clone().add(V(0,5,0)),true);
-    }
-    const rest=shift(skull,pelvis);
-    rest.y+=breath*(.55+1.25*tuck)-21*crouch-31*preen-.65*bob-24*scratch+14*tuck-4*perched+(a.gaitLift??0);
-    // L'occiput tourne autour de l'atlas à la base du crâne. Le regard
-    // reste stable entre deux fixations malgré le mouvement du bréchet.
-    const alert=(1-tuck)*(1-preen)*(1-scratch)*(1-flying)*(1-stride);
-    const attentive=upright*alert*(1-smooth(.12,.5,a.nod));
-    rest.y+=(a.lift??0)-.86*breath*alert+attentive*(4.4-5.3*a.nod);
-    rest.x+=(a.surge??0)+5.2*attentive+6*preen-18*scratch-39*tuck+
-      alert*(13*(Math.cos(a.look)-1)+9*Math.sin(a.nod));
-    const dir=Math.cos(turn)<0?-1:1;
-    rest.z+=(preen*59+22*tuck+27*scratch)*dir+alert*(14*Math.sin(a.look)-3.4*weight);
-    // Pendant un changement d'appui, la nuque compense le roulis et
-    // laisse le bassin passer sous la tête sans dévier le regard.
-    rest.z-=roll*rest.y;
-    rest.y+=roll*rest.z;
-    headJoint.position.copy(rest).applyQuaternion(torso.quaternion).add(torso.position);
-    headJoint.position.x-=.92*advance;
-    headJoint.position.y+=.9*sink;
-    headJoint.position.z-=2.2*load;
-    headJoint.rotation.set(a.roll+dir*.16*tuck,-a.look-dir*2.63*tuck,-a.nod-.51*tuck,'YXZ');
-    headJoint.scale.set(.93+.024*puff,.952+.043*puff,.956+.058*puff);
-    // Le même point pilote la portée du cou et la prise. Entre les lèvres
-    // il suit la demi-ouverture du bec, puis revient à la pointe pour taper.
-    jaw.rotation.z=-a.open;
-    flexMouth(a.open);
-    const closing=smooth(.004,.07,a.open)*(1-smooth(.118,.23,a.open));
-    if(closing){
-      bite.copy(lowerLip).applyQuaternion(jaw.quaternion).add(jaw.position)
-        .lerp(topLip,.5).lerp(billPoint,1-closing);
-    }else bite.copy(billPoint);
-    if(reach){
-      const offset=bite.clone().multiply(headJoint.scale).applyQuaternion(headJoint.quaternion);
-      headJoint.position.lerp(V(reach.x,reach.y,reach.z).sub(offset),reach.amount);
-    }else if(a.comb>0){
-      // Prendre la tige d'une couverture de l'aile proche puis suivre sa
-      // cambrure. Calculer le point dans le repère du bras en mouvement.
-      const arm=wings[dir>0?1:0].arm;
-      const [base,end]=covert(dir,4-Math.round(3*a.patch));
-      const u=.13+.63*a.draw;
-      const contact=base.lerp(end,u);
-      contact.z+=dir*(3.7+2.6*Math.sin(Math.PI*u)-9.8*a.patch);
-      arm.localToWorld(contact);
-      root.worldToLocal(contact);
-      const offset=bite.clone().multiply(headJoint.scale).applyQuaternion(headJoint.quaternion);
-      headJoint.position.lerp(contact.sub(offset),a.comb);
-    }
-    // Dans le couloir étroit d'un téléphone, raccourcir le cou à
-    // l'approche du montant, sans déplacer ni le pied ni une prise.
-    if((a.left>-278||a.right<278)&&!(reach?.amount>.999)){
-      const beak=bite.clone().multiply(headJoint.scale).applyQuaternion(headJoint.quaternion).add(headJoint.position);
-      const c=Math.cos(turn),s=Math.sin(turn),x=c*beak.x-s*beak.z;
-      const near=Math.min(x-a.left,a.right-x);
-      if(near<9){
-        const distance=(near<-9?-near:(9-near)**2/36)*Math.sign(a.left+a.right-2*x);
-        headJoint.position.x+=c*distance;
-        headJoint.position.z-=s*distance;
-      }
+      link(shin,heel,sole,true);
     }
     const chestPoint=shift(collar,pelvis).multiply(torso.scale).applyQuaternion(torso.quaternion).add(torso.position);
     neckPose(hackles,chestPoint,neckAxis,torso,headJoint,a,loose+1.9*a.open+.63*loft,quiver*1.6,wet);
@@ -1297,7 +1338,8 @@ export function createCrow(material,{compact=false}={}){
     }
     root.updateMatrixWorld(true);
   }
-  return {root,pose,tip,get spread(){return spread},body:()=>position(torso,V(17,56,0)),head:()=>position(headJoint),
+  return {root,pose,tip,get spread(){return extent!==crowExtent},get extent(){return extent},
+    body:()=>position(torso,V(17,56,0)),head:()=>position(headJoint),
     eye:()=>eyes.map(o=>position(o.eye)).reduce((a,b)=>a.z>b.z?a:b),feet:()=>legs.map(l=>position(l.foot)),
     claws:()=>legs.map(l=>nailPoint(l,2)),
     toeEnds:()=>legs.map(l=>[0,1,2,3].map(i=>nailPoint(l,i))),

@@ -116,7 +116,7 @@ function clearings(k){
   const light=conditions(at,w);
   // Le curseur fixe le vent cumulé, même lors d'un saut en arrière.
   light.displacement=drift(light,t);
-  light.travel=t*(light.cross+.31*light.wind)/3052;
+  light.travel=light.displacement.travel;
   return {at,link:'Vent de 32 km/h',light};
 }
 

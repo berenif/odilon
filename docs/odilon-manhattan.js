@@ -5,10 +5,11 @@ import {camera,project} from './odilon-projection.js';
 import {relief} from './odilon-relief.js';
 import {shadeFor,lightsOn} from './odilon-phares.js';
 import {cityView} from './odilon-lumiere.js';
+import {clipStreet} from './odilon-stage.js';
 const {width,height,box,forward}=camera;
 const lamps=camera.lamps.map(([u,v,z])=>({u,v,z}));
 function frame(c,f){
-  c.beginPath();c.rect(f.left,0,f.right-f.left,f.seam);c.clip();
+  clipStreet(c,f);
   const k=Math.max(f.seam/height,(f.right-f.left)/width);
   c.translate((f.left+f.right-width*k)/2,f.seam-height*k);
   c.scale(k,k);

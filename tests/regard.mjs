@@ -87,11 +87,15 @@ async function vendredi(disk){
   assert(Math.abs(paused.view.w/paused.view.h-390/844)<.001);
   await photo(page,disk?'seul-mobile':'pluie-mobile');
   await page.keyboard.press('Escape');
-  assert.equal((await state(page)).view,null);
+  const wide=await state(page);
+  assert.equal(wide.view,null);
+  assert.equal(wide.street.sample,2);
+  assert.equal(wide.street.time,paused.street.time);
   const {x,y,width,height}=await page.locator('#regard').boundingBox();
   await page.touchscreen.tap(x+width/2,y+height/2);
   const again=await state(page);
   assert.deepEqual(again.view,paused.view);
+  assert.equal(again.street.sample,4);
   assert.equal(again.street.time,paused.street.time);
   await page.keyboard.press('g');
   await page.keyboard.press('Escape');
@@ -110,7 +114,22 @@ async function vendredi(disk){
   await page.clock.fastForward(600);
   const calm=await state(page);
   assert(calm.view&&calm.view.x<1812&&calm.view.x+calm.view.w>1812);
+  assert.equal(calm.street.sample,4);
   assert.equal(calm.street.time,still.street.time);
+  // Saisir le premier cadrage demandé pendant la rotation, avant même que
+  // le nouveau tirage ne soit disponible. Le porche ne doit pas sauter.
+  await page.waitForFunction(()=>!window.__odilon.state.light.waiting,null,{polling:100});
+  await page.evaluate(()=>window.addEventListener('resize',()=>{
+    window.firstView=window.__odilon.state.view;
+  },{once:true}));
+  await page.setViewportSize({width:844,height:390});
+  await page.waitForFunction(()=>window.firstView&&!window.__odilon.state.light.waiting,null,{polling:100});
+  await page.clock.fastForward(100);
+  const firstView=await page.evaluate(()=>window.firstView);
+  const rotated=await state(page);
+  assert(Math.abs((1812-firstView.x)/firstView.w-.64)<1e-8);
+  assert.deepEqual(rotated.view,firstView);
+  assert(rotated.quality.width>rotated.quality.height);
   assert.deepEqual(errors,[]);
   console.log(disk?'29 mai · attente hors ligne':'22 mai · silhouette familière sur le site','· clavier, toucher, pause et mouvement réduit OK');
   await page.close();

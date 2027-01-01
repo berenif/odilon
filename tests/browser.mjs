@@ -114,11 +114,71 @@ async function controls(browser,disk){
       const back=await open(page,base+'presence.html');
       assert.equal(back.settings.sound,false);
       assert.equal(back.bond.visits,1);
+      // Relever la toute première image de la rotation, avant le retour
+      // du calcul de lumière. Aucune façade ne doit céder la place au ciel.
+      await page.keyboard.press('p');
+      await page.evaluate(()=>{
+        const c=document.querySelector('#presence');
+        const portrait=c.toDataURL();
+        window.addEventListener('resize',()=>{window.portraitIntact=c.toDataURL()===portrait},{once:true});
+      });
       await page.setViewportSize({width:844,height:390});
-      await page.waitForFunction(()=>document.querySelector('#presence').clientWidth===844);
+      await page.waitForFunction(()=>window.portraitIntact!=null);
+      assert(await page.evaluate(()=>window.portraitIntact));
+      await page.waitForFunction(()=>document.querySelector('#presence').width===844*devicePixelRatio);
+      const landscape=await state(page);
+      assert(landscape.paused&&landscape.light.crop.w>back.light.crop.w);
+      await page.keyboard.press('p');
       await page.keyboard.press('g');
       assert((await state(page)).reading);
+      // Sur un petit écran avec le texte agrandi, les listes doivent rester
+      // dans leurs lignes, sans défilement horizontal du panneau.
+      await page.setViewportSize({width:320,height:568});
+      await page.evaluate(()=>document.documentElement.style.fontSize='24px');
+      await page.tap('#qualite summary');
+      await page.selectOption('#quality','performance');
+      await page.tap('#access summary');
+      assert.equal(await page.locator('#reglages').evaluate(e=>e.scrollWidth-e.clientWidth),0);
+      for(const field of ['#quality','#motion']){
+        assert(await page.locator(field).evaluate(e=>e.getBoundingClientRect().right<=e.parentElement.getBoundingClientRect().right+1),field);
+      }
+      // Au repos, le choix explicite prime sur le système, pour les boutons
+      // comme pour la scène. « Selon l’appareil » suit aussi un changement à chaud.
+      const idleControls=async reduced=>{
+        assert.equal((await state(page)).reduced,reduced);
+        const opacity=await page.locator('#fixture,#regard').evaluateAll(nodes=>nodes.map(node=>{
+          node.classList.add('idle');
+          for(const animation of node.getAnimations())animation.finish();
+          const value=getComputedStyle(node).opacity;
+          node.classList.remove('idle');
+          return value;
+        }));
+        assert.deepEqual(opacity,reduced?['1','1']:['0','0']);
+      };
+      await page.selectOption('#motion','non');
+      await idleControls(false);
+      await page.selectOption('#motion','auto');
+      await idleControls(true);
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      // Dans les deux sens, attendre la notification du système en mode
+      // automatique avant de vérifier l'état de la scène et des boutons.
+      await page.waitForFunction(()=>!document.body.classList.contains('reduced'));
+      await idleControls(false);
+      await page.selectOption('#motion','oui');
+      await idleControls(true);
+      await page.selectOption('#motion','auto');
+      await idleControls(false);
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.waitForFunction(()=>document.body.classList.contains('reduced'));
+      await idleControls(true);
       await page.keyboard.press('Escape');
+      // À 200 %, « Revenir au balcon » doit tenir entre les deux commandes.
+      await page.evaluate(()=>document.documentElement.style.fontSize='32px');
+      await page.keyboard.press('r');
+      const label=page.locator('#regard span');
+      assert.equal(await label.textContent(),'Revenir au balcon');
+      const box=await label.boundingBox(),right=await page.locator('#fixture').boundingBox();
+      assert(box.x+box.width<right.x&&box.y+box.height<=page.viewportSize().height);
     }else assert(!await page.evaluate(()=>navigator.onLine));
     assert.deepEqual(errors,[]);
     console.log(browser.browserType().name(),first.renderer,disk?'hors ligne':'/odilon/','· commandes et navigation OK');
