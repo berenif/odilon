@@ -1,5 +1,5 @@
-// Essais reproductibles sans service extérieur. Les deux modes de livraison
-// reçoivent le même bulletin de test depuis l'origine du service autorisé.
+// Les deux formats du site reçoivent le même bulletin de contrôle.
+// La version autonome simule le temps sans jamais interroger la station.
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -58,10 +58,10 @@ async function context(browser,{mobile=false,storage=true,local=false}={}){
   return {c,p,errors};
 }
 
-async function live(browser,disk){
-  const {c,p,errors}=await context(browser,{mobile:!disk});
-  const engine=browser.browserType().name(),url=disk?standalone:base;
-  const mode=disk?'fichier':'site';
+async function live(browser,desktop){
+  const {c,p,errors}=await context(browser,{mobile:!desktop});
+  const engine=browser.browserType().name(),url=base;
+  const mode=desktop?'site paysage':'site portrait';
   let calls=0,t=initial;
   const output={engine,mode};
   // Saisir l'état au départ de la requête. Retenir la réponse pendant les
@@ -89,7 +89,7 @@ async function live(browser,disk){
       assert(!req.headers().cookie);
       return route.fulfill({json:bulletinAt(t,n===1?shower:{}),headers:{'Access-Control-Allow-Origin':'*'}});
     }
-    if(!disk&&u.startsWith(base)){
+    if(u.startsWith(base)){
       return route.fulfill({path:fileURLToPath(new URL(u.slice(base.length)||'index.html',docs))});
     }
     errors.push('Requête imprévue '+u.slice(0,135));
@@ -104,7 +104,7 @@ async function live(browser,disk){
     assert.equal(first.weather.h,18.25);
     assert.equal(first.weather.offset,2);
     const policy=await sel(p,'meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-    assert.equal(policy.split(';')[0],"connect-src "+(disk?'':"'self' ")+'https://api.open-meteo.com/v1/forecast');
+    assert.equal(policy.split(';')[0],"connect-src 'self' https://api.open-meteo.com/v1/forecast");
     output.modeCalcul=first.light.mode;
     await p.waitForFunction(()=>window.__odilon.state.station.source==='live');
     const rain=await move(5);
@@ -115,7 +115,7 @@ async function live(browser,disk){
     assert.match(await content(p,'#actualisation'),/18:15/);
     assert.match(await content(p,'#origine'),/Open-Meteo/);
     assert.equal(await content(p,'#heure'),'18:20');
-    if(frames&&engine==='chromium'&&disk)
+    if(frames&&engine==='chromium'&&desktop)
       await sel(p,'#reglages').screenshot({path:fileURLToPath(new URL('meteo.png',images))});
     await p.keyboard.press('Escape');
     await c.setOffline(true);
@@ -158,7 +158,7 @@ async function live(browser,disk){
     assert.equal(restored.station.source,'local');
     assert.equal(restored.bond.first,first.bond.first);
     assert.equal(calls,2);
-    if(disk){
+    if(desktop){
       for(const [width,height] of [[1920,540],[1280,540],[390,844],[1600,900]]){
         const serial=(await state(p)).light.serial;
         await p.setViewportSize({width,height});
@@ -200,6 +200,9 @@ async function disconnected(browser){
     await enter(p,standalone);
     const a=await state(p);
     assert(!a.storage&&!a.station.online&&a.light.mode==='canvas');
+    assert.equal(a.station.source,'local');
+    const policy=await sel(p,'meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+    assert.equal(policy.split(';')[0],"connect-src 'none'");
     assert.equal(a.weather.calendar,1231);
     const times=[Date.UTC(2026,11,31,23),Date.UTC(2027,2,28,0,59,59),
       Date.UTC(2027,2,28,1),Date.UTC(2027,9,31,0,59,59),Date.UTC(2027,9,31,1)];
@@ -269,6 +272,20 @@ async function review(browser,mobile){
     assert.equal(await content(p,'#first'),'Rouge');
     assert.equal(await content(p,'#second'),'Vert');
     await shot('15-rue');
+    await press('[data-seq="eclaircies"]');
+    await measure();
+    const sun=async id=>parseInt(await content(p,id),10);
+    assert.equal(await content(p,'#hour'),'14:00:00');
+    assert(await sun('#third')>90&&await sun('#last')<35);
+    await shot('16-lorette');
+    await press('#stops button:last-child');
+    assert.equal(await content(p,'#hour'),'14:01:10');
+    assert(await sun('#third')<20&&await sun('#last')>95);
+    await shot('17-butte');
+    await press('#stops button:nth-child(2)');
+    assert(await sun('#first')>90);
+    await press('#stops button:nth-child(3)');
+    assert(await sun('#second')>95);
     await press('[data-seq="brume"]');
     assert.equal(await content(p,'#first'),'3 km');
     assert.match(await content(p,'#last'),/17/);

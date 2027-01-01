@@ -188,7 +188,9 @@ export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false
     try{
       const data=await render.render(p,crop);
       const canvas=paint(crop,data.out,last?.canvas);
-      street.develop(data.street,p);
+      // Les pixels du trottoir portent déjà la part locale du faisceau.
+      // Ne pas appliquer au trafic l'ombre de la fenêtre une deuxième fois.
+      street.develop(data.street,p.cloud?{...p,cloud:null,beam:p.cloud.beam,sunlit:p.cloud.sunlit}:p);
       const same=crop.w===shown?.crop.w&&crop.x0===shown.crop.x0;
       last=shown;
       shown={canvas,crop,at:light.h,elevation:light.altitude,visibility:light.visibility,
@@ -227,7 +229,10 @@ export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false
     // Quand le ciel et les ombres sont stables, le passage du temps seul
     // ne justifie pas une nouvelle lecture de chaque pixel de la rue.
     const a=previousLight,b=light;
+    const drift=a?.cloudsAbove&&b.cloudsAbove?
+      Math.hypot(a.cloudsAbove.x-b.cloudsAbove.x,a.cloudsAbove.y-b.cloudsAbove.y)*b.cloudsAbove.amount:0;
     if(!moved&&!reset&&!refine&&!error&&a&&t-stamp<30&&a.yearDay===b.yearDay&&Math.abs(a.h-b.h)<.009&&
+       drift<3&&!!a.cloudsAbove===!!b.cloudsAbove&&
        (a.night===1&&b.night===1||Math.abs(a.angle-b.angle)<.033)&&
        Math.abs(a.shade-b.shade)<.015&&Math.abs(a.sunlit-b.sunlit)<.009&&
        Math.abs(a.dhi-b.dhi)<2&&Math.abs(a.rain-b.rain)<.012&&

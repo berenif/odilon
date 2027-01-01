@@ -45,6 +45,8 @@ Pour suivre [la lumière et la météo de Paris](blender/lumiere/README.md), ouv
 
 Pour rejouer **Après l’averse**, lancer **npm run lumiere** et ouvrir **dist/lumiere/Lumiere.html**. La réglette traverse une averse, une interruption des bulletins et le retour des éclaircies avant la nuit. **Brume**, **Juin** et **Décembre** permettent de comparer les distances et les ombres sans modifier le carnet. Ces reconstitutions sont indépendantes de la météo en direct.
 
+Dans **Éclaircies**, suivre pendant 70 secondes l’ombre des nuages sur la rue Laffitte. Au départ, le fronton de Notre-Dame-de-Lorette prend le soleil. Au dernier repère, il est à l’ombre et le dôme du Sacré-Cœur s’éclaire. Les quatre chiffres indiquent la part du soleil direct qui traverse les nuages à chaque endroit.
+
 Pour observer [la circulation et les éclairages du soir](blender/rue/README.md), choisir **Rue** dans **Lumiere.html**. La séquence suit les feux, les cyclistes et les piétons pendant 72 secondes sous la pluie. Dans **Odilon.html**, le trafic et les horaires des fenêtres sont simulés à l’heure de Paris. Les phares se reflètent sur la chaussée à mesure qu’elle se mouille.
 
 Pour retrouver [les habitués de la rue Laffitte](references/rue-laffitte.md), regarder le trottoir de droite. Le matin, deux voisins se donnent rendez-vous devant une vitrine. Le soir, un chien s’attarde près d’un potelet. La touche **P** fige la rue. À la reprise, la vue rejoint l’heure présente.
@@ -149,7 +151,7 @@ Les [contrôles de lumière](blender/lumiere/README.md) comparent les ombres, la
 
 ## La lumière sur la ville
 
-Le [modèle de la rue Laffitte](blender/architecture/README.md) s’étend depuis les toits proches jusqu’à Montmartre. La caméra calée sur la photographie de Tangopaso ne se déplace pas. Blender prépare le relief, les normales, la lumière réfléchie et les sources du soir. Le navigateur calcule la position du soleil et retrouve les intervalles pendant lesquels chaque surface est exposée. Un nuage adoucit les ombres sur les toits, l’appui et les plumes. La pierre sous un balcon reçoit moins d’eau qu’une toiture exposée.
+Le [modèle de la rue Laffitte](blender/architecture/README.md) s’étend depuis les toits proches jusqu’à Montmartre. La caméra calée sur la photographie de Tangopaso ne se déplace pas. Blender prépare le relief, les normales, la lumière réfléchie et les sources du soir. Le navigateur calcule la position du soleil et retrouve les intervalles pendant lesquels chaque surface est exposée. Par temps variable, le vent pousse les ombres des nuages sur les toits. La hauteur et la distance des façades déterminent quand le soleil les atteint. L’appui et le plumage d’Odilon partagent la lumière à la fenêtre. La pierre sous un balcon reçoit moins d’eau qu’une toiture exposée.
 
 Dans **Lumiere.blend**, les images 1 à 2 200 suivent l’après-midi et le soir. Les cinq suivantes comparent les solstices et trois portées de visibilité. Le [mode d’emploi](blender/lumiere/README.md) décrit le rapport entre le rendu de travail sous Cycles et la fenêtre du jeu.
 

@@ -20,6 +20,7 @@ La touche **Espace** lance la lecture. On peut déplacer le curseur, sauter
 | --- | --- |
 | Après l’averse | De 16 h à 21 h 24 le 14 septembre 2026. La pluie efface la butte, le zinc sèche avant la chaussée, les fenêtres reflètent encore le ciel au crépuscule. |
 | Rue | Cycle de 72 secondes sous la pluie à 19 h 18, le 19 octobre. Observer les deux carrefours, les phares et les reflets. |
+| Éclaircies | Le 21 juin à 14 h, 70 secondes de vent vers la butte. Comparer les trouées sur la terrasse, au feu de mi-rue, au fronton de Lorette et à la croix du dôme. |
 | Brume | Même instant à 16 h 45, visibilité réglable entre 450 m et 45 km. Comparer les bâtiments proches, le clocher et le Sacré-Cœur. |
 | Juin et décembre | La même vue de l’aube à la nuit. Vérifier la lumière du matin sur la pierre et la longueur de l’ombre d’une cheminée de 1 m à midi solaire. |
 
@@ -164,6 +165,33 @@ la rue suivent le [relevé municipal](lampes.json). Un seul support a une
 hauteur renseignée, 7 m. Les 23 autres sont placés à 6,4 m par hypothèse.
 Les feux, la circulation et les horaires des fenêtres sont simulés.
 Leur animation dans le navigateur conserve la géométrie de cette étude.
+
+### Les éclaircies sur la butte
+
+Par temps variable, le [champ d’ombre](../../docs/odilon-eclaircies.js)
+se déplace dans les axes de la rue. On intègre les deux composantes du vent
+à partir de l’ouverture du balcon. Une mise à jour du bulletin infléchit
+le mouvement sans décaler les ombres déjà en place. Le modèle utilise le
+vent à 10 m comme approximation. La forme et la position des nuages sont
+simulées. Le banc visible dans le ciel est beaucoup plus loin, à 14–16 km.
+
+La distance de chaque point vient de `relief.webp`. On suit le rayon
+solaire de ce point jusqu’au plan horizontal de l’appui. Les points alignés
+avec le soleil voient donc la même trouée. Une grille de 20 m permet
+d’interpoler l’occultation entre les îlots. Le soleil direct, sa réflexion
+et la largeur de la pénombre varient ensemble. La lumière bleue du ciel
+reste visible dans l’ombre. Au niveau de la rue, les passants et les
+véhicules reprennent l’éclairement calculé au sol.
+
+Dans **Éclaircies**, les pourcentages indiquent la transmission du soleil
+direct avant les obstacles du bâti. Les quatre repères viennent de
+[`prise.json`](../cadrage/prise.json). On peut ouvrir l’étude directement
+avec `Lumiere.html#eclaircies`. Pour exporter les 70 secondes en 14 secondes,
+lancer la commande suivante après `npm run lumiere`.
+
+```sh
+node scripts/film-lumiere.mjs dist/lumiere/Eclaircies.mp4 350 --eclaircies
+```
 
 ### Fichier autonome et site
 
