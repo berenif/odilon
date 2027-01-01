@@ -143,6 +143,13 @@ async function controls(browser,disk){
         assert(await page.locator(field).evaluate(e=>e.getBoundingClientRect().right<=e.parentElement.getBoundingClientRect().right+1),field);
       }
       await page.keyboard.press('Escape');
+      // À 200 %, « Revenir au balcon » doit tenir entre les deux commandes.
+      await page.evaluate(()=>document.documentElement.style.fontSize='32px');
+      await page.keyboard.press('r');
+      const label=page.locator('#regard span');
+      assert.equal(await label.textContent(),'Revenir au balcon');
+      const box=await label.boundingBox(),right=await page.locator('#fixture').boundingBox();
+      assert(box.x+box.width<right.x&&box.y+box.height<=page.viewportSize().height);
     }else assert(!await page.evaluate(()=>navigator.onLine));
     assert.deepEqual(errors,[]);
     console.log(browser.browserType().name(),first.renderer,disk?'hors ligne':'/odilon/','· commandes et navigation OK');

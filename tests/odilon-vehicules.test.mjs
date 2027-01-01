@@ -54,8 +54,8 @@ test('Jantes · un quart de tour mesuré sur la route laisse les passages de rou
   }
 });
 
-// Projeter le foyer du halo sur les triangles de la lentille, de face.
-function contient({faces:f,vertices:v},mat,[x,y,z]){
+// Profondeurs des triangles traversés par un rayon parallèle à la rue.
+function* profondeurs({faces:f,vertices:v},mat,x,z){
   for(let i=0;i<f.length;i+=4){
     if(f[i+3]!==mat)continue;
     const a=3*f[i],b=3*f[i+1],c=3*f[i+2];
@@ -64,11 +64,25 @@ function contient({faces:f,vertices:v},mat,[x,y,z]){
     if(Math.abs(det)<1e-9)continue;
     const h=((x-v[a])*q-(z-v[a+2])*p)/det,k=(u*(z-v[a+2])-w*(x-v[a]))/det;
     if(h<0||k<0||h+k>1)continue;
-    const profondeur=(1-h-k)*v[a+1]+h*v[b+1]+k*v[c+1];
-    if(Math.abs(y-profondeur)<.005)return true;
+    yield (1-h-k)*v[a+1]+h*v[b+1]+k*v[c+1];
   }
-  return false;
 }
+
+function contient(mesh,mat,[x,y,z]){
+  return [...profondeurs(mesh,mat,x,z)].some(d=>Math.abs(y-d)<.005);
+}
+
+test('Optiques · le troisième feu stop reste visible et appuyé sur le profil arrière',()=>{
+  const fond=[materials.smoke,materials.seal,materials.paint];
+  for(const type of voitures)for(const live of [false,true]){
+    const mesh=automobile(type,live),{roof}=bodywork(type);
+    for(const x of [-.18,0,.18])for(const z of [roof-.128,roof-.113,roof-.098]){
+      const feu=[...profondeurs(mesh,materials.brake,x,z)];
+      const surface=Math.min(...fond.flatMap(m=>[...profondeurs(mesh,m,x,z)]));
+      assert(Math.min(...feu)<surface&&surface<Math.max(...feu),`${type} à ${x}, ${z}`);
+    }
+  }
+});
 
 test('Optiques · les reflets des phares, feux et clignotants partent de leur lentille',()=>{
   for(const type of voitures)for(const avant of [true,false]){

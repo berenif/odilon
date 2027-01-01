@@ -57,8 +57,32 @@ try{
      }
      history.push(compare(first,capture()));
    }
-   return {paused,reduced:compare(still,capture(true)),history};
+   const reduced=compare(still,capture(true));
+   // Isoler la pluie sur fond noir. Le plan de rue ne doit garder ni la
+   // limite de l'appui ni les éclaboussures destinées à la pierre.
+   const {showers,timeOutside}=await import('./odilon-paris.js');
+   const {ctx}=scene,{w,h,sy}=f,edge=Math.ceil(f.seam);
+   const bottom=()=>ctx.getImageData(0,edge,w,h-edge).data;
+   const clear=()=>ctx.clearRect(0,0,w,h);
+   life.weather={...timeOutside(Date.UTC(2026,4,22,10,8)),rain:1,snow:0};
+   life.t=5;
+   scene.paris={detail:clear,street(){}};
+   scene.draw(life,{managed:true,view:{x:0,y:0,w,h}});
+   const close=bottom();
+   clear();
+   showers(ctx,{w,h,sy,seam:h},scene.weather,life.t,false);
+   const street=bottom().every((v,i)=>v===close[i]);
+   function onStone(frame,front=false,snow=0){
+     clear();
+     showers(ctx,frame,{...scene.weather,rain:1-snow,snow},life.t,front);
+     return bottom().some((v,i)=>i%4!==3&&v>0);
+   }
+   const back={...f,ground:null};
+   const rain={street,far:onStone(back),snow:onStone(back,false,1),
+     impacts:onStone(f),near:onStone(f,true)};
+   return {paused,reduced,history,rain};
  });
+ assert.deepEqual(stats.rain,{street:true,far:false,snow:false,impacts:true,near:true});
  console.log('reduced mode',stats.reduced);
  for(const k of Object.keys(stats.paused))assert.equal(stats.paused[k].peak,0,'pause '+k);
  for(const k of ['sky','curtain','leaves','flat','lamp'])assert.equal(stats.reduced[k].peak,0,'reduced '+k);

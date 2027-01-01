@@ -3,7 +3,7 @@ import {drift} from './odilon-eclaircies.js';
 import {atmosphere} from './odilon-ciel.js';
 import {quartier} from './odilon-veille.js';
 import {embrasure} from './odilon-air.js';
-import {clamp,mix,smooth} from './odilon-stage.js';
+import {clamp,clipOpening,clipStone,clipStreet,mix,smooth,streetFrame} from './odilon-stage.js';
 import {spreadExtent} from './odilon-model.js';
 import {crowRenderer} from './odilon-render.js';
 import {VisualQuality} from './odilon-qualite.js';
@@ -103,7 +103,6 @@ function shadows(c,f,mask,extent,pose,light,reflection,digits){
   const altitude=air?Math.max(0,(ground-y)/s):0;
   const elevation=smooth(0,218,altitude);
   c.save();
-  c.beginPath();c.rect(0,f.seam,f.w,f.apron-f.seam);c.clip();
   const floor=air?ground:y;
   c.translate(x,floor);
   const project=(angle,d,opacity)=>{
@@ -192,6 +191,7 @@ export class Balcony {
   resize(frame,mode=this.quality.mode){
     this.f=frame;
     const {w,h}=frame;
+    this.closeFrame=streetFrame(w,h);
     this.density=window.devicePixelRatio;
     if(this.fallback)this.crow.connect();
     const canvasOnly=this.crow.fallback;
@@ -319,7 +319,7 @@ export class Balcony {
       c.restore();
       if(!reduced){
         c.save();c.scale(r,r);
-        showers(c,{...f,left:0,right:f.w,seam:f.h},weather,t,false,cull);
+        showers(c,this.closeFrame,weather,t,false,cull);
         c.restore();
       }
       if(interval>0)this.quality.observe(performance.now()-start,interval,reduced);
@@ -346,7 +346,7 @@ export class Balcony {
       // Ne laisser dépasser aucune ancienne toiture au bord de l'appui.
       if(live||panorama){
         b.save();
-        b.beginPath();b.rect(f.left,0,f.right-f.left,f.seam);b.clip();
+        clipStreet(b,f);
         if(live)live.draw(b,f,weather,cityTime,reduced);
         else panorama(b,f);
         b.restore();
@@ -356,7 +356,7 @@ export class Balcony {
     c.setTransform(1,0,0,1,0,0);
     c.drawImage(this.background,0,0);
     c.save();c.scale(r,r);
-    c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
+    clipOpening(c,f);
     this.passage=null;
     if(!panorama){
       if(live)street();
@@ -368,7 +368,7 @@ export class Balcony {
     }
     c.restore();c.save();c.scale(r,r);
     this.wind(c,f,fore,t,reduced,!!live&&!managed,this.quality.compact?20:60);
-    c.beginPath();c.rect(f.left,0,f.right-f.left,f.h);c.clip();
+    clipOpening(c,f);
     this.pigeon=null;
     if(life.guest&&!reduced&&!panorama)this.drawPigeon(life,weather);
     if(!reduced)showers(c,f,weather,t,false,cull);
@@ -384,7 +384,10 @@ export class Balcony {
       const reflection=!pose.air&&weather.wet>.06?this.reflection:null;
       const mask=pose.air&&y<f.mid-f.h*.38?this.penumbra:
         silhouette(this.shadow,this.penumbra,skin,reflection,e);
+      c.save();
+      clipStone(c,f);
       shadows(c,f,mask,e,pose,fore,reflection,pose.air?null:crow.bird.toeEnds());
+      c.restore();
       paintTraces(c,f,life,art.bits,pose,false,reduced,fore);
       c.imageSmoothingQuality='high';
       c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);

@@ -222,6 +222,9 @@ export async function cityView({view,path='lumiere/',redraw=()=>{},animate=false
     return shown.crop.x0<=x0&&shown.crop.x0+shown.crop.w>=x0+w;
   }
   function update(f,light,t,reduced=false){
+    // Si le mouvement s'arrête pendant un fondu, le balcon mettra en
+    // cache ce fond fixe. Prendre la dernière lumière en entier.
+    if(reduced)blending=false;
     if(band&&!waiting)void store.prepare(band.lo,band.hi);
     const crop=regionFor(f);
     const moved=shown&&(shown.crop.w!==crop.w||shown.crop.x0!==crop.x0);

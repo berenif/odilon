@@ -151,6 +151,35 @@ test('la poursuite au décollage traverse l’axe du corps sans demi-tour instan
   }
 });
 
+test('par vent de travers, les battements bas dégagent le bord de la pierre',()=>{
+  const pigeon=createPigeon(),box=new Box3();
+  for(const [seed,start,wind] of [[8,23,-1],[1,45,1],[349,24,-1],[44,24,1]]){
+    const {l}=balcon(seed);
+    l.t=start;
+    assert(l.invitePigeon());
+    const v=l.guest;
+    for(let i=-60;i<=60;i++){
+      const t=(i<0?v.touch:v.lift)+i/120;
+      const p=pigeonPose(v,t,f,{wind,turbulence:1.31});
+      pigeon.pose(p);
+      box.setFromObject(pigeon.root,true);
+      const limit=Math.max(p.y,f.seam);
+      assert(p.y-box.min.y*p.s<=limit+.01,`aile sur la pierre, graine ${seed}, temps ${t}`);
+    }
+  }
+});
+
+test('le roulis dépend du dégagement relatif et reste identique à résolution double',()=>{
+  const {l}=balcon();
+  assert(l.invitePigeon());
+  const v=l.guest;
+  const angle=(frame,dt)=>pigeonPose(v,v.lift+dt,frame,{wind:1}).bank;
+  const phone=frameOf(390,844);
+  assert(angle(phone,.22)>angle(f,.22));
+  assert.equal(angle(phone,.22),angle(frameOf(780,1688),.22));
+  assert.equal(angle(phone,.5),angle(f,.5));
+});
+
 test('le volume des ailes dégage la pierre et les deux griffes restent au sol',()=>{
   const pigeon=createPigeon(),box=new Box3();
   for(const [seed,wind] of [[1,-1],[8,1]]){

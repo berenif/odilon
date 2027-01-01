@@ -3,11 +3,12 @@ import {illumination,showers,timeOutside} from './odilon-paris.js';
 import {Station} from './odilon-station.js';
 import {bulletin} from './odilon-bulletin.js';
 import {panCamera} from './odilon-camera.js';
+import {streetFrame} from './odilon-stage.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('presence'),panel=$('reglages'),camera=panCamera(canvas);
 const ctx=canvas.getContext('2d',{alpha:false});
-const f={w:canvas.width,h:canvas.height,left:0,right:canvas.width,seam:canvas.height,sy:canvas.height/941};
+const f=streetFrame(canvas.width,canvas.height);
 const prefers=matchMedia('(prefers-reduced-motion: reduce)');
 const reduced=()=>$('motion').value==='oui'||$('motion').value==='auto'&&prefers.matches;
 const offline=document.documentElement.hasAttribute('data-autonome');

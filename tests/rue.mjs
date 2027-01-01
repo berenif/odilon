@@ -74,10 +74,11 @@ try{
     // du bitmap ne doit effacer ni la transformation ni les feux de la rue.
     const live=await parisView({animate:true});
     await live.request(f,wet,{instant:true});
-    const passes=[];
-    let before=-Infinity;
+    const passes=[],dry={...wet,road:0};
+    let before=-Infinity,now;
     for(let i=0;i<240&&passes.length<4;i++){
-      const a=draw(51+i*.001,wet,false,false,1,live,true);
+      now=51+i*.001;
+      const a=draw(now,wet,false,false,1,live,true);
       if(a.state.mode==='worker'&&a.state.cull&&a.state.time>before){
         const b=draw(a.state.time);
         passes.push({t:a.state.time,changed:delta(a,b),red:red(a),reference:red(b)});
@@ -85,6 +86,10 @@ try{
       }
       await new Promise(resolve=>requestAnimationFrame(resolve));
     }
+    // Une réponse du fil lancée avant le changement de lumière peut
+    // encore arriver. Le premier tirage après celui-ci doit déjà être sec.
+    await live.request(f,dry,{instant:true});
+    const fresh=draw(now+.001,dry,false,false,1,live,true);
     live.stop();
     // Suivre le même phare et son voisin de profil. Le capot passe devant
     // les centres sans cacher les deux optiques entières. Mesurer les pixels
@@ -122,11 +127,19 @@ try{
       const [auto,performanceMode]=samples.map(row=>row.reduce((a,b)=>a+b)/row.length);
       timings={auto,performanceMode,gain:100*(1-performanceMode/auto)};
     }
-    const dry={...wet,road:0};
-    await view.request(f,dry,{instant:true});
+    // En mouvement réduit, la rue reste à la même seconde mais le sol
+    // sèche avec le reste de Paris, sans attendre un changement de vue.
+    const fixed=draw(56,wet,false,false);
+    await view.request(f,dry);
+    view.update(f,dry,0,true);
+    const relit=draw(75,dry,true,false);
+    const perf=draw(75,dry,true,false,1,view,true);
     const after=draw(56,dry);
+    const still={time:relit.state.time,changed:delta(fixed,relit),dry:delta(after,relit),fade:view.blending};
     const dryDelta=delta(after,draw(56,dry,false,true,1,view,true));
-    const report={green:green.colours,amber:amber.colours,stop:stop.colours,
+    const workerDelta=delta(fresh,draw(fresh.state.time,dry));
+    const report={green:green.colours,amber:amber.colours,stop:stop.colours,still,
+      workerDelta,pausedCulling:perf.state.cull&&delta(relit,perf)===0,
       dryDelta,timings,performanceFrames,fine,passes,headlights,overflow,seek,pause,hold,resume,motion:delta(stop,green),
       water:delta(after,stop),wetRed:red(stop),dryRed:red(after)};
     view.stop();
@@ -140,6 +153,9 @@ try{
   assert(Math.min(...headlights)>.45*Math.max(...headlights),'Extinction parasite des phares');
   assert(headlights.slice(1).every((v,i)=>Math.abs(v-headlights[i])<.4*average),'Clignotement de profil');
   assert.equal(result.dryDelta,0);
+  assert.equal(result.workerDelta,0);
+  assert(result.pausedCulling);
+  assert.deepEqual(result.still,{time:56,changed:water,dry:0,fade:false});
   assert(result.performanceFrames.every(x=>x.changed===0));
   assert(result.performanceFrames.some(x=>x.culled>0));
   assert.equal(result.passes.length,4);

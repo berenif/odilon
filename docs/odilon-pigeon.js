@@ -4,6 +4,7 @@
 import {Group,Mesh} from './vendor/three.module.min.js';
 import {V,Plumage,curve,DOWN,FLIGHT,HORN,SKIN,GLASS,FLASH,randomSource} from './odilon-feathers.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
+import {pigeonWing} from './odilon-visite.js';
 
 const {sin,cos,PI,abs}=Math;
 const up=V(0,1,0);
@@ -132,10 +133,10 @@ function wing(body,paint,d){
     },true);
   });
   pad.position.set(28,13,36*d);
-  const primaries=Array.from({length:10},(_,i)=>feather(body,paint,i<6?0x525b70:0x70798b));
+  const primaries=pigeonWing.primaries.map((_,i)=>feather(body,paint,i<6?0x525b70:0x70798b));
   const secondaries=Array.from({length:9},(_,i)=>feather(body,paint,i<4?0x9099ab:0xb1baca));
   const coverts=Array.from({length:10},()=>feather(body,paint,mantle));
-  const shoulder=V(29,14,32*d);
+  const shoulder=V(29,14,pigeonWing.shoulder*d);
   return p=>{
     const delta=d*.009;
     const spread=1-smooth(.047+delta,.284+delta,p.at)+smooth(-.149+delta,-.012+delta,p.out);
@@ -146,7 +147,7 @@ function wing(body,paint,d){
     const arm=mix(.25+1.06*sin(phase)+.74*p.braking,1.19-.53*fold,hold);
     const hand=mix(.024+1.27*sin(phase-.64)-.34*flex+.79*p.braking,1.03-.78*fold,hold);
     const span=(angle,len)=>V(0,sin(angle)*len,d*cos(angle)*len);
-    const wrist=shoulder.clone().add(span(arm,98));
+    const wrist=shoulder.clone().add(span(arm,pigeonWing.arm));
     wrist.x+=17-23*flex;
     const n=angle=>V(0,cos(angle),-d*sin(angle));
     const back=V(0,.22,d);
@@ -155,9 +156,9 @@ function wing(body,paint,d){
     pad.scale.set(1-.48*spread,1-.28*spread,1);
     const outer=normal(hand),inner=normal(arm);
     primaries.forEach((aim,i)=>{
-      const r=i/9;
+      const {r,length}=pigeonWing.primaries[i];
       const base=V(-9,14,d*40).lerp(wrist,spread);
-      const tip=wrist.clone().add(span(hand,146+23*sin(PI*r)-83*r*r));
+      const tip=wrist.clone().add(span(hand,length));
       tip.x+=12-138*r-49*flex;
       tip.y+=4*sin(PI*r);
       aim(base,V(-151+60*r,-11-11*r,d*(19+24*r)).lerp(tip,spread),10+9*r,outer);

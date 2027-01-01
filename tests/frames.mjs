@@ -46,7 +46,7 @@ for(const [view,viewport] of Object.entries(views)){
     const {Odilon}=await import('./odilon-life.js');
     const {createWorld}=await import('./odilon-world.js');
     const {randomSource}=await import('./odilon-feathers.js');
-    const {frameOf}=await import('./odilon-stage.js');
+    const {frameOf,hideout}=await import('./odilon-stage.js');
     const {intention}=await import('./odilon-intentions.js');
     const {paintTraces}=await import('./odilon-props.js');
     const canvas=document.querySelector('#presence');
@@ -104,6 +104,36 @@ for(const [view,viewport] of Object.entries(views)){
           throw Error(id+' reflection escaped the sill');
         if(id==='feuille'&&shadow.f<f.prop(id,item).cy-.01)throw Error('Airborne leaf shadow');
       }
+    }
+    // The beak is stationary at the instant ownership changes. Its prop
+    // must keep its size, contact shadow and reflection on the same stone.
+    for(const [id,hidden] of [['brindille',false],['noisette',false],['noisette',true]]){
+      const world=createWorld(Date.UTC(2026,4,22,10));
+      const dest=hidden?hideout:{x:-.32,z:-.4},item=world.items[id];
+      Object.assign(item,{active:false,z:.5});
+      const {cx,cy,y}=f.prop(id,dest);
+      const bird={feet:{y},tip:{x:cx,y:cy},a:{nod:0,turn:0,roll:0,surge:0}};
+      const kind=hidden?'cache':id==='noisette'?'reprise':'transport';
+      const life={w:world,t:1,carry:id,reach:1,task:{kind,id,dest},current:{reach:'dest',mode:'put'}};
+      const light={wet:1,night:0,blue:0,soleil:0,shade:0,sunlit:0};
+      world.bird.z=dest.z;
+      const ctx=buffer(96,64).getContext('2d',{willReadFrequently:true});
+      const render=()=>{
+        ctx.clearRect(0,0,96,64);
+        ctx.save();ctx.translate(48-cx,32-y);
+        paintTraces(ctx,f,life,art.bits,bird,false,true,light);
+        ctx.fillRect(cx-1,cy-3,2,3); // Beak tip between the two prop layers.
+        paintTraces(ctx,f,life,art.bits,bird,true,true,light);
+        ctx.restore();
+        return ctx.getImageData(0,0,96,64).data;
+      };
+      const held=render();
+      life.carry=null;
+      Object.assign(item,dest,{active:!hidden});
+      if(hidden)world.cache=dest;
+      const released=render();
+      if(!held.some((v,i)=>i%4===0&&v>0)||held.some((v,i)=>v!==released[i]))
+        throw Error(id+' changed at release'+(hidden?' under leaf':''));
     }
     const fps=24,names=['landing','pickup','turn','empty'];
     // Paired takes use exactly one simulation. Only the amount of water

@@ -139,12 +139,31 @@ function caisse(g,forme){
   return {a,b};
 }
 
+// Le troisième feu stop épouse le profil arrière entre ses deux bords.
+// Reprendre chaque changement de pente, y compris au joint du pavillon.
+function feuStop(g,profil,h){
+  const bas=h-.113-.035/2,haut=bas+.035,niveaux=[];
+  for(let i=1;i<profil.length;i++){
+    const [z0,y0]=profil[i-1],[z1,y1]=profil[i];
+    if(z1<=bas||z0>=haut)continue;
+    const niveau=z=>{
+      const y=y0+(y1-y0)*(z-z0)/(z1-z0);
+      // La lentille dépasse de 6 mm et le boîtier entre dans la caisse.
+      niveaux.push([z,.194,y-.006,y+.012,.003]);
+    };
+    if(z0<=bas)niveau(bas);
+    niveau(Math.min(z1,haut));
+  }
+  g.hull(brake,niveaux);
+}
+
 // Verrière à double courbure. Les montants, la vitre et le pavillon
 // partagent les mêmes arêtes, jusque dans les angles du pare-brise.
 function pavillon(g,forme,{a,b}){
   const {w,waist:z,roof:h,van,estate,saloon,compact}=forme;
   const arriere=a+(van?.049:saloon?.702:estate?.312:compact?.311:.476);
   const avant=b-(van?.625:compact?.678:saloon?.813:.779);
+  const profil=[];
   let prev;
   for(const [u,large,debord,mat] of [[0,.036,.014,paint],[.064,.051,0,paint],
     [.105,.058,-.014,seal],[.46,van?.074:.102,-.019,glass],
@@ -172,6 +191,7 @@ function pavillon(g,forme,{a,b}){
       const f=1-(2*(y-y0)/(y1-y0)-1)**2;
       const courbe=.026*f*(1-u)*v;
       const z0=z+(h-z)*u-.018*t*t-.031*(1-f);
+      if(e===-1&&t===0)profil.push([z0,y]);
       points.push({e,t,y});
       return g.point(x+Math.sign(x)*courbe,y,z0);
     });
@@ -194,6 +214,7 @@ function pavillon(g,forme,{a,b}){
   }
   const sommet=g.point(0,(arriere+avant)/2,h+.012);
   for(let i=0;i<prev.length;i++)g.face(paint,prev[i],prev[(i+1)%prev.length],sommet);
+  feuStop(g,profil,h);
   return {arriere,avant};
 }
 
@@ -345,7 +366,6 @@ function car(type,live,motif){
     g.rod(seal,[-.419,f+.012,z+.061],[.188,f+.036,z+.109],.012);
     g.rod(seal,[.217,f+.021,z+.027],[-.031,f+.022,z+.099],.019,.011,7);
   }
-  g.box(brake,0,arriere-.026,h-.113,.388,.058,.035);
   if(taxi){
     g.box(rubber,0,0,h+.025,.472,.226,.069);
     g.box(sign,0,0,h+.118,.41,.186,.134);

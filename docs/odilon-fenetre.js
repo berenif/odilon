@@ -1,7 +1,7 @@
 // Repère de l'appui existant dans blender/appui.py. Le nez est à 3,49 m,
 // la butée intérieure à 2,97 m. L'ouverture est déduite des deux montants
 // et du bord supérieur du plan. Le débord de 12 cm reste une hypothèse.
-import {clamp,mix,smooth} from './odilon-stage.js';
+import {clamp,clipStone,mix,smooth} from './odilon-stage.js';
 import {rooftop} from './odilon-soleil.js';
 import {horizon} from './lumiere/horizon.js';
 
@@ -64,7 +64,7 @@ export function sillSun(light,f,x,y){
 export function lightSill(c,f,light){
   const {left,right,seam,h}=f;
   c.save();
-  c.beginPath();c.rect(left,seam,right-left,h-seam+.5);c.clip();
+  clipStone(c,f);
   const exposure=clamp(.17+.16*light.shade+.08*light.clouds-.115*light.bounce);
   c.fillStyle='rgb(10 17 30)';
   c.globalAlpha=exposure;

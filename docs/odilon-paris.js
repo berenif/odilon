@@ -1,5 +1,5 @@
 // Une vue immobile. Horloge de Paris, estimation de la météo et mouvements locaux.
-import {clamp,mix,smooth} from './odilon-stage.js';
+import {clamp,clipOpening,clipStreet,mix,smooth} from './odilon-stage.js';
 import {fraction,hash,noise} from './odilon-vent.js';
 import {bank,shadeAt} from './odilon-eclaircies.js';
 import {flock} from './odilon-faune.js';
@@ -89,7 +89,7 @@ export function photograph(c,f,images,light,trimOnly=false){
   c.fillStyle='rgba(12,10,9,.17)';
   c.fillRect(0,0,left,h);
   c.fillRect(right,0,w-right,h);
-  c.beginPath();c.rect(left,0,right-left,h);c.clip();
+  clipOpening(c,f);
   if(!trimOnly&&light.rain>.001){
     const fog=c.createLinearGradient(0,0,0,h);
     fog.addColorStop(0,'#1c2a43');fog.addColorStop(.52,'#556775');
@@ -147,7 +147,7 @@ export function clouds(c,f,light,t){
   shade.addColorStop(0,'#46546b24');
   shade.addColorStop(1,'#697c9e00');
   c.save();
-  c.beginPath();c.rect(f.left,0,f.right-f.left,h);c.clip();
+  clipOpening(c,f);
   c.globalAlpha=light.clouds*light.sky;
   c.fillStyle=shade;
   c.fillRect(0,0,w,h);
@@ -158,10 +158,13 @@ export function clouds(c,f,light,t){
 }
 
 export function showers(c,f,light,t,front,cull=false){
-  const {rain,wind,sky,night,snow}=light;
+  const {rain=0,wind,sky,night,snow=0}=light;
   const {w,h,sy}=f;
+  if(snow<=.004&&rain<.005)return;
+  c.save();
+  // L'appui masque aussi la pointe des traits et le bas des flocons.
+  if(!front)clipStreet(c,f);
   if(snow>.004){
-    c.save();
     c.fillStyle='#f6fbff';
     const flakes=Math.ceil(Math.min(1.48,w/h)*(front?28:160)*snow);
     for(let i=0;i<flakes;i++){
@@ -174,13 +177,12 @@ export function showers(c,f,light,t,front,cull=false){
       c.globalAlpha=Math.min(1,snow*5)*(.17+.46*k)*(.69+.31*sky);
       c.beginPath();c.ellipse(x,y,radius,radius*1.17,.77,0,Math.PI*2);c.fill();
     }
-    c.restore();
   }
-  if(rain<.005)return;
+  if(rain<.005){c.restore();return}
   const n=Math.ceil(Math.min(1.48,w/h)*(front?29:149)*rain);
   const drift=wind*.26;
-  c.save();
-  c.strokeStyle=night>.5?'#b5c8de':'#f0f7ff';
+  const tint=night>.5?'#b5c8de':'#f0f7ff';
+  c.strokeStyle=tint;
   c.lineCap='round';
   for(let i=0;i<n;i++){
     const k=i+(front?476:21);
@@ -198,8 +200,11 @@ export function showers(c,f,light,t,front,cull=false){
     c.lineWidth=Math.max(.45,sy*z);
     c.beginPath();c.moveTo(x,y);c.lineTo(x+len*drift,y+len);c.stroke();
   }
-  // Impacts brefs sur la pierre.
+  c.restore();
+  // Impacts brefs sur la pierre, devant la limite du ciel.
   if(!front&&f.ground){
+    c.save();
+    c.strokeStyle=tint;
     for(let i=0;i<rain*39;i++){
       const n=t*(.87+.34*hash(i))+hash(i+121),p=fraction(n)*4;
       if(p>1)continue;
@@ -215,6 +220,6 @@ export function showers(c,f,light,t,front,cull=false){
       c.fillStyle='#d5e0ea';
       c.fillRect(x+4*sy*p,y-7*sy*Math.sin(4*p),sy*1.5,sy*1.7);
     }
+    c.restore();
   }
-  c.restore();
 }
