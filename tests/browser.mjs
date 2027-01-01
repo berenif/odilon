@@ -83,8 +83,8 @@ async function controls(browser,disk){
     assert.deepEqual((await state(page)).bond,entry.bond);
     await page.tap('#fixture');
     assert((await state(page)).reading);
-    // Seule la page en ligne propose l'autre balcon. Les sources restent repliées.
-    const expected=disk?[]:['new-york/'];
+    // Seule la page en ligne propose les autres vues. Les sources restent repliées.
+    const expected=disk?[]:['new-york/','le-quartier/'];
     for(const selector of ['#reglages a:not(details a)','#reglages a:visible']){
       const links=await page.locator(selector).evaluateAll(items=>items.map(a=>a.getAttribute('href')));
       assert.deepEqual(links,expected);
@@ -103,7 +103,7 @@ async function controls(browser,disk){
       assert(Array.from(requested).filter(p=>p.startsWith('lumiere/soleil-')).length<=4);
       for(const path of files){
         if(path==='balcon-sw.js')continue; // vérifié sur un serveur local avec les Service Workers activés
-        if(path.startsWith('controle/')||path.startsWith('new-york/')||/^odilon-(central|camera|manhattan|mobilite|projection|prise|avenue)\.js$/.test(path)){
+        if(path.startsWith('controle/')||path.startsWith('new-york/')||path.startsWith('le-quartier/')||/^odilon-(central|camera|manhattan|mobilite|projection|prise|avenue)\.js$/.test(path)){
           assert(!requested.has(path),'Outil de contrôle chargé dans le jeu · '+path);
           continue;
         }

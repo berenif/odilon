@@ -39,7 +39,10 @@ try{
   assert.equal(await page.textContent('#verdict'),'Check difference');
   await page.selectOption('#case','outlierSeed');
   await ready(page);
-  assert.match(await page.textContent('#replayInfo'),/71129/);
+  const {report}=JSON.parse(readFileSync(join(root,'dist/vie-demo.json'),'utf8'));
+  const midday=report.results.find(row=>row.id==='demo-midday');
+  assert.notEqual(midday.outlierSeed,midday.typicalSeed);
+  assert.ok((await page.textContent('#replayInfo')).startsWith('Seed '+midday.outlierSeed+' ·'));
   await page.setViewportSize({width:320,height:820});
   await fit(page);
   await nav(page,'editor');await page.click('#five');
