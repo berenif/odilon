@@ -124,13 +124,16 @@ export function croiser(p,proches,t,dt){
     for(const q of proches)if(espace(p,q)&&q.dir!==p.dir&&
         (p.duoPartner!=null||q.duoPartner!=null)&&q.state==='walk'&&!q.across){
       const d=distance(p,q.x),b=p.offset-q.offset;
-      if(d< -1.32||d>3.64||Math.abs(b)>1.366||Math.abs(b)<.17)continue;
-      const appui=smooth(3.63,.88,d)*smooth(-1.32,-.34,d)*smooth(1.366,.635,Math.abs(b));
+      const groupe=p.duoPartner!=null?p:q;
+      const charge=groupe.side*groupe.dir<0&&groupe.duoMode==='file';
+      const plage=charge?1.473:1.366,arriere=charge?-1.67:-1.32;
+      if(d<arriere||d>3.64||Math.abs(b)>plage||Math.abs(b)<.17)continue;
+      const appui=smooth(3.63,.88,d)*smooth(arriere,charge?-.39:-.34,d)*smooth(plage,charge?.827:.635,Math.abs(b));
       if(appui<=force)continue;
       force=appui;
       const cote=Math.sign(p.dir*(p.y-q.y));
       angle=cote*appui;
-      ecart=Math.sign(b)*.118*appui;
+      ecart=Math.sign(b)*(charge?.168:.118)*appui;
       if(!p.gesture){
         p.look=cote*.565*appui*smooth(.026,1.43,d);
         p.twist=-.489*angle;
