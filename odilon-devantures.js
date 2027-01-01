@@ -157,7 +157,18 @@ export function devanture(f){
   const g=new Volume(),d=deploiement/16;
   const etal=nom==='table'||nom==='pain'||nom==='galerie';
   // Deux vantaux coulissants, un filet de lumière là où la porte s'ouvre.
-  g.box(interieur,-.06,0,1.43,.07,3.55,2.77);
+  if(nom==='pain'){
+    // Sous le linteau, prolonger le sol jusqu'au fond. La marche
+    // entière reste entre les jambages et devant la paroi éclairée.
+    const fond=fournil.fond,demi=(fond-.115)*.5;
+    g.box(interieur,fond,0,1.416,.048,1.89,2.856);
+    g.box(boots,demi,0,-.021,fond+.115,1.875,.038);
+    g.box(coat,demi,0,2.788,fond+.115,1.886,.086);
+    for(const s of [-1,1]){
+      g.box(coat,demi,s*.932,1.401,fond+.115,.062,2.832);
+      g.box(interieur,-.06,s*1.347,1.43,.07,.852,2.77);
+    }
+  }else g.box(interieur,-.06,0,1.43,.07,3.55,2.77);
   for(const s of [-1,1]){
     g.box(coat,-.17,s*1.78,1.48,.21,.128,2.94);
     g.box(glass,-.13,s*(.42+.08*ouverture),1.31,.074,.83,2.49);
