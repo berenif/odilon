@@ -111,7 +111,8 @@ export function asphalt(){
     }
     if(soft<1)pool(road,pos.x,pos.y,width*k,depth*k,colour,alpha*.88*(1-soft));
     pool(road,pos.x,pos.y,width*k*(1.29-.11*soft),depth*k*(1.85-.37*soft),colour,alpha*(.43+.51*soft));
-    if(sun*view.sunlit<.03)return;
+    const direct=sun*(p.sunlit??view.sunlit);
+    if(direct<.03)return;
     const [x,y,h]=p.sun,d=height/Math.max(.16,h);
     const q=project(u-x*d,v-y*d,z);
     const dx=q.x-pos.x,dy=q.y-pos.y,length=Math.hypot(dx,dy);
@@ -122,7 +123,7 @@ export function asphalt(){
     road.save();
     road.translate(pos.x+dx*.45,pos.y+dy*.45);
     road.rotate(Math.atan2(dy,dx));
-    pool(road,0,0,extent+length*.71,side,colour,alpha*sun*view.sunlit*.73);
+    pool(road,0,0,extent+length*.71,side,colour,alpha*direct*.73);
     road.restore();
   }
 

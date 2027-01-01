@@ -3,6 +3,7 @@
 // Le troisième relevé, aile déployée, sert aux couvertures et aux rémiges.
 import {BufferGeometry,Float32BufferAttribute,Vector3} from './vendor/three.module.min.js';
 import {clamp,mix,smooth} from './odilon-stage.js';
+import {plumeLift} from './odilon-rafale.js';
 
 export const atlasWidth=2560,atlasHeight=2048;
 export const DOWN=0,FLIGHT=1,HORN=2,SKIN=3,GLASS=4,MATTE=5,FLASH=6;
@@ -73,13 +74,13 @@ export class Plumage{
     if(distance<=0&&!damp)return;
     const j=id*3;
     this.loose.push(j,this.p[j],this.p[j+1],this.p[j+2],
-      n.x*distance,n.y*distance,n.z*distance,delay,damp?.x??0,damp?.y??0,damp?.z??0);
+      n.x*distance,n.y*distance,n.z*distance,delay,damp?.x??0,damp?.y??0,damp?.z??0,distance);
   }
   // Les deux pointes d'une mèche mouillée partagent une inclinaison.
   // Mémoriser la normale au repos pour le séchage et les coups de vent.
-  tuft(id,n,tangent,axis,height){
+  tuft(id,n,tangent,axis,height,flex){
     this.tufts.push(3*id,n.x,n.y,n.z,tangent.x,tangent.y,tangent.z,
-      axis.x*height,axis.y*height,axis.z*height);
+      axis.x*height,axis.y*height,axis.z*height,flex);
   }
   vertex(p,colour,kind,gain=1,uv,normal,glint=0,skyView=1){
     const id=this.type.length;
@@ -149,23 +150,30 @@ export class Plumage{
 
 // Une onde du cou au croupion, calculée depuis la pose de repos.
 // Les rangs se lèvent successivement et reviennent sans accumulation.
-export function raiseBarbs(mesh,lift,wave,wet=0,restored=false){
+export function raiseBarbs(mesh,lift,wave,wet=0,restored=false,breeze){
   const {userData,attributes:{position,normal}}=mesh.geometry;
   const {barbs,tufts}=userData;
-  if(!barbs||(!restored&&lift===(userData.lift??0)&&wave===(userData.wave??0)&&wet===(userData.wet??0)))return;
+  if(!barbs||(!restored&&userData.breeze===breeze&&lift===(userData.lift??0)&&
+      wave===(userData.wave??0)&&wet===(userData.wet??0)))return;
+  userData.breeze=breeze;
   userData.lift=lift;userData.wave=wave;userData.wet=wet;
-  const p=position.array;
-  for(let i=0;i<barbs.length;i+=11){
-    const j=barbs[i],k=lift+wave*barbs[i+7];
-    p[j]=barbs[i+1]+k*barbs[i+4]+wet*barbs[i+8];
+  const p=position.array,dry=1-.56*wet;
+  const dx=breeze?.x??0,dz=breeze?.z??0;
+  for(let i=0;i<barbs.length;i+=12){
+    const j=barbs[i],x=barbs[i+1],z=barbs[i+3],flex=barbs[i+11];
+    const gust=breeze?dry*plumeLift(breeze,x,z,flex):0;
+    // Dévers sous le vent, nul à l'ancrage comme le soulèvement.
+    const drift=.27*gust*flex,k=lift+wave*barbs[i+7]+gust;
+    p[j]=x+k*barbs[i+4]+wet*barbs[i+8]+dx*drift;
     p[j+1]=barbs[i+2]+k*barbs[i+5]+wet*barbs[i+9];
-    p[j+2]=barbs[i+3]+k*barbs[i+6]+wet*barbs[i+10];
+    p[j+2]=z+k*barbs[i+6]+wet*barbs[i+10]+dz*drift;
   }
   position.needsUpdate=true;
   if(tufts){
-    const soaked=wet**4,angle=.51*soaked+.19*lift+.11*wave;
-    for(let i=0;i<tufts.length;i+=10){
+    const soaked=wet**4,tilt=.51*soaked+.19*lift+.11*wave;
+    for(let i=0;i<tufts.length;i+=11){
       const j=tufts[i];
+      const angle=tilt+(breeze?.19*dry*plumeLift(breeze,p[j],p[j+2],tufts[i+10]):0);
       for(let d=0;d<3;d++){
         p[j+d]+=soaked*tufts[i+7+d];
         normal.array[j+d]=tufts[i+1+d]-angle*tufts[i+4+d];
@@ -257,8 +265,8 @@ export function cover(g,surface,options){
         g.barb(strand,normal,height,delay,join);
         if(cluster){
           const heightWet=.46*l*catchLight;
-          g.tuft(id+2,tilt,tangent,normal,heightWet);
-          g.tuft(strand,tilt,tangent,normal,heightWet);
+          g.tuft(id+2,tilt,tangent,normal,heightWet,height);
+          g.tuft(strand,tilt,tangent,normal,heightWet,height);
         }
         g.indices.push(id+1,strand,id+3);
       }

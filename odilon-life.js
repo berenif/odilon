@@ -3,6 +3,8 @@ import {arrive,notice,readTask,settle,track} from './odilon-world.js';
 import {actions,allowed,choose,events,routines} from './odilon-intentions.js';
 import {gustAt,hash,passage,timeOutside} from './odilon-paris.js';
 import {Watch,blinkSweep,bowCall,call,peck,ruffle,pulse as interval} from './odilon-attitude.js';
+import {respiration,settleFeet} from './odilon-repos.js';
+import {plumeWind} from './odilon-rafale.js';
 import {launchPose,leap} from './odilon-launch.js';
 import {balanceFlight,flightStroke,returnPath} from './odilon-flight.js';
 import {balconyHop,placement,stepArc} from './odilon-stride.js';
@@ -134,15 +136,6 @@ function settlePose(from,act,elapsed){
     a.draw=from.draw;
   }
   return a;
-}
-
-// L'inspiration est plus brève que l'expiration. Durée, amplitude et
-// pause changent à chaque souffle, sans tirer dans la série des actions.
-function respiration(t,seed){
-  const phase=.08+.331*t+.048*Math.sin(.63*t+seed)+.105*Math.sin(.314*t);
-  const i=Math.floor(phase),u=phase-i,n=seed+3*i;
-  const inhale=.294+.103*hash(n);
-  return -.73+(.99+.78*hash(n+1))*interval(u,0,inhale,inhale+.03,.79+.19*hash(n+2));
 }
 
 function roost(a,t,seed,side,waking,k){
@@ -1061,15 +1054,15 @@ export class Odilon {
     const launch=trip?.kind==='depart'?smooth(0,.172,t-trip.start):1;
     const e=trip?launch<1?pose(this.expression,still,launch):still:this.expression;
     const k=reduce?.19:1;
-    const wave=respiration(t,w.seed)*(this.sleeping?1:.51+.19*Math.sin(t*.39+w.seed));
+    const air=respiration(t,w.seed,this.sleeping,k);
     const sweep=this.current?.fixation&&this.current.blink?blinkSweep(this.elapsed-.006):0;
     const blink=k*Math.max(sweep,blinkSweep(t-this.blink));
     let foot=this.feet;
-    const a={...e,step:this.step,stride:this.stride,turn:this.headTurn,breath:wave*k,
+    const a={...e,...air,step:this.step,stride:this.stride,turn:this.headTurn,
       hop:0,perch:Number(rail(w.bird)),grip:Number(rail(w.bird)),weight:this.path?.weight??0,
       gaitLift:(this.path?.gaitLift??0)*k,look:e.look+e.preen*(2.79-.58*e.patch*e.comb)*side,
-      nod:e.nod+e.preen*(.65-.34*e.patch*e.comb)+.005*k*wave,open:this.carry?.078:e.open,
-      tail:e.tail+.007*k*wave,surge:e.surge*k,eyes:e.eyes,membrane:blink};
+      nod:e.nod+e.preen*(.65-.34*e.patch*e.comb),open:this.carry?.078:e.open,
+      tail:e.tail+.006*air.shoulder,surge:e.surge*k,eyes:e.eyes,membrane:blink};
     if(this.current?.bow)bowCall(a,this.elapsed+(this.current.recovery?.44:0),this.current.bow*k);
     if(this.current?.fixation)a.lift=(a.lift??0)*k;
     ruffle(a,this.elapsed??0,k);
@@ -1149,9 +1142,11 @@ export class Odilon {
     a.preenWing*=k;
     a.wetness=this.wetness;
     a.cold=(1-smooth(-4,11,this.weather.temperature))*(1-a.flight);
-    a.gust=reduce?0:gustAt(t,this.weather.wind,this.weather.turbulence)*(1-.66*this.wetness)
+    const windGain=reduce?0:(1-.66*this.wetness)
       *(.4+.6*this.exposureAt(trip?.bird??w.bird))
       *(1-a.flight)*(1-a.stretch)*(1-.53*a.preen);
+    a.gust=windGain*gustAt(t,this.weather.wind,this.weather.turbulence);
+    a.breeze=windGain?plumeWind(t,this.weather,a.turn,windGain):null;
     const support=trip?(trip.kind==='depart'?1-launch:smooth(.4,.61,t-trip.start-trip.touchdown)):
       this.current?.jump?1-interval(this.elapsed/this.current.time,0,.17,.82,1):1;
     if(!this.sleeping&&this.weather.gust>9){
@@ -1171,6 +1166,8 @@ export class Odilon {
     // ramasser pour sauter ou d'enfouir le bec dans l'aile.
     a.stance=support*(1-smooth(.11,.54,Math.max(a.lean,a.preen,a.crouch,a.scratch,a.tuck,a.stretch)))
       *(1-(a.reach?.amount??0));
+    if(!reduce)settleFeet(a,t,w.seed,a.stance*smooth(0,1,this.watch.gain)*
+      (1-smooth(0,.16,a.stride))*(1-a.fold)*(1-a.shake));
     rig.pose(a);
     const screen=p=>({x:foot.x+p.x*s,y:foot.y-p.y*s});
     const tip=screen(rig.tip());

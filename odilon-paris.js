@@ -1,6 +1,7 @@
 // Une vue immobile. Horloge de Paris, estimation de la météo et mouvements locaux.
 import {clamp,mix,smooth} from './odilon-stage.js';
 import {fraction,hash,noise} from './odilon-vent.js';
+import {bank,shadeAt} from './odilon-eclaircies.js';
 import {flock} from './odilon-faune.js';
 import {basin,exposure} from './odilon-abri.js';
 export {gustAt,hash} from './odilon-vent.js';
@@ -11,13 +12,15 @@ export {conditions as timeOutside} from './odilon-meteo.js';
 
 // Même occultation pour les reflets du ciel, les ombres et le plumage.
 // L'horloge de l'action se fige pendant la pause, donc le nuage aussi.
-export function illumination(light,t){
+export function illumination(light,t,displacement){
   const drift=noise(.034*t+1.61)+.5*noise(.073*t+11.15);
   const passage=smooth(.41,1.19,drift);
-  const shade=passage*light.clouds*(1-light.night);
+  const uniform=passage*light.clouds*(1-light.night);
+  const cloudsAbove=bank(light,t,uniform,displacement);
+  const shade=cloudsAbove?shadeAt(cloudsAbove):uniform;
   const wind=clamp(light.wind+(noise(.38*t+.16)-.5)*.8*(light.gustiness??0),-1,1);
   const sunlit=light.sunlit*(1-.91*shade);
-  return {...light,wind,shade,sky:light.sky*(1-.145*shade),sunlit,
+  return {...light,wind,shade,cloudsAbove,sky:light.sky*(1-.145*shade),sunlit,
     warm:light.warm*(1-.46*shade)};
 }
 
