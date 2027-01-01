@@ -269,7 +269,7 @@ export function activity(registry,scene,q,world,state,options={}){
     if(out&&prop){
       const free=carryingHands(prop,t.rainGear,true).parcel
       const u=q.local-out.at
-      opts.tuck={side:free,amount:ease(-.423,.128,u)*ease(1.674,1.212,u)}
+      opts.tuck={side:free,amount:ease(-.423,.128,u)*ease(1.674,1.212,u)*(1+.115*ease(.24,.622,u)*ease(1.48,1.08,u))}
     }else if(!q.phase.travel?.v0){
       const entry=t.events.find(e=>e.kind==='enter'&&e.at>q.local)
       if(entry&&entry.at<q.phase.t+q.phase.dt){
@@ -278,9 +278,10 @@ export function activity(registry,scene,q,world,state,options={}){
         const yaw=q.phase.path.at(Math.min(q.along+.53,q.phase.to)).yaw
         const turn=Math.sin(yaw-q.yaw)*ease(.014,.32,q.elapsed)
         // The support shoe remains on its print. Average the path on
-        // either side of the hips while the other leg clears the bend.
-        const before=q.phase.path.at(Math.max(q.phase.from,q.along-.241)).yaw
-        const after=q.phase.path.at(Math.min(q.phase.to,q.along+.241)).yaw
+        // either side of the hips. Bias the turn towards the supporting
+        // foot until the other foot has cleared the bend.
+        const before=q.phase.path.at(Math.max(q.phase.from,q.along-.302)).yaw
+        const after=q.phase.path.at(Math.min(q.phase.to,q.along+.192)).yaw
         opts.yaw=lerpAngle(q.yaw,lerpAngle(before,after,.5),.674*ease(.08,.47,q.elapsed)*ease(0,.43,entry.at-q.local))
         opts.glance=.68*turn
         opts.twist=.364*turn
