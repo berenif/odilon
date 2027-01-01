@@ -49,7 +49,15 @@ export function panCamera(canvas){
   const actions={ArrowLeft:()=>move(72,0),ArrowRight:()=>move(-72,0),
     ArrowUp:()=>move(0,72),ArrowDown:()=>move(0,-72),
     '+':()=>magnify(1.2),'-':()=>magnify(1/1.2),Home:reset,'0':reset};
-  for(const button of document.querySelectorAll('[data-key]'))button.onclick=actions[button.dataset.key];
+  for(const button of document.querySelectorAll('[data-key]')){
+    button.onclick=actions[button.dataset.key];
+    // Après un balayage, Chromium peut omettre le clic tactile. Le recentrage
+    // reste identique si le clic arrive aussi. Ne pas doubler les pas de zoom.
+    if(button.dataset.key==='0')button.onpointerup=e=>{
+      if(e.pointerType==='touch'&&e.isPrimary&&
+        button.contains(document.elementFromPoint(e.clientX,e.clientY)))reset();
+    };
+  }
   window.addEventListener('resize',paint);
   paint();
   return {key(k){if(Object.hasOwn(actions,k)){actions[k]();return true}},
