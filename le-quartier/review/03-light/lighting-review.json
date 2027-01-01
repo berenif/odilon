@@ -1,11 +1,11 @@
 {
   "device": {
-    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-    "time": 23764.199999999255,
-    "bytes": 36701292,
-    "megabytes": 591.4728,
+    "gpu": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+    "time": 47527.19999999553,
+    "bytes": 37391508,
+    "megabytes": 600.909984,
     "maxUnits": 32,
-    "maxSize": 8192
+    "maxSize": 16384
   },
   "width": 3840,
   "height": 2160,
@@ -41,7 +41,7 @@
       "stats": {
         "instances": 90,
         "draws": 96,
-        "triangles": 105748
+        "triangles": 120676
       },
       "rect": [
         0.1,
@@ -80,7 +80,7 @@
       "stats": {
         "instances": 97,
         "draws": 110,
-        "triangles": 264924
+        "triangles": 279852
       },
       "rect": [
         0.1,
@@ -119,7 +119,7 @@
       "stats": {
         "instances": 90,
         "draws": 96,
-        "triangles": 105748
+        "triangles": 120676
       },
       "rect": [
         0.1,
@@ -158,7 +158,7 @@
       "stats": {
         "instances": 90,
         "draws": 96,
-        "triangles": 105748
+        "triangles": 120676
       },
       "rect": [
         0.1,
@@ -197,7 +197,7 @@
       "stats": {
         "instances": 90,
         "draws": 96,
-        "triangles": 105748
+        "triangles": 120676
       },
       "rect": [
         0.1,
@@ -236,7 +236,7 @@
       "stats": {
         "instances": 97,
         "draws": 110,
-        "triangles": 264924
+        "triangles": 279852
       },
       "rect": [
         0.1,

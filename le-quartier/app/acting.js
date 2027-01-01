@@ -6,6 +6,8 @@ import {gripBar,palm,localPoint,scaledFrame,actor,sides} from './skeleton.js'
 import {pedestrian,strideOf} from './gait.js'
 import {outfit} from './livery.js'
 import {receipt,takeFromShelf,wallGrip} from './cargo.js'
+import {carrying} from './handles.js'
+import {cover,canopyPose} from './canopy.js'
 import {transaction,bouquet,sipPose,cupTarget} from './counter.js'
 import {displayAt} from './trades.js'
 
@@ -67,7 +69,10 @@ export function activity(registry,scene,q,world,state,options={}){
   const yaw=display?.yaw??q.yaw
   const frame=scaledFrame(origin,yaw,k)
   const opts={p:origin,yaw,hands:{},street:scene.street,palette:outfit(t.colour,r.variant),
-    cycle:options.phase,t:time}
+    cycle:options.phase,t:time,serve:t.role==='staff'||t.role==='customer'||prop==='cup'}
+  // At the car the steering and door use a different elbow pole. Introduce
+  // the counter clearance gradually after both feet have reached the curb.
+  if(t.park)opts.serve=ease(1.70,2.38,Math.min(q.local,t.duration-q.local))
   const objects=[]
   const hands=opts.hands
   let watering=null
@@ -116,7 +121,7 @@ export function activity(registry,scene,q,world,state,options={}){
       opts.gaze=engaged*(.064+.073*Math.sin(2.42*time)*active(time,8.34,2.8))
       const speak=active(time,13.2,3.98,.93)
       aim(1,[.324,.152,1.16+.095*Math.sin(4.23*time)],-1.44,.282,-.083,engaged*speak)
-      if(action==='order'){
+      if(action==='order'&&!t.rainGear){
         const take=ease(q.phase.dt-1.82,q.phase.dt-.56,q.elapsed)
         aim(-1,[.499,-.092,1.112],-1.529,.816,0,take*engaged)
       }
@@ -211,6 +216,9 @@ export function activity(registry,scene,q,world,state,options={}){
     aim(sale.s,sale.p,sale.pitch,sale.roll,sale.twist||0,sale.amount,sale.pole||[-1,sale.s*.54,-.48])
     if(sale.hand)hands[sale.s].matrix=palm(r,sale.s,sale.p,sale.hand)
     if(sale.drink)hands[sale.s].sip=sale
+    if(sale.grasp)hands[sale.s].grasp=sale.grasp
+    if(sale.open)hands[sale.s].open=sale.open
+    if(sale.carryGrip)hands[sale.s].carryGrip=sale.hand
     hands[sale.s].prior=previous
     hands[sale.s].fade=w
     if(hands[-sale.s]?.matrix)hands[-sale.s].amount=(hands[-sale.s].amount??1)*(1-w)
@@ -245,6 +253,10 @@ export function activity(registry,scene,q,world,state,options={}){
     const handle=sipPose(r,-1,sip)
     const target=lerp3([.336,-.193,h],seat?[.228,-.022,1.204]:cupTarget(r,-1),sip)
     aim(-1,plus(target,handle.offset),handle.pitch,handle.roll,handle.twist,1,handle.pole)
+    if(handle.hand){
+      hands[-1].matrix=palm(r,-1,plus(target,handle.offset),handle.hand)
+      hands[-1].grasp=handle.grasp
+    }
     if(sip>0)hands[-1].sip=handle
     opts.gaze=.038-.096*sip+.047*Math.sin(1.045*time)
     objects.push({key:'cup',s:-1,offset:handle.offset,rot:affine(undefined,0,-.726*sip)})
@@ -264,23 +276,23 @@ export function activity(registry,scene,q,world,state,options={}){
   }else if(prop==='flowers'){
     const s=t.rainGear?1:-1
     const handle=bouquet(s)
-    hands[s]={matrix:palm(r,s,[.27,s*.214,1.038],handle.hand),pole:[-.47,s*.93,-.713],carry:true}
+    hands[s]={matrix:palm(r,s,[.312,s*.264,1.038],handle.hand),pole:[-.47,s*.93,-.713],carry:true}
     objects.push({key:prop,s,offset:handle.offset,rot:affine(undefined,.34,-.383)})
   }else if(['paper','marketBag','journal'].includes(prop)){
     const s=t.rainGear?1:-1
     hands[s]={carry:true}
-    attach(prop,s,.092,prop==='journal'?1.269:.08*Math.cos(q.distance*4.18),s*.111)
+    if(prop!=='journal'&&r.grasp){
+      const bag=carrying(s,q.distance)
+      hands[s].carryGrip=bag.hand
+      hands[s].grasp=1
+      objects.push({key:prop,s,rot:bag.rot})
+    }else attach(prop,s,.092,prop==='journal'?1.269:.08*Math.cos(q.distance*4.18),s*.111)
   }
-  // Close the canopy before walking under a shop lintel. Its location
-  // follows the hand, so a change of state does not displace the shopper.
-  if(t.rainGear&&!options.child&&!isShop&&!t.inside&&room<1){
-    const near=t.intervals.reduce((a,e)=>e.door?Math.min(a,Math.max(0,e.begin-q.local,q.local-e.end)):a,5)
-    const car=t.park?ease(1.543,2.673,Math.min(q.local,t.duration-q.local)):1
-    const up=ease(.03,1.13,near)*ease(.123,.281,state.weather.rain)*(1-room)*car
-    if(up>.001&&!hands[-1]?.matrix){
-      aim(-1,[.225,-.119,1.139],-1.464,.093,0,up)
-      attach('canopy',-1,.07,-.123*up,-.063,up,outfit(t.seed%9+1,0,'umbrella'))
-    }
+  if(t.rainGear&&!options.child&&!isShop&&!t.inside&&!hands[-1]?.matrix&&
+     (!t.park||Math.min(q.local,t.duration-q.local)>1.861)){
+    const {hand,open,rot,offset}=cover(r,q,state.weather,room)
+    hands[-1]=hand
+    objects.push({key:'canopy',s:-1,rot,open,offset,palette:outfit(t.seed%9+1,0,'umbrella')})
   }
   const life=pedestrian(r,q,opts)
   frame[11]=life.frame[11]
@@ -298,6 +310,10 @@ export function activity(registry,scene,q,world,state,options={}){
     }
     const record={key:item.key,hand:item.s,owner:item.owner,p:point(matrix,[0,0,0]),matrix,palette:item.palette,
       casts:room<.5,reflect:room<.62,ground:pavement(q),...climate}
+    if(item.key==='canopy'){
+      record.pose=canopyPose(registry.canopy,matrix,item.open)
+      record.open=item.open
+    }
     extra.push(record)
     if(item.key==='watering'&&watering>.475){
       const from=point(matrix,[.375,0,-.022])

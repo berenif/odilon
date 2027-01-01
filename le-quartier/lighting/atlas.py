@@ -177,6 +177,16 @@ def pack_maps(width=3200,suffix=''):
     sn[:,:,0]=np.where(tag[:,:,1]>=150,bn&255,0)
     sn[:,:,1]=np.where(tag[:,:,1]>=150,bn>>8,0)
     sn[:,:,2:]=np.where(tag[:,:,1:] [:,:,:1]>=150,pick(load('barecode'),width,h),0)
+    # The denoised / resampled summer radiance at a silhouette contains
+    # a fringe of reflected leaf colour beyond its nearest opaque sample.
+    # In empty records only, encode the extent of that fringe in alpha.
+    # Never expand the physical canopy, receiver IDs or depths.
+    leaf=tag[:,:,1]>=150
+    near=ndi.maximum_filter(leaf,size=3)
+    if width>1600:
+        rim=ndi.maximum_filter(near,size=3)
+        sn[:,:,3][rim&~near]=150
+    sn[:,:,3][near&~leaf]=255
     save('bare',sn)
     normal=pick(load('normal'),width,h)
     sn[:,:,:2]=octencode(np.float32(normal))

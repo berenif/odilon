@@ -160,7 +160,9 @@ def palette():
     material('papier','b78f63',.78,idx=11)
     noise_paint('lime','cdbda7','eadfc6',4.6,.76,.001,idx=1)
     glazing('vitrine',.058,'fffbf6',.047)
-    glazing('Porte · verre clair',.072,'fffcf8',.027)
+    m=glazing('Porte · verre clair',.132,'f6fcff',.021)
+    m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(.636,.828,.983,1)
+    material('Laiton · tirant poli','f9c775',.221,.74,idx=7)
     material('Feuille · or mat','dfbd7d',.384,.48,idx=7)
     glazing('verre',.104,'e6eeed',.062)
     # Double glazing in the new residence retains an angular reflection

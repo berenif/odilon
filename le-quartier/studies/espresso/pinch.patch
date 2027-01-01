@@ -1,0 +1,99 @@
+--- a/app/counter.js
++++ b/app/counter.js
+@@ -3,5 +3,5 @@
+ // A clerk slides the paper bag on the glass. Flowers and baskets change hands.
+ import {ease,mix,lerp3,minus} from './math.js'
+-import {affine,point,vector,mult} from './pose.js'
++import {affine,point,vector,mult,basis} from './pose.js'
+ import {luggage} from './handles.js'
+ import {localPoint} from './skeleton.js'
+@@ -25,5 +25,19 @@
+   return [(r.female?.174:.189)+(r.older?.034:0),.022*s,1.543]
+ }
+-export function sipPose(r,s,t){
++export function sipPose(r,s,t,carrying=true,azimuth=0){
++  if(carrying&&r.grasp){
++    // Thumb and index oppose one another on the 9.84 mm ceramic loop.
++    // The tips of the other curled fingers support its lower edge. The
++    // positions were fitted to all four bind surfaces in the cup frame.
++    const [a,b,c,x,y,z]=s<0?
++      (r.female?[.94679,-1.15357,-.41402,6.661,-39.466,-29.882]:
++                [.93381,-1.09517,-.50798,3.549,-44.918,-26.534]):
++      (r.female?[1.19228,-1.07073,-.8365,3.748,-43.85,-21.120]:
++                [1.31787,-1.09097,-.88767,6.711,-44.805,-22.908])
++    const turn=affine(undefined,azimuth,-.726*t)
++    return {drink:t,hand:mult(turn,affine(undefined,-s*a,b,-s*c)),
++      offset:vector(turn,[x/1000,-s*y/1000,z/1000]),grasp:1,
++      pole:lerp3([-.42,s*.6,-.77],[-.20,s*1.32,-1],t)}
++  }
+   const correction=r.female?(s>0?.002:0):(s<0?.0032:0)
+   return {
+@@ -58,35 +72,43 @@
+   const base=affine([counter[0],counter[1],0],entry)
+   const worldAt=(x,h=z,a=y)=>point(base,[x,a,h])
+-  // A small espresso is taken at the bar and returned before leaving.
++  // The server carries the espresso on a flat palm. Hold the base still
++  // long enough for the other hand to close on the loop, then withdraw.
+   if(kitchen){
+     const u=(since-opening)/-opening
+-    const to=ease(.025,.219,u)*(1-ease(.711,.907,u))
++    const p=Math.min(u,(1-u)*.122/.191)
++    const bring=ease(.01,.081,p),take=ease(.155,.218,p)
+     const drink=ease(.31,.44,u)*(1-ease(.53,.68,u))
+-    const a=to*(1-drink)
+-    const transfer=ease(.083,.112,u)*(1-ease(.137,.177,u))+ease(.753,.798,u)*(1-ease(.821,.853,u))
+-    const reveal=mix(distance-.397,.397,to)
+-    const target=worldAt(reveal,z+.076*to)
+-    let aim=localPoint(frame,target)
+-    if(drink>0&&!seller)aim=lerp3(aim,cupTarget(body,s),drink)
+-    const G=seller?1-ease(.119,.263,u)*(1-ease(.648,.803,u)):ease(-.015,.113,u)*(1-ease(.815,.963,u))
+-    const exchange=4*to*(1-to)
++    const exchange=bring*(1-take)
++    const reach=.732+.024*ease(.923,1.04,unit)
++    const reveal=mix(mix(distance-.403,reach,bring),.393,take)
++    const target=worldAt(reveal,z+.08*bring)
++    const angle=(entry-q.yaw)*(seller?1:1-drink)
++    const aim=localPoint(frame,target)
++    const G=seller?1-ease(.149,.262,p):ease(-.009,.079,p)
++    let wrist
+     if(seller){
+-      // Cradle the foot of the cup. Leave the handle on the customer's side.
+-      const pull=s<0?.021*ease(.957,1.004,unit):0
+-      aim[0]=Math.min(.733,aim[0]-(.02+pull)*exchange)
+-      aim[2]-=(s>0?.094:.096)*exchange
+-      aim[1]+=s*.145*ease(.923,.978,u)
+-    }else aim[0]=Math.min(.761,aim[0])
+-    const wrist=sipPose(registry[t.asset],s,seller?0:drink)
+-    if(seller&&s>0)wrist.offset[1]=.0192
+-    if(seller&&s<0)wrist.offset[1]=-.014*exchange
+-    if(!seller&&s>0)wrist.offset[2]=.032*exchange
+-    aim[1]+=wrist.offset[1]
+-    aim[2]+=wrist.offset[2]
++      const leaving=ease(.128,.156,p)
++      const turn=affine(undefined,angle+Math.PI)
++      wrist={
++        hand:mult(turn,basis([0,0,0],[0,s,0],[0,0,-s],[-1,0,0])),
++        offset:vector(turn,[-.013*ratio,-s*.079*ratio,-.0365*ratio]),
++        pole:[-.47,s*.78,-.67]
++      }
++      aim[0]=mix(aim[0],.478,leaving)
++      aim[2]-=.044*ease(.123,.14,p)
++    }else{
++      const primary=sipPose(body,s,drink,true,angle)
++      const shift=lerp3(aim,cupTarget(body,s),drink)
++      aim[0]=shift[0];aim[1]=shift[1];aim[2]=shift[2]
++      wrist=primary
++      if(wrist.grasp)wrist.grasp=G*live
++      aim[1]+=s*.058*(1-ease(.081,.116,p))
++    }
++    for(let i=0;i<3;i++)aim[i]+=wrist.offset[i]
++    const transfer=ease(.088,.115,p)*(1-ease(.125,.151,p))
+     return {s,item,p:aim,owner:client.id,weight,position:target,amount:G*live,contact:1-transfer,
+       visible:since>=opening-.00001&&(seller?u<.122||u>=.809:u>=.122&&u<.809),
+-      ...wrist,pole:seller?[-.47,s*.78,-.67]:wrist.pole,
+-      lean:.092*a+.046+.283*exchange,gaze:.131-.17*drink,
+-      rot:affine(undefined,(entry-q.yaw)*(seller?1:1-drink)+(side>0?Math.PI:0),side*.726*drink,0,[ratio,ratio,ratio])}
++      ...wrist,lean:seller?.056+.499*exchange:.054+.421*exchange+.053*take*(1-drink),
++      gaze:.131-.17*drink,rot:affine(undefined,angle+(side>0?Math.PI:0),side*.726*drink,0,[ratio,ratio,ratio])}
+   }
+   if(!stems)return luggage(q,frame,{s,seller,side,entry,distance,client,visitor,weight,live,ratio,unit,k,

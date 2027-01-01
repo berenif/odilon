@@ -92,10 +92,11 @@ export class Coverage {
         return true
       }
       let live=m.batches
-      if(kind===0&&a.restore&&!m.quality.noCache){
+      if(kind>=0&&a.restore&&!m.quality.noCache){
         // Cache coverage only. Sun, shop circuits, reflections and glass
         // are always evaluated from the current state. Do not retain any
         // moving actors, their shadows, or the wind-animated fabric.
+        const slot=kind===2?'mirrored':kind===1?'panes':'still'
         const fixed=[],key=[width,height,taps,...m.motion.uRect]
         live=[]
         for(const b of m.batches){
@@ -103,10 +104,12 @@ export class Coverage {
           if(b.set.info.name!=='elements'||b.queue.length!==1||!item||item.moving||item.wind||item.palette||item.pose){
             live.push(b);continue
           }
+          if(kind===1&&!b.glassIndices||kind===2&&!b.reflect)continue
           fixed.push(b)
           key.push(b.start,b.offset,...item.matrix)
+          if(kind===2)key.push(item.ground||0)
         }
-        const cache=this.still
+        const cache=this[slot]
         if(cache&&cache.key.length===key.length&&key.every((v,i)=>cache.key[i]===v)&&cache.count<=blocks){
           new Uint32Array(buffer,a.tiles(),cache.count).set(cache.xy)
           new Uint8Array(buffer,begin,cache.bytes.length).set(cache.bytes)
@@ -114,11 +117,11 @@ export class Coverage {
           n+=cache.triangles
           this.hits=(this.hits||0)+1
         }else{
-          this.still=null
+          this[slot]=null
           for(const batch of fixed)if(!object(batch)){ok=false;break}
           const count=a.occupied(),cost=count*4096*taps
-          if(ok&&cost<=16*1024*1024){
-            this.still={key,count,triangles:n,xy:new Uint32Array(buffer,a.tiles(),count).slice(),
+          if(ok&&cost<=(kind===0?16:4)*1024*1024){
+            this[slot]={key,count,triangles:n,xy:new Uint32Array(buffer,a.tiles(),count).slice(),
               bytes:new Uint8Array(buffer,begin,cost).slice()}
           }
         }
@@ -152,7 +155,8 @@ export class Coverage {
       const h=Math.min(this.glLimit,Math.max(128,2**Math.ceil(Math.log2(rows))))
       this.tex=texture(gl,1024,h,{format:gl.RGBA32UI,channels:gl.RGBA_INTEGER,type:gl.UNSIGNED_INT,smooth:false})
     }
-    this.memory=this.allocated+this.tex.h*1024*16+(this.still?.bytes.byteLength||0)
+    this.memory=this.allocated+this.tex.h*1024*16+(this.still?.bytes.byteLength||0)+
+      (this.panes?.bytes.byteLength||0)+(this.mirrored?.bytes.byteLength||0)
     gl.bindTexture(gl.TEXTURE_2D,this.tex.id)
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,1024,rows,gl.RGBA_INTEGER,gl.UNSIGNED_INT,pixels)
     gl.bindTexture(gl.TEXTURE_2D,null)

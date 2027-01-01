@@ -17,11 +17,13 @@ python tests/parcel_clearance.py --out="$base/parcel-clearance.json"
 node tests/footfalls.mjs --out="$base/footfalls.json" --packets=work/sole-frames.json
 python tests/ground.py --out="$base/ground.json"
 python tests/drape.py --out="$base/drape.json"
+node tests/canopies.mjs
+python tests/canopies.py --out="$base/canopies.json" --verify
 
 orders=review/05-life
 mkdir -p "$orders"
-node tests/orders.mjs --mode=both --count=5 --span=2450 --out="$orders/orders.json" --contact=work/contact.json
+node tests/orders.mjs --mode=both --count=5 --span=2450 --out="$orders/orders.json" --contact=work/contact.json --packets=work/orders-path.json
 python tests/serving.py --out="$orders/counters.json"
-node tests/orders.mjs --mode=both --span=2450 --packets=work/orders-path.json
 python tests/purchases.py --out="$orders/sales-clearance.json"
+python tests/grip_motion.py --frames=work/contact.json --cuff --count=5 --out="$orders/grips.json" --verify
 

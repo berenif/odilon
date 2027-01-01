@@ -12,8 +12,15 @@ def chromium():
         flags=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader',
           '--ignore-gpu-blocklist','--disable-background-networking','--disable-component-update',
           '--disable-features=Translate,MediaRouter,OptimizationHints']
-        if not os.environ.get('HARDWARE'):flags+=['--use-angle=swiftshader','--use-gl=angle']
-        browser=pw.chromium.launch(executable_path=path,headless=True,args=flags)
+        if os.environ.get('MESA_X11'):
+            # Exercise Chromium on a second software driver under Xvfb.
+            flags+=['--use-angle=gl','--use-gl=angle','--ozone-platform=x11']
+        elif not os.environ.get('HARDWARE'):
+            flags+=['--use-angle=swiftshader','--use-gl=angle']
+        proxy=None
+        if os.environ.get('USE_PROXY') and os.environ.get('HTTPS_PROXY'):
+            proxy={'server':os.environ['HTTPS_PROXY'],'bypass':'localhost,127.0.0.1'}
+        browser=pw.chromium.launch(executable_path=path,headless=True,args=flags,proxy=proxy)
         print('Chromium',browser.version,flush=True)
         try:yield browser
         finally:browser.close()

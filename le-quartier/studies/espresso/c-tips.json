@@ -1,0 +1,162 @@
+[
+  {
+    "actor": "lou",
+    "mode": "clear",
+    "id": "walk/7423720/cafe2",
+    "sip": -4.083333333333333,
+    "transfer": -6.833333333333333,
+    "server": "server",
+    "thumb_mm": 1.261,
+    "finger_mm": 2.455,
+    "handToFace": {
+      "cuts": 0,
+      "maxSegment_mm": 0.0,
+      "upperBoundGap_mm": 59.797
+    },
+    "palmToBase_mm": 0.206
+  },
+  {
+    "actor": "paul",
+    "mode": "clear",
+    "id": "walk/7423720/cafe3",
+    "sip": -4.291666666666667,
+    "transfer": -7.208333333333333,
+    "server": "server",
+    "thumb_mm": 2.927,
+    "finger_mm": 1.701,
+    "handToFace": {
+      "cuts": 0,
+      "maxSegment_mm": 0.0,
+      "upperBoundGap_mm": 58.803
+    },
+    "palmToBase_mm": 1.706
+  },
+  {
+    "actor": "emile",
+    "mode": "clear",
+    "id": "walk/7423721/cafe0",
+    "sip": -5.25,
+    "transfer": -8.791666666666666,
+    "server": "server",
+    "thumb_mm": 2.697,
+    "finger_mm": 1.567,
+    "handToFace": {
+      "cuts": 0,
+      "maxSegment_mm": 0.0,
+      "upperBoundGap_mm": 53.934
+    },
+    "palmToBase_mm": 0.079
+  },
+  {
+    "actor": "gabriel",
+    "mode": "clear",
+    "id": "walk/7423721/cafe2",
+    "sip": -5.25,
+    "transfer": -8.791666666666666,
+    "server": "server",
+    "thumb_mm": 2.397,
+    "finger_mm": 1.73,
+    "handToFace": {
+      "cuts": 0,
+      "maxSegment_mm": 0.0,
+      "upperBoundGap_mm": 58.702
+    },
+    "palmToBase_mm": 1.089
+  },
+  {
+    "actor": "rachel",
+    "mode": "clear",
+    "id": "walk/7423721/cafe3",
+    "sip": -4.583333333333333,
+    "transfer": -7.625,
+    "server": "server",
+    "thumb_mm": 1.297,
+    "finger_mm": 2.528,
+    "handToFace": {
+      "cuts": 0,
+      "maxSegment_mm": 0.0,
+      "upperBoundGap_mm": 59.88
+    },
+    "palmToBase_mm": 0.758
+  },
+  {
+    "actor": "paul",
+    "mode": "rain",
+    "id": "walk/7423720/cafe3",
+    "sip": -4.291666666666667,
+    "transfer": -7.208333333333333,
+    "server": "server",
+    "thumb_mm": 2.029,
+    "finger_mm": 0.978,
+    "handToFace": {
+      "cuts": 0,
+      "maxSegment_mm": 0.0,
+      "upperBoundGap_mm": 57.205
+    },
+    "palmToBase_mm": 0.225
+  },
+  {
+    "actor": "judith",
+    "mode": "rain",
+    "id": "walk/7423722/cafe3",
+    "sip": -5.125,
+    "transfer": -8.583333333333334,
+    "server": "server",
+    "thumb_mm": 2.012,
+    "finger_mm": 0.919,
+    "handToFace": {
+      "cuts": 0,
+      "maxSegment_mm": 0.0,
+      "upperBoundGap_mm": 51.117
+    },
+    "palmToBase_mm": 0.066
+  },
+  {
+    "actor": "david",
+    "mode": "rain",
+    "id": "walk/7423723/cafe0",
+    "sip": -4.958333333333333,
+    "transfer": -8.291666666666666,
+    "server": "server",
+    "thumb_mm": 0.012,
+    "finger_mm": 0.522,
+    "handToFace": {
+      "cuts": 0,
+      "maxSegment_mm": 0.0,
+      "upperBoundGap_mm": 59.661
+    },
+    "palmToBase_mm": 0.175
+  },
+  {
+    "actor": "oscar",
+    "mode": "rain",
+    "id": "walk/7423723/cafe3",
+    "sip": -5,
+    "transfer": -8.333333333333334,
+    "server": "server",
+    "thumb_mm": 2.003,
+    "finger_mm": 0.966,
+    "handToFace": {
+      "cuts": 0,
+      "maxSegment_mm": 0.0,
+      "upperBoundGap_mm": 54.692
+    },
+    "palmToBase_mm": 0.063
+  },
+  {
+    "actor": "ines",
+    "mode": "rain",
+    "id": "walk/7423724/cafe3",
+    "sip": -5.25,
+    "transfer": -8.791666666666666,
+    "server": "server",
+    "thumb_mm": 2.077,
+    "finger_mm": 0.95,
+    "handToFace": {
+      "cuts": 0,
+      "maxSegment_mm": 0.0,
+      "upperBoundGap_mm": 49.527
+    },
+    "palmToBase_mm": 0.114
+  }
+]

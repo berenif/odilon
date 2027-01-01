@@ -32,6 +32,7 @@ for(const type of scan(arg('mode'))){
  const a=stamp/1000,b=a+(Number(arg('span'))||1050)
  const trips=sim.pavement.during(a,b)
  for(const shop of keys){
+  if(arg('filter')&&!arg('filter').split(',').includes(shop))continue
   const candidates=trips.filter(t=>t.role==='customer'&&t.shop===shop&&t.start>a)
     .sort((a,b)=>a.start-b.start)
   if(type==='rain')candidates.sort((a,b)=>(b.rainGear?1:0)-(a.rainGear?1:0))

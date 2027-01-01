@@ -17,15 +17,15 @@
         ],
         "visible": {
           "clear": 0,
-          "pane": 367,
+          "pane": 371,
           "door": 0,
-          "total": 367
+          "total": 371
         },
         "door": null,
         "stats": {
           "instances": 83,
           "draws": 86,
-          "triangles": 93518
+          "triangles": 108446
         },
         "rect": [
           0.3229166666666667,
@@ -47,15 +47,15 @@
         ],
         "visible": {
           "clear": 0,
-          "pane": 2667,
+          "pane": 2700,
           "door": 0,
-          "total": 2667
+          "total": 2700
         },
         "door": null,
         "stats": {
           "instances": 83,
           "draws": 86,
-          "triangles": 93518
+          "triangles": 108446
         },
         "rect": [
           0.3229166666666667,
@@ -77,15 +77,15 @@
         ],
         "visible": {
           "clear": 0,
-          "pane": 3210,
+          "pane": 3251,
           "door": 0,
-          "total": 3210
+          "total": 3251
         },
         "door": null,
         "stats": {
           "instances": 83,
           "draws": 86,
-          "triangles": 93518
+          "triangles": 108446
         },
         "rect": [
           0.3229166666666667,
@@ -107,15 +107,15 @@
         ],
         "visible": {
           "clear": 0,
-          "pane": 2908,
+          "pane": 3003,
           "door": 0,
-          "total": 2908
+          "total": 3003
         },
         "door": null,
         "stats": {
           "instances": 83,
           "draws": 86,
-          "triangles": 93518
+          "triangles": 108446
         },
         "rect": [
           0.3229166666666667,
@@ -145,7 +145,7 @@
         "stats": {
           "instances": 83,
           "draws": 86,
-          "triangles": 93518
+          "triangles": 108446
         },
         "rect": [
           0.3229166666666667,
@@ -181,7 +181,7 @@
         "stats": {
           "instances": 46,
           "draws": 50,
-          "triangles": 61490
+          "triangles": 76418
         },
         "rect": [
           0.32666666666666666,
@@ -202,10 +202,10 @@
           386.76496092175626
         ],
         "visible": {
-          "clear": 4536,
+          "clear": 4534,
           "pane": 0,
           "door": 0,
-          "total": 4536
+          "total": 4534
         },
         "door": {
           "doors": {
@@ -215,7 +215,7 @@
         "stats": {
           "instances": 46,
           "draws": 50,
-          "triangles": 61490
+          "triangles": 76418
         },
         "rect": [
           0.32666666666666666,
@@ -236,10 +236,10 @@
           350.9192577134538
         ],
         "visible": {
-          "clear": 4542,
+          "clear": 4540,
           "pane": 0,
           "door": 0,
-          "total": 4542
+          "total": 4540
         },
         "door": {
           "doors": {
@@ -249,7 +249,7 @@
         "stats": {
           "instances": 46,
           "draws": 50,
-          "triangles": 61490
+          "triangles": 76418
         },
         "rect": [
           0.32666666666666666,
@@ -270,10 +270,10 @@
           318.92539827976566
         ],
         "visible": {
-          "clear": 4542,
+          "clear": 4541,
           "pane": 0,
           "door": 0,
-          "total": 4542
+          "total": 4541
         },
         "door": {
           "doors": {
@@ -283,7 +283,7 @@
         "stats": {
           "instances": 46,
           "draws": 49,
-          "triangles": 60286
+          "triangles": 75214
         },
         "rect": [
           0.32666666666666666,
@@ -306,8 +306,8 @@
         "visible": {
           "clear": 0,
           "pane": 0,
-          "door": 1618,
-          "total": 1618
+          "door": 1623,
+          "total": 1623
         },
         "door": {
           "doors": {
@@ -317,7 +317,7 @@
         "stats": {
           "instances": 46,
           "draws": 49,
-          "triangles": 60286
+          "triangles": 75214
         },
         "rect": [
           0.32666666666666666,
@@ -340,10 +340,10 @@
           443.37877981546944
         ],
         "visible": {
-          "clear": 4540,
+          "clear": 4586,
           "pane": 0,
           "door": 0,
-          "total": 4540
+          "total": 4586
         },
         "door": null,
         "stats": {
@@ -370,10 +370,10 @@
           387.7166986161811
         ],
         "visible": {
-          "clear": 2041,
+          "clear": 2038,
           "pane": 0,
           "door": 0,
-          "total": 2041
+          "total": 2038
         },
         "door": null,
         "stats": {
@@ -400,10 +400,10 @@
           355.1576716545562
         ],
         "visible": {
-          "clear": 343,
+          "clear": 313,
           "pane": 0,
           "door": 0,
-          "total": 343
+          "total": 313
         },
         "door": null,
         "stats": {
@@ -430,10 +430,10 @@
           296.7592466999821
         ],
         "visible": {
-          "clear": 1467,
+          "clear": 1476,
           "pane": 0,
           "door": 0,
-          "total": 1467
+          "total": 1476
         },
         "door": null,
         "stats": {
@@ -460,10 +460,10 @@
           231.71046730218256
         ],
         "visible": {
-          "clear": 3329,
+          "clear": 3343,
           "pane": 0,
           "door": 0,
-          "total": 3329
+          "total": 3343
         },
         "door": null,
         "stats": {
@@ -492,16 +492,16 @@
           533.11634516342
         ],
         "visible": {
-          "clear": 4543,
+          "clear": 4540,
           "pane": 0,
           "door": 0,
-          "total": 4543
+          "total": 4540
         },
         "door": null,
         "stats": {
           "instances": 17,
           "draws": 20,
-          "triangles": 32740
+          "triangles": 47668
         },
         "rect": [
           0.47791666666666666,
@@ -522,16 +522,16 @@
           443.00983100267354
         ],
         "visible": {
-          "clear": 4541,
+          "clear": 4542,
           "pane": 0,
           "door": 0,
-          "total": 4541
+          "total": 4542
         },
         "door": null,
         "stats": {
           "instances": 17,
           "draws": 20,
-          "triangles": 32740
+          "triangles": 47668
         },
         "rect": [
           0.47791666666666666,
@@ -552,16 +552,16 @@
           350.50091027821657
         ],
         "visible": {
-          "clear": 4539,
+          "clear": 4538,
           "pane": 0,
           "door": 0,
-          "total": 4539
+          "total": 4538
         },
         "door": null,
         "stats": {
           "instances": 17,
           "draws": 20,
-          "triangles": 32740
+          "triangles": 47668
         },
         "rect": [
           0.47791666666666666,
@@ -582,16 +582,16 @@
           250.57382138245896
         ],
         "visible": {
-          "clear": 4537,
+          "clear": 4538,
           "pane": 0,
           "door": 0,
-          "total": 4537
+          "total": 4538
         },
         "door": null,
         "stats": {
           "instances": 17,
           "draws": 20,
-          "triangles": 32740
+          "triangles": 47668
         },
         "rect": [
           0.47791666666666666,
@@ -612,16 +612,16 @@
           147.01830637883705
         ],
         "visible": {
-          "clear": 4541,
+          "clear": 4543,
           "pane": 0,
           "door": 0,
-          "total": 4541
+          "total": 4543
         },
         "door": null,
         "stats": {
           "instances": 17,
           "draws": 20,
-          "triangles": 32740
+          "triangles": 47668
         },
         "rect": [
           0.47791666666666666,
@@ -633,12 +633,12 @@
     ]
   },
   "device": {
-    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-    "time": 27042.800000000745,
-    "bytes": 36701292,
-    "megabytes": 591.4728,
+    "gpu": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL 4.5)",
+    "time": 28250.20000000298,
+    "bytes": 37391508,
+    "megabytes": 600.909984,
     "maxUnits": 32,
-    "maxSize": 8192
+    "maxSize": 16384
   },
   "errors": [],
   "checks": {

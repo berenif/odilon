@@ -19,7 +19,9 @@ def samples(obj,frames,key,side):
     active=np.array([q['hands'][key]['active'] for q in frames])
     H=np.float32([q['hands'][key]['matrices'][name] for q in frames]).reshape(-1,3,4)
     L=np.float32([q['hands'][key]['matrices']['Lower.'+side] for q in frames]).reshape(-1,3,4)
-    w=obj.w[v]
+    # The carton is palmed with the fingers relaxed. Only vertices at
+    # the sleeve boundary can blend between a hand and the forearm.
+    w=obj.w[v]*np.equal(obj.j[v,1:2],obj.bones.index('Lower.'+side))
     M=np.float32([q['mat'] for q in frames]).reshape(-1,3,4)
     pos=obj.p[v] @ H.transpose(0,2,1)*(1.-w)+obj.p[v] @ L.transpose(0,2,1)*w
     return pos,edges,M,active

@@ -4,7 +4,7 @@
 import {shoeCorrection,bayContact} from './support.js'
 import {TAU,mod,ease,mix,clamp,scale,plus,minus,lerp3,unit,cross,lerpAngle,random} from './math.js'
 import {point,pivot,mult,affine,basis,vector,identity} from './pose.js'
-import {sides,suffix,humanBody,actor,arm,leg,legLength,grip,palm,on,scaledFrame,localPoint} from './skeleton.js'
+import {sides,suffix,humanBody,actor,arm,leg,legLength,grip,grasp,palm,on,scaledFrame,localPoint} from './skeleton.js'
 
 export function strideOf(r){
   const step=r.child?.646:r.older?.586:r.cut==='robe'?.612:r.female?.662:.704
@@ -173,16 +173,7 @@ export function pedestrian(r,q,opts={}){
     const knee=leg(r,pose,s,feet[s],[1,s*.038,0],(h,j)=>{
       const bend=Math.atan2(h[0]-j[0],h[2]-j[2])
       const reach=long?1.008:.873
-      let pitch=bend*reach+.029*Math.sin(ph-.54)*s*move
-      if(r.cut==='trench'){
-        // At toe-off the heel sweeps up behind the knee. Keep the hanging
-        // cloth with the calf until it swings past, then let the hem fall.
-        const p=mod(cycle+(s<0?.5:0),1)
-        const pulse=(a,b,c)=>ease(a,b,p)*(1-ease(b,c,p))
-        const opposite=mod(p+.5,1)
-        const lead=ease(.233,.519,opposite)*(1-ease(.519,.744,opposite))
-        pitch+=move*(.180*pulse(.554,.754,.902)+.116*pulse(.233,.519,.744)-.016*lead)
-      }
+      const pitch=bend*reach+.029*Math.sin(ph-.54)*s*move
       return on(r,'Tail'+tag,point(pose.Hips,b['Tail'+tag]),-.027*sway,pitch,s*(long?.032:.019))
     })
     knees.push(knee)
@@ -199,6 +190,10 @@ export function pedestrian(r,q,opts={}){
       hand=blendHand(before,hand,joint,goal.fade)
       pole=lerp3(base?.pole||[-1,s*.173,-.27],pole,goal.fade)
     }
+    if(goal?.carryGrip){
+      const bind=grip(r,s)
+      hand=pivot(point(hand,bind),bind,goal.carryGrip)
+    }
     if(goal?.sip&&r.cupContact){
       // Follow the lips through small head turns and breathing. Preserve the
       // tangent contact between handle and fingers in the same moving frame.
@@ -208,10 +203,14 @@ export function pedestrian(r,q,opts={}){
       cup[3]=cup[7]=cup[11]=0
       const bind=grip(r,s)
       const location=plus(point(pose.Head,[x,s*y,z]),vector(cup,offset))
+      // Clear the nose and cheek before the last tilt of the rim.
       const fitted=lerp3(point(hand,bind),location,drink**2)
+      fitted[0]+=.186*drink*drink*(1-drink)
+      fitted[1]+=s*.11*drink*(1-drink)
       hand=pivot(fitted,bind,mult(cup,hand))
     }
-    hands[s]=arm(r,pose,s,hand,pole,true)
+    hands[s]=arm(r,pose,s,hand,pole,true,opts.serve,Math.max(goal?.grasp||0,goal?.open||0))
+    if(goal?.grasp||goal?.open)grasp(r,pose,s,goal.grasp,goal.open)
     if(s===-1&&r.bag==='handbag'){
       pose['Bag.R']=on(r,'Bag.R',hands[s].centre,-.064+.073*Math.cos(dt*1.87),
         .076*move*Math.cos(ph-.715),-.116+.021*Math.sin(ph*2))

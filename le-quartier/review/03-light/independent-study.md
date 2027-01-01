@@ -61,3 +61,33 @@ Reviewed PNG prefixes in the same order were `f6f49b054fc0`, `6f6f5fe5c7e8`, `61
 I inspected the 3840 × 2160 browser capture at 12:42 on 17 June (`glass8/01-framing/corner.png`, SHA-256 prefix `ef47d1710e41`) and the queue and crossing sequences. The [paired crops](glazing/paired.jpg) also show the earlier rooftop glints resolved. The warm stone, cool shade on the side street, roof planting and terrace furniture work together. Keep the grade. Pedestrian shadows agree with the bollards’ direction, though softer. At close range the shoes at the open bakery threshold and inside the rooftop pavilion could use a tighter contact shadow.
 
 **Prioritise the bakery glass.** At reset the counter, mat and door merge into dark brown panels. At y 1153–1239 the left and right panes (x 1658–1709 and 1745–1794) both measure 42 median luma. The mat measures 52. The side displays reach 118–127. Let the moving panes reflect a faint, broken pattern of the forecourt, then check whether the customer reads through the closed door as well as during its swing. Keep the checker tiles visible. A slightly dimmer bay on one side would distinguish the two displays.
+
+### Revised entrance and winter street · supplementary art direction
+
+I checked all six updated 4K plates, the populated June views in `work/odilon9` and the [published winter frame](../07-release/pages/published.png). The June grade, crown sizes, forecourt shadows and interrupted reflections on the [wet road](rain.png) work well together. The earlier bright points on the rooftop olive remain subdued.
+
+**Preserve the clearer entrance.** In [midday](midday.png) the same two pane samples now measure 95 and 85, up from 42. The mat rose from 52 to 91 and the checker tiles from 134 to 146. At reset, each etched emblem still coincides with a pale counter panel. Both panes nearly match the adjoining wood in brightness. A little more cool variation in the reflected paving and a narrow brass highlight would help separate the doors from the counter. Leave the overall exposure alone.
+
+**Prioritise the leafless crowns.** At x 799–1003, y 288–477 in the 1008 × 650 winter frame, 507 green specks remain over the road (G − R > 1, G − B > 14). All lie within one texel of a summer leaf tag. The corresponding winter source has none. The side-street crop at x 60–264, y 54–243 has another 74. Try extending the winter background blend one texel around the foliage mask while preserving branch depth and the room circuits. Recheck the cool asphalt through the crown.
+
+At this display size, fine roof rails and window pillars sometimes break into dots. The strongest highlights on people coincided with shoes, bicycle rims or bright paving between limbs. These stills cannot establish whether the points flicker in motion.
+
+Plate SHA-256 prefixes in the same order were `05f5ca3473a6`, `0e44460a6aad`, `0731b8b9f220`, `3df34a339897`, `b839e4b01c6e` and `ccb1c6defcc1`.
+
+**Locations for the matched recheck** (pixel coordinates from top left)
+
+| Frame · SHA-256 prefix | Area | Finding |
+|---|---|---|
+| June detail · `ab432a114884` | Moving doors x 439–561, y 232–364 | Check the two emblems against the tiled counter and the handles against the mat. At (150, 516) the bright spot between the walker’s legs is the zebra stripe. |
+| June reset · `8abd2b2a6968` | Blue car x 880–989, y 145–239 | One point on the bumper at (896, 219) exceeds its 3 × 3 median by 100 luma levels. The white points near (729, 305) trace the bicycle rim. |
+| Winter Pages · `f03d42554e5f` | Dark car x 550–675, y 513–601 | Of three points above the same threshold, two belong to the foreground lamp. Keep the car’s soft reflections. |
+| Winter Pages · `f03d42554e5f` | Road under the near linden, including (879, 370) | This pixel is RGB (93, 99, 55). Across 545 pairs on smooth asphalt three pixels apart, leaf-tagged pixels were a median four levels brighter than nearby untagged pixels outside the leaf fringe. |
+
+I checked `lighting/solstice.py`. Below −10° declination the solar atlas retraces the bare geometry and recovers the exposed surface normals. The January comparison calls for checking colour compositing at the edges of the summer mask. Retain the existing winter visibility.
+
+### 1 January 2027 · matched winter and bakery recheck
+
+**Keep both changes.** I independently sampled the [matched captures](glazing/season/paired.png) at 1008 × 650 in Chromium’s compact preset.
+
+- [Winter at 12:37](glazing/season/after/winter.png), SHA-256 prefixes `1b8627d26ecb` → `1e241fc0d990`. The two fresh control crops fell from 450 green pixels to zero by the bench and from 77 to zero across the side street. In the same 545 asphalt pairs the median signed brightness step fell from +2.9 to −0.7 levels. Bare branches read clearly. Slight softness beneath the side-street crown and a broken pattern on the shutters above the florist (x 612–693, y 161–204) persist in both frames.
+- [June at 12:42, 3×](glazing/season/after/bakery.png), `68c04720ffae` → `5aacdadf3257`. The pulls at x 491–495 and 512–516, y 332–369, rose from median luma 81 and 82 to 157 each against adjacent glass at 103 and 101. The wheat emblems clear the counter inlays. Cooler reflections, visible floor tiles and the shopper behind the doors bring the entrance closer to the fifth image. No new distracting highlights appeared.

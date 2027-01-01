@@ -139,6 +139,13 @@ def character(key,path='07 · Habitants/Atelier'):
         data.vertices.foreach_get('co',coords.ravel())
         z=coords[:,2]
         factor=np.interp(z,[.58,.953,1.169,1.334,1.517],[0,.41,1.,.823,0])
+        # At rest a hand hangs beside the widest part of the hips. Never
+        # expand a grip, a wrist or a bare forearm with the waistband.
+        fixed={g.index for g in o.obj.vertex_groups if g.name.startswith(
+            ('Radius.','Carpal.','Lower.','Hand.','Thumb.','Fold'))}
+        mask=np.fromiter((any(g.group in fixed for g in v.groups) for v in data.vertices),
+                         bool,count=len(data.vertices))
+        factor[mask]=0.
         coords[:,0]*=1+(ward['girth']-1)*factor
         data.vertices.foreach_set('co',coords.ravel())
         data.update()

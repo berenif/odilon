@@ -70,37 +70,6 @@ def crossbody(d,ward):
         for s in (-1,1):
             torus((0,.105*s,.095),.014,.003,'cuivre jaune',11,5,'x')
 
-def umbrella(path):
-    d=Dye('Parapluie')
-    d.add('tissu','425565',19,.418,.04,swatch=8)
-    d.add('bord','33404c',19,.401,.0,swatch=9)
-    with Atelier('canopy','Parapluie • toile enduite',path) as o:
-        with o.group('Root'):
-            rod((0,0,-.077),(0,0,.927),.0068,'arête de fer',7)
-            rod((0,0,-.109),(0,0,.072),.0154,'leather · chestnut',9)
-            round_trail([(0,0,-.103),(.014,0,-.134),(.049,0,-.142),(.069,0,-.121),(.068,0,-.091)],.013,'leather · chestnut')
-            cyl((0,0,.669),.021,.067,'lacquer · black',10)
-            for i in range(8):
-                a=pi*.25*i
-                sheet=[]
-                for j in range(7):
-                    k=j/6
-                    theta=a+pi*.25*k
-                    line=[]
-                    for t,z in [(0.,.917),(.22,.909),(.51,.87),(.761,.805),(.96,.724),(1.,.693)]:
-                        r=(.547-.048*(sin(k*pi))**2*t*t)*t
-                        line.append((r*cos(theta),r*sin(theta),z+.026*t**3*sin(pi*k)))
-                    sheet.append(line)
-                for q,v in zip(sheet,sheet[1:]):panel(list(zip(q,v)),d['tissu'])
-                edge=[p[-1] for p in sheet]
-                seam(edge,.0031,d['bord'])
-                seam(sheet[0],.0042,d['bord'])
-                seam([(0,0,.664),sheet[0][2],sheet[0][3]],.0033,'arête de fer')
-                seam([(x,y,z-.003) for x,y,z in sheet[0]],.0034,'arête de fer')
-                ell(edge[0],.0068,'bronze usé',7,4)
-            oval((0,0,.931),(.043,.043,.039),'lacquer · black',.661,10,5)
-    return o.obj
-
 def carried(key,path):
     # All origins sit under the fingers. A separate mesh can stay
     # on the counter when its owner leaves the shop.
@@ -118,49 +87,26 @@ def carried(key,path):
             if key in ('paper','marketBag'):
                 dark=d['ombre'];m=d['kraft']
                 woven=key=='marketBag'
-                prof=[(-.367,0,0,.126,.061),(-.359,0,0,.129,.065),
-                    (-.238,0,0,.143,.072),(-.164,0,0,.148,.073),(-.122,0,0,.145,.07)]
-                if woven:prof=[(z,x,y,w+.026,r+.032) for z,x,y,w,r in prof]
-                bag=rings(prof,m,19,.711 if woven else .218)
-                if woven:
-                    for idx in range(0,len(bag[2]),2):seam([a[idx] for a in bag],.0034,dark)
-                    for i in range(13):
-                        w=.157+.017*i/13
-                        q=arc_profile(0,0,-.343+i*.017,w,.1,.76,22)
-                        seam(q,.0031,m,5,True)
-                else:
-                    for s in (-1,1):
-                        seam([(s*.123,.061,-.352),(s*.14,.072,-.261),(s*.14,.067,-.124)],.00182,dark)
-                seam(bag[-1],.0053,dark,5,True)
+                from marche import sack,wicker
+                if woven:wicker(d)
+                else:sack(d)
+                # Paired lugs carry a flat handhold. The market handle has
+                # room for two hands near its centre, at the exchange.
+                reach=.125 if woven else .049
+                radius=.0058 if woven else .0045
                 for s in (-1,1):
-                    round_trail([(-.072,.061*s,-.141),(-.066,.018*s,-.021),(.0,.008*s,0.),
-                        (.061,.018*s,-.021),(.072,.061*s,-.141)],.0065,dark)
-                if key=='paper':
-                    with local((-.12,0,-.087),.06,-.09,-.424):
-                        oval((0,0,0),(.066,.061,.477),d['croûte'],.69,13,9,.042)
-                        for j in range(4):
-                            with local((.0,-.027,-.02+j*.059),.0,.0,.451):
-                                oval((0,0,0),(.052,.012,.015),d['mie'],.883,10,4)
-                else:
-                    for j in range(7):
-                        a=j*2.39
-                        ell((.114*cos(a),.061*sin(a),-.111),.046,[d['rose'],d['feuille'],d['ocre']][j%3],12,7)
+                    half=[(0.,radius*s,0.),(.027,radius*s,0.),(reach-.014,radius*s,0.),
+                        (reach,radius*s,0.),(reach+.016,(radius+.0021)*s,-.004),
+                        (reach+.024,.017*s,-.021),(reach+.029,.044*s,-.084),
+                        (reach+.028,(.064 if woven else .061)*s,-.141)]
+                    round_trail([(-x,y,z) for x,y,z in half[:0:-1]]+half,radius,dark,8)
+                for x in (reach,-reach):
+                    for z in range(3):
+                        with local((x-(.0028*z+.003)*math.copysign(1.,x),0,0)):
+                            torus((0,0,0),radius*1.98,.00165,m,14,5,'x')
             elif key=='flowers':
-                rng=Random(708)
-                for i in range(17):
-                    theta=2.4*i
-                    r=.108*math.sqrt(i/17.)
-                    z=rng.uniform(.203,.257)-r*.21
-                    p=(cos(theta)*r,sin(theta)*r,z)
-                    seam([(-.31*p[0],-.31*p[1],-.132),(.081*p[0],.081*p[1],0),p],.0031,d['feuille'])
-                    m=d[rng.choice(['rose','lys','ocre','lys'])]
-                    ell(p,.024,m,9,5)
-                    for j in range(4):
-                        t=pi*.5*j
-                        ell((p[0]+.018*cos(t),p[1]+.018*sin(t),p[2]+.006),(.016,.016,.019),m,6,4)
-                rings([(-.061,.0,0,.026,.024),(.061,0,0,.047,.044),(.158,.0,0,.119,.106)],
-                    d['kraft'],13,.941,open_ends=True)
-                cyl((0,0,.042),.047,.017,d['ruban'],11)
+                from marche import posy
+                posy(d)
             elif key in ('journal','book'):
                 for s in (-1,1):
                     with local((.0,.072*s,.014),.0,s*.276,.0):

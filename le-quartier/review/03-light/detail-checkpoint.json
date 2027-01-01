@@ -1,0 +1,1046 @@
+{
+  "columns": 8,
+  "rows": 5,
+  "size": [
+    1800,
+    1620
+  ],
+  "padding": 24,
+  "full": [
+    1848,
+    1668
+  ],
+  "compact": [
+    924,
+    834
+  ],
+  "pixelsPerReset": [
+    11520,
+    6480
+  ],
+  "field": [
+    14400,
+    8100
+  ],
+  "channels": "log2 luminance ratio, 128 neutral, 2.1 stops",
+  "pages": [
+    {
+      "index": 0,
+      "rectangle": [
+        -0.12708333333333333,
+        -0.1287037037037037,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile00.webp",
+      "bytes": 726310,
+      "samples": 9,
+      "seconds": 499.48,
+      "preview": {
+        "lumaSDev": 42.46806716918945,
+        "meanDeviation": 6.595803737640381,
+        "residual": 1.992651343345642,
+        "nativePixels": 770616,
+        "gainPercent": 69.78910827636719,
+        "file": "detail/tile00-s.webp",
+        "sha256": "575d4a1b3e3b03996d364c351343665ee4c2a00fe668792f3e4d916524e7dba9",
+        "bytes": 250878
+      },
+      "sha256": "503ad4d1384d4cbbcafae3a288103de0ee332419e41b7836a958e84e0e36993c",
+      "lumaSDev": 42.6125373840332,
+      "meanDeviation": 3.0252857208251953,
+      "residual": 1.016279697418213,
+      "nativePixels": 3082464,
+      "gainPercent": 66.40715026855469
+    },
+    {
+      "index": 1,
+      "rectangle": [
+        0.029166666666666674,
+        -0.1287037037037037,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile01.webp",
+      "bytes": 813324,
+      "samples": 9,
+      "seconds": 563.7,
+      "preview": {
+        "lumaSDev": 44.496299743652344,
+        "meanDeviation": 8.921398162841797,
+        "residual": 2.406876564025879,
+        "nativePixels": 770616,
+        "gainPercent": 73.02130126953125,
+        "file": "detail/tile01-s.webp",
+        "sha256": "fdc8f410238c8f774b10048a5e4744b46d587482259781ff39094447899a223d",
+        "bytes": 287194
+      },
+      "sha256": "3aa32587253c41fe232f2dea49bd5c9d1b249aafd78e231bc5ea37e71e814d5e",
+      "lumaSDev": 44.71292495727539,
+      "meanDeviation": 4.152746677398682,
+      "residual": 1.2368727922439575,
+      "nativePixels": 3082464,
+      "gainPercent": 70.21554565429688
+    },
+    {
+      "index": 2,
+      "rectangle": [
+        0.18541666666666667,
+        -0.1287037037037037,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile02.webp",
+      "bytes": 566938,
+      "samples": 9,
+      "seconds": 457.53,
+      "preview": {
+        "lumaSDev": 48.836631774902344,
+        "meanDeviation": 5.570552825927734,
+        "residual": 1.4982597827911377,
+        "nativePixels": 770616,
+        "gainPercent": 73.10392761230469,
+        "file": "detail/tile02-s.webp",
+        "sha256": "4ef4c2fbfd14ef230a59173428dc2db9d0a895490598816039a5ad40002f0cb5",
+        "bytes": 195022
+      },
+      "sha256": "a456688fb7ef36737d9cd82c558ca5cf585567c0988f9220855f1c725a86bfbd",
+      "lumaSDev": 48.94827651977539,
+      "meanDeviation": 2.7541770935058594,
+      "residual": 0.8969671726226807,
+      "nativePixels": 3082464,
+      "gainPercent": 67.43247985839844
+    },
+    {
+      "index": 3,
+      "rectangle": [
+        0.3416666666666667,
+        -0.1287037037037037,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile03.webp",
+      "bytes": 450966,
+      "samples": 9,
+      "seconds": 300.75,
+      "preview": {
+        "lumaSDev": 43.737586975097656,
+        "meanDeviation": 4.560589790344238,
+        "residual": 1.3341599702835083,
+        "nativePixels": 770616,
+        "gainPercent": 70.74588775634766,
+        "file": "detail/tile03-s.webp",
+        "sha256": "e3c09d8279822521b4424e4667bb99fa1709eae1d22b8910a1485c2681076aa1",
+        "bytes": 159122
+      },
+      "sha256": "4b96a6295a34f3a3e2a36db4b2158954adc5f36d3af50fe58a8378203d237be0",
+      "lumaSDev": 43.838706970214844,
+      "meanDeviation": 2.2839770317077637,
+      "residual": 0.8696377277374268,
+      "nativePixels": 3082464,
+      "gainPercent": 61.924407958984375
+    },
+    {
+      "index": 4,
+      "rectangle": [
+        0.4979166666666667,
+        -0.1287037037037037,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile04.webp",
+      "bytes": 689940,
+      "samples": 9,
+      "seconds": 315.34,
+      "preview": {
+        "lumaSDev": 50.85881423950195,
+        "meanDeviation": 7.118523597717285,
+        "residual": 1.9491608142852783,
+        "nativePixels": 770616,
+        "gainPercent": 72.61846923828125,
+        "file": "detail/tile04-s.webp",
+        "sha256": "5f0f696185262f3f18a6aef6f98a12097b07cde675333c494ccf43516017e379",
+        "bytes": 225948
+      },
+      "sha256": "90766e267f5624210820289f6a5b00b7c195fc67b1dd57fd81c21ddba9a8ec81",
+      "lumaSDev": 51.062198638916016,
+      "meanDeviation": 3.6400415897369385,
+      "residual": 1.115101933479309,
+      "nativePixels": 3082464,
+      "gainPercent": 69.36567687988281
+    },
+    {
+      "index": 5,
+      "rectangle": [
+        0.6541666666666667,
+        -0.1287037037037037,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile05.webp",
+      "bytes": 683382,
+      "samples": 9,
+      "seconds": 433.71,
+      "preview": {
+        "lumaSDev": 55.4211311340332,
+        "meanDeviation": 9.617289543151855,
+        "residual": 2.2901270389556885,
+        "nativePixels": 770616,
+        "gainPercent": 76.18739318847656,
+        "file": "detail/tile05-s.webp",
+        "sha256": "c5ef256fa029cdfce637f0365e8035c26d55ae58a756328b0a4fbbbaf1d08a4f",
+        "bytes": 225938
+      },
+      "sha256": "d74e0bae2b5fc9672ae3950684ca33e198d89a3c7f628266219983e11c4c6086",
+      "lumaSDev": 55.7020149230957,
+      "meanDeviation": 4.6527533531188965,
+      "residual": 1.2770681381225586,
+      "nativePixels": 3082464,
+      "gainPercent": 72.55242156982422
+    },
+    {
+      "index": 6,
+      "rectangle": [
+        0.8104166666666667,
+        -0.1287037037037037,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile06.webp",
+      "bytes": 905886,
+      "samples": 9,
+      "seconds": 603.04,
+      "preview": {
+        "lumaSDev": 59.656986236572266,
+        "meanDeviation": 14.482803344726562,
+        "residual": 3.331223964691162,
+        "nativePixels": 770616,
+        "gainPercent": 76.99876403808594,
+        "file": "detail/tile06-s.webp",
+        "sha256": "2fdec78b3620de09ed404a606ae507c2438ea2335bbcccbb6a076ff6bc741bf3",
+        "bytes": 315322
+      },
+      "sha256": "6455ae185af322000765fc787fa1a4652431edaff228f992a219ba65a3d6e142",
+      "lumaSDev": 60.106441497802734,
+      "meanDeviation": 6.810325622558594,
+      "residual": 1.6508971452713013,
+      "nativePixels": 3082464,
+      "gainPercent": 75.7589111328125
+    },
+    {
+      "index": 7,
+      "rectangle": [
+        0.9666666666666666,
+        -0.1287037037037037,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile07.webp",
+      "bytes": 811644,
+      "samples": 9,
+      "seconds": 666.84,
+      "preview": {
+        "lumaSDev": 59.15262222290039,
+        "meanDeviation": 10.583282470703125,
+        "residual": 2.5069358348846436,
+        "nativePixels": 770616,
+        "gainPercent": 76.31230163574219,
+        "file": "detail/tile07-s.webp",
+        "sha256": "412906b3899e5117e10684f8811d0088bac9264200028473cb53e6b666ceafb8",
+        "bytes": 270144
+      },
+      "sha256": "91226e7ade8ffbc9c30180376a5dc7ba2c95941a2819ee6185914f07ac0ef2b7",
+      "lumaSDev": 59.441707611083984,
+      "meanDeviation": 5.315378189086914,
+      "residual": 1.4126858711242676,
+      "nativePixels": 3082464,
+      "gainPercent": 73.42266082763672
+    },
+    {
+      "index": 8,
+      "rectangle": [
+        -0.12708333333333333,
+        0.12129629629629629,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile08.webp",
+      "bytes": 420326,
+      "samples": 9,
+      "seconds": 415.06,
+      "preview": {
+        "lumaSDev": 39.87981414794922,
+        "meanDeviation": 3.858064889907837,
+        "residual": 1.1074578762054443,
+        "nativePixels": 770616,
+        "gainPercent": 71.29499053955078,
+        "file": "detail/tile08-s.webp",
+        "sha256": "11274e0caed56ffde08e3804dcfda6b90f25be061f23da7a1a6f338e19333dc8",
+        "bytes": 155492
+      },
+      "sha256": "d55f74fa66b501612d9db104d6307387c368945338390ab1bc04aaf3c2ba45e6",
+      "lumaSDev": 39.97190856933594,
+      "meanDeviation": 2.1307051181793213,
+      "residual": 0.828498899936676,
+      "nativePixels": 3082464,
+      "gainPercent": 61.116207122802734
+    },
+    {
+      "index": 9,
+      "rectangle": [
+        0.029166666666666674,
+        0.12129629629629629,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile09.webp",
+      "bytes": 827610,
+      "samples": 9,
+      "seconds": 610.08,
+      "preview": {
+        "lumaSDev": 42.69344711303711,
+        "meanDeviation": 6.857155799865723,
+        "residual": 1.9306726455688477,
+        "nativePixels": 770616,
+        "gainPercent": 71.84441375732422,
+        "file": "detail/tile09-s.webp",
+        "sha256": "2e794e6d556bd23caaae9680d8354b99cde45d290ba0049224a9a29e1d4e2cf5",
+        "bytes": 284258
+      },
+      "sha256": "59d664407f5854ed465f00991abdf92a1fe6bc337e4fb25328f6da0d6ecf0c2c",
+      "lumaSDev": 42.850555419921875,
+      "meanDeviation": 3.3005030155181885,
+      "residual": 1.021046757698059,
+      "nativePixels": 3082464,
+      "gainPercent": 69.06390380859375
+    },
+    {
+      "index": 10,
+      "rectangle": [
+        0.18541666666666667,
+        0.12129629629629629,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile10.webp",
+      "bytes": 827250,
+      "samples": 9,
+      "seconds": 596.95,
+      "preview": {
+        "lumaSDev": 50.254539489746094,
+        "meanDeviation": 10.178890228271484,
+        "residual": 2.6130452156066895,
+        "nativePixels": 770616,
+        "gainPercent": 74.32878112792969,
+        "file": "detail/tile10-s.webp",
+        "sha256": "7bd366ac3fd86a498acbca298d51ae616aefd354d7e12afe51233c742e2235dc",
+        "bytes": 290330
+      },
+      "sha256": "b6fe6c642b742814770269a1b3f212a36fc2d920f505bd0de71cb362e78ef5fa",
+      "lumaSDev": 50.495208740234375,
+      "meanDeviation": 4.702859878540039,
+      "residual": 1.3077969551086426,
+      "nativePixels": 3082464,
+      "gainPercent": 72.19145202636719
+    },
+    {
+      "index": 11,
+      "rectangle": [
+        0.3416666666666667,
+        0.12129629629629629,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile11.webp",
+      "bytes": 623498,
+      "samples": 9,
+      "seconds": 542.9,
+      "preview": {
+        "lumaSDev": 68.68254852294922,
+        "meanDeviation": 8.97398853302002,
+        "residual": 2.28021502494812,
+        "nativePixels": 770616,
+        "gainPercent": 74.59083557128906,
+        "file": "detail/tile11-s.webp",
+        "sha256": "2e3f602ceaaa7c9df38fef362481a1b736b4fa5daf37b99a9538b02f691134d1",
+        "bytes": 211940
+      },
+      "sha256": "3fdf7e882df9a47608f0e3c1c0fd315427958f383a14d22e961cb29bf2bd7c34",
+      "lumaSDev": 68.89058685302734,
+      "meanDeviation": 4.303806781768799,
+      "residual": 1.2041959762573242,
+      "nativePixels": 3082464,
+      "gainPercent": 72.02021026611328
+    },
+    {
+      "index": 12,
+      "rectangle": [
+        0.4979166666666667,
+        0.12129629629629629,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile12.webp",
+      "bytes": 809496,
+      "samples": 9,
+      "seconds": 533.57,
+      "preview": {
+        "lumaSDev": 66.30845642089844,
+        "meanDeviation": 13.056755065917969,
+        "residual": 3.038971424102783,
+        "nativePixels": 770616,
+        "gainPercent": 76.72491455078125,
+        "file": "detail/tile12-s.webp",
+        "sha256": "1ff3dab497d70dfadd0f41d6b7ae955ce648f0dfa30a948c4e6b23735a5ae062",
+        "bytes": 279356
+      },
+      "sha256": "b64b654a2a14d367b12e05bb571dd78013a9ee4aa01f1b2888c6dd6f4b0eb695",
+      "lumaSDev": 66.6840591430664,
+      "meanDeviation": 6.393567085266113,
+      "residual": 1.58672297000885,
+      "nativePixels": 3082464,
+      "gainPercent": 75.18251037597656
+    },
+    {
+      "index": 13,
+      "rectangle": [
+        0.6541666666666667,
+        0.12129629629629629,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile13.webp",
+      "bytes": 703588,
+      "samples": 9,
+      "seconds": 561.21,
+      "preview": {
+        "lumaSDev": 60.997623443603516,
+        "meanDeviation": 10.146586418151855,
+        "residual": 2.370105743408203,
+        "nativePixels": 770616,
+        "gainPercent": 76.64134216308594,
+        "file": "detail/tile13-s.webp",
+        "sha256": "e3bb75d07a956158794d51858498543c2f651de7a915eb965c07e26bb6f67b9c",
+        "bytes": 243652
+      },
+      "sha256": "16f89288e981aea5983815ed064d4202a7ba84d82b00f34cdb5ba8aabb1e4840",
+      "lumaSDev": 61.251991271972656,
+      "meanDeviation": 4.7465081214904785,
+      "residual": 1.2538336515426636,
+      "nativePixels": 3082464,
+      "gainPercent": 73.58407592773438
+    },
+    {
+      "index": 14,
+      "rectangle": [
+        0.8104166666666667,
+        0.12129629629629629,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile14.webp",
+      "bytes": 861482,
+      "samples": 9,
+      "seconds": 522.71,
+      "preview": {
+        "lumaSDev": 54.33222579956055,
+        "meanDeviation": 8.285248756408691,
+        "residual": 1.9970134496688843,
+        "nativePixels": 770616,
+        "gainPercent": 75.89675903320312,
+        "file": "detail/tile14-s.webp",
+        "sha256": "cf5d3f33771f2d5b838a6ee768a9d522f45afb255e3c442616fba37b083f397a",
+        "bytes": 280202
+      },
+      "sha256": "6a82a3e84abb48c4be3b62fb36da910027f738510aa1564248dcf803820749ae",
+      "lumaSDev": 54.54922103881836,
+      "meanDeviation": 4.561332702636719,
+      "residual": 1.2652676105499268,
+      "nativePixels": 3082464,
+      "gainPercent": 72.2610092163086
+    },
+    {
+      "index": 15,
+      "rectangle": [
+        0.9666666666666666,
+        0.12129629629629629,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile15.webp",
+      "bytes": 761142,
+      "samples": 9,
+      "seconds": 473.05,
+      "preview": {
+        "lumaSDev": 47.804954528808594,
+        "meanDeviation": 5.437097549438477,
+        "residual": 1.2707728147506714,
+        "nativePixels": 770616,
+        "gainPercent": 76.62773895263672,
+        "file": "detail/tile15-s.webp",
+        "sha256": "040d68a920d1d453036825f1f816681319c3ebea5f889e8806eb57f8700d36fe",
+        "bytes": 261304
+      },
+      "sha256": "8f26f8a47616ac93cbb69b4b656264a144b9e46f208a61925f99b110721f7ede",
+      "lumaSDev": 47.938724517822266,
+      "meanDeviation": 3.1731960773468018,
+      "residual": 0.9720771312713623,
+      "nativePixels": 3082464,
+      "gainPercent": 69.3659896850586
+    },
+    {
+      "index": 16,
+      "rectangle": [
+        -0.12708333333333333,
+        0.3712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile16.webp",
+      "bytes": 468294,
+      "samples": 9,
+      "seconds": 402.7,
+      "preview": {
+        "lumaSDev": 40.31331253051758,
+        "meanDeviation": 5.489763259887695,
+        "residual": 1.3762681484222412,
+        "nativePixels": 770616,
+        "gainPercent": 74.93028259277344,
+        "file": "detail/tile16-s.webp",
+        "sha256": "02a6dba0ae950b9e89f72a545317f0c5c0ffbf3ebd41b0d37face6773bbbe0fc",
+        "bytes": 176726
+      },
+      "sha256": "347d28ea074c0249214b7cb872ff480c5a055c45955c3af47a2e26405e00ba2c",
+      "lumaSDev": 40.483402252197266,
+      "meanDeviation": 2.823148012161255,
+      "residual": 0.9297817945480347,
+      "nativePixels": 3082464,
+      "gainPercent": 67.0657730102539
+    },
+    {
+      "index": 17,
+      "rectangle": [
+        0.029166666666666674,
+        0.3712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile17.webp",
+      "bytes": 817238,
+      "samples": 9,
+      "seconds": 475.51,
+      "preview": {
+        "lumaSDev": 52.49980926513672,
+        "meanDeviation": 8.96715259552002,
+        "residual": 2.028179168701172,
+        "nativePixels": 770616,
+        "gainPercent": 77.38212585449219,
+        "file": "detail/tile17-s.webp",
+        "sha256": "f3122bb031e8b3fbfd3bf45dc4d5137b17ffde98cd8496140dd4768482032ddb",
+        "bytes": 271062
+      },
+      "sha256": "233f887fc15f4c3d5e0acbac8c90c50df77a26adf75d677dfa7c68207c197ee1",
+      "lumaSDev": 52.73057556152344,
+      "meanDeviation": 4.43649959564209,
+      "residual": 1.153355360031128,
+      "nativePixels": 3082464,
+      "gainPercent": 74.0030288696289
+    },
+    {
+      "index": 18,
+      "rectangle": [
+        0.18541666666666667,
+        0.3712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile18.webp",
+      "bytes": 830478,
+      "samples": 9,
+      "seconds": 2530.71,
+      "preview": {
+        "lumaSDev": 49.618324279785156,
+        "meanDeviation": 6.455211162567139,
+        "residual": 1.6621135473251343,
+        "nativePixels": 770616,
+        "gainPercent": 74.25160217285156,
+        "file": "detail/tile18-s.webp",
+        "sha256": "94ce2c22b8d47dc28f3df19c4e6bfd9de5783be6d0166660334a6c1a2d2477ea",
+        "bytes": 273214
+      },
+      "sha256": "1534e7ede0d1faf5ceb55367358d916a35729bd2e597dd0cce654eec745a64ce",
+      "lumaSDev": 49.75421142578125,
+      "meanDeviation": 3.4653396606445312,
+      "residual": 0.9958328008651733,
+      "nativePixels": 3082464,
+      "gainPercent": 71.26305389404297
+    },
+    {
+      "index": 19,
+      "rectangle": [
+        0.3416666666666667,
+        0.3712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile19.webp",
+      "bytes": 605904,
+      "samples": 9,
+      "seconds": 2714.27,
+      "preview": {
+        "lumaSDev": 63.91299819946289,
+        "meanDeviation": 8.798144340515137,
+        "residual": 2.2049834728240967,
+        "nativePixels": 770616,
+        "gainPercent": 74.93807983398438,
+        "file": "detail/tile19-s.webp",
+        "sha256": "3c3880257394a0e7ee5a05ba9a295e7a76b49def21b9e31a3af6a5a862ba0cde",
+        "bytes": 195886
+      },
+      "sha256": "c8708f3b6dcdcf43fccce724e2a8397b8b35d12357fc0feec3a8e80ca48fde49",
+      "lumaSDev": 64.15431213378906,
+      "meanDeviation": 4.237732887268066,
+      "residual": 1.163243055343628,
+      "nativePixels": 3082464,
+      "gainPercent": 72.55034637451172
+    },
+    {
+      "index": 20,
+      "rectangle": [
+        0.4979166666666667,
+        0.3712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile20.webp",
+      "bytes": 754332,
+      "samples": 9,
+      "seconds": 517.34,
+      "preview": {
+        "lumaSDev": 61.95037078857422,
+        "meanDeviation": 9.250629425048828,
+        "residual": 2.2033090591430664,
+        "nativePixels": 770616,
+        "gainPercent": 76.18206024169922,
+        "file": "detail/tile20-s.webp",
+        "sha256": "9a0bb65104f9aafc0e95348c00db051ebf96ac6bf1f4834102d75fbd601b8b41",
+        "bytes": 251986
+      },
+      "sha256": "cd679db1b9f95f382a736d200ca780bb38033cf9ba29598d3998589263632ccc",
+      "lumaSDev": 62.15889358520508,
+      "meanDeviation": 4.738642692565918,
+      "residual": 1.289359211921692,
+      "nativePixels": 3082464,
+      "gainPercent": 72.79054260253906
+    },
+    {
+      "index": 21,
+      "rectangle": [
+        0.6541666666666667,
+        0.3712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile21.webp",
+      "bytes": 732946,
+      "samples": 9,
+      "seconds": 467.27,
+      "preview": {
+        "lumaSDev": 54.82416534423828,
+        "meanDeviation": 6.6480631828308105,
+        "residual": 1.5489990711212158,
+        "nativePixels": 770616,
+        "gainPercent": 76.69999694824219,
+        "file": "detail/tile21-s.webp",
+        "sha256": "03858c6cbf906b75266bb56a498b51ae08483d99098224bb5e496989ece752b1",
+        "bytes": 244984
+      },
+      "sha256": "b3004099dcc90695c8e0130c449c241f4c6dd9cabdfc93972df695528c609450",
+      "lumaSDev": 54.97708511352539,
+      "meanDeviation": 3.7021701335906982,
+      "residual": 1.091423511505127,
+      "nativePixels": 3082464,
+      "gainPercent": 70.51935577392578
+    },
+    {
+      "index": 22,
+      "rectangle": [
+        0.8104166666666667,
+        0.3712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile22.webp",
+      "bytes": 920280,
+      "samples": 9,
+      "seconds": 356.81,
+      "preview": {
+        "lumaSDev": 45.735198974609375,
+        "meanDeviation": 7.614813327789307,
+        "residual": 1.7466810941696167,
+        "nativePixels": 770616,
+        "gainPercent": 77.06206512451172,
+        "file": "detail/tile22-s.webp",
+        "sha256": "eafefc8d0a93a1087c75aaeab3a5e339bda2a4a523e896d3f7867ab6a056cb0e",
+        "bytes": 300492
+      },
+      "sha256": "ef3a70f92741673f95ed2b496ec9e1a6925f5a1e868bc3e96ff10c0f7495d7ef",
+      "lumaSDev": 45.96376419067383,
+      "meanDeviation": 4.131840705871582,
+      "residual": 1.096313714981079,
+      "nativePixels": 3082464,
+      "gainPercent": 73.4666976928711
+    },
+    {
+      "index": 23,
+      "rectangle": [
+        0.9666666666666666,
+        0.3712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile23.webp",
+      "bytes": 800302,
+      "samples": 9,
+      "seconds": 359.36,
+      "preview": {
+        "lumaSDev": 51.100929260253906,
+        "meanDeviation": 6.406887054443359,
+        "residual": 1.4851561784744263,
+        "nativePixels": 770616,
+        "gainPercent": 76.81938171386719,
+        "file": "detail/tile23-s.webp",
+        "sha256": "f0e376c45caaf6be47267e363cd280e947c419e2980bc17e2164c65417cff629",
+        "bytes": 253616
+      },
+      "sha256": "e61df36bc0d3308fa4e1b825237495560926577952376e24061d44843f25afc3",
+      "lumaSDev": 51.25345993041992,
+      "meanDeviation": 3.742597818374634,
+      "residual": 1.0888557434082031,
+      "nativePixels": 3082464,
+      "gainPercent": 70.90641784667969
+    },
+    {
+      "index": 25,
+      "rectangle": [
+        0.029166666666666674,
+        0.6212962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile25.webp",
+      "bytes": 835292,
+      "samples": 9,
+      "seconds": 535.27,
+      "preview": {
+        "lumaSDev": 60.80307388305664,
+        "meanDeviation": 10.252265930175781,
+        "residual": 2.467421054840088,
+        "nativePixels": 770616,
+        "gainPercent": 75.93292236328125,
+        "file": "detail/tile25-s.webp",
+        "sha256": "302b591031590def8c2a1c5e246c0df8bfd3c2e4a78b0d27139aeb02439cacd4",
+        "bytes": 292648
+      },
+      "sha256": "5179c3e6426d5ae6f5bf82583adfb719afbe62b75c4e6a01e76df452e3a38fae",
+      "lumaSDev": 61.05314636230469,
+      "meanDeviation": 4.895224571228027,
+      "residual": 1.2854304313659668,
+      "nativePixels": 3082464,
+      "gainPercent": 73.74113464355469
+    },
+    {
+      "index": 26,
+      "rectangle": [
+        0.18541666666666667,
+        0.6212962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile26.webp",
+      "bytes": 634498,
+      "samples": 9,
+      "seconds": 483.99,
+      "preview": {
+        "lumaSDev": 61.051326751708984,
+        "meanDeviation": 5.86653995513916,
+        "residual": 1.3722667694091797,
+        "nativePixels": 770616,
+        "gainPercent": 76.60858917236328,
+        "file": "detail/tile26-s.webp",
+        "sha256": "84bda532c292be60970e9067402c2baa4afdf3443be0d7fd940cef44ff658f28",
+        "bytes": 227218
+      },
+      "sha256": "f055af1de82275f59c00225d3872c08d2d07b9c6443ddaabbc7ff91da91c0b64",
+      "lumaSDev": 61.20692825317383,
+      "meanDeviation": 3.3863866329193115,
+      "residual": 1.0808755159378052,
+      "nativePixels": 3082464,
+      "gainPercent": 68.08174896240234
+    },
+    {
+      "index": 27,
+      "rectangle": [
+        0.3416666666666667,
+        0.6212962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile27.webp",
+      "bytes": 675740,
+      "samples": 9,
+      "seconds": 535.59,
+      "preview": {
+        "lumaSDev": 55.65770721435547,
+        "meanDeviation": 4.568077564239502,
+        "residual": 1.151772141456604,
+        "nativePixels": 770616,
+        "gainPercent": 74.7864990234375,
+        "file": "detail/tile27-s.webp",
+        "sha256": "7995975b2131ed1bcbc92cc77f72a4afe0b251b9104b805ff84a67cc2f1f7639",
+        "bytes": 211026
+      },
+      "sha256": "af11d350f76e49145d60bc2917ec05ef5a848ce00ee105d0c8eb9dd7edafc45a",
+      "lumaSDev": 55.757347106933594,
+      "meanDeviation": 2.8467588424682617,
+      "residual": 0.9459042549133301,
+      "nativePixels": 3082464,
+      "gainPercent": 66.77259063720703
+    },
+    {
+      "index": 28,
+      "rectangle": [
+        0.4979166666666667,
+        0.6212962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile28.webp",
+      "bytes": 689436,
+      "samples": 9,
+      "seconds": 308.86,
+      "preview": {
+        "lumaSDev": 58.34673309326172,
+        "meanDeviation": 4.795954704284668,
+        "residual": 1.2047407627105713,
+        "nativePixels": 770616,
+        "gainPercent": 74.88006591796875,
+        "file": "detail/tile28-s.webp",
+        "sha256": "3b5e2756bab18f28fde6806a68790c0133b555251319e5b20286ef139d4def9a",
+        "bytes": 224218
+      },
+      "sha256": "15694003de4489c0b5ed7e6e140ed01d4d6e3f2451212e2a2185617da5fb02a9",
+      "lumaSDev": 58.463748931884766,
+      "meanDeviation": 2.89145565032959,
+      "residual": 0.9596860408782959,
+      "nativePixels": 3082464,
+      "gainPercent": 66.80958557128906
+    },
+    {
+      "index": 29,
+      "rectangle": [
+        0.6541666666666667,
+        0.6212962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile29.webp",
+      "bytes": 757388,
+      "samples": 9,
+      "seconds": 449.91,
+      "preview": {
+        "lumaSDev": 47.5655632019043,
+        "meanDeviation": 5.357113361358643,
+        "residual": 1.2857673168182373,
+        "nativePixels": 770616,
+        "gainPercent": 75.9988784790039,
+        "file": "detail/tile29-s.webp",
+        "sha256": "7f208449a19d1525d8711853f7b52a76210cd13c546a71d517b150ff6963f893",
+        "bytes": 259314
+      },
+      "sha256": "18c2b20de16e048c1ace116507d7120100b80a1d30c952cb65bccf32b3743383",
+      "lumaSDev": 47.69879150390625,
+      "meanDeviation": 3.136176824569702,
+      "residual": 0.9911787509918213,
+      "nativePixels": 3082464,
+      "gainPercent": 68.39531707763672
+    },
+    {
+      "index": 30,
+      "rectangle": [
+        0.8104166666666667,
+        0.6212962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile30.webp",
+      "bytes": 761546,
+      "samples": 9,
+      "seconds": 431.34,
+      "preview": {
+        "lumaSDev": 49.42936325073242,
+        "meanDeviation": 7.812156677246094,
+        "residual": 1.9011410474777222,
+        "nativePixels": 770616,
+        "gainPercent": 75.66432189941406,
+        "file": "detail/tile30-s.webp",
+        "sha256": "3aaa7f877825bdf7f4556b5b9f3c892d19cc991e064a553ecde56353dd967015",
+        "bytes": 242588
+      },
+      "sha256": "dccf2cb2b6b76da08c3010da5f26a4be03213acdf98033cfcbf58966c7261604",
+      "lumaSDev": 49.65773010253906,
+      "meanDeviation": 4.520756721496582,
+      "residual": 1.3316890001296997,
+      "nativePixels": 3082464,
+      "gainPercent": 70.54278564453125
+    },
+    {
+      "index": 34,
+      "rectangle": [
+        0.18541666666666667,
+        0.8712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile34.webp",
+      "bytes": 660990,
+      "samples": 9,
+      "seconds": 388.4,
+      "preview": {
+        "lumaSDev": 54.182979583740234,
+        "meanDeviation": 4.65654182434082,
+        "residual": 1.1866352558135986,
+        "nativePixels": 770616,
+        "gainPercent": 74.51680755615234,
+        "file": "detail/tile34-s.webp",
+        "sha256": "03137b015aad3f98ae6d86850f202798b901d24aac5a2e31d42049c2e45809bd",
+        "bytes": 212144
+      },
+      "sha256": "683b3e204036106add096ceeb898c8b9f9f95c1e9f13977c5182f0a72e669d5f",
+      "lumaSDev": 54.29771041870117,
+      "meanDeviation": 2.9357388019561768,
+      "residual": 0.9949746131896973,
+      "nativePixels": 3082464,
+      "gainPercent": 66.10820007324219
+    },
+    {
+      "index": 35,
+      "rectangle": [
+        0.3416666666666667,
+        0.8712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile35.webp",
+      "bytes": 747378,
+      "samples": 9,
+      "seconds": 383.63,
+      "preview": {
+        "lumaSDev": 36.63862609863281,
+        "meanDeviation": 4.42336368560791,
+        "residual": 1.0801972150802612,
+        "nativePixels": 770616,
+        "gainPercent": 75.5797348022461,
+        "file": "detail/tile35-s.webp",
+        "sha256": "0dbe881e9e4dfd4fc9312a5b5fbe604e5bbbf6e3e7d8bdeb1c2f1996eae6f01d",
+        "bytes": 237464
+      },
+      "sha256": "e210416865f9e0609449197f85131feb0906fdb94919906d9a4943c1f1e904f5",
+      "lumaSDev": 36.78993225097656,
+      "meanDeviation": 2.641888380050659,
+      "residual": 0.8306483626365662,
+      "nativePixels": 3082464,
+      "gainPercent": 68.55854034423828
+    },
+    {
+      "index": 36,
+      "rectangle": [
+        0.4979166666666667,
+        0.8712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile36.webp",
+      "bytes": 724120,
+      "samples": 9,
+      "seconds": 418.63,
+      "preview": {
+        "lumaSDev": 51.54336929321289,
+        "meanDeviation": 6.463481903076172,
+        "residual": 1.476883053779602,
+        "nativePixels": 770616,
+        "gainPercent": 77.15035247802734,
+        "file": "detail/tile36-s.webp",
+        "sha256": "f234bb98176e24f56e2de3ac325ce7da5b44a7186193542334fba699486891be",
+        "bytes": 235208
+      },
+      "sha256": "deeaedb426b568ec404689784d6a2f62e12df86057ea69d363ec98ac3f1a63d8",
+      "lumaSDev": 51.72572326660156,
+      "meanDeviation": 3.787761688232422,
+      "residual": 1.1360666751861572,
+      "nativePixels": 3082464,
+      "gainPercent": 70.00691223144531
+    },
+    {
+      "index": 37,
+      "rectangle": [
+        0.6541666666666667,
+        0.8712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile37.webp",
+      "bytes": 537440,
+      "samples": 9,
+      "seconds": 424.24,
+      "preview": {
+        "lumaSDev": 32.04144287109375,
+        "meanDeviation": 5.97922420501709,
+        "residual": 1.4413292407989502,
+        "nativePixels": 770616,
+        "gainPercent": 75.89437866210938,
+        "file": "detail/tile37-s.webp",
+        "sha256": "0cd593014d2bcb2641c622bea9e61b9649bb37be1114ae59db399f6ad94f600f",
+        "bytes": 188646
+      },
+      "sha256": "8dad111143bf42d92cd38b3347f3104f45951361e39ebc84b43628c7bffd1111",
+      "lumaSDev": 32.29729461669922,
+      "meanDeviation": 3.5306320190429688,
+      "residual": 1.205430269241333,
+      "nativePixels": 3082464,
+      "gainPercent": 65.85794830322266
+    },
+    {
+      "index": 38,
+      "rectangle": [
+        0.8104166666666667,
+        0.8712962962962963,
+        0.16041666666666668,
+        0.2574074074074074
+      ],
+      "file": "detail/tile38.webp",
+      "bytes": 377734,
+      "samples": 9,
+      "seconds": 354.25,
+      "preview": {
+        "lumaSDev": 33.3267936706543,
+        "meanDeviation": 3.307516098022461,
+        "residual": 0.9860719442367554,
+        "nativePixels": 770616,
+        "gainPercent": 70.18693542480469,
+        "file": "detail/tile38-s.webp",
+        "sha256": "5f3be8347262af1ca830373ffd29b1db6817a656c73bdc771c5f2b8efc0ca248",
+        "bytes": 129242
+      },
+      "sha256": "f7b2c90732b9e50e80809292f8d18619b65fa412275b732860f663e27b89f163",
+      "lumaSDev": 33.399288177490234,
+      "meanDeviation": 1.887252688407898,
+      "residual": 0.8416948914527893,
+      "nativePixels": 3082464,
+      "gainPercent": 55.40105056762695
+    }
+  ],
+  "complete": false,
+  "totalSeconds": 20634.0,
+  "sampledPixels": 107886240
+}

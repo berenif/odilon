@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Quartier · Field guide</title>
+<meta name="description" content="A walk through the making of one Parisian street, from the first line of the plan to a week of observed activity.">
+<style>
+:root{--ink:#232d2a;--dull:#545d57;--red:#812e27;--bg:#f7f3eb;--line:#c8bfb0;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1440px,91vw);padding-bottom:72px;background:var(--bg);color:var(--ink);font:16px/1.53 Arial,Helvetica,sans-serif}
+a,button{color:inherit;text-underline-offset:.2em;text-decoration-color:#9c978f;cursor:pointer}
+a:hover,button:hover{color:var(--red);text-decoration-color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+a.pic{display:block;text-decoration:none}
+button{border:none;background:none;padding:4px 0;border-bottom:1px solid transparent;font:inherit}
+button[aria-pressed=true]{color:var(--red);border-bottom-color:currentColor}
+figure,h1,h2,h3,p{margin:0}
+img{display:block;width:100%;height:auto}
+.title,.rule,.btns,.caption,nav,.end,.columnhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.rule,.end{font-size:.72rem;text-transform:uppercase;letter-spacing:.13em;color:var(--red);padding:21px 0 12px;border-bottom:1px solid currentColor}
+.title{padding:24px 0 20px;align-items:flex-end}
+h1,h2,h3{font:400 1em/1.04 var(--serif);letter-spacing:-.043em}
+h1{font-size:clamp(3.2rem,7.3vw,7.8rem)}
+h2{font-size:clamp(2rem,3.8vw,4.2rem);text-wrap:balance}
+h3{font-size:clamp(1.38rem,2.1vw,2.22rem);letter-spacing:-.03em}
+.title p{font:italic clamp(18px,1.9vw,27px)/1.32 var(--serif);color:var(--dull);width:min(27ch,100%);padding-bottom:7px}
+.headpic{aspect-ratio:16/9}
+figcaption,.caption{font-size:14px;color:var(--dull);padding:10px 0}
+.call{display:flex;justify-content:space-between;align-items:center;margin:10px 0 33px;gap:18px 34px;flex-wrap:wrap}
+.call .action{padding:12px 20px;background:var(--red);color:#fff;text-decoration:none}
+.call p{max-width:60ch}
+.call .btns{align-items:center;font-size:.94rem}
+nav{padding:12px 0;justify-content:space-between;gap:12px 14px;border:1px solid var(--line);border-width:1px 0}
+nav a,.label,summary,.stamp{font-size:.77rem;letter-spacing:.085em;text-transform:uppercase;color:var(--red);text-decoration:none}
+nav a:hover{text-decoration:underline}
+section{margin-top:clamp(62px,7vw,128px);scroll-margin-top:26px}
+.heading{display:grid;grid-template-columns:6fr 5fr;align-items:end;gap:25px 6%;border-top:1px solid var(--ink);padding:24px 0}
+.label{display:block;margin-bottom:12px}
+.text{font:clamp(18px,1.54vw,24px)/1.33 var(--serif);max-width:65ch}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 2.2%}
+.pair.studio{grid-template-columns:.73fr 1.27fr;align-items:start}
+.plate{position:relative;display:grid;overflow:hidden;background:#e8e2d6}
+.plate img{grid-area:1/1}
+.plate .over{clip-path:inset(0 0 0 var(--at,50%))}
+.slide::after{content:"";position:absolute;left:var(--at,50%);top:0;bottom:0;border-left:2px solid var(--bg);box-shadow:0 0 3px #24170c88;pointer-events:none}
+.slide input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.slide:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.photos{margin:14px 0 0}
+.photos .btns{justify-content:flex-start;gap:7px 25px;margin-bottom:10px;font-size:15px}
+.photos img{aspect-ratio:16/9;object-fit:contain;background:#e9e4da}
+figcaption strong{font-weight:500;color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:9px 24px;margin-top:8px;font-size:.93rem}
+details{border-block:1px solid var(--line);margin-top:25px}
+summary{padding:15px 0;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-bottom:12px}
+td,th{font-variant-numeric:tabular-nums;padding:.75em 1em .75em 0;vertical-align:baseline;border-top:1px solid var(--line);text-align:left}
+th{font-weight:500;color:var(--dull);font-size:.8rem}
+td:first-child{width:8em}td:first-child,td:last-child{white-space:nowrap}td:last-child{text-align:right}
+td a+a{margin-left:12px}.end{margin-top:74px;border-top:1px solid currentColor}
+.statement{max-width:75ch;color:var(--dull);margin:14px 0 18px;font-size:.97rem}
+.foot{border-top:1px solid var(--line);padding-top:18px;font-size:.91rem;display:grid;grid-template-columns:repeat(2,1fr);gap:20px 4.5%}
+.steps{padding-left:0;list-style-type:none;counter-reset:round}
+.steps li{display:grid;grid-template-columns:2em 1fr max-content;gap:14px;align-items:baseline;border-top:1px solid var(--line);padding:16px 0}
+.steps li::before{counter-increment:round;content:counter(round,decimal-leading-zero);color:var(--red);font-size:.88rem}
+.steps a{font-size:.9rem}
+@media(max-width:850px){
+.heading,.pair,.pair.studio,.foot{grid-template-columns:1fr}
+.title{gap:7px}
+.title p{width:100%;padding-bottom:0}
+.heading{gap:12px}
+.rule{font-size:10px;gap:6px}
+nav{justify-content:flex-start}
+td:first-child{width:auto}.steps li{grid-template-columns:1.55em auto}.steps li>a{grid-column:2}
+}
+@media(max-width:620px){
+body{font-size:15px}
+nav a,.stamp,.label,summary{font-size:11px}
+.title{padding-block:15px}
+.headpic,section>.photos .pic{width:100vw;margin-inline:-4.5vw}
+.call .btns,.links{gap:12px 18px}
+.photos .btns{gap:5px 16px}
+td:last-child a{display:block}td:last-child a+a{margin:8px 0 0}
+table{font-size:13px}td{padding-right:7px}td:first-child{white-space:normal;min-width:4em}
+}
+@media print{body{width:96%;font-size:11pt}nav,button,summary,.call{display:none}figure,.heading,li{break-inside:avoid}section{break-before:page;margin-top:0}.photos .btns,.slide::after{display:none}}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="rule"><span>Paris IXᵉ &nbsp;/&nbsp; Rue des Ormes</span><span>Field guide &nbsp;·&nbsp; 01–07</span></div>
+  <div class="title"><h1 lang="fr">Le Quartier</h1><p>A minute at an upstairs window.</p></div>
+  <figure><a class="pic" href="07-release/01-framing/corner.png"><img alt="A limestone corner over a bakery at a Parisian street junction" class="headpic" src="07-release/01-framing/reset.jpg"></a>
+    <figcaption class="caption"><strong>Wednesday 17 June 2026 &nbsp;·&nbsp; 12.42 CEST</strong><a href="07-release/01-framing/corner.png">Full WebGL image ↗</a></figcaption></figure>
+  <div class="call"><p>Look for the cyclist giving way to the shopper with the leather bag. After he sets off, watch the next customer leave with bread.</p>
+    <div class="btns"><a href="../dist/Le-Quartier.html?review&amp;take=reference">Start at 12.42</a><a class="action" href="../dist/Le-Quartier.html">Open in Paris time &nbsp; ↗</a></div>
+  </div>
+  <nav aria-label="Chapters">@@NAV@@</nav>
+</header>
+<main>
+@@BODY@@
+</main>
+<footer>
+  <div class="end"><span>Le Quartier &nbsp; / &nbsp; Paris IXᵉ</span><a href="#top">Back to the window ↑</a></div>
+  <div class="foot">
+   <p>The street is fictional. Visual studies include the supplied fifth view, the cyclist detail and the Paris façades in <a href="../docs/paris-reference.md">Balcon by Odilon</a>. <a href="../docs/credits.md">Texture, mesh and font credits</a>.</p>
+   <p>Weather data on the hosted edition by <a href="https://open-meteo.com/">Open-Meteo</a>. The offline edition computes its weather locally. The replay links use fixed dates and weather for repeatable comparisons.</p>
+  </div>
+</footer>
+<script>
+for(const figure of document.querySelectorAll('.photos')){
+ const btns=[...figure.querySelectorAll('button')], a=figure.querySelector('a.pic'), photo=a.querySelector('img')
+ const caption=figure.querySelector('figcaption strong'), full=figure.querySelector('figcaption a')
+ for(const b of btns)b.addEventListener('click',()=>{
+   for(const k of btns)k.setAttribute('aria-pressed',String(k===b))
+   photo.alt=b.dataset.caption
+   photo.src=b.dataset.file
+   caption.textContent=b.dataset.caption
+   full.href=a.href=b.dataset.file
+ })
+}
+for(const slider of document.querySelectorAll('.slide input')){
+ slider.addEventListener('input',()=>slider.closest('.slide').style.setProperty('--at',slider.value+'%'))
+}
+</script>
+</body>
+</html>

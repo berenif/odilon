@@ -37,3 +37,10 @@ python tests/lighting_corrections.py
 
 These studies use the local lighting laboratory on port 4183. The root build guide describes its inputs and startup. The static light tests precede actor integration. See the [release review](../07-release/) for the populated street.
 
+
+## Winter edges and the glazed bakery doors
+
+The [supplementary inspection](independent-study.md) identified a fringe where the antialiasing of the summer crowns met the road surface in the winter composite. The paired [winter and bakery captures](glazing/season/paired.png) come from the live site's 1008 × 650 test size at identical times, weather, crops and detail settings in both builds. A one-texel guard samples the dormant colour over the fringe. It leaves the actual foliage coverage, sun, normals and depth intact. In the two inspected crops the count of green fringe pixels changed from 450 and 77 to zero in both. The [mask comparison](glazing/winter-masks.json) tracks the change at each resolution.
+
+The corner bakery has two hinged glass leaves. The etched wheat moves with them. Lowering its placement and replacing the handle material with polished brass separates both details from the joinery visible through the glass. The [case relighting](glazing/counter.png) and [sampling record](glazing/regional-lighting.json) cover only the fitted interior. In the registered June view the brass now catches the light in front of the mat. The [six views](hours.jpg) and [test objects](probes/contacts.jpg) above use the corrected geometry.
+

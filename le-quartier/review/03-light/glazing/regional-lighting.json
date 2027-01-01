@@ -1,0 +1,90 @@
+{
+  "geometry": {
+    "triangles.f32": "a30fd1c5b16c3e333ab12361eb7402bfc8bdbeb43fbd274aeeb2445d2194740b",
+    "tags.u16": "0772ed85211823a39b32bf8fdf4cf42073f7d241d513407a7c3388be7c47b05d",
+    "geometry.json": "da451c92a7724539b56fe63388af3622e9865a1576a6330dd2c6ec21a5288898"
+  },
+  "projection": "Same orthographic frame, crop within 1.25 overscan. All feathering in scene-linear RGB.",
+  "summer": {
+    "rect1280": [
+      380,
+      268,
+      384,
+      222
+    ],
+    "scale": 3,
+    "spp": 52,
+    "width": 1152,
+    "height": 666,
+    "seconds": 3077.225,
+    "exr": "c2aeb61ed31f8ec33d98e8063a3f36c9204d7808fce62d8a5096b4c1e35064e1",
+    "alignmentMetres": {
+      "opaquePixels": 622599,
+      "median": 2.288818359375e-05,
+      "p95": 7.62939453125e-05,
+      "p99": 0.00054931640625
+    },
+    "lightGroupResidual": {
+      "mean": 5.9022491768701e-05,
+      "max": 0.0018231868743896484
+    },
+    "registeredLayers": {
+      "shop": {
+        "before": 0.03360990062355995,
+        "after": 0.03387279808521271
+      },
+      "sun": {
+        "before": 0.12651681900024414,
+        "after": 0.12658463418483734
+      },
+      "sky": {
+        "before": 0.10701173543930054,
+        "after": 0.10736064612865448
+      },
+      "albedo": {
+        "before": 0.24185988306999207,
+        "after": 0.2446826696395874
+      },
+      "room": {
+        "before": 0.009220628067851067,
+        "after": 0.009182538837194443
+      },
+      "roomB": {
+        "before": 0.0033008840400725603,
+        "after": 0.003246597247198224
+      },
+      "street": {
+        "before": 0.006656416226178408,
+        "after": 0.006632772274315357
+      },
+      "reflection": {
+        "before": 0.029895028099417686,
+        "after": 0.029816124588251114
+      }
+    }
+  },
+  "winter": {
+    "rect1280": [
+      380,
+      268,
+      384,
+      222
+    ],
+    "scale": 2,
+    "spp": 25,
+    "width": 768,
+    "height": 444,
+    "seconds": 768.33,
+    "exr": "2ebeebe3209373363eab59980dff7a26e1d09a8271ea9af5d543cb0b889928d8",
+    "registeredLayers": {
+      "winter": {
+        "before": 0.14479106664657593,
+        "after": 0.14518146216869354
+      },
+      "winterNight": {
+        "before": 0.05207347869873047,
+        "after": 0.05210285261273384
+      }
+    }
+  }
+}

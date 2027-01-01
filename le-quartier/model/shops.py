@@ -62,15 +62,17 @@ def door(path,key,base='walnut',trim='bronze',double=False,solid=False):
                     for zz in [.963,1.619]:
                         rod((ax,-.014,zz),(ax,-.151,zz),.031,'gold',12)
                         rod((ax,-.019,zz),(ax,-.066,zz),.061,'oldgold',14)
-                    rod((ax,-.15,.924),(ax,-.15,1.655),.026,'gold',12)
+                    rod((ax,-.15,.924),(ax,-.15,1.655),.029,'Laiton · tirant poli',18)
                     # Brass kick rail and fine acid-etched border
                     box((xc,-.051,.174),(u-.07,.031,.023),'brass')
                     frame(xc,-.016,1.367,u-.181,2.218,.007,.004,'#d7c6ae')
-                    for zz in [1.761,1.789]:
+                    # The gilding is at eye level. From the upper window it
+                    # sits clear of the two inlaid counter panels behind it.
+                    for zz in [1.284,1.312]:
                         box((xc,-.026,zz),(.383,.008,.007),'#c4b38c')
                     # Gilded wheat sheaf in the signwriter's double rule.
                     # Open glass remains between the ears and the oval line.
-                    with local((xc,-.021,1.983)):
+                    with local((xc,-.021,1.506)):
                         m='Feuille · or mat'
                         hoop=[(.102*cos(pi*k/18),0,.124*sin(pi*k/18)) for k in range(36)]
                         for a,b in zip(hoop,hoop[1:]+hoop[:1]):

@@ -11,9 +11,11 @@ from embreex.mesh_construction import TriangleMesh
 import argparse
 from itertools import groupby
 
-def run(frames,out):
+def run(frames,out,library=None):
     all_frames=json.loads(Path(frames).read_text())
     props=Packed()
+    special=Packed(base=Path(library)) if library else None
+    alternates={x['key'] for x in special.index['meshes']} if special else set()
     t,tags,meta=source()
     labels=np.array([v['name'] for v in meta['objects']])
     select=(t[:,:,2].min(1)<2.13)&(t[:,:,2].max(1)>.25)&(t[:,:,0].min(1)<24)&(t[:,:,0].max(1)>-18)
@@ -26,7 +28,8 @@ def run(frames,out):
     for group,rows in groupby(all_frames,lambda f:(f['mode'],f['shop'],f['buyer'])):
         data=list(rows)
         mode,shop,actor=group
-        m=props.get(data[0]['asset'])
+        key=data[0]['asset']
+        m=(special if key in alternates else props).get(key)
         t0=np.array([p['t'] for p in data])
         M=np.array([p['matrix'] for p in data],'f').reshape(-1,3,4)
         P=m.v @ M[:,:,:3].transpose(0,2,1)+M[:,None,:,3]
@@ -67,6 +70,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--frames',default='work/orders-path.json')
     p.add_argument('--out')
+    p.add_argument('--props')
     a=p.parse_args()
-    run(a.frames,a.out)
+    run(a.frames,a.out,a.props)
 

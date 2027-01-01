@@ -1,0 +1,1369 @@
+[
+  {
+    "shop": "bakery",
+    "buyer": "walk/7423721/bakery0",
+    "mode": "clear",
+    "asset": "paper",
+    "customer": "mariam",
+    "staff": "baker",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "bakery",
+    "buyer": "walk/7423721/bakery1",
+    "mode": "clear",
+    "asset": "paper",
+    "customer": "blanche",
+    "staff": "baker",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "bakery",
+    "buyer": "walk/7423721/bakery2",
+    "mode": "clear",
+    "asset": "paper",
+    "customer": "lea",
+    "staff": "baker",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "bakery",
+    "buyer": "walk/7423722/queue0/0",
+    "mode": "clear",
+    "asset": "paper",
+    "customer": "leon",
+    "staff": "baker",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "bakery",
+    "buyer": "walk/7423722/queue0/1",
+    "mode": "clear",
+    "asset": "paper",
+    "customer": "ines",
+    "staff": "baker",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "florist",
+    "buyer": "walk/7423720/florist3",
+    "mode": "clear",
+    "asset": "flowers",
+    "customer": "nora",
+    "staff": "florist",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "florist",
+    "buyer": "walk/7423721/florist0",
+    "mode": "clear",
+    "asset": "flowers",
+    "customer": "lea",
+    "staff": "florist",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "florist",
+    "buyer": "walk/7423721/florist1",
+    "mode": "clear",
+    "asset": "flowers",
+    "customer": "alban",
+    "staff": "florist",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "florist",
+    "buyer": "walk/7423721/florist2",
+    "mode": "clear",
+    "asset": "flowers",
+    "customer": "judith",
+    "staff": "florist",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "florist",
+    "buyer": "walk/7423722/florist0",
+    "mode": "clear",
+    "asset": "flowers",
+    "customer": "mariam",
+    "staff": "florist",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "market",
+    "buyer": "walk/7423720/market2",
+    "mode": "clear",
+    "asset": "marketBag",
+    "customer": "ines",
+    "staff": "grocer",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "market",
+    "buyer": "walk/7423720/market3",
+    "mode": "clear",
+    "asset": "marketBag",
+    "customer": "alban",
+    "staff": "grocer",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "market",
+    "buyer": "walk/7423721/market1",
+    "mode": "clear",
+    "asset": "marketBag",
+    "customer": "claire",
+    "staff": "grocer",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "market",
+    "buyer": "walk/7423724/market0",
+    "mode": "clear",
+    "asset": "marketBag",
+    "customer": "karim",
+    "staff": "grocer",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "market",
+    "buyer": "walk/7423724/market1",
+    "mode": "clear",
+    "asset": "marketBag",
+    "customer": "claire",
+    "staff": "grocer",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "cafe",
+    "buyer": "walk/7423720/cafe2",
+    "mode": "clear",
+    "asset": "cup",
+    "customer": "lou",
+    "staff": "server",
+    "samples": 186,
+    "start": -7.75,
+    "finish": -0.041666666666666664,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "face": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "cafe",
+    "buyer": "walk/7423720/cafe3",
+    "mode": "clear",
+    "asset": "cup",
+    "customer": "paul",
+    "staff": "server",
+    "samples": 196,
+    "start": -8.166666666666666,
+    "finish": -0.041666666666666664,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "face": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "cafe",
+    "buyer": "walk/7423721/cafe0",
+    "mode": "clear",
+    "asset": "cup",
+    "customer": "emile",
+    "staff": "server",
+    "samples": 240,
+    "start": -10.0,
+    "finish": -0.041666666666666664,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "face": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "cafe",
+    "buyer": "walk/7423721/cafe2",
+    "mode": "clear",
+    "asset": "cup",
+    "customer": "gabriel",
+    "staff": "server",
+    "samples": 240,
+    "start": -10.0,
+    "finish": -0.041666666666666664,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "face": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "cafe",
+    "buyer": "walk/7423721/cafe3",
+    "mode": "clear",
+    "asset": "cup",
+    "customer": "rachel",
+    "staff": "server",
+    "samples": 208,
+    "start": -8.666666666666666,
+    "finish": -0.041666666666666664,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "face": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "bakery",
+    "buyer": "walk/7423721/bakery1",
+    "mode": "rain",
+    "asset": "paper",
+    "customer": "nora",
+    "staff": "baker",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "bakery",
+    "buyer": "walk/7423724/bakery0",
+    "mode": "rain",
+    "asset": "paper",
+    "customer": "solange",
+    "staff": "baker",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "bakery",
+    "buyer": "walk/7423726/bakery0",
+    "mode": "rain",
+    "asset": "paper",
+    "customer": "karim",
+    "staff": "baker",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "bakery",
+    "buyer": "walk/7423726/bakery1",
+    "mode": "rain",
+    "asset": "paper",
+    "customer": "leon",
+    "staff": "baker",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "bakery",
+    "buyer": "walk/7423728/bakery0",
+    "mode": "rain",
+    "asset": "paper",
+    "customer": "jules",
+    "staff": "louise",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 1,
+        "largestHalfChord_mm": 1.289,
+        "timeOfLargest": -4.625,
+        "intervals": [
+          [
+            -4.625,
+            -4.625
+          ]
+        ]
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "florist",
+    "buyer": "walk/7423720/florist3",
+    "mode": "rain",
+    "asset": "flowers",
+    "customer": "oscar",
+    "staff": "florist",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "florist",
+    "buyer": "walk/7423721/florist0",
+    "mode": "rain",
+    "asset": "flowers",
+    "customer": "jun",
+    "staff": "florist",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "florist",
+    "buyer": "walk/7423722/florist2",
+    "mode": "rain",
+    "asset": "flowers",
+    "customer": "emile",
+    "staff": "florist",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "florist",
+    "buyer": "walk/7423724/florist1",
+    "mode": "rain",
+    "asset": "flowers",
+    "customer": "lea",
+    "staff": "florist",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "florist",
+    "buyer": "walk/7423722/florist0",
+    "mode": "rain",
+    "asset": "flowers",
+    "customer": "gabriel",
+    "staff": "florist",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "market",
+    "buyer": "walk/7423724/market0",
+    "mode": "rain",
+    "asset": "marketBag",
+    "customer": "judith",
+    "staff": "grocer",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "market",
+    "buyer": "walk/7423724/market1",
+    "mode": "rain",
+    "asset": "marketBag",
+    "customer": "adrien",
+    "staff": "grocer",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "market",
+    "buyer": "parkWalk/20621/1707356001",
+    "mode": "rain",
+    "asset": "marketBag",
+    "customer": "paul",
+    "staff": "grocer",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "market",
+    "buyer": "walk/7423726/market1",
+    "mode": "rain",
+    "asset": "marketBag",
+    "customer": "judith",
+    "staff": "grocer",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "market",
+    "buyer": "walk/7423726/market3",
+    "mode": "rain",
+    "asset": "marketBag",
+    "customer": "mariam",
+    "staff": "grocer",
+    "samples": 209,
+    "start": -6.916666666666667,
+    "finish": 1.75,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "cafe",
+    "buyer": "walk/7423720/cafe3",
+    "mode": "rain",
+    "asset": "cup",
+    "customer": "paul",
+    "staff": "server",
+    "samples": 196,
+    "start": -8.166666666666666,
+    "finish": -0.041666666666666664,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "face": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "cafe",
+    "buyer": "walk/7423722/cafe3",
+    "mode": "rain",
+    "asset": "cup",
+    "customer": "judith",
+    "staff": "server",
+    "samples": 234,
+    "start": -9.75,
+    "finish": -0.041666666666666664,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "face": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "cafe",
+    "buyer": "walk/7423723/cafe0",
+    "mode": "rain",
+    "asset": "cup",
+    "customer": "david",
+    "staff": "server",
+    "samples": 227,
+    "start": -9.458333333333334,
+    "finish": -0.041666666666666664,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "face": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "cafe",
+    "buyer": "walk/7423723/cafe3",
+    "mode": "rain",
+    "asset": "cup",
+    "customer": "oscar",
+    "staff": "server",
+    "samples": 228,
+    "start": -9.5,
+    "finish": -0.041666666666666664,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "face": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  },
+  {
+    "shop": "cafe",
+    "buyer": "walk/7423724/cafe3",
+    "mode": "rain",
+    "asset": "cup",
+    "customer": "ines",
+    "staff": "server",
+    "samples": 240,
+    "start": -10.0,
+    "finish": -0.041666666666666664,
+    "channels": {
+      "buyerSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffSkin": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "hands": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "face": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "buyerCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      },
+      "staffCuff": {
+        "framesWithCuts": 0,
+        "largestHalfChord_mm": 0.0
+      }
+    }
+  }
+]
