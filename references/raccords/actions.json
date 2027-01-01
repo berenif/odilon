@@ -1,0 +1,338 @@
+{
+  "stop": [
+    "crossing",
+    "rue-lead rue-line rue-opposed rue-parallel",
+    [
+      [
+        "A1",
+        "1",
+        "Notice the first walker on approach",
+        "notice lookroad"
+      ],
+      [
+        "A2",
+        "1",
+        "Turn shoulders behind the head while keeping both grips",
+        "hands refocus"
+      ],
+      [
+        "A3",
+        "1",
+        "Track the crossing and check the road during a hold",
+        "notice hold"
+      ],
+      [
+        "A4",
+        "1",
+        "Switch attention to the second walker while stopped",
+        "refocus delay"
+      ],
+      [
+        "A5",
+        "1",
+        "Return to forward attention before moving",
+        "lookroad push"
+      ],
+      [
+        "B1",
+        "2",
+        "Curb approach, gap judgement and glance to the bike",
+        "approach aside"
+      ],
+      [
+        "B2",
+        "2",
+        "Cautious shortening and angled next landing",
+        "angle foot"
+      ],
+      [
+        "B3",
+        "2",
+        "Plant, weight transfer, heel lift, trailing toe and arm turn",
+        "foot angle"
+      ],
+      [
+        "B4",
+        "2",
+        "Continuous crossing, opposing walker and curb recovery",
+        "walk angle"
+      ],
+      [
+        "C1",
+        "3",
+        "Brake with a change of weight and stop the pedals",
+        "stop coast"
+      ],
+      [
+        "C2",
+        "3",
+        "Unload one pedal, swing clear, plant and settle",
+        "stop hold"
+      ],
+      [
+        "C3",
+        "3",
+        "Wait through a second crossing without creeping",
+        "hold delay"
+      ],
+      [
+        "C4",
+        "3",
+        "Preload, toe-off, pedal recovery and acceleration",
+        "push roll"
+      ],
+      [
+        "C5",
+        "3",
+        "Followers notice the leader, yield in turn, then resume",
+        "follow delay"
+      ]
+    ]
+  ],
+  "roll": [
+    "coast west",
+    "rue-glide rue-opposite",
+    [
+      [
+        "A6",
+        "1",
+        "Notice and release a walker who clears in time",
+        "notice lookroad"
+      ],
+      [
+        "B5",
+        "2",
+        "Steady crossing that clears without a late step",
+        "walk foot"
+      ],
+      [
+        "C6",
+        "3",
+        "Ordinary pedal cadence tapers into coasting",
+        "ordinary coast"
+      ],
+      [
+        "C7",
+        "3",
+        "Wheels keep rolling with both feet on held cranks",
+        "coast follow"
+      ],
+      [
+        "C8",
+        "3",
+        "Resume pedaling and settle into cruising speed",
+        "ordinary roll"
+      ]
+    ]
+  ],
+  "solo": [
+    "solo open",
+    "rue-free rue-returning",
+    [
+      [
+        "B6",
+        "2",
+        "Unopposed approach and crossing entry",
+        "walk approach"
+      ],
+      [
+        "B7",
+        "2",
+        "Planted foot, opposite arm swing and walking recovery",
+        "foot quiet"
+      ]
+    ]
+  ],
+  "pair": [
+    "pass",
+    "rue-pass",
+    [
+      [
+        "D1",
+        "4",
+        "Conversational walk and listening response",
+        "talk pass"
+      ],
+      [
+        "D2",
+        "4",
+        "See a stranger, turn a shoulder, fall behind",
+        "pass aside"
+      ],
+      [
+        "D3",
+        "4",
+        "Stranger passes and retains their route",
+        "pass space"
+      ],
+      [
+        "D4",
+        "4",
+        "Draw level, resume speech and leave a silence",
+        "talk return"
+      ]
+    ]
+  ],
+  "queue": [
+    "queue",
+    "rue-morning rue-bakery",
+    [
+      [
+        "D5",
+        "4",
+        "Vary stance and shift weight while the line is still",
+        "wait prompt"
+      ],
+      [
+        "D6",
+        "4",
+        "Customer leaves the counter and clears the door",
+        "service space"
+      ],
+      [
+        "D7",
+        "4",
+        "Attentive customer follows promptly",
+        "prompt late"
+      ],
+      [
+        "D8",
+        "4",
+        "Distracted customer looks away, finishes and notices",
+        "wait late"
+      ],
+      [
+        "D9",
+        "4",
+        "Two short steps, replant and settle in the next slot",
+        "late foot"
+      ],
+      [
+        "D10",
+        "4",
+        "Next service starts after clearance, ordinary flow continues",
+        "service space"
+      ]
+    ]
+  ],
+  "family": [
+    "family",
+    "rue-family",
+    [
+      [
+        "D11",
+        "4",
+        "Child’s quicker steps and continuous hand contact",
+        "child foot"
+      ],
+      [
+        "D12",
+        "4",
+        "Adult looks down, child responds and both look forward",
+        "child"
+      ]
+    ]
+  ],
+  "cafe": [
+    "cafe",
+    "rue-pair",
+    [
+      [
+        "D13",
+        "4",
+        "Conversational weight changes, gaze and speaking hand",
+        "talk wait"
+      ],
+      [
+        "D14",
+        "4",
+        "Listen, look away and return to rest",
+        "talk refocus"
+      ]
+    ]
+  ],
+  "window": [
+    "window wide",
+    "rue-friends",
+    [
+      [
+        "E1",
+        "5",
+        "Notice the window, drift and shorten a stride",
+        "glance drift"
+      ],
+      [
+        "E2",
+        "5",
+        "Stop on open pavement and take weight",
+        "lag foot"
+      ],
+      [
+        "E3",
+        "5",
+        "Friend continues, looks back and waits",
+        "glance lag"
+      ],
+      [
+        "E4",
+        "5",
+        "Closer stranger steers around the pause",
+        "aside space"
+      ],
+      [
+        "E5",
+        "5",
+        "Distant bystander carries on",
+        "drift quiet"
+      ],
+      [
+        "E6",
+        "5",
+        "Look for a gap and accelerate back into the flow",
+        "resume space"
+      ],
+      [
+        "E7",
+        "5",
+        "Companions catch up and continue their original trips",
+        "resume talk"
+      ]
+    ]
+  ],
+  "street": [
+    "phone salute reference quiet",
+    "rue-phone rencontre rue-busy rue-rush rue-quiet allures potelet circulation",
+    [
+      [
+        "E8",
+        "5",
+        "Check the phone, lower the hand and regain pace",
+        "phone lift resume"
+      ],
+      [
+        "E9",
+        "5",
+        "Recognize, greet, reply or carry on",
+        "wave return"
+      ],
+      [
+        "E10",
+        "5",
+        "Interrupt, shorten or skip an occupied gesture",
+        "aside space"
+      ],
+      [
+        "E11",
+        "5",
+        "Crowded frontage allows just a glance",
+        "glance drift"
+      ],
+      [
+        "E12",
+        "5",
+        "Quiet trips, unrelated walkers and uneven background activity",
+        "quiet walk"
+      ]
+    ]
+  ]
+}

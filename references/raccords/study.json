@@ -1,0 +1,346 @@
+{
+  "sources": {
+    "laffitte": [
+      "Rue Laffitte · Walk in the City",
+      "https://www.youtube.com/watch?v=8yNSzQXZ2k0"
+    ],
+    "rivoli": [
+      "Thomas Schlijper · Rivoli / Sébastopol",
+      "https://www.youtube.com/watch?v=92RvILIZ2jk"
+    ],
+    "latin": [
+      "Mxsmanic · Latin Quarter of Paris",
+      "https://commons.wikimedia.org/wiki/File:Latin_Quarter_of_Paris_-_YouTube.webm",
+      "sources/latin.webm"
+    ],
+    "stop": [
+      "Stopping and Restarting a Bicycle · SheldonBrown.com",
+      "https://vimeo.com/112725801"
+    ],
+    "waiting": [
+      "Waiting cyclist · Mixkit",
+      "https://mixkit.co/free-stock-video/a-man-riding-a-bike-stops-to-look-at-his-13729/",
+      "sources/13729.mp4"
+    ],
+    "mtl": [
+      "Bike Trafic Montreal",
+      "https://commons.wikimedia.org/wiki/File:Bike_Trafic_Montreal.webm",
+      "sources/mtl.webm"
+    ],
+    "brake": [
+      "Emergency Braking Done Right",
+      "https://commons.wikimedia.org/wiki/File:Emergency_Braking_Done_Right.webm",
+      "sources/brake.webm"
+    ],
+    "ams": [
+      "Traffic on intersection in Amsterdam · Pexels",
+      "https://www.pexels.com/video/traffic-on-intersection-in-amsterdam-12545270/",
+      "sources/12545270.mp4"
+    ],
+    "street": [
+      "A calm street in Paris · Mixkit",
+      "https://mixkit.co/free-stock-video/a-calm-street-in-paris-4348/",
+      "../vehicules/reference/4348.mp4"
+    ],
+    "bike": [
+      "Urban cyclist · Mixkit",
+      "https://mixkit.co/free-stock-video/urban-cyclist-riding-in-the-street-1719/",
+      "sources/urban.mp4"
+    ],
+    "pairbike": [
+      "Two cyclists · Pexels",
+      "https://www.pexels.com/video/two-cyclist-riding-their-bicycles-5058376/",
+      "sources/5058376.mp4"
+    ],
+    "rejoin": [
+      "Joining friends · Mixkit",
+      "https://mixkit.co/free-stock-video/joining-friends-for-a-cycle-ride-24685/",
+      "sources/join.mp4"
+    ],
+    "line": [
+      "People waiting in line · Pexels",
+      "https://www.pexels.com/video/people-waiting-in-line-6229548/",
+      "sources/6229548.mp4"
+    ],
+    "shop": [
+      "Women in a queue walking towards a shop · Pexels",
+      "https://www.pexels.com/video/women-in-a-queue-walking-towards-a-shop-5699953/",
+      "sources/5699953.mp4"
+    ],
+    "coffee": [
+      "Waiting in line at a coffee shop · Videezy",
+      "https://www.videezy.com/people/5790-waiting-in-line-at-a-coffee-shop-4k-stock-video",
+      "sources/line.mp4"
+    ],
+    "tiger": [
+      "Burchtstraat · Flying Tiger",
+      "https://commons.wikimedia.org/wiki/File:Jubileum_Flying_Tiger_zorgt_voor_enorme_drukte_Burchtstraat.webm",
+      "sources/tiger.webm"
+    ],
+    "hands": [
+      "Family walking while holding hands · Pexels",
+      "https://www.pexels.com/video/a-family-walking-while-holding-hands-8524218/",
+      "sources/8524218.mp4"
+    ],
+    "window": [
+      "Window shopping · Mixkit",
+      "https://mixkit.co/free-stock-video/group-of-woman-window-shopping-6283/",
+      "sources/6283.mp4"
+    ],
+    "square": [
+      "MOTChallenge · MOT17-02",
+      "https://motchallenge.net/sequenceVideos/MOT17-02-raw.mp4",
+      "../posture/reference/MOT17-02.mp4"
+    ],
+    "mall": [
+      "MOTChallenge · MOT17-11",
+      "https://motchallenge.net/sequenceVideos/MOT17-11-raw.mp4",
+      "../modeles/reference/MOT17-11.mp4"
+    ],
+    "hello": [
+      "OpenCV · vtest, town square",
+      "https://github.com/opencv/opencv/blob/4.x/samples/data/vtest.avi",
+      "../posture/reference/vtest.avi"
+    ]
+  },
+  "observations": {
+    "notice": [
+      "mtl",
+      5.2,
+      8.85,
+      "The cyclist in teal turns to crossing traffic by 6.2. The bars stay oblique as the head comes back. The torso shifts as the bike sets off around 7.8.",
+      "Let sight lead steering. Delay the small shoulder turn and let the hands stay fixed."
+    ],
+    "refocus": [
+      "waiting",
+      7.56,
+      10.48,
+      "The parked rider looks away from his phone around 7.9, passes through forward at about 9.5 and looks across the other way by 10.1. His shoulders barely follow.",
+      "Allow a held target to lose priority and a new bearing to build even with zero wheel travel. Use the head only from this shot."
+    ],
+    "hands": [
+      "stop",
+      16.25,
+      17.72,
+      "The elbows start nearly straight. As the pelvis moves off the saddle around 16.8, the elbows fold while both grips stay occupied.",
+      "Anchor each grip before solving the elbow. A moving shoulder changes the bend."
+    ],
+    "approach": [
+      "mtl",
+      2.4,
+      4.55,
+      "At the right curb the grey pedestrian shortens the approach, leaves one leg carrying the trunk and waits for the bicycle stream.",
+      "Begin the decision on the pavement and allow the last stride to end short."
+    ],
+    "walk": [
+      "laffitte",
+      116.34,
+      124.14,
+      "One small figure takes the zebra from the left, the opposite flow appears after them. At 121.7–122.1 people on both sides are still moving while a van passes behind.",
+      "Keep the two streams on separate clocks. Use the closer Saint-Michel shot for joints."
+    ],
+    "foot": [
+      "latin",
+      155.63,
+      157.5,
+      "Follow the dark coat with the brown bag. The hips pass over a planted shoe on a white stripe. Its heel rises, the trailing toe lingers and the next heel takes the load about half a second later.",
+      "Hold a world-space support point. Advance the heel around the ball of the foot before swinging."
+    ],
+    "angle": [
+      "latin",
+      156.23,
+      160.37,
+      "The beige coat steps in behind dark coats around 156.5, changes the angle of the next landing and moves forward again among oncoming walkers. The oncoming group stays in motion.",
+      "Shorten and redirect a real step. Let the shoulders unwind over the next two contacts and measure occupancy on that path."
+    ],
+    "aside": [
+      "brake",
+      7.29,
+      9.43,
+      "White top looks back around 7.6, opens the shoulders, then shifts the hips and steps left. The other walker responds later, near 8.6. A lane is open by 9.4.",
+      "Build an evasive look before a lateral footfall. A near conflict takes precedence over talk."
+    ],
+    "coast": [
+      "ams",
+      29,
+      35.6,
+      "On the yellow bike, the pink rider keeps the near ankle low and steady as the front wheel progresses past the shop bays. The white rider behind continues to change the gap.",
+      "Decouple crank rotation from tire travel. Choose the coasting interval from the remaining clearance."
+    ],
+    "ordinary": [
+      "bike",
+      3.3,
+      5.9,
+      "The back and pelvis alternate over the loaded leg while the shoulders stay quiet. Each downward knee is paired with an upward knee.",
+      "Keep a small alternating load on an active stroke. Suppress it when freewheeling."
+    ],
+    "stop": [
+      "stop",
+      15.08,
+      17.72,
+      "Last downstroke settles about 15.75. Near foot stays low. Hips come forward about 16.7, the far foot swings out and forward at 16.8 and settles by 17.2–17.3. About 1.5 s from last stroke to plant, about 0.5 s to lower the leg.",
+      "Start unloading the crank before the stop. Leave the opposite foot supported. Only lower a shoe when the stop is committed."
+    ],
+    "hold": [
+      "stop",
+      17.26,
+      22.12,
+      "The planted shoe stays put, the body settles out of the saddle, and the rider changes the loaded pedal position for the restart. The head comes up again near 20.",
+      "Allow a quiet asymmetrical hold and a road check before loading the raised pedal."
+    ],
+    "push": [
+      "stop",
+      22.12,
+      25.36,
+      "The elbows flex and torso inclines by 22.53, the heel comes up near 22.9 and toe clears at about 23.06. The first stroke takes the weight while the hips rise, then settle back on the saddle around 24.",
+      "Start a small lean before the wheels pick up. Keep the toe planted as the heel peels, return the shoe in an arc and taper the effort."
+    ],
+    "roll": [
+      "ams",
+      28.79,
+      31.8,
+      "Green jacket in the left foreground leans forward around 29, starts rolling on a loaded crank and raises the support foot during the first turn. Upper body settles once past the signal.",
+      "Use a short moving take-up and recover seated balance. Avoid a jump straight to cruising cadence."
+    ],
+    "delay": [
+      "rivoli",
+      15.47,
+      19.59,
+      "Cream helmet and olive jacket both wait with a leg down. The first inclines around 16.83 and loads the pedal by 17.3. The second leans near 17.54, shoe leaving the ground around 18.0.",
+      "Delay a follower by a fraction of a second and judge safety from the moving leader. Keep the rear rider still if the path remains occupied."
+    ],
+    "follow": [
+      "pairbike",
+      4.48,
+      8.9,
+      "The leading rider moves fractionally off the other’s line. The second rider maintains a gap, with independent crank and shoulder phase.",
+      "Give the follower their own reaction time and cadence. Watch the leader even when the forward hazard is hidden."
+    ],
+    "lookroad": [
+      "street",
+      7.2,
+      11.7,
+      "Two riders enter a quiet Paris street in sequence. A helmet check changes the head line while the front wheel stays on course. The next bike follows a beat behind.",
+      "Fade back to the road on release. Leave a quiet approach free of repeated head sweeps."
+    ],
+    "pass": [
+      "latin",
+      41,
+      52.9,
+      "In the narrow street the approaching pair go from almost abreast to staggered. A nearer walker moves into the available lane around 48.5. At 49–50.8 one shoulder slips past before the other, then space opens.",
+      "Use a shoulder turn and half-step of loss along the path. Do not translate two people as a single unit."
+    ],
+    "talk": [
+      "window",
+      9.34,
+      14.7,
+      "At 10.6 the middle shopper turns from the glass toward the other women. By 11.35 the first is looking back. There is a quiet interval before the next arm gesture.",
+      "Stop a phrase while the gap opens. Let gaze return before the next speaking hand, then leave some silence."
+    ],
+    "wait": [
+      "tiger",
+      20.8,
+      24.8,
+      "The light-coated customer at the right edge dips toward the phone. People behind shift, turn or remain on the same foot while the space ahead stays occupied.",
+      "Choose one waiting activity at a time and keep it small. Avoid a crowd-wide loop."
+    ],
+    "prompt": [
+      "line",
+      10.8,
+      14.84,
+      "The man in black at left moves on. The red sweater turns toward the line around 11.6, brings the coat around, shifts forward after 12.1 and passes the adjacent man while the back remains still.",
+      "Let a visible opening trigger the first lean. Move promptly if already facing the gap."
+    ],
+    "late": [
+      "shop",
+      1,
+      5.88,
+      "The check coat finishes a hand gesture at 2.4–3.4. The floral dress turns at 2.8 and steps by 3.4. The second leans at 4.2, steps at about 4.7 and 5.3, roughly a second behind.",
+      "Finish or shorten the hand motion, look into the gap, then carry weight across two short steps. Keep the next slot reserved."
+    ],
+    "service": [
+      "coffee",
+      1.48,
+      7.52,
+      "At the counter an arm comes out before the receiving hand, both meet at the cup and the giver withdraws around 4.5. The next person takes their place from about 6.",
+      "Let the customer finish reaching and clear the counter before a new hand or body takes its place."
+    ],
+    "child": [
+      "hands",
+      0.32,
+      7.6,
+      "The adult in yellow dips his face toward the child. The child looks up and takes quicker steps. Their joined hands swing a little while the elbows absorb the different heights and bounce.",
+      "Use one world target for the two hands. Child and adult keep independent gait phases and a small shared arm swing."
+    ],
+    "glance": [
+      "window",
+      0,
+      3.8,
+      "The right shopper raises a hand while moving around 0.6. The middle looks toward the glass and the hat follows around 1.7. Their shoulders turn after their heads.",
+      "Latch the object of interest on approach. Let a brief look finish without a stop when space is scarce."
+    ],
+    "drift": [
+      "latin",
+      204.8,
+      210.8,
+      "The pair at the left approach the menus. The nearer shoulder turns, the path bends toward the board and the two no longer line up. A person coming the other way stays wide while people further up continue.",
+      "A friend can drift toward the facade. Keep unrelated pedestrians on their own trajectories."
+    ],
+    "lag": [
+      "square",
+      6.5,
+      10.5,
+      "Purple comes a step farther than light blue, then pivots right. Between 7.7 and 9.1 a long stride closes into a small placement and the feet take the load at different times.",
+      "Let the other friend overshoot by a stride, turn back and hold. Close a final small step under the pelvis."
+    ],
+    "space": [
+      "latin",
+      454,
+      464,
+      "At the pastry shop two people leave the bright frontage at about 455. The oncoming group angles around them and clears around 460, while others stay by the glass.",
+      "Reserve door clearance and a passing lane. Release when the actual gap opens. Interrupt an optional gesture if necessary."
+    ],
+    "phone": [
+      "mall",
+      8.4,
+      11.9,
+      "The dark top raises a phone into the sight line. The head tips and the elbows gather by 9.6. The feet keep a softer, shorter rhythm as other people walk through.",
+      "Soften pace first, gather the arm and incline the head. Put attention back on the path before accelerating."
+    ],
+    "lift": [
+      "tiger",
+      20.8,
+      24.8,
+      "The rightmost customer’s glance drops down to a held object while others remain upright. The elbow stays low next to the coat.",
+      "A stationary check can pause mid-gesture. Keep hands away from carried loads and finish before a queue move."
+    ],
+    "wave": [
+      "hello",
+      53.6,
+      55.8,
+      "The red jacket’s arm lifts while the feet still move, peaks around 54.5, then drops as both turn away by 55.7.",
+      "Look first, use a brief free-hand lift and continue the walking phase. Cancel into a smaller nod if the hand is busy."
+    ],
+    "return": [
+      "hello",
+      30,
+      35,
+      "Two walkers on intersecting paths turn in sequence as they pass the pole. A change of shoulder direction follows the head, then the path straightens.",
+      "A response follows recognition and fades over a step. Keep walking after a missed greeting."
+    ],
+    "resume": [
+      "square",
+      14,
+      17.7,
+      "After standing together one turns toward the path while others pass. By 15.5 the bodies move on. The bag follows its owner into the restart and normal cadence returns.",
+      "Look for a gap. Weight the support foot first, then grow step length and exertion over the next two contacts."
+    ],
+    "quiet": [
+      "laffitte",
+      111.74,
+      118.94,
+      "Long stretches of pavement stay open while a rider advances. Walkers act locally at the crossing. There is no shared beat on the rest of the block.",
+      "Limit attention by range and relevance. Keep ordinary trips without extra gestures."
+    ]
+  }
+}
