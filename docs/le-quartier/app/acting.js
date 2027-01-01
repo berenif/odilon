@@ -77,7 +77,10 @@ export function dialogue(q,rows){
   const side=dy*Math.cos(q.yaw)-dx*Math.sin(q.yaw)
   let near=ease(1.63,.88,Math.hypot(dx,dy))*ease(.14,.55,Math.abs(side))
   if(encounter){
-    const from=encounter.at,back=encounter.until
+    const from=encounter.at
+    // Finish drawing level before answering. Wait most of another
+    // stride for the quieter companion to return from single file.
+    const back=encounter.until+(encounter.kind==='makeRoom'?1.803:0)
     near*=1-ease(from-.44,from+.247,q.local)*ease(back+.47,back-.32,q.local)
     // Let the answer begin once the two walkers are side by side again.
     if(q.local>back-.32)age=q.local-back+.212
@@ -90,7 +93,11 @@ export function dialogue(q,rows){
     if(age<duration){
       const speaking=turn%2===t.voice
       const attention=near*(speaking?1:ease(duration,duration-.38,age))
-      return walkingSpeech(t.seed,age,duration,speaking,Math.sign(side),attention)
+      const line=walkingSpeech(t.seed,age,duration,speaking,Math.sign(side),attention)
+      if(line&&speaking&&encounter?.kind==='makeRoom'){
+        line.expression*=ease(.107,.663,age)
+      }
+      return line
     }
     age-=duration+pause
   }
@@ -503,7 +510,7 @@ export function activity(registry,scene,q,world,state,options={}){
         if(!seat&&t.events.some(e=>e.kind==='makeRoom')){
           // Let the hand clear the bag at the hip. The answering chin
           // leads this single beat and the elbow settles back afterwards.
-          const k=ease(.041,.651,v)
+          const k=ease(.014,.806,v)
           aim(1,[.311+.037*beat,.155,1.282+.041*beat],-1.709,.318,-.18,.983*k*free)
           opts.glance*=1.143
           opts.twist+=.113*opts.glance
