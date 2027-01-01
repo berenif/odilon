@@ -182,6 +182,32 @@ test('Laffitte · préparer la pédale selon le côté sans avancer la sortie du
   assert.ok(impulsions[1]-impulsions[0]>.27);
 });
 
+test('Laffitte · les trois pointes restent au sol jusqu’au premier élan de leur propre vélo',()=>{
+  const rue=traversée('peloton');
+  const appuis=new Map(),lancements=new Map(),leves=new Set();
+  for(let i=10*60;i<=21*60;i++){
+    for(const a of rue(i/60)){
+      if(a.type!=='bike')continue;
+      if(a.plant===1&&a.speed===0&&!appuis.has(a.id)){
+        const {toe}=jambesConducteur('bike',-a.pedal*2*Math.PI,1,a).legs[1].foot;
+        appuis.set(a.id,[a.u+toe[0]*Math.cos(a.angle)+toe[1]*Math.sin(a.angle),
+          a.v-toe[0]*Math.sin(a.angle)+toe[1]*Math.cos(a.angle)]);
+      }
+      if(!appuis.has(a.id)||leves.has(a.id))continue;
+      if(a.speed>.01&&!lancements.has(a.id))lancements.set(a.id,i);
+      const {toe:[x,y,h]}=jambesConducteur('bike',-a.pedal*2*Math.PI,a.plant,a).legs[1].foot;
+      if(h>.001){leves.add(a.id);continue}
+      const [u,v]=appuis.get(a.id);
+      assert.ok(Math.hypot(a.u+x*Math.cos(a.angle)+y*Math.sin(a.angle)-u,
+        a.v-x*Math.sin(a.angle)+y*Math.cos(a.angle)-v)<.001);
+    }
+  }
+  assert.equal(leves.size,3);
+  assert.deepEqual([...lancements.keys()],[9,204,210]);
+  const [un,deux,trois]=lancements.values();
+  assert.ok(Math.abs((trois-deux)-(deux-un))>=4);
+});
+
 const amis=(at,busy=false)=>[
   {at,id:2363,kind:'walk',x:317.6,dir:1,group:160,index:1,speed:1.26,
     character:{curiosity:.94,sociability:.63,patience:.93},coat:0xb05240},

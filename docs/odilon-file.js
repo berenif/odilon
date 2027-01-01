@@ -437,7 +437,8 @@ function avancer(a,lead,second,crossings,t,dt,slow){
     a.prendreAppui=charge;
     if(a.coasting&&libre==null&&stop===Infinity)a.takeUp=t;
     a.coasting=libre!=null;
-    const stagger=lead?.type==='bike'&&gap<10.8&&a.maneuver==='cruise'&&lead.maneuver==='cruise'&&
+    a.suitVelo=lead?.type==='bike'&&gap<10.8&&a.maneuver==='cruise'&&lead.maneuver==='cruise';
+    const stagger=a.suitVelo&&
       (lead.brake||a.brake||a.speed<.49*a.cruise)&&lead.lateral>-.18&&lead.aimSide!==-.46;
     a.aimSide=stagger?-.46:0;
     if(a.coasting)cible=Math.min(cible,Math.max(a.speed-.29,libre));
@@ -453,7 +454,10 @@ function avancer(a,lead,second,crossings,t,dt,slow){
   if(a.type==='bike'&&speed<.107&&speed<=a.speed&&
     (stop<1.23||lead&&lead.speed===0&&gap<3.41))speed=0;
   if(speed<.025&&a.speed<.04){
-    a.untilGo=Math.max(a.untilGo??0,t+a.reaction);
+    // Un cycliste attentif à la roue devant lui peut avoir préparé
+    // sa relance. La marge de sécurité reste celle du véhicule suivi.
+    const reponse=a.suitVelo?1.68-1.11*tirage(a.id,1606):1;
+    a.untilGo=Math.max(a.untilGo??0,t+a.reaction*reponse);
     speed=0;
   }
   if(a.speed===0&&t<a.untilGo)speed=0;
@@ -566,15 +570,18 @@ export function avancerTrafic(all,crossings,t,dt,slow=1){
       // haute descendre à vide. Le pédalier tourne bien moins vite que
       // le pignon libre. La roue attend toujours le dernier appui.
       const repriseDouce=a.coasting?.341*smooth(.04,.81,a.prendreAppui??0):0;
-      a.drive=clamp(actif?1:repriseDouce,force-dt*2.15,force+dt*2.81);
+      // Si le freinage reste léger, certains cyclistes en queue de
+      // file terminent le coup engagé avant de laisser rouler la roue.
+      const finit=a.suitVelo&&libre&&force>0?smooth(-1.28,-.48,a.effort)*smooth(.62,.16,tirage(a.id,1602)):0;
+      a.drive=clamp(actif?1:repriseDouce,force-dt*(2.15-1.12*finit),force+dt*2.81);
       a.pedal+=roulement/4.15*.5*(force+a.drive);
       const pression=smooth(-.21,-1.62,a.effort)*smooth(.04,.77,a.speed)*(a.coasting?.28:1);
       a.brace=mix(a.brace,pression,1-Math.exp(-dt/.15));
       // Ne pas suspendre la jambe au-dessus d'un vélo qui ralentit
       // encore durant plusieurs secondes en queue de file.
-      const poser=!a.coasting&&a.brake&&a.speed<Math.max(.226,-.48*a.effort);
+      const poser=!a.coasting&&a.brake&&a.effort<=0&&a.speed<Math.max(.226,-.48*a.effort);
       if(poser&&a.dropAt==null){a.dropAt=t;a.toeAt=null;}
-      if(!poser&&a.effort>=0&&a.speed>.06){
+      if(!poser&&a.effort>=0&&a.speed>.001){
         a.dropAt=null;
         if(a.plant>.55&&a.toeAt==null)a.toeAt=a.v-dx;
       }
@@ -585,7 +592,9 @@ export function avancerTrafic(all,crossings,t,dt,slow=1){
       const age=t-(a.dropAt??t);
       const poserPointe=.684*smooth(.061,.32,age)*smooth(.667,.463,age);
       a.heel=Math.max(poserPointe,smooth(0,.073,avance)*smooth(.31,.12,avance));
-      a.toeOffset=-avance*smooth(.208,.089,avance);
+      // Le dernier centimètre d'appui se termine sur la pointe.
+      // Attendre que le pied se soulève avant de le ramener au vélo.
+      a.toeOffset=-avance*smooth(.296,.158,avance);
       if(a.speed===0&&a.plant===1){
         // Remonter la pédale d'appui par un court retour en arrière,
         // sans tourner la roue, si elle est trop basse pour le départ.
