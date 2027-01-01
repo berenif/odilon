@@ -272,13 +272,14 @@ const upperBill=[
   [1291,91,155,51],[1325,84,153,65],[1363,94,152,66],[1406,105,154,56],
   [1442,116,158,44],[1468,129,164,33],[1491,147,173,21],[1506,168,182,10],[1513,184,186,1]
 ];
+const lowerBill=[
+  [1291,155,185,59],[1321,154,189,68],[1363,153,187,63],[1412,155,183,50],
+  [1453,161,182,35],[1483,170,182,20],[1506,181,184,2]
+];
 // Pièces cornées. L'arête et le bord de la mandibule supérieure ont une
 // courbure différente. Le petit manque ne traverse qu'une des deux lèvres.
 function mandible(g,lower){
-  const rows=lower?[
-    [1291,155,185,59],[1321,154,189,68],[1363,153,187,63],[1412,155,183,50],
-    [1453,161,182,35],[1483,170,182,20],[1506,181,184,2]
-  ]:upperBill;
+  const rows=lower?lowerBill:upperBill;
   g.rings(32,42,(t,c,s)=>{
     const [x,y,b,d]=curve(rows,t);
     const chip=lower||s<0?0:Math.max(0,1-Math.abs(x-1475)/8)*6.8;
@@ -316,36 +317,49 @@ function mandible(g,lower){
   }
 }
 
-// La commissure s'étire entre les deux mandibules. Son bord libre se
-// creuse à l'ouverture, les points d'appui du bec restent indépendants.
-function mouthFold(parent,material){
+// Insérer les deux bords de la commissure dans les mêmes sections que
+// le bec. La lèvre inférieure suit la mâchoire, la supérieure reste fixe.
+function mouthFold(parent,jaw,material){
+  const columns=7,rows=9,count=columns*rows;
+  const lips=Array.from({length:columns},(_,i)=>{
+    const t=.5+1.83*i/(columns-1);
+    const lip=(rows,f)=>{
+      const [x,y,b,d]=curve(rows,t/(rows.length-1));
+      return point(x,mix(y,b,f),.61*d).sub(gape);
+    };
+    return [lip(upperBill,.86),lip(lowerBill,.15)];
+  });
   const mesh=piece(parent,material,g=>{
     for(const sign of [-1,1]){
-      for(let j=0;j<=8;j++){
-        for(let i=0;i<=6;i++){
-          const k=i/6;
-          const gain=(.18+.59*k*k)*(.63+.37*Math.sin(j*Math.PI/8));
+      for(let j=0;j<rows;j++){
+        for(let i=0;i<columns;i++){
+          const k=i/(columns-1);
+          const gain=(.18+.59*k*k)*(.63+.37*Math.sin(j*Math.PI/(rows-1)));
           const id=g.vertex(V(),0x533036,MATTE,gain,null,V(0,0,sign));
-          if(i&&j)g.quad(id-8,id-1,id,id-7,sign<0);
+          if(i&&j)g.quad(id-columns-1,id-1,id,id-columns,sign<0);
         }
       }
     }
   });
-  const p=mesh.geometry.attributes.position;
+  mesh.name='commissure';
+  const p=mesh.geometry.attributes.position,lower=V();
   let last;
   return open=>{
-    mesh.visible=open>.01;
-    if(!mesh.visible||open===last)return;
+    if(open===last)return;
     last=open;
-    let id=0;
-    for(const sign of [-1,1]){
-      for(let j=0;j<=8;j++){
-        const u=j/8,angle=-open*u,bow=Math.sin(u*Math.PI);
-        for(let i=0;i<=6;i++){
-          const k=i/6,d=unit*(14+72*k-9*k*bow);
-          p.setXYZ(id++,d*Math.cos(angle),d*Math.sin(angle)+1.4-2.8*u,
-            sign*unit*(70-16*k-4*bow));
-        }
+    // Le pli rentre entre les lèvres à la fermeture. Son bord libre
+    // se creuse progressivement pendant l'appel.
+    const stretch=smooth(0,.24,open);
+    for(const [i,[a,b]] of lips.entries()){
+      lower.copy(b).applyQuaternion(jaw.quaternion);
+      for(let j=0;j<rows;j++){
+        const u=j/(rows-1),bow=Math.sin(u*Math.PI);
+        const x=mix(a.x,lower.x,u)-9*unit*i/(columns-1)*bow*stretch;
+        const y=mix(a.y,lower.y,u);
+        const z=mix(a.z,lower.z,u)*(1-bow*(.85-.76*stretch));
+        const id=j*columns+i;
+        p.setXYZ(id,x,y,-z);
+        p.setXYZ(id+count,x,y,z);
       }
     }
     p.needsUpdate=true;
@@ -1003,7 +1017,7 @@ export function createCrow(material,{compact=false}={}){
   piece(upper,material,g=>mandible(g,false));
   const jaw=pivot(headJoint,shift(gape,skull));
   piece(jaw,material,g=>mandible(g,true));
-  const flexMouth=mouthFold(upper,material);
+  const flexMouth=mouthFold(upper,jaw,material);
   const extended=[];
   for(const side of [-1,1]){
     const arm=pivot(torso,armAt(side).sub(pelvis));

@@ -1,5 +1,6 @@
 import {Volume} from './odilon-volumes.js';
-import {deuxRoues} from './odilon-cycles.js';
+import {deuxRoues,jambesConducteur} from './odilon-cycles.js';
+import {pedalage} from './odilon-trafic.js';
 import {materials} from './odilon-vehicules.js';
 import {hash} from './odilon-vent.js';
 import {tirage} from './odilon-hasard.js';
@@ -9,7 +10,7 @@ import {foulee,jambes} from './odilon-appuis.js';
 import {repos,viser} from './odilon-attente.js';
 import {visage} from './odilon-visage.js';
 import {main} from './odilon-mains.js';
-import {bras,pantalon} from './odilon-manches.js';
+import {bras,pantalon,humerus,avantBras} from './odilon-manches.js';
 import {port,veste} from './odilon-silhouette.js';
 import {cibleGant} from './odilon-gant.js';
 
@@ -49,32 +50,22 @@ function umbrella(g,{prise:[x,y,z],rayon,ourlet,ouvert,base,dx,dy}){
 }
 
 // Un vélo impose la position des pieds par le pédalier, indépendamment des bras.
-function conducteur(type,phase,pack,stop,equipe){
+function conducteur(type,phase,pack,arret,equipe){
   const g=new Volume(true),bike=type==='bike',motor=type==='scooter';
   const kick=type==='kick';
   // En haut du cercle, la pédale avance en même temps que la roue.
   if(bike)phase=-phase;
   deuxRoues(g,type,phase,equipe);
-  const hip=bike?.894:kick?1.062:.833;
-  const effort=bike&&!stop?1:0;
+  const {hip,base,legs}=jambesConducteur(type,phase,arret);
+  const effort=bike?1-smooth(0,1,arret):0;
   const lean=bike?(equipe?.167:.211)+.013*effort*Math.cos(2*phase):motor?.137:.062;
   const rock=.026*effort*Math.sin(phase-.39),roll=.016*effort*Math.cos(phase);
-  const base=bike?-.146:kick?-.068:-.201;
   const shoulder=hip+(bike?.461:kick?.533:.513);
-  const legs=[],person=(bike?3:motor?5:7)+(pack?1:0);
+  const person=(bike?3:motor?5:7)+(pack?1:0);
   for(const s of [-1,1]){
-    const t=phase+(s<0?Math.PI:0),c=Math.cos(t),wave=Math.sin(t);
-    const down=stop&&s===1;
-    const x=s*(motor?.23:down?.21:kick?.044:.107);
-    const foot=down?[x,-.037,.091]:kick?[x,-.045+s*.175,.226]:
-      bike?[x,.156*c,.342+.156*wave]:[x,.117,.26];
-    const d=foot[1]-base,h=hip-foot[2];
-    const bend=Math.sqrt(Math.max(0,.448**2-(d*d+h*h)*.25)/(d*d+h*h));
-    const knee=[x,base+.5*d+bend*h,hip-.5*h+bend*d];
-    const leg={root:[s*.1,base,hip],knee,foot:{ankle:foot}};
-    legs.push(leg);
+    const leg=legs[s<0?0:1];
     pantalon(g,leg,.211);
-    bottine(g,{heel:[x,foot[1]-.082,foot[2]-.09],toe:[x,foot[1]+.18,foot[2]-.09],yaw:0,pitch:0});
+    bottine(g,leg.foot);
     const root=[rock+s*.187,base+lean+s*roll,shoulder-.032-s*roll];
     const cible=kick?[s*.256,.341,1.139]:[s*.284,.411,1.049];
     const pole=bike?[rock+s*.274,base+lean+.083,shoulder-.314]:null;
@@ -140,6 +131,7 @@ function chien(g,a,hand,phase,scale){
 
 // Une main reste disponible pour la laisse ou le parapluie. Les fleurs
 // s'ouvrent au-dessus du poignet, le cabas pend à ses deux anses.
+const bagages={luggage:[.213,.485,.391],shopping:[.194,.315,.312]};
 function provisions(g,cargo,[x,y,z]){
   if(cargo==='luggage'){
     for(const d of [-1,1]){
@@ -147,7 +139,7 @@ function provisions(g,cargo,[x,y,z]){
       g.oval(rubber,x,y+d*.181,z-.496,.054,.042,.044);
     }
     g.rod(rubber,[x,y-.079,z],[x,y+.079,z],.024);
-    g.box(bag,x,y,z-.292,.213,.485,.391);
+    g.box(bag,x,y,z-.292,...bagages.luggage);
     g.box(cloth,x+.109,y,z-.29,.028,.384,.247);
     g.box(lining,x+.13,y-.045,z-.24,.018,.013,.124);
   }else if(cargo==='flowers'){
@@ -165,9 +157,16 @@ function provisions(g,cargo,[x,y,z]){
     g.rod(bag,[x,y-.156,z-.237],[x,y+.077,z+.184],.083,.119,5);
   }else{
     for(const d of [-1,1])g.rod(bag,[x,y,z],[x,y+.096*d,z-.139],.013,.013,3);
-    g.box(cloth,x,y,z-.291,.194,.315,.312);
+    g.box(cloth,x,y,z-.291,...bagages.shopping);
     g.rod(fur,[x,y,z-.16],[x-.046,y-.166,z+.117],.049,.04,5);
   }
+}
+
+// Bord réel du vêtement dans la pose en cours, du revers au genou.
+function bordDroit(g,start){
+  let x=0;
+  for(let i=start;i<g.vertices.length;i+=3)x=Math.max(x,g.vertices[i]);
+  return x;
 }
 
 // Les mains saisissent les côtés au même niveau, même pendant le pas.
@@ -204,10 +203,10 @@ function joint([x,y,z],length,pitch,spread){
 // vers l'extérieur quand la main se rapproche du buste.
 function atteindre(root,tip,s,pole,poids=1){
   const delta=tip.map((v,i)=>v-root[i]),d=Math.hypot(...delta)||.001;
-  const u=delta.map(v=>v/d),r=clamp(d,.051,.5919);
-  const x=(r*r+.308*.308-.284*.284)/(2*r),h=Math.sqrt(.308*.308-x*x);
+  const u=delta.map(v=>v/d),r=clamp(d,.051,humerus+avantBras-.0001);
+  const x=(r*r+humerus**2-avantBras**2)/(2*r),h=Math.sqrt(humerus**2-x*x);
   const axis=[.55*s,-.18,-.71];
-  if(pole)for(let i=0;i<3;i++)axis[i]=mix((pole[i]-root[i])/.308,axis[i],poids);
+  if(pole)for(let i=0;i<3;i++)axis[i]=mix((pole[i]-root[i])/humerus,axis[i],poids);
   const dot=axis.reduce((sum,v,i)=>sum+u[i]*v,0);
   const normal=axis.map((v,i)=>v-u[i]*dot),length=Math.hypot(...normal)||1;
   return [root.map((v,i)=>v+x*u[i]+h*normal[i]/length),root.map((v,i)=>v+r*u[i])];
@@ -381,8 +380,10 @@ function passant(a){
   const tete=visage(g,person,signature,head,rock,lean,shoulder);
   const abri=cover&&parapluie(tete,handle,lean,shoulder,hunch,a.ouverture);
   const roll=pas.roll*.72+.008*(tirage(person,3515)-.5);
+  const debutVeste=g.vertices.length,bagage=bagages[cargo];
   const tissu=veste(g,{rock,lean,shoulder,w,hem,hip,lateral,recul,torse,roll,legs,
     pelvis:pas.pelvis,person,summer,winter});
+  const bord=bagage?bordDroit(g,debutVeste):0;
   if(a.garment){
     const detail=a.garment.detail;
     if(detail==='capuche')g.oval(lining,rock,lean-.112,shoulder+.025,.154,.096,.092,8);
@@ -419,8 +420,9 @@ function passant(a){
   }
   for(const s of [-1,1]){
     const leg=legs[s<0?0:1];
+    const debutJambe=g.vertices.length;
     bottine(g,leg.foot);
-    pantalon(g,leg,w);
+    pantalon(g,leg,w,hem);
     const raised=cover&&s===handle,load=cargo&&!heavy&&s===1;
     const leash=dog&&s===1,mobile=phone&&s===1;
     const portBras=tirage(person,3520+s);
@@ -445,8 +447,17 @@ function passant(a){
       if(a.episode?.kind==='directions'){up=.66;low=1.97;side=-.48}
       else{up=.32;low=2.21;side=-.84}
     }else if(load){
-      up+=.135;low+=cargo==='shopping'||cargo==='luggage'?0:.786;out=.341;
+      up+=.135;low+=bagage?0:.786;out=.341;
       up=mix(up,1.35,squat);low=mix(low,2.38,squat);
+      if(bagage){
+        // Écarter le bras entier pour dégager le flanc intérieur du sac.
+        // Partager le déplacement entre les deux os sans les allonger.
+        const cible=Math.max(bord,bordDroit(g,debutJambe))+bagage[0]/2+.009;
+        const haut=Math.sin(out),avant=Math.sin(side);
+        const ecart=Math.max(0,cible-root[0]-humerus*haut-avantBras*avant)/(humerus+avantBras);
+        out=Math.asin(clamp(haut+ecart,-1,1));
+        side=Math.asin(clamp(avant+ecart,-1,1));
+      }
     }else if(!heavy&&!raised){
       // On salue de la main libre. Changer de direction du regard au
       // milieu du geste ne doit pas faire passer le salut à l'autre main.
@@ -485,8 +496,8 @@ function passant(a){
         side=mix(side,-.36,squat);
       }
     }
-    let elbow=joint(root,.308,up,s*out);
-    let hand=joint(elbow,.284,low,s*side);
+    let elbow=joint(root,humerus,up,s*out);
+    let hand=joint(elbow,avantBras,low,s*side);
     const but=gant&&s===free?cibleGant(a,hand,scale):
       balai&&(s>0||frotte>0)?(s>0?manche(.637):
       hand.map((x,i)=>mix(x,manche(.837)[i],frotte))):
@@ -533,7 +544,7 @@ function passant(a){
 const bank=new Map();
 export const poseIndex=a=>a.type==='bike'&&a.pedal!=null?Math.round(a.pedal*24)%24:
   a.speed<.1||a.type==='scooter'||a.type==='kick'?6:
-  Math.round(24*(a.distance/(a.type==='walk'?1.39:4.7)+hash(a.id)))%24;
+  Math.round(24*(a.type==='walk'?a.distance/1.39+hash(a.id):pedalage(a)))%24;
 export function traveller(a,angle){
   if(a.type==='walk'&&a.person!=null)return passant(a);
   const equipe=(a.type==='bike'||a.type==='scooter')&&hash((a.person??a.id)+372)<(a.type==='bike'?.46:.31);
@@ -549,7 +560,10 @@ export function traveller(a,angle){
   angle??=poseIndex(a);
   const walk=a.type==='walk',cover=walk&&a.umbrella>.35;
   const pack=a.journey?a.journey.who?.signature==='pack':a.type!=='scooter'&&hash(a.id+46)<.36;
-  const stop=walk?a.speed<.1:(a.type==='kick'||a.type==='bike'&&a.pedal!=null)&&a.speed<.15;
+  const stop=walk?a.speed<.1:clamp(1-(a.speed??0)/1.25);
+  // Réserver la banque aux poses stables. La mise au sol continue dépend
+  // de la vitesse instantanée, sans mémoriser une pose par image.
+  if(!walk&&stop>0&&stop<1)return conducteur(a.type,angle*turn/24,pack,stop,equipe);
   const key=[a.type,cover,pack,angle,stop,equipe].join('/');
   // Les prises de lumière sans carnet conservent leurs 24 poses en cache.
   // Même squelette et même topologie à chaque phase pour l'export Blender.

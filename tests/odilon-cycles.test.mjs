@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {deuxRoues} from '../docs/odilon-cycles.js';
+import {deuxRoues,jambesConducteur} from '../docs/odilon-cycles.js';
+import {traveller,poseIndex} from '../docs/odilon-passants.js';
+import {traffic} from '../docs/odilon-trafic.js';
 import {Volume,rouler} from '../docs/odilon-volumes.js';
 import {materials} from '../docs/odilon-vehicules.js';
 
@@ -63,6 +65,56 @@ test('Scooter et trottinette · appuis sur le plancher et sur la selle',()=>{
     for(const bord of [-.05,.05])assert(appui(scooter,s*.23+bord,.117+avance,.17));
     assert(appui(kick,s*.044,-.045+s*.175+avance,.136));
   }
+});
+
+test('Deux-roues · la semelle rejoint le bitume sans sauter au dernier instant',()=>{
+  for(const type of ['scooter','kick','bike']){
+    const a={id:681,type,distance:340,pedal:.75};
+    let last;
+    for(let i=30;i>=0;i--){
+      const {faces,vertices:v}=traveller({...a,speed:i*.05});
+      // Isoler le caoutchouc des bottines après la première jambe, sans
+      // retenir les pneumatiques ni la garniture des pédales.
+      const debut=faces.findIndex((m,j)=>j%4===3&&m===materials.boots);
+      let floor=Infinity;
+      for(let j=debut;j<faces.length;j+=4)if(faces[j]===materials.rubber){
+        const k=3*faces[j-3];
+        if(v[k]>0)floor=Math.min(floor,v[k+2]);
+      }
+      if(i===30)assert(floor>.1);
+      if(i===0)assert.equal(floor,0,type);
+      if(last!=null)assert(Math.abs(floor-last)<.05,type);
+      last=floor;
+    }
+  }
+});
+
+test('Deux-roues · les genoux fléchissent sans allonger les jambes ni traverser les appuis',()=>{
+  const longueur=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+  for(const type of ['bike','scooter','kick'])for(let i=0;i<(type==='bike'?24:1);i++){
+    const phase=i*Math.PI/12,m=modele(type,phase);
+    const pied=t=>jambesConducteur(type,phase,t).legs;
+    const [fixe,droite]=pied(0),[x,y,z]=droite.foot.heel;
+    assert(appui(m,x,y+.142,z));
+    for(let j=0;j<=32;j++){
+      const legs=pied(j/32);
+      for(const {root,knee,foot} of legs){
+        assert(Math.abs(longueur(root,knee)-.448)<1e-8);
+        assert(Math.abs(longueur(foot.ankle,knee)-.448)<1e-8);
+      }
+      assert.deepEqual(legs[0].foot,fixe.foot);
+      const [u,,h]=legs[1].foot.heel;
+      if(h<z)assert(u-.059>({bike:.1555,scooter:.312,kick:.1095})[type]);
+    }
+  }
+});
+
+test('Vélo · la file sans carnet conserve la phase atteinte au feu rouge',()=>{
+  const sim=traffic(),light={h:12,sunrise:Date.UTC(2026,5,21),rain:0,snow:0};
+  const rider=t=>sim(t,light).actors.find(a=>a.id===681);
+  const slow=rider(39.5),stopped=rider(40.5);
+  assert(slow.speed>.1&&stopped.speed===0);
+  assert.equal(poseIndex(slow),poseIndex(stopped));
 });
 
 test('Deux-roues · la rotation entraîne les rayons, sans déplacer cadre, pneus ou bagages',()=>{

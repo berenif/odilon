@@ -75,7 +75,8 @@ main:has(#regard) { container-type: inline-size }
   content: ""; pointer-events: none; position: absolute; inset: 0;
   background: radial-gradient(ellipse at 63% 46%, transparent 28%, #0813204d 100%);
 }
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+.reduced :is(#fixture,#regard) { opacity: 1; transition: none }
+@media (forced-colors: active) {
   :is(#fixture,#regard), :is(#fixture,#regard).idle { opacity: 1; transition: none }
 }
 :is(#fixture,#regard):is(:hover,:focus-visible) { filter: brightness(1.19) }

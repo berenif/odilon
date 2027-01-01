@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCrow} from '../docs/odilon-model.js';
+import {Ray} from '../docs/vendor/three.module.min.js';
 import {FRINGE,SHAFT,V} from '../docs/odilon-feathers.js';
 import {featherLight} from '../docs/odilon-render.js';
 import {blinkSweep} from '../docs/odilon-attitude.js';
@@ -47,6 +48,50 @@ test('La membrane passe du bec à la nuque puis se retire sans déplacer la corn
       bird.pose(rest);
       assert.deepEqual(dye.array,iris);
       assert.deepEqual(vertices(lid),aperture);
+    }
+  }
+});
+
+test('La commissure se déplie sans saut et garde ses attaches à l’intérieur des deux mandibules',()=>{
+  // Sonder la corne depuis chacune des coutures. Les points doivent
+  // rester masqués par la lèvre, y compris à l’ouverture maximale.
+  const inside=(horn,p,side)=>{
+    const ray=new Ray(p,V(0,0,side)),a=V(),b=V(),c=V(),hit=V();
+    const {index,attributes:{position}}=horn.geometry;
+    for(let i=0;i<index.count;i+=3){
+      a.fromBufferAttribute(position,index.getX(i));
+      b.fromBufferAttribute(position,index.getX(i+1));
+      c.fromBufferAttribute(position,index.getX(i+2));
+      if(ray.intersectTriangle(a,b,c,false,hit))return true;
+    }
+    return false;
+  };
+  for(const bird of [full,small]){
+    const head=bird.root.getObjectByName('calotte').parent;
+    const [upper,jaw]=head.children.filter(o=>o.isGroup);
+    const fold=upper.children[1],p=fold.geometry.attributes.position;
+    const sample=open=>{
+      bird.pose({...rest,open});
+      assert(fold.visible);
+      return vertices(fold);
+    };
+    const first=sample(.01);
+    assert(sample(.010001).every((v,i)=>Math.abs(v-first[i])<.001));
+    sample(0);
+    const seam=[];
+    for(const side of [-1,1])for(const part of [upper,jaw]){
+      const horn=part.children[0];
+      const start=(side<0?0:p.count/2)+(part===jaw?p.count/2-7:0);
+      for(let i=start;i<start+7;i++){
+        const point=()=>horn.worldToLocal(fold.localToWorld(V().fromBufferAttribute(p,i)));
+        const rest=point();
+        assert(inside(horn,rest,side));
+        seam.push(()=>point().distanceTo(rest));
+      }
+    }
+    for(const open of [.078,.27,.34,.01,0]){
+      sample(open);
+      assert(seam.every(distance=>distance()<1e-5));
     }
   }
 });

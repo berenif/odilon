@@ -3,6 +3,7 @@
 import {materials} from './odilon-vehicules.js';
 import {clamp,mix} from './odilon-stage.js';
 import {gesteGant} from './odilon-gant.js';
+import {avantBras} from './odilon-manches.js';
 
 const {face,neck}=materials;
 const poignet=Array.from({length:6},(_,i)=>[-Math.cos(Math.PI*i/3),-Math.sin(Math.PI*i/3)]);
@@ -41,7 +42,7 @@ export function main(g,a,s,elbow,hand,{free,raised,heavy,load,leash,mobile,lock,
   // F dans le prolongement du poignet, L vers le pouce, N vers l'objet.
   // Le poignet se retourne avec le salut, sans inverser le côté du pouce.
   const [x,y,z]=hand;
-  const [ax,ay,az]=hand.map((v,i)=>(v-elbow[i])/.284);
+  const [ax,ay,az]=hand.map((v,i)=>(v-elbow[i])/avantBras);
   let u=ax,v=ay,w=az;
   if(heavy){
     u=0;v=cadre?1:.37;w=cadre?0:-.93;

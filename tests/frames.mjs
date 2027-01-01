@@ -78,7 +78,7 @@ for(const [view,viewport] of Object.entries(views)){
     };
     const carryStamp=(life,pose)=>{
       stamps.length=0;
-      for(const front of [false,true])paintTraces(trace,f,life,art.bits,pose,front,false,scene.foreground);
+      for(const front of [false,true])paintTraces(trace,f,life,art.bits,pose,front,life.t,scene.foreground);
       return stamps[0];
     };
     // At a quarter and half turn the wet sill must still mirror the
@@ -98,7 +98,7 @@ for(const [view,viewport] of Object.entries(views)){
           else if(img===art.bits[id])object??=m;
           else if(img===art.bits.feuilleSoft)shadow??=m;
         };
-        paintTraces(wet,f,{w:world,loose,t:loose.duration*fraction},art.bits,null,false,true,light);
+        paintTraces(wet,f,{w:world,loose,t:loose.duration*fraction},art.bits,null,false,0,light);
         const floor=f.floor(item).y;
         if(Math.abs(reflection.e-object.e)>.01||reflection.f<=floor||object.f>=floor)
           throw Error(id+' reflection escaped the sill');
@@ -121,9 +121,9 @@ for(const [view,viewport] of Object.entries(views)){
       const render=()=>{
         ctx.clearRect(0,0,96,64);
         ctx.save();ctx.translate(48-cx,32-y);
-        paintTraces(ctx,f,life,art.bits,bird,false,true,light);
+        paintTraces(ctx,f,life,art.bits,bird,false,0,light);
         ctx.fillRect(cx-1,cy-3,2,3); // Beak tip between the two prop layers.
-        paintTraces(ctx,f,life,art.bits,bird,true,true,light);
+        paintTraces(ctx,f,life,art.bits,bird,true,0,light);
         ctx.restore();
         return ctx.getImageData(0,0,96,64).data;
       };

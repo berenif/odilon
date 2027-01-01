@@ -20,7 +20,7 @@ export function illumination(light,t,displacement){
   const shade=cloudsAbove?shadeAt(cloudsAbove):uniform;
   const wind=clamp(light.wind+(noise(.38*t+.16)-.5)*.8*(light.gustiness??0),-1,1);
   const sunlit=light.sunlit*(1-.91*shade);
-  return {...light,wind,shade,cloudsAbove,sky:light.sky*(1-.145*shade),sunlit,
+  return {...light,meanWind:light.wind,wind,shade,cloudsAbove,sky:light.sky*(1-.145*shade),sunlit,
     warm:light.warm*(1-.46*shade)};
 }
 
@@ -134,9 +134,9 @@ function beads(c,f,light,t){
   c.restore();
 }
 
-export function city(c,f,light,t,reduced){
-  const seconds=reduced?0:t;
-  if(light.wet>.01||light.basinWater>.04)beads(c,f,light,seconds);
+export function city(c,f,light,t,reduced,airTime=t){
+  if(light.wet>.01||light.basinWater>.04)beads(c,f,light,airTime);
+  // Odilon suit les oiseaux à l'heure de l'action.
   if(!reduced)return flock(c,f,light,t);
 }
 
@@ -164,14 +164,18 @@ export function showers(c,f,light,t,front,cull=false){
   c.save();
   // L'appui masque aussi la pointe des traits et le bas des flocons.
   if(!front)clipStreet(c,f);
+  // Recycler hors du champ tout le trait ou tout le flocon, y compris
+  // en vent de travers. L'enveloppe ne dépend pas de la rafale en cours.
+  const bottom=front?h:f.seam;
   if(snow>.004){
     c.fillStyle='#f6fbff';
     const flakes=Math.ceil(Math.min(1.48,w/h)*(front?28:160)*snow);
     for(let i=0;i<flakes;i++){
       const n=i+(front?1753:906),k=hash(n),z=front?1.12+k*.44:.3+.51*k;
       const a=t*(.117+.206*z)+hash(4*n+3),v=fraction(a);
-      const y=v*(front?h:f.seam);
-      const x=w*fraction(hash(73*n+Math.floor(a))+.23*wind*v+.031*Math.sin(t*.86+9*n));
+      const pad=1+1.17*Math.max(.56,sy*z*(1.64+.57));
+      const y=mix(-pad,bottom+pad,v);
+      const x=(w+2*pad)*fraction(hash(73*n+Math.floor(a))+.23*wind*v+.031*Math.sin(t*.86+9*n))-pad;
       const radius=Math.max(.56,sy*z*(1.64+.57*Math.sin(n+1.85*t)));
       if(cull&&(x+1.17*radius+1<f.left||x-1.17*radius-1>f.right))continue;
       c.globalAlpha=Math.min(1,snow*5)*(.17+.46*k)*(.69+.31*sky);
@@ -191,10 +195,11 @@ export function showers(c,f,light,t,front,cull=false){
     const t0=t*(1.73+.39*z)+hash(k+935);
     const step=Math.floor(t0);
     const v=fraction(t0);
-    const y=v*(front?h:f.seam);
-    const x=w*fraction(hash(k*91+87*step)+drift*y/w);
     const len=(16+12*r)*sy*z;
     const pad=1+Math.max(.45,sy*z)/2;
+    const side=pad+.26*len,span=w+2*side;
+    const y=mix(-len-pad,bottom+pad,v);
+    const x=span*fraction(hash(k*91+87*step)+drift*y/span)-side;
     if(cull&&(x+Math.max(0,len*drift)+pad<f.left||x+Math.min(0,len*drift)-pad>f.right))continue;
     c.globalAlpha=(front?.13:.245)*Math.min(1,rain*4)*(.25+.75*sky)*(.44+.51*r);
     c.lineWidth=Math.max(.45,sy*z);

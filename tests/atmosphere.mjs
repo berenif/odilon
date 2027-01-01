@@ -16,7 +16,7 @@ try{
  const stats=await page.evaluate(async()=>{
    const {Balcony,balconyImages}=await import('./odilon-scene.js');
    const {Odilon}=await import('./odilon-life.js');
-   const {frameOf}=await import('./odilon-stage.js');
+   const {frameOf,streetFrame,hideout}=await import('./odilon-stage.js');
    const {createWorld}=await import('./odilon-world.js');
    const {randomSource}=await import('./odilon-feathers.js');
    const f=frameOf(1672,941),art=await balconyImages();
@@ -65,7 +65,20 @@ try{
      life.update(1/24,true);
    }
    const reduced=compare(still,capture(true));
-   const {showers,timeOutside}=await import('./odilon-paris.js');
+   const {showers,timeOutside,hash}=await import('./odilon-paris.js');
+   // Le lin, l'olivier et la feuille qui recouvre la cachette restent
+   // dans la même pose à l'arrêt, en attente et à la reprise.
+   const {x,y}=f.floor(hideout);
+   life.weather={...timeOutside(Date.UTC(2026,5,15,12)),wind:.85,turbulence:1.2,gustiness:0,wet:0};
+   const windowAt=(t,reduced=false)=>{
+     life.t=t;
+     scene.draw(life,{reduced,panorama:()=>{}});
+     return [scene.ctx.getImageData(0,0,474,400).data,scene.ctx.getImageData(x-42,y-34,84,48).data];
+   };
+   windowAt(0);
+   const gust=windowAt(46);
+   const wind=[windowAt(46,true),windowAt(68,true),windowAt(68),windowAt(68.1)]
+     .map(frame=>frame.map((area,j)=>area.some((v,i)=>v!==gust[j][i])));
    // Le banc d'ombre couvre la fenêtre. Le changement de mode ne doit
    // ni le renvoyer à son point de départ ni rattraper les minutes d'arrêt.
    const cloud=(t,reduced=false)=>{
@@ -86,7 +99,7 @@ try{
    const clear=()=>ctx.clearRect(0,0,w,h);
    life.weather={...timeOutside(Date.UTC(2026,4,22,10,8)),rain:1,snow:0};
    life.t=5;
-   scene.paris={detail:clear,street(){}};
+   scene.paris={detail:clear,street(){},update:()=>true};
    scene.draw(life,{managed:true,view:{x:0,y:0,w,h}});
    const close=bottom();
    clear();
@@ -100,8 +113,36 @@ try{
    const back={...f,ground:null};
    const rain={street,far:onStone(back),snow:onStone(back,false,1),
      impacts:onStone(f),near:onStone(f,true)};
-   return {paused,reduced,history,rain,sky};
+   const watch=(t,reduced=false)=>{
+     life.t=t;
+     scene.draw(life,{reduced,view:{x:0,y:0,w,h}});
+     return ctx.getImageData(0,0,w,100).data;
+   };
+   const storm=watch(5);
+   watch(5,true);watch(21,true);
+   const resumed=watch(21);
+   const resumeRain=storm.every((v,i)=>v===resumed[i]);
+   // Deux microsecondes autour du recyclage d'une particule. Le trait
+   // et le flocon doivent entrer par le bord, sans apparition soudaine.
+   // Un cadre étroit et une petite averse isolent la première particule.
+   const borders=[],narrow=streetFrame(240,1120);
+   for(const front of [true,false])for(const snow of [1,0]){
+     const n=snow?(front?1753:906):(front?476:21),k=hash(n);
+     const z=snow?(front?1.12+k*.44:.3+.51*k):(front?1+k*.43:.29+.54*k);
+     const t=(3-hash(snow?4*n+3:n+935))/(snow?.117+.206*z:1.73+.39*z);
+     const sample=dt=>{
+       clear();
+       showers(ctx,narrow,{rain:.028*(1-snow),snow:.028*snow,wind:.75,sky:1,night:0},t+dt,front);
+       return ctx.getImageData(0,0,narrow.w,80).data.some((v,i)=>i%4!==3&&v>0);
+     };
+     borders.push([sample(-.000001),sample(.000001),sample(.02)]);
+   }
+   return {paused,reduced,history,rain,sky,wind,resumeRain,borders};
  });
+ console.log('Wind, rain and border transitions',stats.wind,stats.resumeRain,stats.borders);
+ assert.deepEqual(stats.wind,[[false,false],[false,false],[false,false],[true,true]]);
+ assert(stats.resumeRain);
+ for(const pass of stats.borders)assert.deepEqual(pass,[false,false,true]);
  const [sun,stop,hold,resume,next,night]=stats.sky;
  assert(sun.shade>.9&&Number.isFinite(sun.travel));
  for(const frame of [stop,hold,resume])assert.deepEqual(frame,sun);

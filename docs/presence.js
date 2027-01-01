@@ -90,6 +90,7 @@ function syncControls(){
   showWeather();
   document.body.classList.toggle('paused',paused);
   document.body.classList.toggle('contrast',cfg.contrast);
+  document.body.classList.toggle('reduced',reduced());
   $('pause').querySelector('span').textContent=paused?'Reprendre':'Pause';
   button.setAttribute('aria-label',paused?'Reprendre l’observation':'Réglages');
   for(const name of ['motion','quality'])$(name).value=cfg[name];
@@ -310,7 +311,7 @@ for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEven
 for(const name of ['pointerdown','keydown'])window.addEventListener(name,()=>{
   if(!away&&settings().sound)audio.unlock();
 },{capture:true,passive:true});
-prefers.addEventListener('change',()=>repaint());
+prefers.addEventListener('change',()=>{syncControls();repaint()});
 window.addEventListener('resize',resize);
 window.addEventListener('storage',e=>{
   if(!ready||away||e.key!==worldKey&&e.key!==null)return;

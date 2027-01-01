@@ -142,6 +142,31 @@ async function controls(browser,disk){
       for(const field of ['#quality','#motion']){
         assert(await page.locator(field).evaluate(e=>e.getBoundingClientRect().right<=e.parentElement.getBoundingClientRect().right+1),field);
       }
+      // Au repos, le choix explicite prime sur le système, pour les boutons
+      // comme pour la scène. « Selon l’appareil » suit aussi un changement à chaud.
+      const idleControls=async reduced=>{
+        assert.equal((await state(page)).reduced,reduced);
+        const opacity=await page.locator('#fixture,#regard').evaluateAll(nodes=>nodes.map(node=>{
+          node.classList.add('idle');
+          for(const animation of node.getAnimations())animation.finish();
+          const value=getComputedStyle(node).opacity;
+          node.classList.remove('idle');
+          return value;
+        }));
+        assert.deepEqual(opacity,reduced?['1','1']:['0','0']);
+      };
+      await page.selectOption('#motion','non');
+      await idleControls(false);
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.selectOption('#motion','oui');
+      await idleControls(true);
+      await page.selectOption('#motion','auto');
+      await idleControls(false);
+      await page.emulateMedia({reducedMotion:'reduce'});
+      // matches change avant la distribution de l'événement au document.
+      // Lire l'opacité une fois le nouveau réglage appliqué aux commandes.
+      await page.waitForFunction(()=>document.body.classList.contains('reduced'));
+      await idleControls(true);
       await page.keyboard.press('Escape');
       // À 200 %, « Revenir au balcon » doit tenir entre les deux commandes.
       await page.evaluate(()=>document.documentElement.style.fontSize='32px');

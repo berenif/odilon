@@ -287,8 +287,8 @@ export class Balcony {
     const cull=this.quality.mode==='performance';
     crow.select(this.quality.compact,this.quality.software,cull);
     const pose=this.pose=life.sample(crow.bird,reduced);
-    // L'heure et les bulletins continuent en mouvement réduit. Seul
-    // le déplacement du ciel s'arrête, à son dernier instant visible.
+    // L'heure et les bulletins continuent en mouvement réduit. Le ciel,
+    // le vent et les précipitations reprennent au dernier instant visible.
     const wind=managed?null:(this.drift=drift(life.weather,life.t,this.drift,reduced));
     const time=wind?.elapsed??(reduced?0:life.t);
     const weather=this.weather=illumination(life.weather,time,wind);
@@ -330,7 +330,7 @@ export class Balcony {
       c.restore();
       if(!reduced){
         c.save();c.scale(r,r);
-        showers(c,this.closeFrame,weather,t,false,cull);
+        showers(c,this.closeFrame,weather,time,false,cull);
         c.restore();
       }
       if(interval>0)this.quality.observe(performance.now()-start,interval,reduced);
@@ -375,31 +375,29 @@ export class Balcony {
         this.distance(c,f,weather,t,reduced);
         if(!reduced)quartier(c,f,art,weather,t);
       }
-      this.passage=city(c,f,weather,t,reduced)??null;
+      this.passage=city(c,f,weather,t,reduced,time)??null;
     }
     c.restore();c.save();c.scale(r,r);
-    this.wind(c,f,fore,t,reduced,!!live&&!managed,this.quality.compact?20:60);
+    this.wind(c,f,fore,time,reduced,!!live&&!managed,this.quality.compact?20:60);
     clipOpening(c,f);
     this.pigeon=null;
     if(life.guest&&!reduced&&!panorama)this.drawPigeon(life,weather);
-    if(!reduced)showers(c,f,weather,t,false,cull);
+    if(!reduced)showers(c,f,weather,time,false,cull);
     let birdCost=0;
-    if(pose&&cull&&horsChamp(f,pose)){
-      paintTraces(c,f,life,art.bits,pose,false,reduced,fore);
-      paintTraces(c,f,life,art.bits,pose,true,reduced,fore);
-    }else if(pose){
+    const traces=front=>paintTraces(c,f,life,art.bits,pose,front,time,fore);
+    if(pose&&!(cull&&horsChamp(f,pose))){
       const {s,feet:{x,y}}=pose;
       const birdStart=performance.now();
       const skin=this.expose(life,pose,{...fore,featherWet:life.wetness},reduced);
       const e=crow.extent;
       this.groundEffects(skin,pose,fore);
-      paintTraces(c,f,life,art.bits,pose,false,reduced,fore);
+      traces(false);
       c.imageSmoothingQuality='high';
       c.drawImage(skin,x-e.w*s*.5,y-e.top*s,e.w*s,e.h*s);
       birdCost=performance.now()-birdStart;
-      paintTraces(c,f,life,art.bits,pose,true,reduced,fore);
-    }else paintTraces(c,f,life,art.bits,null,false,reduced,fore);
-    if(!reduced)showers(c,f,weather,t,true,cull);
+    }else traces(false);
+    if(pose)traces(true);
+    if(!reduced)showers(c,f,weather,time,true,cull);
     c.restore();
     if(!managed&&interval>0){
       this.quality.observe(performance.now()-start,interval,reduced,birdCost);

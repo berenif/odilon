@@ -209,9 +209,8 @@ export function embrasure(){
     closeImages(shown);
     shown=next;
   }
-  function draw(ctx,f,light,t,reduced,animate=false,hz=60){
+  function draw(ctx,f,light,time,reduced,animate=false,hz=60){
     const {left,unit,portrait,y0,h}=f;
-    const time=reduced?0:t;
     const showLinen=left/unit>29;
     const key=[Math.floor(time*hz),light.key,showLinen].join('/');
     if(frame!==key){

@@ -107,7 +107,7 @@ const leafShade=light=>.2+.68*light.night+.26*light.blue+.11*light.wet+.08*light
 
 // Une extrémité de la feuille est retenue par la pierre. La pointe
 // remonte au passage du bec puis retombe sur la noisette.
-function shelter(ctx,f,life,art,bird,fore,reduced,light,lift){
+function shelter(ctx,f,life,art,bird,fore,time,light,lift){
   const task=life.task?.kind;
   const p=life.w.cache??(task==='cache'?life.task.dest:hideout);
   const box=f.prop('noisette',p);
@@ -116,9 +116,10 @@ function shelter(ctx,f,life,art,bird,fore,reduced,light,lift){
   const {wet,wind}=light;
   const sunlit=sillSun(light,f,cx,y);
   const shade=leafShade(light);
-  const gust=reduced?0:Math.abs(gustAt(life.t-.16,wind,light.turbulence));
+  // Le bec suit l'action, mais la pointe libre partage le vent de l'olivier.
+  const gust=Math.abs(gustAt(time-.16,wind,light.turbulence));
   const air=(1-.81*wet)*smooth(.14,.79,gust);
-  const flutter=-air*(.084+.071*Math.sin(life.t*12.2+.63*Math.sin(life.t*5.7)));
+  const flutter=-air*(.084+.071*Math.sin(time*12.2+.63*Math.sin(time*5.7)));
   const raised=.21-.064*Number(!!life.w.cache)*(1-lift);
   const angle=raised-.58*lift+flutter;
   const shadow=.47+.23*sunlit-.16*wet;
@@ -140,7 +141,7 @@ function shelter(ctx,f,life,art,bird,fore,reduced,light,lift){
   leaf(art.feuilleShadow,shade,angle);
 }
 
-export function paintTraces(ctx,frame,life,art,bird,fore,reduced,light){
+export function paintTraces(ctx,frame,life,art,bird,fore,airTime,light){
   const {night,blue,wet,soleil,shade:cloud}=light;
   const hiding=life.task?.kind==='cache'&&life.current?.reach==='dest';
   const finding=life.task?.kind==='reprise'&&life.current?.reach==='source';
@@ -200,6 +201,6 @@ export function paintTraces(ctx,frame,life,art,bird,fore,reduced,light){
     }
     ctx.restore();
   }
-  shelter(ctx,frame,life,art,bird,fore,reduced,light,open);
+  shelter(ctx,frame,life,art,bird,fore,airTime,light,open);
   ctx.restore();
 }
