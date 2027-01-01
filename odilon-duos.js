@@ -53,6 +53,15 @@ function circulation(a,b,gens,centre){
     const dx=(q.x-centre)*a.dir;
     if(dx< -1.65||dx>10.2)continue;
     proche=true;
+    // Le marcheur côté rue regarde en amont avant de décaler son pas.
+    if(a.side*a.dir<0&&dx>5.04&&dx<8.693&&q.dir!==a.dir&&q.state==='walk'&&!q.across){
+      const p=a.duoWall?b:a;
+      if(!p.gesture&&!petit(a)&&!petit(b)&&p.offset>q.offset+.19){
+        const avis=smooth(8.693,7.59,dx)*smooth(5.04,6.27,dx);
+        p.look=Math.sign(p.dir*(p.y-q.y))*.737*avis;p.twist=.272*p.look;
+        if(avis>.084)p.gesture='glance';
+      }
+    }
     if(dx>7.6)continue;
     if(q.dir===a.dir&&q.state==='walk'&&!q.turn&&!q.across&&q.kind!=='dog'&&q.pass==null&&
        q.v>Math.min(a.speed,b.speed)-.26)continue;
@@ -74,7 +83,8 @@ function circulation(a,b,gens,centre){
 function unir(a,b){
   a.duoPartner=b.id;b.duoPartner=a.id;
   a.duoTurn=tirage(a.group,1282)>.5?0:1;
-  a.duoClock=-tirage(a.group,1283)*1.38;
+  const accord=petit(a)||petit(b)||a.side*a.dir>0?0:.86-.26*dispo(a);
+  a.duoClock=-tirage(a.group,1283)*1.38-accord;
   a.duoWarm=0;
   a.duoElapsed=0;
   a.duoChange=7.6+tirage(a.group,1285)*16;
@@ -146,7 +156,14 @@ function marcher(a,b,gens,t,dt,rain,large){
   }else if(Math.abs(lag)>.83||ecart<.24||a.duoMode==='file'&&a.duoOffset==null){
     // Une fois engagé dans la file, finir le rabattement même si le
     // marcheur de tête ralentit et que la distance entre eux diminue.
-    gauche=droite=undefined;
+    // À deux sur une bande large, laisser un léger décalage entre les
+    // deux sacs. Le contrôle des obstacles garde la priorité à l'étal.
+    if(!famille&&!curb&&mode==='file'&&duo(centre)&&fin>3){
+      const large=a.duoWall?a:b;
+      const retrait=Math.max(1.47,Math.min(1.702,large.offset));
+      gauche=a.duoWall?retrait:bas;
+      droite=a.duoWall?bas:retrait;
+    }else gauche=droite=undefined;
   }
   a.duoMode=b.duoMode=exchange?'exchange':mode;
   // Le pas oblique prend lui aussi une partie de la vitesse disponible.
@@ -173,8 +190,9 @@ function marcher(a,b,gens,t,dt,rain,large){
 
 function ajuster(p,offset,v,dt,rattraper){
   let pas=offset==null?0:clamp((offset-p.offset)*4.3,-.74,.74);
-  if(petit(p)){
+  if(petit(p)||p.side*p.dir<0&&!rattraper&&p.figure!=='family'&&offset!=null){
     // Prendre d'abord appui sur la jambe opposée au pas de côté.
+    if(!petit(p)&&p.duoMode==='side'&&p.duoElapsed>0)pas=clamp(pas,-.51,.51);
     pas=clamp(pas,(p.ecartLateral||0)-2.36*dt,(p.ecartLateral||0)+2.36*dt);
     p.ecartLateral=pas;
   }
@@ -224,11 +242,11 @@ export function familles(actors){
       const x=(u-a.u)*c-(v-a.v)*s,y=(v-a.v)*c+(u-a.u)*s;
       const main=Math.sign(x);
       const appui=file&&sens>0?cote*smooth(.951,.686,Math.abs(dv)):k;
-      a.liaison={main,k:appui,cible:[(x-main*.021)/taille,y/taille,(z-a.z)/taille]};
+      a.liaison={main,k:appui,sortie:sens<0?sortie:0,cible:[(x-main*.021)/taille,y/taille,(z-a.z)/taille]};
       if(!a.gesture||a.gesture==='talk'||a.gesture==='listen'){
         // Une seule intention conduit la tête. Une réplique peut
         // continuer de la main libre sans rappeler le visage à elle.
-        const contact=k*regard*(file?sens>0?smooth(.686,.285,Math.abs(dv)):smooth(.855,.52,Math.abs(dv)):1);
+        const contact=k*regard*(file?sens>0?smooth(.686,.285,Math.abs(dv)):smooth(.742,.408,Math.abs(dv)):1);
         const parole=1-.79*k;
         a.gaze=(a.gaze??0)+sens*.511*contact;
         a.headTurn=mix((a.headTurn??0)*parole,main*.934,contact);

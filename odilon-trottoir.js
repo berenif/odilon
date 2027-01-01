@@ -402,7 +402,9 @@ function along(p,walkers,t,dt,rain,near){
     if(p.pass!=null)target=other;
   }
   const margeEpaule=croiser(p,near,t,dt);
-  if(margeEpaule&&broad&&!partner)target=clamp(target+margeEpaule,.579,2.025);
+  if(margeEpaule&&broad&&(!partner||side*dir<0&&!p.vitrine&&p.duoMode==='file')){
+    target=clamp(target+margeEpaule*(partner?.682:1),.579,2.025);
+  }
   const remaining=(p.goalX-x)*dir;
   if(!p.visited&&(t>=p.until||remaining<-.05))leave(p);
   if(!p.visited&&p.kind==='shelter'&&p.slot==null&&remaining<3)awning(p,walkers,rain);

@@ -22,10 +22,11 @@ export function orienter(p,t,dt){
   // En quittant une vitrine, regarder du côté où l'on va s'engager avant
   // que les chaussures ne pivotent. Le cap absorbe ensuite cette rotation.
   const sortie=p.state==='shop'&&p.end!=null&&!p.courier&&!p.mission?
-    smooth(.72,.18,p.end-t)*p.faceY*p.dir:0;
+    smooth(p.commerce?.nom==='pain'?1.04:.72,.18,p.end-t)*p.faceY*p.dir:0;
   const but=1.02*p.look+.62*p.twist+detour+sortie+.61*(p.corner??0);
   p.headTurn=suit(avant,clamp(but,-1.62,1.62),4.4);
-  const poitrine=clamp(.17*avant+.38*p.twist,-.62,.62);
+  const depart=p.commerce?.nom==='pain'&&p.state==='shop'?.124*sortie:0;
+  const poitrine=clamp(.17*avant+.38*p.twist+depart,-.62,.62);
   p.chestTurn=suit(p.chestTurn??0,poitrine,1.36);
   const parler=p.gesture==='talk'?p.expression:0;
   const main=p.speechHand??0;

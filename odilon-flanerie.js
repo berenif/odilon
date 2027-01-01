@@ -1,7 +1,7 @@
 // Une pause au bord d'une vitrine ne remplace jamais la destination.
 // Conserver l'état de marche et l'ordre des visites. Les mêmes voisins
 // et les mêmes contrôles de passage qu'en marche décident de la reprise.
-import {clamp,smooth} from './odilon-stage.js';
+import {clamp,mix,smooth} from './odilon-stage.js';
 import {lieux} from './odilon-adresses.js';
 import {distraction} from './shared/npc/attention.js';
 import {weightShift} from './shared/npc/social.js';
@@ -17,8 +17,8 @@ function proposer(p,q,gens,t){
     p.duoMode!=='side'||q.offset>=p.offset||p.offset<1.78||Math.min(p.height,q.height)<1.5)return;
   // De la baie libre au présentoir. À droite de l'étal il faut aussi
   // laisser passer une personne qui se tourne pour ressortir du magasin.
-  const devant=lieux.pain.v-p.dir*(p.dir>0?3.5:5.34);
-  const suivant=devant+p.dir*1.218;
+  const devant=lieux.pain.v-p.dir*(p.dir>0?2.654:5.34);
+  const suivant=devant+p.dir*1.186;
   const reste=distance(p,devant);
   if(reste>4.38||reste<3.86||distance(q,suivant)<3.15)return;
   p.vuVitrine=q.vuVitrine=true;
@@ -37,8 +37,8 @@ function proposer(p,q,gens,t){
   if(voisins.some(a=>Math.abs(a.x+a.dir*a.v*(instant-t)-devant)<5.16&&
     (a.dir===p.dir||a.offset>.94||a.kind==='dog'||a.courier||a.receiver||a.mission)))return;
   const halte={at:t,fin:t+11.89,delai:choix.hold,qui:p.id,demi:choix.delay};
-  p.vitrine={...halte,x:devant,bord:2.012};
-  q.vitrine={...halte,x:suivant,bord:1.337};
+  p.vitrine={...halte,x:devant};
+  q.vitrine={...halte,x:suivant};
   p.avisVitrine=null;
 }
 
@@ -64,10 +64,10 @@ function ouvrir(p,q,gens,t){
     (r.x-p.x)*r.dir>.78||r.offset<.91&&(r.x-p.x)*r.dir>.21);
   const pret=a.pret??t;
   if(vide&&t-pret>a.delai*.61){
-    // L'ami parti le premier repart le dernier. L'autre a ainsi le
-    // temps de retrouver sa place à côté de lui, avant la porte.
+    // Le premier pas de l'ami suit le déplacement du visiteur. Le
+    // léger décalage garde la file en mouvement le long de l'étal.
     p.vitrine={...a,part:t+.45};
-    q.vitrine={...b,part:t+1.23+a.demi*.41};
+    q.vitrine={...b,part:t+.592+a.demi*.51};
   }else if(!a.pret)p.vitrine={...a,pret:t};
 }
 
@@ -108,10 +108,18 @@ export function versVitrine(p,t,dt){
   }
   if(arrive){
     p.vitrineDepuis??=t;
-    p.balance+=clamp(weightShift(p.person,a.qui,t-p.vitrineDepuis,fin-t)-p.balance,-dt*2,dt*2);
+    const vise=(curieux?-1:1)*.86*smooth(.33,.86,t-p.vitrineDepuis)*smooth(.067,.732,fin-t);
+    p.balance+=clamp(vise+.116*weightShift(p.person,a.qui,t-p.vitrineDepuis,fin-t)-p.balance,-dt*3.1,dt*3.1);
   }
-  const vitesse=depart?p.speed:Math.sqrt(Math.max(0,2*(curieux?.591:.932)*reste));
-  return {cible:a.bord,vitesse,libre:depart?Infinity:Math.max(0,reste),arrive};
+  // D'abord le visiteur, puis son ami se placent devant la baie.
+  // Le léger décalage entre les deux reste suffisant pour repartir.
+  const avant=smooth(curieux?3.79:4.83,curieux?1.54:2.17,reste);
+  const retrait=curieux?.347*smooth(.658,.054,reste):0;
+  const couloir=curieux?1.813:1.172;
+  const ligne=mix(curieux?1.99:1.35,couloir,avant)-retrait;
+  const cible=ligne+(1.35-ligne)*smooth(.17,.821,t-fin);
+  const vitesse=depart?p.speed:Math.sqrt(Math.max(0,2*(curieux?.477:.827)*reste));
+  return {cible,vitesse,libre:depart?Infinity:Math.max(0,reste),arrive};
 }
 
 // Le bras qui passe près d'une autre manche réduit sa course. Une
@@ -124,13 +132,16 @@ export function croiser(p,proches,t,dt){
     for(const q of proches)if(espace(p,q)&&q.dir!==p.dir&&
         (p.duoPartner!=null||q.duoPartner!=null)&&q.state==='walk'&&!q.across){
       const d=distance(p,q.x),b=p.offset-q.offset;
-      if(d< -1.32||d>3.64||Math.abs(b)>1.366||Math.abs(b)<.17)continue;
-      const appui=smooth(3.63,.88,d)*smooth(-1.32,-.34,d)*smooth(1.366,.635,Math.abs(b));
+      const groupe=p.duoPartner!=null?p:q;
+      const charge=groupe.side*groupe.dir<0&&groupe.duoMode==='file';
+      const plage=charge?1.473:1.366,arriere=charge?-1.67:-1.32;
+      if(d<arriere||d>3.64||Math.abs(b)>plage||Math.abs(b)<.17)continue;
+      const appui=smooth(3.63,.88,d)*smooth(arriere,charge?-.39:-.34,d)*smooth(plage,charge?.827:.635,Math.abs(b));
       if(appui<=force)continue;
       force=appui;
       const cote=Math.sign(p.dir*(p.y-q.y));
       angle=cote*appui;
-      ecart=Math.sign(b)*.118*appui;
+      ecart=Math.sign(b)*(charge?.168:.118)*appui;
       if(!p.gesture){
         p.look=cote*.565*appui*smooth(.026,1.43,d);
         p.twist=-.489*angle;

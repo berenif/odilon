@@ -260,7 +260,10 @@ function obstacle(a,crossings,t,slow){
     // Au passage, prendre le temps de vérifier les deux côtés avant de
     // relâcher le frein. Un second marcheur peut suivre le premier.
     if(speed<.05&&d<(a.type==='bike'?3.19:.6)){
-      a.untilGo=t+crossingDelay(a.reaction,slow);
+      // À vélo l'appui peut se préparer sur la dernière foulée,
+      // toujours à vitesse nulle jusqu'à la libération du passage.
+      const delai=crossingDelay(a.reaction,slow);
+      a.untilGo=t+(a.type==='bike'?delai-.14-.36*a.reaction:delai);
       // Au même passage une seconde personne peut être décalée de
       // plusieurs bandes. Ne pas avancer d'un tour de roue entre elles.
       if(a.type==='bike')stop=0;
@@ -295,7 +298,11 @@ function surveiller(a,lead,crossings,t,dt){
     const age=t-(p.ready??p.start??t);
     // À l'arrêt, le nouveau venu attire l'œil après le premier regard.
     const nouveau=a.speed<.16&&age<1.78&&age>-.09;
-    const score=(nouveau?6:0)+(p.state==='cross'?1:0)-d-.31*Math.abs(l)+(a.focusId===p.id?1.92:0);
+    // Après le croisement des deux silhouettes, laisser la seconde
+    // reprendre la priorité dès que la première s'éloigne de la roue.
+    const passe=a.speed<.16&&p.state==='cross'?smooth(.34,1.34,l*p.side):0;
+    const score=(nouveau?6:0)+(p.state==='cross'?1:0)-d-.31*Math.abs(l)+
+      (a.focusId===p.id?1.92:0)-4.58*passe;
     if(score>priorite){priorite=score;cible=p;du=l;dv=d;}
   }
   const id=cible?.id??null;
@@ -381,7 +388,9 @@ function avancer(a,lead,second,crossings,t,dt,slow){
       lead.stopV-lead.v<19&&lead.maneuver!=='merge';
     const marge=loading?4.1+.9*a.patience:a.gap;
     const libre=Math.max(0,gap-marge);
-    const suivi=followingSpeed(a.headway,b,libre,lead.speed);
+    const peloton=a.type==='bike'&&lead.type==='bike'&&lead.brake;
+    const prudence=peloton?.238*smooth(9.43,3.54,gap)*smooth(.62,2.1,a.speed):0;
+    const suivi=followingSpeed(a.headway+prudence,b,libre,lead.speed);
     // Rester derrière le cycliste tant que le déport latéral ne suffit
     // pas. En préparant le dépassement, se caler sur son allure.
     cible=Math.min(cible,double?Math.max(suivi,lead.speed):suivi);
@@ -407,6 +416,7 @@ function avancer(a,lead,second,crossings,t,dt,slow){
   a.tail=Math.min(a.v+stop-a.half,lead?lead.tail-a.gap-2*a.half:Infinity);
   if(a.type==='bike'){
     const libre=roueLibre(a,crossings,lead,t,slow,stop);
+    a.nextFree=stop===Infinity&&(!lead||lead.speed>.08||gap>a.gap+.81);
     // Une fois la voie dégagée, se remettre en appui sur la pédale
     // haute. Attendre la sortie complète avant de relancer la roue.
     let charge=0;
@@ -417,13 +427,18 @@ function avancer(a,lead,second,crossings,t,dt,slow){
         // Le poids passe sur l'avant quand le marcheur a dépassé la
         // roue de plus d'un mètre. Maintenir ce transfert jusqu'à la
         // libération sans pousser dans la bande encore occupée.
-        charge=.887*smooth(1.09,2.05,marge)*smooth(5.41,3.98,marge);
+        const restant=section(p.x).half+p.y*p.side+.49;
+        // Une personne qui traverse depuis notre côté laisse une plus
+        // grande marge latérale pour replacer le pied sur la manivelle.
+        const avance=.78*smooth(1.82,3.04,marge);
+        charge=.936*smooth(.98,1.876,marge)*smooth(2.078,.613,restant-avance);
       }
     }
     a.prendreAppui=charge;
     if(a.coasting&&libre==null&&stop===Infinity)a.takeUp=t;
     a.coasting=libre!=null;
-    const stagger=lead?.type==='bike'&&gap<10.8&&a.maneuver==='cruise'&&lead.maneuver==='cruise'&&
+    a.suitVelo=lead?.type==='bike'&&gap<10.8&&a.maneuver==='cruise'&&lead.maneuver==='cruise';
+    const stagger=a.suitVelo&&
       (lead.brake||a.brake||a.speed<.49*a.cruise)&&lead.lateral>-.18&&lead.aimSide!==-.46;
     a.aimSide=stagger?-.46:0;
     if(a.coasting)cible=Math.min(cible,Math.max(a.speed-.29,libre));
@@ -439,7 +454,10 @@ function avancer(a,lead,second,crossings,t,dt,slow){
   if(a.type==='bike'&&speed<.107&&speed<=a.speed&&
     (stop<1.23||lead&&lead.speed===0&&gap<3.41))speed=0;
   if(speed<.025&&a.speed<.04){
-    a.untilGo=Math.max(a.untilGo??0,t+a.reaction);
+    // Un cycliste attentif à la roue devant lui peut avoir préparé
+    // sa relance. La marge de sécurité reste celle du véhicule suivi.
+    const reponse=a.suitVelo?1.68-1.11*tirage(a.id,1606):1;
+    a.untilGo=Math.max(a.untilGo??0,t+a.reaction*reponse);
     speed=0;
   }
   if(a.speed===0&&t<a.untilGo)speed=0;
@@ -551,24 +569,32 @@ export function avancerTrafic(all,crossings,t,dt,slow=1){
       // Dans la longue seconde moitié du passage, laisser la pédale
       // haute descendre à vide. Le pédalier tourne bien moins vite que
       // le pignon libre. La roue attend toujours le dernier appui.
-      const repriseDouce=a.coasting?.298*smooth(.06,.68,a.prendreAppui??0):0;
-      a.drive=clamp(actif?1:repriseDouce,force-dt*2.15,force+dt*2.81);
+      const repriseDouce=a.coasting?.341*smooth(.04,.81,a.prendreAppui??0):0;
+      // Si le freinage reste léger, certains cyclistes en queue de
+      // file terminent le coup engagé avant de laisser rouler la roue.
+      const finit=a.suitVelo&&libre&&force>0?smooth(-1.28,-.48,a.effort)*smooth(.62,.16,tirage(a.id,1602)):0;
+      a.drive=clamp(actif?1:repriseDouce,force-dt*(2.15-1.12*finit),force+dt*2.81);
       a.pedal+=roulement/4.15*.5*(force+a.drive);
       const pression=smooth(-.21,-1.62,a.effort)*smooth(.04,.77,a.speed)*(a.coasting?.28:1);
       a.brace=mix(a.brace,pression,1-Math.exp(-dt/.15));
       // Ne pas suspendre la jambe au-dessus d'un vélo qui ralentit
       // encore durant plusieurs secondes en queue de file.
-      const poser=!a.coasting&&a.brake&&a.speed<Math.max(.226,-.48*a.effort);
+      const poser=!a.coasting&&a.brake&&a.effort<=0&&a.speed<Math.max(.226,-.48*a.effort);
       if(poser&&a.dropAt==null){a.dropAt=t;a.toeAt=null;}
-      if(!poser&&a.effort>=0&&a.speed>.06){
+      if(!poser&&a.effort>=0&&a.speed>.001){
         a.dropAt=null;
         if(a.plant>.55&&a.toeAt==null)a.toeAt=a.v-dx;
       }
       const avance=a.toeAt==null?0:a.v-a.toeAt;
       const pied=a.dropAt!=null?1:a.toeAt==null?0:smooth(.379,.071,avance);
-      a.plant=clamp(pied,a.plant-dt*1.86,a.plant+dt*1.96);
-      a.heel=smooth(0,.073,avance)*smooth(.31,.12,avance);
-      a.toeOffset=-avance*smooth(.208,.089,avance);
+      const reprisePied=1.62+.51*tirage(a.id,1599);
+      a.plant=clamp(pied,a.plant-dt*reprisePied,a.plant+dt*1.96);
+      const age=t-(a.dropAt??t);
+      const poserPointe=.684*smooth(.061,.32,age)*smooth(.667,.463,age);
+      a.heel=Math.max(poserPointe,smooth(0,.073,avance)*smooth(.31,.12,avance));
+      // Le dernier centimètre d'appui se termine sur la pointe.
+      // Attendre que le pied se soulève avant de le ramener au vélo.
+      a.toeOffset=-avance*smooth(.296,.158,avance);
       if(a.speed===0&&a.plant===1){
         // Remonter la pédale d'appui par un court retour en arrière,
         // sans tourner la roue, si elle est trop basse pour le départ.
@@ -581,7 +607,8 @@ export function avancerTrafic(all,crossings,t,dt,slow=1){
         const u=t-a.restAt-a.attentePedale;
         a.pedal-=a.reset*(smooth(0,.967,u)-smooth(0,.967,u-dt));
       }else a.restAt=null;
-      const pret=a.speed===0&&a.untilGo!=null?smooth(.39,.04,a.untilGo-t):0;
+      const pret=a.speed===0&&a.untilGo!=null&&a.nextFree?
+        smooth(.37+.39*tirage(a.id,1601),.024,a.untilGo-t):0;
       const reprise=a.effort>.12?smooth(1.72,.23,a.speed):0;
       const relance=a.takeUp!=null?.87*smooth(1.09,.28,t-a.takeUp):0;
       a.push=mix(a.push,Math.max(pret,reprise,relance,a.prendreAppui??0),1-Math.exp(-dt/.19));

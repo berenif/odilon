@@ -17,8 +17,12 @@ function plan(ph,step,style,trip){
   // Start with the back foot. The other one stays on the same tile
   // until the first heel has touched down.
   for(let i=0;i<n;i++){
-    const d=(1+i-shortened)*size
-    const landed=travel.timeAt(d-size*(i===0&&!travel.v0?.356:.437))
+    // Compress the last two marks as a pair. This puts the rear shoe
+    // under the hip while the other one takes the new direction.
+    const short=into&&n>6&&i<n-1?.34*size*ease(n-6,n-2,i):0
+    const d=(1+i-shortened)*size+short
+    const heel=i===0&&!travel.v0?.356:into&&i===n-1?.281:.437
+    const landed=travel.timeAt(d-size*heel)
     list.push({s:i%2?-style.dominant:style.dominant,d:from+d,landed})
   }
   if(!travel.v1)list.push({s:-list[n-1].s,d:to,landed:ph.dt-(pause?.213:.055),close:true})
@@ -34,6 +38,7 @@ function plan(ph,step,style,trip){
     p.height=n<=2?(i?.036:.048):p.close?.061:.84*style.degagement
     p.inside=doorway&&i<2
     p.leaving=!!old?.inside
+    if(p.leaving)p.height*=.73
     p.small=n<=2
     p.wide=doorway&&i<3?.042:0
     p.prevWide=old?.wide||0
@@ -42,7 +47,8 @@ function plan(ph,step,style,trip){
       // suspension. Spend the spare time in double support.
       const last=into&&i>=n-1,first=!travel.v0&&i<2
       if(last||first){
-        p.up=Math.max(p.up,p.landed-(p.close?.424:i?.476:.416))
+        p.up=Math.max(p.up,p.landed-(p.close?.441:i?.476:.416))
+        if(p.close)p.roll=Math.min(.325,Math.max(0,p.up-list[i-1].landed-.028))
         p.height=p.close?.028:!i?.039:.044
         p.small=true
       }
@@ -113,11 +119,22 @@ export function printAt(q,s,style,falls){
   if(step.inside||step.leaving){
     const before=ph.path.at(step.start+(step.leaving?.283:0),{},false)
     pos.yaw=lerpAngle(before.yaw,target.yaw,ease(.053,.791,p))
+    if(step.leaving){
+      // A sharp bend in the reserved route is where the hips pass.
+      // Carry the free shoe around it in one arc with the two prints
+      // as endpoints, instead of tracing the corner with the knee.
+      const a=ph.path.at(step.start,{},false)
+      const mid=ph.path.at((step.start+step.d)*.5,{},false)
+      const end=ph.path.at(step.d,{},false)
+      const arc=4*p*(1-p)*.71
+      pos.x=mix(a.x,end.x,p)+arc*(mid.x-(a.x+end.x)*.5)
+      pos.y=mix(a.y,end.y,p)+arc*(mid.y-(a.y+end.y)*.5)
+    }
   }else pos.yaw=lerpAngle(pos.yaw,target.yaw,.7*ease(.08,.623,p))
   if(step.turn)pos.yaw+=step.turn*ease(.086,.912,p)
   const air=step.height*4*p*(1-p)*(close?.76+.68*p:1)
-  const toe=ease(up-.042,up+.082,elapsed)*ease(.76,.27,p)
+  const toe=ease(up-(step.roll||.042),up+.082,elapsed)*ease(.76,.27,p)
   const heel=ease(.53,.93,p)*ease(landed+.084,landed-.012,elapsed)
-  const pitch=(step.small?.341:close?.392:.462)*toe-(close?.089:.149)*heel
+  const pitch=(step.small?.341:step.leaving?.315:close?.392:.462)*toe-(close?.089:.149)*heel
   return {pos,lead,air,pitch,spread:mix(step.prevWide,step.wide,p),contact:mix(.144,-.053,ease(.28,.64,p))}
 }

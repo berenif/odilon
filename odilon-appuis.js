@@ -44,7 +44,7 @@ function poser(p,s,u,v,yaw,phase,lead){
   const pivot=.294*sortie*angle((p.dir<0?Math.PI:0)-yaw);
   lead+=.105*sortie;
   const coin=p.kind==='cross'&&p.visited?smooth(.91,.17,Math.abs(v-p.goalX)):0;
-  if(coin)yaw+=.386*coin*angle((p.dir<0?Math.PI:0)-yaw);
+  if(coin)yaw+=(p.checkBike?.522:.386)*coin*angle((p.dir<0?Math.PI:0)-yaw);
   // Réduire la largeur de la dernière enjambée lorsque les deux
   // chaussures se retrouvent enfin dans le sens du trottoir.
   const rejoint=coin*smooth(.52,.96,Math.abs(Math.cos(yaw)));
@@ -155,7 +155,15 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
   // En ralentissant, la course retrouve un double appui. La dernière
   // chaussure ne doit pas rester suspendue une fois l'élan épuisé.
   const course=run?smooth(.09,.78,move):0;
-  const timing=footTiming(style,s,phase,load,course);
+  const sortie=a.kind!=='cross'||a.gait==null?0:a.visited?smooth(1.43,.04,Math.abs(a.v-a.goalX)):
+    a.across?smooth(.61,-.32,section(a.v).half+a.side*(section(a.v).centre-a.u)):0;
+  let timing=footTiming(style,s,phase,load,course);
+  if(sortie){
+    // Commencer à dérouler le talon sur le dernier appui plus tôt.
+    // Les deux empreintes et l'instant de réception ne changent pas.
+    const avance=.057*sortie*smooth(.398,.627,timing.phase)*smooth(.976,.733,timing.phase);
+    timing=footTiming(style,s,phase+avance,load,course);
+  }
   const {phase:u,stance:contact,swing:vol,progress:swing}=timing;
   const air=mix(swing,vol,course);
   const live=a.gait!=null;
@@ -163,7 +171,7 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
   const next=s===1?a.nextRight:a.nextLeft;
   const lateral=s*footSpread(style,s,load);
   let x=lateral,y=(portee(run,stride)-u*stride)*move,z=0;
-  let yaw=toeAngle(style,s);
+  let yaw=toeAngle(style,s),rabat=0;
   if(live&&foot){
     const c=Math.cos(a.angle),si=Math.sin(a.angle);
     const du=(foot.u-a.u)/scale,dv=(foot.v-a.v)/scale;
@@ -188,21 +196,35 @@ function chaussure(a,style,s,phase,stride,run,move,scale){
         tz=a.z==null?0:(next.z-a.z)/scale;
         ta=angle(next.yaw-a.angle);
       }
-      const sortie=a.kind==='cross'&&a.visited?smooth(1.43,.04,Math.abs(a.v-a.goalX)):0;
-      const retour=swing+sortie*swing*(1-swing)*(.589-.723*vol);
+      const coude=smooth(.23,1.31,Math.abs(angle(ta-yaw)));
+      // Sur la marche basse, ramener la cheville sous le genou sans
+      // livrer tout le changement de direction au dernier quart du vol.
+      const retour=swing+sortie*swing*(1-swing)*(.837-.958*vol+.774*coude*(1-vol));
+      rabat=sortie*coude*smooth(0,.27,vol)*smooth(.94,.48,vol);
       // En tournant, décrire un petit arc autour de la jambe porteuse.
       // Laisser les deux extrémités de l'arc fixes.
-      const coude=smooth(.23,1.31,Math.abs(angle(ta-yaw)));
-      x=mix(x,tx,retour)+s*.165*sortie*coude*Math.sin(Math.PI*retour)**2;
+      x=mix(x,tx,retour)+s*.119*sortie*coude*Math.sin(Math.PI*retour)**2;
+      // Dans une sortie oblique, le passage par l'intérieur du virage
+      // est plus étroit. Contourner le soulier qui tient encore le sol.
+      const support=s===1?a.leftFoot:a.rightFoot;
+      if(sortie&&support){
+        const ux=(support.u-a.u)/scale,vy=(support.v-a.v)/scale;
+        const ecart=s*(x-(ux*c-vy*si));
+        x+=s*Math.max(0,.162-ecart)*sortie*smooth(0,.22,retour)*smooth(1,.79,retour);
+      }
       y=mix(y,ty,retour);
       z=mix(z,tz,seuil&&tz>z?smooth(.09,.79,vol):retour);
-      yaw+=angle(ta-yaw)*retour;
+      // Engager la pointe dans la direction de la prochaine empreinte
+      // avant que le genou ne passe à hauteur de la jambe d’appui.
+      yaw+=angle(ta-yaw)*retour*(1+.586*sortie*coude*(1-retour));
     }
   }else{
     y+=stride*swing*move+signe*style.repos*(1-move);
   }
   const avance=live?Math.max(move,Math.min(.6,air*5,(1-air)*5)):move;
-  const {lift:rise,pitch}=shoeMotion(style,s,timing,avance,load,run,a.rise,course);
+  const mouvement=shoeMotion(style,s,timing,avance,load,run,a.rise,course);
+  const halte=a.vitrine?smooth(1.37,.16,Math.abs(a.v-a.vitrine.x)):0;
+  const rise=mouvement.lift*(1-.348*halte-.388*rabat),pitch=mouvement.pitch*(1-.171*halte-.39*rabat);
   const c=Math.cos(pitch),si=Math.sin(pitch),cx=Math.sin(yaw),cy=Math.cos(yaw);
   // Les deux arêtes du dessous sont les vrais pivots de la chaussure.
   const heel=-.071+.236*(pitch<0?1-c:0);
@@ -231,7 +253,7 @@ export function foulee(a){
   const balance=a.balance??Math.sin((a.time??0)*1.07+style.decalage);
   const repos=(1-move)*balance;
   const {shift:sway,pelvis,shoulders,roll,bounce,swing,t}=bodyMotion(style,phase,move,charge,balance,run);
-  const shift=sway+
+  const shift=sway+.039*repos*(a.vitrine?1:0)+
     clamp((gauche.ankle[0]+droite.ankle[0])*.5,-.05,.05)*(1-move)+
     clamp((droite.ankle[0]-gauche.ankle[0])*.42,0,.097)*repos;
   const hip=mix(.973,run?.889:.931,move)+move*bounce-.032*charge;

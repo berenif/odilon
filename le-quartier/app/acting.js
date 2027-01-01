@@ -77,7 +77,10 @@ export function dialogue(q,rows){
   const side=dy*Math.cos(q.yaw)-dx*Math.sin(q.yaw)
   let near=ease(1.63,.88,Math.hypot(dx,dy))*ease(.14,.55,Math.abs(side))
   if(encounter){
-    const from=encounter.at,back=encounter.until
+    const from=encounter.at
+    // Finish drawing level before answering. Wait most of another
+    // stride for the quieter companion to return from single file.
+    const back=encounter.until+(encounter.kind==='makeRoom'?1.803:0)
     near*=1-ease(from-.44,from+.247,q.local)*ease(back+.47,back-.32,q.local)
     // Let the answer begin once the two walkers are side by side again.
     if(q.local>back-.32)age=q.local-back+.212
@@ -90,7 +93,11 @@ export function dialogue(q,rows){
     if(age<duration){
       const speaking=turn%2===t.voice
       const attention=near*(speaking?1:ease(duration,duration-.38,age))
-      return walkingSpeech(t.seed,age,duration,speaking,Math.sign(side),attention)
+      const line=walkingSpeech(t.seed,age,duration,speaking,Math.sign(side),attention)
+      if(line&&speaking&&encounter?.kind==='makeRoom'){
+        line.expression*=ease(.107,.663,age)
+      }
+      return line
     }
     age-=duration+pause
   }
@@ -129,7 +136,13 @@ function streetLife(q,rows,opts,aim){
       opts.lean=.048*look+.082*check
       const load=ease(e.stop-.631,e.stop+.059,s)*ease(e.start-.042,e.start-.616,s)
       const off=ease(e.start-.318,e.start+.475,s)*ease(e.start+1.184,e.start+.775,s)
-      opts.balance=side*(.78*load-.563*off)
+      opts.balance=side*((notice?.78:.934)*load-.563*off)
+      if(!notice){
+        // Finish the look back with the weight over the nearer shoe.
+        // Leave the hands loose while waiting for the friend to move.
+        opts.resting=ease(e.stop+.315,e.stop+.782,s)*ease(e.start-.074,e.start-.609,s)
+        opts.balance+=side*.388*opts.resting
+      }
       opts.forward=.052*off
       opts.lean+=.052*off
     }
@@ -262,7 +275,7 @@ export function activity(registry,scene,q,world,state,options={}){
     if(out&&prop){
       const free=carryingHands(prop,t.rainGear,true).parcel
       const u=q.local-out.at
-      opts.tuck={side:free,amount:ease(-.423,.128,u)*ease(1.674,1.212,u)}
+      opts.tuck={side:free,amount:ease(-.423,.128,u)*ease(1.674,1.212,u)*(1+.115*ease(.24,.622,u)*ease(1.48,1.08,u))}
     }else if(!q.phase.travel?.v0){
       const entry=t.events.find(e=>e.kind==='enter'&&e.at>q.local)
       if(entry&&entry.at<q.phase.t+q.phase.dt){
@@ -271,9 +284,10 @@ export function activity(registry,scene,q,world,state,options={}){
         const yaw=q.phase.path.at(Math.min(q.along+.53,q.phase.to)).yaw
         const turn=Math.sin(yaw-q.yaw)*ease(.014,.32,q.elapsed)
         // The support shoe remains on its print. Average the path on
-        // either side of the hips while the other leg clears the bend.
-        const before=q.phase.path.at(Math.max(q.phase.from,q.along-.241)).yaw
-        const after=q.phase.path.at(Math.min(q.phase.to,q.along+.241)).yaw
+        // either side of the hips. Bias the turn towards the supporting
+        // foot until the other foot has cleared the bend.
+        const before=q.phase.path.at(Math.max(q.phase.from,q.along-.302)).yaw
+        const after=q.phase.path.at(Math.min(q.phase.to,q.along+.192)).yaw
         opts.yaw=lerpAngle(q.yaw,lerpAngle(before,after,.5),.674*ease(.08,.47,q.elapsed)*ease(0,.43,entry.at-q.local))
         opts.glance=.68*turn
         opts.twist=.364*turn
@@ -503,7 +517,7 @@ export function activity(registry,scene,q,world,state,options={}){
         if(!seat&&t.events.some(e=>e.kind==='makeRoom')){
           // Let the hand clear the bag at the hip. The answering chin
           // leads this single beat and the elbow settles back afterwards.
-          const k=ease(.041,.651,v)
+          const k=ease(.014,.806,v)
           aim(1,[.311+.037*beat,.155,1.282+.041*beat],-1.709,.318,-.18,.983*k*free)
           opts.glance*=1.143
           opts.twist+=.113*opts.glance

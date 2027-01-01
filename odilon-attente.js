@@ -163,11 +163,11 @@ export function avancerFile(p,gens,t,dt,move){
     if(p.end-t<1.6){p.avanceFile=null;p.faceX=0;p.faceY=p.side;}
     return true;
   }
-  const entree=smooth(0,.35,t-a.start+.11),sortie=smooth(0,.35,aFaire);
+  const entree=smooth(0,.35,t-a.start+.11),sortie=smooth(.018,.472,aFaire);
   p.faceX=p.dir*entree*sortie;
   p.faceY=p.side*(1-entree*sortie);
   p.look*=1-.825*entree;
-  const vitesse=Math.min(p.speed*.83,(p.v||0)+dt*2.52,Math.sqrt(Math.max(.01,3.27*aFaire)));
+  const vitesse=Math.min(p.speed*.83,(p.v||0)+dt*2.52,Math.sqrt(Math.max(.01,1.92*aFaire)));
   move(p,gens,p.dir*Math.min(aFaire,vitesse*dt),0,dt);
   if(Math.abs(place-p.x)<.005){
     p.goalX=place;p.avanceFile=null;p.faceX=0;p.faceY=p.side;
